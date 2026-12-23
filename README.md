@@ -123,6 +123,8 @@ rtl/           Verilog sources
 sim/           analog testbenches + PVT corner results
 spec/          ratified spec + decision records
 verification/  cocotb testbenches + the compatibility harness (programs built with avr-gcc, run on a reference simulator)
+WORK_PLAN.md   snapshot of the issue and pull request queues
+WORK_LOG.md    merged pull requests and closed issues
 ```
 
 ## License
