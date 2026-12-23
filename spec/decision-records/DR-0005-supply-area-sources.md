@@ -4,6 +4,8 @@
   - **RATIFIED**: the 3.0 to 3.6 V supply (row C1).
   - **Not ratified**: the area limit (A14; open row O5), the floorplan, package
     fit (O8) and the 5 V stretch.
+  - **Revised for #23, proposed**: the OTP rows of the area table and the package
+    fit (O8). The area limit of decision 2 is not changed.
 - **Date**: 2026-12-23
 - **Rows**: C1, A14
 
@@ -68,10 +70,67 @@ First floorplan. All areas in mm².
   sit without a closed ring, which `gf180-io-ring` does not yet support (O6).
 - Routing around the 1.04 mm long oscillator is not modelled.
 
+### With the OTP planned in (O9)
+
+[DR-0004](DR-0004-program-storage.md) plans a 1 KB antifuse array and an on-chip
+pump into the part. The siblings' layouts as they stand, scaled by bit count
+(*est.*):
+
+| Part | Area | Basis |
+|---|---|---|
+| Antifuse array, 8,192 bits | 1.362 | `array_32x32`, compact, 0.170 mm² for 1,024 bits: 166 µm² per bit |
+| The same with six check bits per word, 11,264 bits | 1.872 | same basis |
+| Pump on 10 V devices | 0.860 | routed macro with its five pads, 831 × 1034 µm; 53 % open |
+| **Die, array and pump** | **4.69** | |
+| **Die, with check bits** | **5.32** | |
+| Die with both blocks packed to their device areas, no check bits | 3.71 | the array's device rectangle, 148 µm² per bit; the pump's MIM capacitors, 0.231 mm² |
+
+- Over the bound by 2.7 mm² without check bits and 3.3 mm² with them.
+- Not counted: the check-bit logic, the sense amplifiers beyond those in the
+  array macro, the high-voltage switches between pump and array, and the fill the
+  array needs to pass DRC.
+- The `antifuse_macro` on Run 3 (896 × 1274 µm, 1.14 mm²) is not a basis. 0.97 mm²
+  of it is a fixed outline for a test vehicle.
+- The 2.0 mm² bound stays. It changes through this record or not at all.
+- A die that filled the whole SOT-23-6 body would leave 2.18 mm² for the two
+  blocks. They need 2.22 mm².
+
+### Package fit (O8)
+
+The data sheet's package drawing (DS p. 161; JEDEC MO-178, variation AB) gives a
+body 2.90 mm by 1.60 mm, toleranced to 3.00 by 1.75 mm, with six leads on a
+0.95 mm pitch. It notes that the die faces down after trim and form. The nominal
+body footprint is 4.64 mm². No die can be larger than that, and a real one leaves
+room for the leads, the die attach and the mould.
+
+We found no public statement of the largest die an assembler puts in SOT-23-6. On
+2026-12-23 the two shuttle brokers we read offered bare die, chip-on-board or QFN
+and no SOT-23-6: [wafer.space](https://wafer.space/) and
+[ChipFoundry](https://chipfoundry.io/). So O8 stays open. These facts do not
+depend on the answer:
+
+- The die without OTP, 1.9 mm² (*est.*), is 41 % of the body footprint. Whether it
+  fits is unknown.
+- The die with OTP, 4.7 to 5.3 mm² (*est.*), is as large as the whole body or
+  larger. It does not fit, whatever the rule is.
+- Each 1.0 mm² of the body that an assembler keeps clear costs the OTP 0.8 mm².
+
+**What to ask an assembler**, for SOT-23-6 and for a larger package if the
+operator wants one:
+
+1. The largest die, in each dimension and in area, for a wire-bonded part and for
+   a flipped die.
+2. The pad rules: pitch, pad size, keep-out from the die edge, and whether pads
+   may lie under the die.
+3. The die thickness, and whether six pads in the ATtiny10 order (A13) may sit
+   without a closed ring (O6).
+4. The minimum order and the price per part at that die size.
+
 ## Sources
 
 DS is Microchip DS40002060A. Sibling repositories, all under
-`github.com/2AMLogic`, were read at these commits:
+`github.com/2AMLogic`, were read at these commits. The antifuse, charge-pump and
+Run 3 commits were read again for #23; the others are unchanged:
 
 | Repository | Commit |
 |---|---|
@@ -82,6 +141,7 @@ DS is Microchip DS40002060A. Sibling repositories, all under
 | gf180-temp-por | `d9b5905ae1cbe4e2a9e816418ac5f0b0cbced30d` |
 | gf180-io-ring | `179331021e81dae036028bfbb7b07fff08a055b3` |
 | gf180-efuse-otp | `a8a20fbb1d771760669c7cca3ea32adddbc5cd5f` |
-| gf180-antifuse | `b9652551981a2de4d1c9aee6f0faefd1ddd348e1` |
-| gf180-charge-pump | `1a0d6087ef4a334893b9c7605f6dab86d19a4148` |
+| gf180-antifuse | `e7a8b4d24e084cdb6b8bff4fa92c750d17cb80a3` (was `b9652551981a2de4d1c9aee6f0faefd1ddd348e1`) |
+| gf180-charge-pump | `581d6ea9f355a268dacbd9512e71e932113ad9b3` (was `1a0d6087ef4a334893b9c7605f6dab86d19a4148`) |
+| gf180-ws-run3 | `1bdfa572e215694726884569aab39ba5130793ea` (release `A.5`) |
 | gf180-riscv-soc | `adf5eed5f50526a1cc32e42be418412edff06b34` |

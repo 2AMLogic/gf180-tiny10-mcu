@@ -50,14 +50,18 @@ load it each time.
 Known gaps, stated up front:
 
 - **No flash.** gf180mcu has none, so this part cannot be reprogrammed in place
-  the way an ATtiny10 can. Programs load into SRAM for development, and burn
-  once into one-time-programmable (OTP) memory for standalone use.
-- **The OTP is the hardest open problem.** A 1 KB program is 8,192 bits. The
-  sibling arrays are far smaller today:
-  [gf180-efuse-otp](https://github.com/2AMLogic/gf180-efuse-otp) is 32 × 8 bits
-  and [gf180-antifuse](https://github.com/2AMLogic/gf180-antifuse) is 32 × 32.
-  [DR-0004](spec/decision-records/DR-0004-program-storage.md) proposes growing
-  the antifuse one. The SRAM-loaded part does not wait for it.
+  the way an ATtiny10 can. Programs load into SRAM over the pins. A plan to add
+  one-time-programmable (OTP) memory for standalone use is proposed and not
+  built; see the next item.
+- **The OTP is planned, not built.** 1 KB of antifuse OTP from
+  [gf180-antifuse](https://github.com/2AMLogic/gf180-antifuse), programmed by an
+  on-chip pump from [gf180-charge-pump](https://github.com/2AMLogic/gf180-charge-pump)
+  and copied to SRAM at start-up, is proposed with six check bits per word
+  ([DR-0004](spec/decision-records/DR-0004-program-storage.md)). Its pulse plan
+  waits for breakdown data from silicon. As laid out, the array and the pump
+  take the die from 1.9 to 4.7 mm² (estimate), over the area bound and too
+  large for SOT-23-6 ([DR-0005](spec/decision-records/DR-0005-supply-area-sources.md)).
+  A blank or failed OTP leaves the SRAM path as it is.
 - **Narrower supply.** The ATtiny10 runs from 1.8 V to 5.5 V. The first version
   here targets 3.0 V to 3.6 V, the range its oscillator block is specified for.
   [DR-0005](spec/decision-records/DR-0005-supply-area-sources.md) says what would
@@ -92,7 +96,7 @@ and every known difference from the ATtiny10, is
 | Instruction set | the instructions in the ATtiny10 data sheet's summary table, on 16 registers, with its cycle counts. *Open:* the timing of six instructions, and whether `BREAK` exists, because Microchip's documents disagree | |
 | Software compatibility | unmodified binaries built by `avr-gcc -mmcu=attiny10` pass a fixed [conformance set](spec/conformance-set.md). Code that depends on real time needs a calibrated clock | |
 | Program memory | 1 KB, readable by programs from data address 0x4000 | |
-| Program storage | load into SRAM over the programming pins at each power-up. Every board needs a loader, so this suits development, teaching and boards with a host processor | 1 KB OTP, copied to SRAM at boot |
+| Program storage | load into SRAM over the programming pins at each power-up. Every board needs a loader, so this suits development, teaching and boards with a host processor. *Planned, not ratified and not built (O9):* 1 KB of on-chip antifuse OTP with an on-chip pump and six check bits per word, copied to SRAM at boot. As sized it fits neither the area bound nor SOT-23-6 | |
 | Data memory | 32 bytes | |
 | System clock | *open:* 8 MHz at 3.0–3.6 V, −40 to 125 °C. The logic must close timing at 15 MHz, to cover an uncalibrated clock; an estimate on the core misses this at 125 °C | 12 MHz |
 | Main clock accuracy | *open:* after calibration, ± 3% at 27 °C and ± 11% from −40 to 85 °C; without it, 4 to 14 MHz and no accuracy specification | |
@@ -122,7 +126,8 @@ in [DR-0005](spec/decision-records/DR-0005-supply-area-sources.md).
 | Comparator | [gf180-comparator](https://github.com/2AMLogic/gf180-comparator) | clocked; used as a sampled comparator. Known only at one input voltage |
 | Power-on reset | [gf180-temp-por](https://github.com/2AMLogic/gf180-temp-por) | thresholds fit. We need a version without the temperature sensor. The second threshold needs a design of its own |
 | Pads and ESD | [gf180-io-ring](https://github.com/2AMLogic/gf180-io-ring) | 5 V, with a 3.3 V fallback. It has no pad that is both analog and digital |
-| OTP (stretch) | [gf180-antifuse](https://github.com/2AMLogic/gf180-antifuse) | 1,024 bits today; 8,192 needed, and no on-chip source for its programming voltage |
+| OTP (planned, O9) | [gf180-antifuse](https://github.com/2AMLogic/gf180-antifuse) | 1,024 bits in a test array today; 11,264 needed with check bits. Its breakdown voltage is modelled, not measured, and it has open DRC findings |
+| Programming voltage (planned, O9) | [gf180-charge-pump](https://github.com/2AMLogic/gf180-charge-pump) | its pump on 10 V devices holds 8.09 to 8.75 V over nine corners, which the model says programs the cell with long pulses. It fails its body-junction screen and takes 0.86 mm² |
 | CPU core | none | written here; see [DR-0003](spec/decision-records/DR-0003-cpu-core.md) |
 
 Issue #1 takes this target spec through review. A separate EE reviewer and a

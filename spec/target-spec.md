@@ -11,9 +11,10 @@
     value (D12), a load over D10 while the system clock runs, T1 to T7, the ADC reference and input range in A1, A3 to A12
     and A14. They are marked *open* in the tables. Section 5 says what would
     settle each one.
-  - **Not ratified**: every stretch entry, and open rows O1 to O14.
+  - **Not ratified**: the OTP plan under D11, proposed with #23 (O9), every stretch entry, and open rows O1 to O14.
 - **Main limit**: the program is lost at power-off, so the first version cannot
   start on its own. Something on the board must load it at each power-up (D11).
+  The OTP plan (O9) would lift this. It is not built.
 - **Date**: 2026-12-23 (issue #1)
 - **PDK**: gf180mcu, variant `gf180mcuD`, open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`
 - **Replaces**: the draft table in `README.md`
@@ -27,7 +28,8 @@ Nothing here has been measured on silicon. No clock, timing, accuracy or area
 bound has been shown, and the timing estimate for T1 misses its figure at one
 corner. Logic simulation of the core in `rtl/` gives early results for parts of
 D1, D2 and D4 to D6 ([`verification/`](../verification/README.md)); no row is
-complete. Figures marked *est.* are our estimates; [`calc.py`](calc.py) shows the arithmetic. Sibling block figures are
+complete. Figures marked *est.* are our estimates, and figures marked *model* are
+outputs of the antifuse oxide model, whose constants are assumed; [`calc.py`](calc.py) shows the arithmetic. Sibling block figures are
 those blocks' own recorded results, at the commits listed in
 [DR-0005](decision-records/DR-0005-supply-area-sources.md).
 
@@ -59,7 +61,7 @@ ADC, comparator, reset and pads, so they do not wait for the open analog rows.
 | D11 | Program storage | SRAM, loaded over D10 after each power-up. It survives every reset except power-on, while the supply stays within C1. Keeping it through a brown-out is **unverified**: the power-on reset and supply monitor act below C1 (A8, A9), where the SRAM and logic have not been checked (O5). Reload after any dip below C1. Every board therefore needs something to load the program, so this version suits development, teaching and boards with a host processor. | Load, then reset from each source |
 | D12 | Configuration, calibration, signature | Readable at the documented addresses (DS p. 25), stored as in [DR-0004](decision-records/DR-0004-program-storage.md). The signature differs from Microchip's 1E 90 03. *Open, O12:* its value. | Read through the pins and by a program; write configuration and calibration through the pins |
 
-Stretch for D11 (not ratified): 1 KB of OTP, copied to SRAM at start-up.
+Planned for D11 (not ratified, O9): 1 KB of antifuse OTP made on chip from `gf180-antifuse`, programmed by an on-chip pump from `gf180-charge-pump` and copied to SRAM at start-up, with six check bits per word. A blank or failed array leaves the part as D11 describes. The plan waits for the Run 3 breakdown data, and as sized it fits neither A14 nor O8 ([DR-0004](decision-records/DR-0004-program-storage.md)).
 
 ## 3. Clock rows
 
@@ -92,7 +94,7 @@ Stretch for T1 (not ratified): 12 MHz on CLKI.
 | A11 | Output drive | *Open, O6:* low at most 0.4 V while sinking 2 mA | Pad simulation |
 | A12 | Pull-ups | *Open, O6:* 25 to 100 kΩ | Pad simulation |
 | A13 | Pins | 1 PB0, 2 GND, 3 PB1, 4 PB2, 5 supply, 6 PB3/RESET (DS p. 8) | Pad order in the layout |
-| A14 | AREA | *Open, O5:* at most 2.0 mm² including six pads (*est.* 1.9). Stretch (not ratified): 1.5 mm² | Measured on the final layout |
+| A14 | AREA | *Open, O5:* at most 2.0 mm² including six pads (*est.* 1.9). Stretch (not ratified): 1.5 mm². The OTP plan (O9) would make the die 4.7 mm², or 5.3 mm² with check bits (*est.*); the bound changes only through a decision record | Measured on the final layout |
 
 ## 5. Open rows
 
@@ -105,11 +107,11 @@ not support, or no bound yet. None of them blocks the digital core.
 | O2 | T5, T6; watchdog wake in D9 | No sibling makes a low-power 128 kHz clock | A design and its decision record |
 | O3 | A3 to A5; reference and input range in A1 | `gf180-sar-adc` is characterised with external reference parts and a low-resistance source, which a 6-pin part cannot have. At our slow clock its sampled charge also has about 60 times longer to leak, which the A3 estimate leaves out. | A simulation in our conditions, with on-chip V_CM and hold droop to 85 °C |
 | O4 | A6, A7 | `gf180-comparator` is characterised at one input voltage (1.65 V) and for single decisions. Its offset, 3.0 to 3.8 mV (3 σ), comes from the schematic and includes a hand estimate for the load resistors. Its kickback into 1 kΩ is 8.5 to 14.6 mV against its own 5 mV limit, and nothing shows the input recovers before the next sample. | A stated source impedance, and an error budget for the whole input path that adds offset, kickback and layout effects, across input voltage and with a repeating 8 MHz strobe |
-| O5 | A8, A9, A14; monitor wake in D9 | `gf180-temp-por` has no version without the temperature sensor, and only one threshold. It has [declined](https://github.com/2AMLogic/gf180-temp-por/blob/4803d8a6d4bab981dc4eeea406dd21b8201152af/spec/decision-records/DR-034-supply-monitor-refusal.md) to add a second one for now. It does not promise a reset for a dip shorter than 30 µs. Our logic and SRAM are not verified between 3.0 V and the point where reset asserts. | A reset-only layout with a measured area, and our own recorded design for the second threshold; and logic and SRAM checked down to 2.22 V |
+| O5 | A8, A9, A14; monitor wake in D9 | `gf180-temp-por` has no version without the temperature sensor, and only one threshold. It has [declined](https://github.com/2AMLogic/gf180-temp-por/blob/4803d8a6d4bab981dc4eeea406dd21b8201152af/spec/decision-records/DR-034-supply-monitor-refusal.md) to add a second one for now. It does not promise a reset for a dip shorter than 30 µs. Our logic and SRAM are not verified between 3.0 V and the point where reset asserts. With the OTP planned in the die is 4.7 mm² (*est.*), over the bound (O9). | A reset-only layout with a measured area, and our own recorded design for the second threshold; logic and SRAM checked down to 2.22 V; and, for the OTP, the operator's decision on area (O9) |
 | O6 | A10 to A12; pin voltages in D8 and D10 | `gf180-io-ring` has no pad that is both analog and digital, and is not ESD-rated. A six-pad version is [proposed](https://github.com/2AMLogic/gf180-io-ring/blob/93c18f6ec692ea3fbedadd2f2825ca0883fde013/spec/decisions/0009-six-pad-support.md) there; no cell exists yet. | Such a pad, and a stated ESD target |
 | O7 | Supply current | No bound. Leakage of the SRAM and logic in power-down is unknown, and the main oscillator cannot be turned off (O11). | Post-synthesis leakage, then a bound by decision record |
-| O8 | Fit in a SOT-23-6 package | The package body is 1.60 mm wide (DS p. 161); no assembly house rules are in hand | Die size limits from an assembler |
-| O9 | OTP (stretch) | See [DR-0004](decision-records/DR-0004-program-storage.md) | The three results listed there |
+| O8 | Fit in a SOT-23-6 package | The body is 2.90 × 1.60 mm (DS p. 161), a footprint of 4.64 mm², and we found no public rule for the die. Without the OTP the die is 41 % of that footprint (*est.*); with it, as large as the whole footprint or larger | Die size limits from an assembler, or a larger package chosen by the operator ([DR-0005](decision-records/DR-0005-supply-area-sources.md)) |
+| O9 | OTP plan (D11) | Planned, not built. The cell's breakdown voltage is modelled with assumed constants, so the pulse could be 1 µs or 1 s per bit, or too long for the pump's voltage. The pump fails its body-junction screen at every corner, and no simulation holds it for more than 24 µs. The array has open DRC findings. As laid out, array and pump take the die to 4.7 mm² (*est.*), over A14 and outside O8. Run 3 carries the 5 V pump, not the 10 V one, and has no long-pulse test | The Run 3 results listed in [DR-0004](decision-records/DR-0004-program-storage.md); an 11,264-bit array that passes DRC with a measured area; a pump that meets the OTP load within its device limits; an assembler's limit or the operator's package; then the EE review, the market review and the operator |
 | O10 | `BREAK` in D1; the listed counts in D2; the return in D6 | The data sheet and the newer instruction set manual disagree (DR-0003). We build to the data sheet. The reference simulator also differs on `SBI`, `CBI` and post-increment loads from SRAM or I/O. Those counts are not in this row, because both Microchip documents agree on them (DR-0003). | A timing measurement on a real part, or better public evidence |
 | O11 | T7; main oscillator off in D9 | `gf180-rcosc` has no enable input, so power-down can stop the clock but not the oscillator's current, over 500 µA at worst. The 10 µs start-up is its target; the runs that met it used an older version of the design. | An enable input or a supply switch, and start-up simulated again on the final layout ([#635](https://github.com/2AMLogic/gf180-rcosc/issues/635)) |
 | O12 | Signature value in D12 | The first byte must not be zero, and no value has been chosen. | The operator picks one from the options in [DR-0004](decision-records/DR-0004-program-storage.md) |
@@ -123,7 +125,7 @@ come from an open row are proposals too.
 
 | # | ATtiny10 | This part | Who notices |
 |---|---|---|---|
-| K1 | Flash, keeps its program | SRAM, reloaded after each power-up. The CPU stays in reset until a program is loaded. Keeping it through a brown-out is unverified (D11). | Everyone |
+| K1 | Flash, keeps its program | SRAM, reloaded after each power-up. The CPU stays in reset until a program is loaded. The OTP plan (O9) is not built. Keeping it through a brown-out is unverified (D11). | Everyone |
 | K2 | 1.8 to 5.5 V | 3.0 to 3.6 V. [DR-0005](decision-records/DR-0005-supply-area-sources.md) says what would have to change to widen it. | 5 V boards, coin cells and other batteries that fall below 3.0 V |
 | K3 | Programmed at 5 V | Programmed at 3.3 V. A programmer that applies 5 V may damage it. | Users of standard programmers |
 | K4 | 12 V on RESET recovers a part whose reset pin is disabled | No 12 V mode. A power cycle clears that setting instead. | Programs that use PB3 as I/O |

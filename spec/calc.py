@@ -6,6 +6,7 @@ if a bound in the spec no longer covers the figure it rests on. Inputs are
 copied from the sources named beside them; the commits are in DR-0005.
 """
 
+import math
 import sys
 
 failures = []
@@ -122,10 +123,97 @@ check("die at the higher digital estimate, over the bound", (total - 0.25 + digi
 check("die if the whole gf180-temp-por is used", (total + 0.5751 - 0.35) / PLACE_USE + PADS, "mm2")
 check("die if four ring corners are added", total / PLACE_USE + PADS + 4 * 0.355**2, "mm2")
 
+print("# Package (DR-0005, O8)")
+# DS p. 161, package 6ST1 (JEDEC MO-178 Variation AB): body D 2.80/2.90/3.00 mm by
+# E1 1.50/1.60/1.75 mm. No assembler's rule for the die is in hand.
+BODY = 2.90 * 1.60
+check("SOT-23-6 body footprint, nominal", BODY, "mm2")
+check("SOT-23-6 body footprint, at the largest tolerances", 3.00 * 1.75, "mm2")
+check("die without OTP as a share of the body footprint", (total / PLACE_USE + PADS) / BODY, "x")
+room = (BODY - PADS) * PLACE_USE - total
+check("room for OTP blocks in a die the size of the whole body, no clearance", room, "mm2")
+
 print("# OTP (DR-0004)")
+# gf180-efuse-otp and gf180-antifuse macros, mm2.
 check("eFuse macro scaled to 8192 bits", 0.962244 * 8192 / 256, "mm2")
-check("antifuse macro scaled to 8192 bits", 0.172185 * 8192 / 1024, "mm2")
-check("antifuse macro plus high-voltage pump", 0.172185 * 8 + 0.842973, "mm2")
+A32 = 0.170215      # array_32x32: 1,024 cells and 128 selector pairs, compact macro
+A32_DEV = 0.151162  # its device bounding rectangle, 9.36 % open
+MACRO = 896.0 * 1274.0 / 1e6  # antifuse_macro on Run 3: a fixed test outline
+PUMP = 831.31 * 1034.25 / 1e6  # 10 V-device pump, routed, with its five pads
+PUMP_MIM = 0.231392  # its MIM capacitors alone
+WORDS, WORD = 512, 16
+BITS = WORDS * WORD
+ECC_BITS = WORDS * (WORD + 6)
+check("array_32x32, per bit", A32 / 1024 * 1e6, "um2")
+check("array_32x32 device rectangle, per bit", A32_DEV / 1024 * 1e6, "um2")
+check("antifuse_macro on Run 3, per bit", MACRO / 1024 * 1e6, "um2")
+array = A32 * BITS / 1024
+check("array_32x32 scaled to 8192 bits", array, "mm2")
+check("array_32x32 scaled to 11264 bits, six check bits per word", A32 * ECC_BITS / 1024, "mm2")
+check("array_32x32 scaled to 16384 bits, two cells per bit", A32 * 2 * BITS / 1024, "mm2")
+check("pump, 10 V devices, routed, with pads", PUMP, "mm2")
+otp_die = (total + array + PUMP) / PLACE_USE + PADS
+check("array plus pump", array + PUMP, "mm2")
+check("array plus pump minus the room in a body-sized die; above 0 is a shortfall", array + PUMP - room, "mm2")
+check("die with the 8192-bit array and the pump", otp_die, "mm2")
+check("die with check bits", (total + A32 * ECC_BITS / 1024 + PUMP) / PLACE_USE + PADS, "mm2")
+check("die with two cells per bit", (total + A32 * 2 * BITS / 1024 + PUMP) / PLACE_USE + PADS, "mm2")
+check("die with OTP minus the 2.0 mm2 bound (A14)", otp_die - 2.0, "mm2")
+check("die with OTP as a share of the body footprint", otp_die / BODY, "x")
+packed = (total + A32_DEV * BITS / 1024 + PUMP_MIM) / PLACE_USE + PADS
+check("die with the array and pump packed to their device areas", packed, "mm2")
+check("share of the pump outline that is open", 0.5338, "x")
+
+print("# OTP programming (DR-0004): oxide model, constants assumed")
+# gf180-antifuse docs/breakdown-oxide-model.md, thin NMOS cap, 1 um2 cell, V_off 0:
+#   V_q = E0 * tox + (tox / gamma) * (log10(TREF / t) + log10(-ln(1 - q) / ln 2) / beta)
+# gamma in decades per MV/cm, beta 3.2 intrinsic and 1.5 extrinsic bound.
+TOX_CM, GAMMA, TREF, BETA = 8e-7, 3.0, 1e-6, 3.2
+DECADE = TOX_CM * 1e6 / GAMMA
+
+
+def v_bd(e0, t, q, beta=BETA):
+    return e0 * TOX_CM * 1e6 + DECADE * (math.log10(TREF / t) + math.log10(-math.log(1 - q) / math.log(2)) / beta)
+
+
+def pulse(e0, v_cell, q=0.9999, beta=BETA):
+    decades = (v_cell - e0 * TOX_CM * 1e6) / DECADE - math.log10(-math.log(1 - q) / math.log(2)) / beta
+    return TREF / 10 ** decades
+
+
+# The sibling's tables, to 0.01 V.
+check("model: nominal median at 1 us (8.0)", v_bd(10, 1e-6, 0.5), "V", low=7.99, high=8.01)
+check("model: nominal median at 1 ms (7.2)", v_bd(10, 1e-3, 0.5), "V", low=7.19, high=7.21)
+check("model: nominal 99.9 % at 1 ms (7.28)", v_bd(10, 1e-3, 0.999), "V", low=7.27, high=7.29)
+check("model: nominal 0.1 % at 1 ms (6.96)", v_bd(10, 1e-3, 0.001), "V", low=6.95, high=6.97)
+check("model: nominal median over 10 years (4.13)", v_bd(10, 365.25 * 86400 * 10, 0.5), "V", low=4.12, high=4.14)
+intrinsic = v_bd(10, 1e-6, 0.999) - v_bd(10, 1e-6, 0.001)
+check("model: 0.1 % to 99.9 % at 1 us, intrinsic (0.32)", intrinsic, "V", low=0.31, high=0.33)
+extrinsic = v_bd(10, 1e-6, 0.999, 1.5) - v_bd(10, 1e-6, 0.001, 1.5)
+check("model: 0.1 % to 99.9 % at 1 us, extrinsic (0.683)", extrinsic, "V", low=0.67, high=0.69)
+check("model: E0 + 2 median at 1 ms (8.8)", v_bd(12, 1e-3, 0.5), "V", low=8.79, high=8.81)
+check("model: variant B median at 1 us (10.4)", v_bd(10.4 / (TOX_CM * 1e6), 1e-6, 0.5), "V", low=10.39, high=10.41)
+E0_NOMINAL, E0_HIGH = 10.0, 12.0
+E0_B = 10.4 / (TOX_CM * 1e6)
+V_LOW, V_NOM, V_HIGH = 8.09, 8.49, 9.5
+check("V lost per decade of pulse width", DECADE, "V")
+check("pulse time per 0.1 V lost in the selector and limiter", 10 ** (0.1 / DECADE), "x")
+for case, e0 in (("nominal", E0_NOMINAL), ("E0 + 2", E0_HIGH), ("variant B", E0_B)):
+    for v_name, v in (("8.09 V", V_LOW), ("8.49 V", V_NOM), ("9.5 V", V_HIGH)):
+        t = pulse(e0, v)
+        check(f"pulse for 99.99 % of cells: {case}, cell at {v_name}", t, "s")
+        check(f"time for the 11264-bit array: {case}, cell at {v_name}", t * ECC_BITS / 3600, "h")
+check("variant B, median cell, at 8.53 V", pulse(E0_B, 8.53, 0.5), "s")
+check("99.99 % point above the median, intrinsic", v_bd(10, 1e-6, 0.9999) - v_bd(10, 1e-6, 0.5), "V")
+check("99.99 % point above the median, extrinsic", v_bd(10, 1e-6, 0.9999, 1.5) - v_bd(10, 1e-6, 0.5, 1.5), "V")
+check("0.1 % point below the median, extrinsic", v_bd(10, 1e-6, 0.5, 1.5) - v_bd(10, 1e-6, 0.001, 1.5), "V")
+
+print("# OTP error correction (DR-0004)")
+# Bad bits independent, same rate in both directions. A 22-bit word fails on two.
+for rate in (1e-3, 1e-4, 1e-5):
+    word = 1 - (1 - rate) ** (WORD + 6) - (WORD + 6) * rate * (1 - rate) ** (WORD + 5)
+    check(f"parts with a bad bit, 1 bad bit in {1 / rate:.0e}, no check bits", 1 - (1 - rate) ** BITS, "x")
+    check(f"parts with an uncorrectable word, 1 bad bit in {1 / rate:.0e}, six check bits", 1 - (1 - word) ** WORDS, "x")
 
 if failures:
     sys.exit("bound does not cover: " + ", ".join(failures))
