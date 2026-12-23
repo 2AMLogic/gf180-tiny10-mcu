@@ -12,7 +12,8 @@ pnpm check:ci                    everything below, through scripts/check.sh
 scripts/check.sh compat          build the programs, run them on the reference, compare
 scripts/check.sh compat-core     run the same programs on rtl/ with cocotb and Icarus Verilog, compare
 scripts/check.sh cocotb          the cocotb tests of rtl/ on Icarus Verilog, and their coverage
-scripts/check.sh lint            shellcheck and a byte-compile of the Python
+scripts/check.sh lint            shellcheck, a byte-compile of the Python, and spec/calc.py, the arithmetic
+                                  behind spec/target-spec.md (fails when a bound stops covering its estimate)
 ```
 
 `scripts/check.sh` installs nothing. It first checks every tool against the

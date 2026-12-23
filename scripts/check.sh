@@ -15,7 +15,9 @@
 #                             (verification/tests), and that every row of the
 #                             instruction summary has one
 #   scripts/check.sh lint     shellcheck on scripts/, a byte-compile of the
-#                             Python
+#                             Python, and spec/calc.py: the arithmetic behind
+#                             spec/target-spec.md, which fails when a bound
+#                             stops covering its estimate
 #   scripts/check.sh all      lint, compat, compat-core, cocotb
 #
 # Synthesis is not here, because CI has no PDK: see flow/README.md.
@@ -60,7 +62,9 @@ lint() {
     step shellcheck
     shellcheck scripts/*.sh
     step python-byte-compile
-    "$PY" -m compileall -q verification scripts flow
+    "$PY" -m compileall -q verification scripts flow spec
+    step spec-arithmetic
+    "$PY" spec/calc.py
 }
 
 case "${1:-}" in
