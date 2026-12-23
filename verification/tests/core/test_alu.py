@@ -9,9 +9,9 @@ import random
 
 import cocotb
 from core_bench import Program
-from isa import ALIASES, ENCODINGS, FLAGS, asm
-from model import execute
+from isa import ALIASES, ALU, ENCODINGS, FLAGS, asm
 from prog_image import WORDS
+from random_steps import add_random_alu
 
 # Each vector is (carry and zero before, Rd, operand, result, flags after).
 # The operand is Rr, K or a bit number. In the flag columns a capital is 1, a
@@ -264,25 +264,15 @@ async def test_random_programs(dut, seed):
     program = Program()
     program.fill_registers()
     while len(program.steps) < WORDS:
-        mnemonic = choose.choice(list(ENCODINGS))
-        # Half of the choices are R20, so an instruction often uses the last result.
-        d, r = (choose.choice([20, choose.randrange(16, 32)]) for _ in range(2))
-        number = choose.choice([choose.randrange(256), program.regs[d]])
-        fields = {"d": d, "r": r, "K": number, "b": number % 8, "s": number % 8}
-        operands = {
-            letter: fields[letter] for letter in "drKbs" if letter in ENCODINGS[mnemonic][0]
-        }
-        operand = program.regs[r] if "r" in operands else next(reversed(operands.values()), None)
-        rd, sreg = execute(mnemonic, program.regs[d], operand, program.sreg)
-        changed = {d: rd} if "d" in operands else {}
-        program.add(f"{mnemonic} {operands}", asm(mnemonic, **operands), changed, sreg)
+        mnemonic = choose.choice(list(ALU))
+        add_random_alu(program, choose, mnemonic)
     await program.run(dut)
 
 
 @cocotb.test()
 async def test_inventory(_):
     """51 mnemonics are 28 encodings and 23 other names for them, and each one is tested."""
-    encodings = set(ENCODINGS) - {"NOP"}
+    encodings = set(ALU) - {"NOP"}
     assert (len(encodings), len(ALIASES)) == (28, 23)
     status = {"BSET", "BCLR"}  # in test_status_bit_instructions, by their other names
     status |= {name for name, (encoding, *_) in ALIASES.items() if encoding in status}

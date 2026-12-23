@@ -18,6 +18,7 @@ module core_fetch (
     output reg         instr_valid,
     output reg  [8:0]  instr_pc,
     output wire [15:0] instr,        // meaningful only with instr_valid
+    input  wire        hold,         // execute it in the next clock too
 
     // Program byte read: request in one clock, data in the next
     input  wire        byte_req,
@@ -28,9 +29,10 @@ module core_fetch (
     reg [8:0] fetch_pc;              // the next instruction to fetch
     reg [1:0] byte_lane;
 
-    // Chip enable must be high in reset. Otherwise every clock reads: the byte
-    // if one is asked for, else the next instruction (p. 115).
-    assign mem_cen  = ~rst_n;
+    // Chip enable must be high in reset. A held instruction needs it high too:
+    // the memory keeps its output until the next read. Every other clock reads
+    // the byte if one is asked for, else the next instruction (p. 115).
+    assign mem_cen  = ~rst_n | hold;
     assign mem_addr = byte_req ? byte_addr[9:2] : fetch_pc[8:1];
 
     // A word holds two instructions, the even address in the low half. The
@@ -43,7 +45,7 @@ module core_fetch (
             fetch_pc    <= 9'd0;
             instr_valid <= 1'b0;
             byte_valid  <= 1'b0;
-        end else begin
+        end else if (!hold) begin
             instr_valid <= ~byte_req;
             byte_valid  <= byte_req;
             byte_lane   <= byte_addr[1:0];

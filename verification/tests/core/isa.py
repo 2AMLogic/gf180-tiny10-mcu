@@ -10,7 +10,7 @@ import re
 FLAGS = "ITHSVNZC"  # SREG bits 7 to 0, DS p. 22
 
 # mnemonic: (encoding, DS page, ISM page)
-ENCODINGS = {
+ALU = {
     "NOP": ("0000 0000 0000 0000", 160, 104),
     # Arithmetic
     "ADD": ("0000 11rd dddd rrrr", 159, 25),
@@ -48,6 +48,43 @@ ENCODINGS = {
     "LDI": ("1110 KKKK dddd KKKK", 160, 92),
 }
 
+# Loads and stores. The register to store is r, whatever letter the manual uses.
+# k and A are the data address and the I/O address.
+DATA = {
+    "LD X": ("1001 000d dddd 1100", 160, 87),
+    "LD X+": ("1001 000d dddd 1101", 160, 87),
+    "LD -X": ("1001 000d dddd 1110", 160, 87),
+    "LD Y": ("1000 000d dddd 1000", 160, 89),
+    "LD Y+": ("1001 000d dddd 1001", 160, 89),
+    "LD -Y": ("1001 000d dddd 1010", 160, 89),
+    "LD Z": ("1000 000d dddd 0000", 160, 90),
+    "LD Z+": ("1001 000d dddd 0001", 160, 90),
+    "LD -Z": ("1001 000d dddd 0010", 160, 90),
+    "ST X": ("1001 001r rrrr 1100", 160, 136),
+    "ST X+": ("1001 001r rrrr 1101", 160, 136),
+    "ST -X": ("1001 001r rrrr 1110", 160, 136),
+    "ST Y": ("1000 001r rrrr 1000", 160, 138),
+    "ST Y+": ("1001 001r rrrr 1001", 160, 138),
+    "ST -Y": ("1001 001r rrrr 1010", 160, 138),
+    "ST Z": ("1000 001r rrrr 0000", 160, 140),
+    "ST Z+": ("1001 001r rrrr 0001", 160, 140),
+    "ST -Z": ("1001 001r rrrr 0010", 160, 140),
+    "LDS": ("1010 0kkk dddd kkkk", 160, 94),
+    "STS": ("1010 1kkk rrrr kkkk", 160, 142),
+    "PUSH": ("1001 001r rrrr 1111", 160, 109),
+    "POP": ("1001 000d dddd 1111", 160, 108),
+    "IN": ("1011 0AAd dddd AAAA", 160, 82),
+    "OUT": ("1011 1AAr rrrr AAAA", 160, 107),
+    "SBI": ("1001 1010 AAAA Abbb", 160, 118),
+    "CBI": ("1001 1000 AAAA Abbb", 160, 55),
+}
+
+ENCODINGS = {**ALU, **DATA}
+
+# The clock counts on which the two documents disagree. The RTL sets the same
+# four in rtl/data_access.v, and rtl/README.md has the reasons.
+OPEN_CLOCKS = {"LDS": 1, "PUSH": 2, "POP": 2, "LD+ from program memory": 3}
+
 # Other names for encodings above: (the encoding, its operands, DS page, ISM page)
 ALIASES = {
     "LSL": ("ADD", lambda d: {"d": d, "r": d}, 159, 96),
@@ -83,6 +120,8 @@ def asm(mnemonic, **operands):
         operands = resolve(**operands)
     pattern = ENCODINGS[mnemonic][0].replace(" ", "")
     assert set(operands) == set(re.sub("[01]", "", pattern)), f"{mnemonic} {operands}"
+    if "k" in operands:
+        operands["k"] = direct(operands["k"])
     word = int(re.sub("[^01]", "0", pattern), 2)
     for letter, value in operands.items():
         # Fill from the low end. The immediate forms have four d bits: R16 is 0.
@@ -90,6 +129,16 @@ def asm(mnemonic, **operands):
         for bit, place in enumerate(reversed(places)):
             word |= (value >> bit & 1) << place
     return word
+
+
+def direct(address):
+    """The k field of LDS and STS for a data address. They reach only 0x40 to 0xBF.
+
+    From the top, k holds address bits 5, 4 and 6, then bits 3 to 0. Bit 7 is the
+    inverse of bit 6 (ISM p. 94: the bar over INST[8] is lost if the text is copied).
+    """
+    assert 0x40 <= address <= 0xBF, f"LDS and STS do not reach {address:#06x}"
+    return (address >> 4 & 3) << 5 | (address >> 6 & 1) << 4 | address & 15
 
 
 def decode(word):
