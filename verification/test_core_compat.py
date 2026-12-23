@@ -161,6 +161,26 @@ class Programs(unittest.TestCase):
             with self.subTest(name):
                 self.check_fails("interrupts", change)
 
+    def test_lost_requests(self):
+        """The record as a core that acknowledged no request after the first would leave it.
+        Only the count check fails on it, so the check is what this control tests."""
+
+        def cut(record):
+            second = record["entries"][1][0]
+            for key in ("trace", "clocks", "states"):
+                del record[key][second:]
+            del record["entries"][1:]
+
+        raised = len(run_compat.INT0_GAPS)
+        report = outcome(run_compat.check_interrupts, tampered("interrupts", cut))
+        self.assertEqual(
+            report.failures,
+            [
+                f"interrupts entry: the core served 1 of the {raised} requests "
+                "the testbench raised"
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

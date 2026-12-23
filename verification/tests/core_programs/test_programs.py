@@ -23,12 +23,9 @@ from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge
 from core_bench import start
 from isa import decode
 from prog_image import WORDS
-from run_compat import BUILD, EIMSK, FLASH_MAPPING, SRAM_BASE, flash_image
+from run_compat import BUILD, EIMSK, FLASH_MAPPING, INT0_GAPS, SRAM_BASE, flash_image
 
 LIMIT = 20000  # clocks; the longest program, blink, takes about a quarter of them
-
-# Clocks before each request of INT0. The main loop takes 3, so these are out of step with it.
-INT0_GAPS = range(60, 66)
 
 
 def contents(dut, address):

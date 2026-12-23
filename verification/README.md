@@ -171,7 +171,8 @@ fails.
   end.
 - **An interrupt** has to go to its vector and then to the handler. Entry and return take 4
   clocks each. I is clear in the handler, and the program goes on where it was, with the
-  same R16 to R31, SREG and stack pointer.
+  same R16 to R31, SREG and stack pointer. The testbench raises six requests, and a pass
+  needs every one of them served.
 
 ### Open differences
 
