@@ -1,12 +1,14 @@
 # Target specification
 
 - **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
-  - **RATIFIED**: C1 to C3, D1 to D12, T1, T4, T6, T7, A1, A2, A6, A7 (at 1.65 V
-    only) and A13.
+  - **RATIFIED**: C1 to C3, D1 to D12 except the disputed timings below, T1, T4,
+    T6, T7, A1, A2, A6, A7 (at 1.65 V only) and A13.
+  - **Not ratified**: `BREAK` (D1), the cycle counts marked *open* in D2 and the
+    return from interrupt (D6). Microchip's documents disagree on them.
   - **Not ratified**: T2, T3, T5, A3 to A5, A7 away from 1.65 V, A8 to A12 and
     A14. Their bounds are proposals, marked *open* in the tables. Section 5
     says what would settle each one.
-  - **Not ratified**: every stretch entry, and open rows O1 to O9.
+  - **Not ratified**: every stretch entry, and open rows O1 to O10.
 - **Date**: 2026-12-23 (issue #1)
 - **PDK**: gf180mcu, variant `gf180mcuD`, open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`
 - **Replaces**: the draft table in `README.md`
@@ -33,12 +35,12 @@ those blocks' own recorded results, at the commits listed in
 
 | # | Item | Bound | How it is checked |
 |---|---|---|---|
-| D1 | Instructions | Every mnemonic in the DS summary (pp. 159–160), with registers R16 to R31 only. Any other opcode is undefined. | One directed test per mnemonic and addressing mode, including flags |
-| D2 | Cycle counts | The DS summary, with the readings in [DR-0003](decision-records/DR-0003-cpu-core.md) | Cycle counter in the same tests |
+| D1 | Instructions | Every row of the DS summary table (pp. 159–160), with registers R16 to R31 only. *Open, O10:* whether `BREAK` exists. Any other opcode is undefined. | One directed test per mnemonic and addressing mode, including flags |
+| D2 | Cycle counts | The DS summary, with the readings in [DR-0003](decision-records/DR-0003-cpu-core.md). *Open, O10:* `LDS` 1, `PUSH` 2, `POP` 2, `RET` and `RETI` 4, and `LD` with post-increment from program memory 3. The core sets each open count in one place. | Cycle counter in the same tests; the open counts are listed separately |
 | D3 | Software compatibility | Binaries from an unmodified `avr-gcc -mmcu=attiny10` pass all of this repo's test programs | Simulation of the compiled binary |
 | D4 | Program memory | 1,024 bytes; programs can read it from data address 0x4000 (DS p. 25) | Directed test, first and last byte |
 | D5 | Data memory | 32 bytes at 0x0040 to 0x005F (DS p. 25) | Directed test |
-| D6 | Interrupts | 11 vectors in DS order (p. 45). Response takes 4 cycles, plus 4 from sleep; return takes 4 (DS p. 21). | Cycle counter, each source |
+| D6 | Interrupts | 11 vectors in DS order (p. 45). Response takes 4 cycles, plus 4 from sleep (DS p. 21). *Open, O10:* return takes 4. | Cycle counter, each source |
 | D7 | Timer | One 16-bit timer: all documented modes, input capture, two compare outputs | Test per mode against the DS description |
 | D8 | Ports | Four I/O pins with the documented direction, pull-up, toggle and break-before-make behaviour (DS pp. 51–60) | Directed test per pin |
 | D9 | Sleep | Idle, ADC noise reduction, standby and power-down stop the documented clocks and wake from the documented sources (DS p. 33), except K7 | Test per mode and wake source |
@@ -97,6 +99,7 @@ not support, or no bound yet. None of them blocks the digital core.
 | O7 | Supply current | No bound. Leakage of the SRAM and logic in power-down is unknown. | Post-synthesis leakage, then a bound by decision record |
 | O8 | Fit in a SOT-23-6 package | The package body is 1.60 mm wide (DS p. 161); no assembly house rules are in hand | Die size limits from an assembler |
 | O9 | OTP (stretch) | See [DR-0004](decision-records/DR-0004-program-storage.md) | The three results listed there |
+| O10 | `BREAK` in D1; the listed counts in D2; the return in D6 | The data sheet and the newer instruction set manual disagree (DR-0003). We build to the data sheet. | A timing measurement on a real part, or better public evidence |
 
 ## 6. Known differences from the ATtiny10
 
@@ -124,3 +127,4 @@ come from an open row are proposals too.
 | K17 | Memory words must be erased before writing | A write replaces the old value; erase commands still work | Programming software tests |
 | K18 | Published supply current | Not matched; no figure yet (O7) | Battery products |
 | K19 | Capacitive-touch library supported | Not supported | Touch products |
+| K20 | Timing of `LDS`, `PUSH`, `POP`, `RET`, `RETI` and some program-memory loads is unclear: Microchip's documents disagree | Follows the data sheet, so it may differ from a real part (O10) | Cycle-counted code, such as delay loops and software serial ports |

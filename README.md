@@ -81,7 +81,7 @@ and every known difference from the ATtiny10, is
 
 | Parameter | Target | Stretch (not ratified) |
 |---|---|---|
-| Instruction set | the instructions and 16 registers the ATtiny10 data sheet lists, with its cycle counts | |
+| Instruction set | the instructions in the ATtiny10 data sheet's summary table, on 16 registers, with its cycle counts. *Open:* the timing of six instructions, and whether `BREAK` exists, because Microchip's documents disagree | |
 | Software compatibility | unmodified binaries built by `avr-gcc -mmcu=attiny10` pass this repo's test programs | |
 | Program memory | 1 KB, readable by programs from data address 0x4000 | |
 | Program storage | load into SRAM over the programming pins at each power-up | 1 KB OTP, copied to SRAM at boot |
