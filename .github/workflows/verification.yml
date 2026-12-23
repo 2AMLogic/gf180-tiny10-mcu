@@ -47,6 +47,8 @@ jobs:
         with:
           path: ~/.iverilog
           key: icarus-${{ runner.os }}-${{ steps.pin.outputs.sha256 }}
+      - name: Install the Icarus Verilog build prerequisites
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gperf bison flex autoconf
       - name: Build Icarus Verilog at the pinned version
         run: |
           eval "$(scripts/setup-env.sh --pins)"
