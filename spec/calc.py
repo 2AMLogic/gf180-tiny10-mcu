@@ -25,14 +25,22 @@ print("# Clocks (DR-0001)")
 SLOW, FAST = 1 - 0.277, 1 + 0.476
 COLD, HOT = 1 - 0.0791, 1 + 0.0684
 SUPPLY_LOW, SUPPLY_HIGH = 1 - 0.0207, 1 + 0.0117
-check("main clock before calibration, low", 48 / 6 * SLOW * COLD * SUPPLY_LOW, "MHz", low=5.2)
-fastest = 48 / 6 * FAST * HOT * SUPPLY_HIGH
-check("main clock before calibration, high", fastest, "MHz", high=12.8)
-check("logic timing limit over fastest uncalibrated clock", 13 / fastest, "x", low=1.0)
+# Its post-layout record of 2026-12-19 (27 points, one fixed trim code, three
+# process corners, -40 to 85 C, 3.0 to 3.6 V) is slower: 28.30 to 48.75 MHz,
+# and 36.96 MHz at the typical corner, 27 C and 3.3 V.
+EXTRACTED_TYP, EXTRACTED_MIN, EXTRACTED_MAX = 36.96, 28.30, 48.75
+HOT_125 = 1 / (1 - 1200e-6 * (125 - 27))  # -1200 ppm/K resistor, 98 K above 27 C
+check("extracted record, slowest point", EXTRACTED_MIN / 6, "MHz", low=4.0)
+check("extracted record, fastest point", EXTRACTED_MAX / 6, "MHz", high=14.0)
+# Slow end: extracted centre with the full hand spread. Fast end: 48 MHz centre
+# at 125 C, the temperature the logic timing covers (T1).
+check("main clock before calibration, low", EXTRACTED_TYP / 6 * SLOW * COLD * SUPPLY_LOW, "MHz", low=4.0)
+fastest = 48 / 6 * FAST * HOT_125 * SUPPLY_HIGH
+check("main clock before calibration, high, 125 C", fastest, "MHz", high=14.0)
+check("logic timing limit over fastest uncalibrated clock, 125 C", 14 / fastest, "x", low=1.0)
 
 # Watchdog oscillator: no sibling exists. Assume the same resistor and
 # capacitor spread, untrimmed, and take the resistor to 125 C (98 K, -1200 ppm/K).
-HOT_125 = 1 / (1 - 1200e-6 * (125 - 27))
 check("watchdog clock, low", 128 * SLOW * COLD * SUPPLY_LOW, "kHz", low=75)
 check("watchdog clock, high", 128 * FAST * HOT_125 * SUPPLY_HIGH, "kHz", high=225)
 # Reset time-out is 64 ms at 128 kHz, so 8192 cycles; DS p. 127 gives 32-128 ms.
@@ -42,7 +50,13 @@ check("shortest watchdog setting, fastest clock", 2048 / 225, "ms")
 check("shortest watchdog setting, slowest clock", 2048 / 75, "ms")
 
 print("# ADC (DR-0002)")
+# The ADC prescaler and the system prescaler divide by powers of two (DS pp. 32,
+# 102), so 200 kHz needs a suitable external clock.
+check("6.4 MHz on CLKI, prescale 32: ADC clock", 6400 / 32, "kHz", low=195, high=200)
 check("rate at 200 kHz ADC clock, 13 cycles", 200 / 13, "kSPS", low=15)
+check("8 MHz, prescale 64: ADC clock", 8000 / 64, "kHz", high=200)
+check("rate from an 8 MHz system clock", 8000 / 64 / 13, "kSPS", low=9.6)
+check("8 MHz, prescale 32: ADC clock, above the 200 kHz limit", 8000 / 32, "kHz", low=200)
 # After sampling at cycle 3.5, 9.5 ADC cycles remain for the converter's
 # 10 bit trials and 2 reset/output clocks.
 window_us = 9.5 / 0.2
@@ -57,10 +71,13 @@ check("highest V_CM source resistance, half a converter clock", window_us / 12 /
 # sibling's limits, not results.
 check("absolute error, 8-bit", 0.5 + 0.5175 / 4 + 2 / 4 + 1.0 / 4, "LSB", high=2)
 
+# Not in that sum: the sampled charge leaks away between bit trials. The sibling
+# records at least 0.136 LSB (10 bit, 125 C) at 62.5 ns per clock. Scaled linearly:
+check("hold droop at our clock, 125 C, 8-bit", 0.136 * (window_us / 12) / 0.0625 / 4, "LSB")
+
 print("# Supply monitor (DR-0002)")
 check("room above highest reset assert level", 2.67 - 2.63, "V", low=0.039)
 check("room below lowest supply", 2.97 - 2.93, "V", low=0.039)
-check("ATtiny10 rated speed at 3.3 V (DS p. 125)", 8 + (3.3 - 2.7) / (4.5 - 2.7) * 4, "MHz")
 
 print("# Area (DR-0005)")
 CELL_USE, PLACE_USE = 0.6, 0.8

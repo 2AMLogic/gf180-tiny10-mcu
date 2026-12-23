@@ -2,9 +2,10 @@
 
 - **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
   - **RATIFIED**: decisions 2 and 4, and dividing `gf180-rcosc` by 6 (rows C2,
-    C3, T1, T4, T6, T7).
-  - **Not ratified**: the accuracy figures in decision 1 (T2, T3; open row O1),
-    decision 3 (T5; O2) and all stretch entries.
+    C3, T1).
+  - **Not ratified**: the clock figures with or without calibration (T2 to T4;
+    open row O1), decision 3 and the reset time-out (T5, T6; O2), the wake time
+    (T7; O11) and all stretch entries.
 - **Date**: 2026-12-23
 - **Rows**: C2, C3, T1 to T7
 
@@ -12,7 +13,7 @@
 
 1. The main clock is `gf180-rcosc` (48 MHz) divided by 6. After calibration it
    holds ± 3 % at 27 °C and ± 11 % from −40 to 85 °C, at 3.0 to 3.6 V.
-2. Logic timing closes at 13 MHz, although the part is rated at 8 MHz.
+2. Logic timing closes at 14 MHz up to 125 °C, although the part is rated at 8 MHz.
 3. The watchdog has its own small, untrimmed oscillator: 75 to 225 kHz.
 4. The part is rated to 85 °C. Logic, SRAM and reset are also simulated to 125 °C.
 
@@ -24,15 +25,32 @@
   Both are stated at 3.0 to 3.6 V, slightly narrower than our supply range.
   Our bounds enclose it, so the part is close to the factory figure but cannot
   match the ± 1 % one.
-- **The sibling is not there yet.** Its accuracy rows are recorded as not met,
-  and the extracted clock runs 27 to 32 % slow at a fixed trim code. The rows
-  stay open (O1).
-- **13 MHz.** Untrimmed, the sibling spans −27.7/+47.6 %. With temperature and
-  supply added, the divided clock spans 5.2 to 12.8 MHz (*est.*). A freshly
-  powered part has no calibration, so its logic must survive the fast end.
-  After reset the documented divide-by-8 (DS p. 29) also applies.
+- **The sibling is not there yet.** Its accuracy rows are recorded as not met.
+  Its post-layout record of 2026-12-19 finds the clock 27 to 32 % slow at every
+  one of 27 points, at a fixed trim code: 28.30 to 48.75 MHz, or 4.7 to 8.1 MHz
+  after our divider.
+- **Can calibration still reach 8 MHz after layout?** For three simulated dies,
+  yes. For every die, the evidence does not say.
+  - The merged records (its DR-0044, DR-0056) show typical, fast and slow dies
+    calibrating close to 48 MHz, but on a model with the timing resistors
+    shortened by 30 %. The committed layout does not have that change.
+  - Its open [PR #619](https://github.com/2AMLogic/gf180-rcosc/pull/619) uses the
+    resistors as drawn. The three dies reach 47.80, 47.85 and 47.95 MHz at 27 °C
+    and 3.3 V. The slow die then drifts further with supply than the sibling
+    allows (5.09 points against 4.9).
+  - Its open [PR #639](https://github.com/2AMLogic/gf180-rcosc/pull/639) reports
+    that the resistor layout breaks two PDK design rules, so it may change again.
+  - A spread of dies on the final layout is still to come (sibling issue #317).
+- **Before calibration (T4).** The first draft used the schematic spread alone
+  and gave 5.2 to 12.8 MHz. The extracted record falls below that. Applying the
+  same spread to the extracted typical clock gives 4.0 MHz at the slow end. The
+  fast end keeps the schematic centre and is taken at 125 °C: 13.5 MHz (*est.*).
+- **14 MHz.** A freshly powered part has no calibration, so its logic must
+  survive the fast end at the hottest temperature the logic covers. After reset
+  the documented divide-by-8 (DS p. 29) also applies.
 - **Watchdog.** Dividing the main clock would work, but `gf180-rcosc` draws
-  hundreds of microamps, which defeats power-down. With the same resistor and
+  hundreds of microamps, which defeats power-down. It also has no enable input
+  (its DR-0024), so even a stopped clock leaves that current flowing (O11). With the same resistor and
   capacitor spread, an untrimmed 128 kHz oscillator spans 83 to 217 kHz
   (*est.*). The reset time-out of 8,192 cycles then stays inside the documented
   32 to 128 ms.

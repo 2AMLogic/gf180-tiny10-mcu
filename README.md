@@ -84,18 +84,18 @@ and every known difference from the ATtiny10, is
 | Instruction set | the instructions in the ATtiny10 data sheet's summary table, on 16 registers, with its cycle counts. *Open:* the timing of six instructions, and whether `BREAK` exists, because Microchip's documents disagree | |
 | Software compatibility | unmodified binaries built by `avr-gcc -mmcu=attiny10` pass this repo's test programs | |
 | Program memory | 1 KB, readable by programs from data address 0x4000 | |
-| Program storage | load into SRAM over the programming pins at each power-up | 1 KB OTP, copied to SRAM at boot |
+| Program storage | load into SRAM over the programming pins at each power-up, so every board needs a loader | 1 KB OTP, copied to SRAM at boot |
 | Data memory | 32 bytes | |
 | System clock | 8 MHz at 2.97–3.63 V, all corners, −40 to 125 °C | 12 MHz |
-| Main clock accuracy | *open:* after calibration, ± 3% at 27 °C and ± 11% from −40 to 85 °C | |
+| Main clock accuracy | *open:* after calibration, ± 3% at 27 °C and ± 11% from −40 to 85 °C; without it, 4 to 14 MHz and no accuracy specification | |
 | Watchdog clock | *open:* 75 to 225 kHz, nominal 128 kHz | |
 | Timer | one 16-bit timer with input capture and two PWM outputs | |
-| ADC | 8-bit, 4 channels, 15 kSPS. *Open:* ± 2 LSB total error | |
-| Comparator | sampled once per I/O clock, offset at most 15 mV at 1.65 V. *Open:* other input voltages | |
+| ADC | 8-bit, 4 channels, 15 kSPS with a 6.4 MHz external clock, 9.6 kSPS at 8 MHz. *Open:* ± 2 LSB total error | |
+| Comparator | offset at most 15 mV at 1.65 V. *Open:* sampling on every I/O clock, and other input voltages | |
 | Other peripherals | watchdog, power-on reset, supply monitor. *Open:* reset thresholds, and one useful monitor level near 2.8 V | |
-| Sleep | idle, ADC noise reduction, standby and power-down behave as documented, with up to 10 µs more to wake | |
+| Sleep | idle, ADC noise reduction, standby and power-down behave as documented. *Open:* waking by the watchdog or supply monitor, up to 10 µs more to wake, and turning the main oscillator off | |
 | Pins | 6: four I/O, supply and ground, in the ATtiny10 SOT-23 order | |
-| Programming | the documented programming interface on the same pins as the ATtiny10, at 3.3 V | |
+| Programming | the documented programming interface on the same pins as the ATtiny10, at 3.3 V; standard 5 V programmers may damage the part | |
 | Supply | 3.3 V ± 10% | 5 V ± 10% |
 | Rated temperature | −40 to 85 °C; logic, SRAM and reset also simulated to 125 °C | 125 °C for every row |
 | AREA | *open:* at most 2.0 mm² including pads (estimate 1.75) | 1.5 mm² |
@@ -108,7 +108,7 @@ in [DR-0005](spec/decision-records/DR-0005-supply-area-sources.md).
 | Need | Sibling | Fit |
 |---|---|---|
 | Program SRAM | [gf180-sram](https://github.com/2AMLogic/gf180-sram) | 256 × 32 bits, exactly 1 KB, 0.414 mm² |
-| Main clock | [gf180-rcosc](https://github.com/2AMLogic/gf180-rcosc) | 48 MHz, divides by 6 to 8 MHz. It does not yet meet its own accuracy targets |
+| Main clock | [gf180-rcosc](https://github.com/2AMLogic/gf180-rcosc) | 48 MHz, divides by 6 to 8 MHz. It does not yet meet its own accuracy targets, and it has no enable input for power-down |
 | Watchdog clock | none | new design; no sibling makes a low-power 128 kHz clock |
 | ADC | [gf180-sar-adc](https://github.com/2AMLogic/gf180-sar-adc) | 10-bit; 8 are used. It expects external capacitors that a 6-pin part cannot have |
 | Comparator | [gf180-comparator](https://github.com/2AMLogic/gf180-comparator) | clocked; used as a sampled comparator. Known only at one input voltage |
