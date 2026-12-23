@@ -2,6 +2,29 @@
 
 Synthesis and place-and-route recipes (Yosys, OpenROAD), driven through klt.
 
+## Synthesis of the CPU core
+
+```
+python3 flow/core_area.py
+```
+
+This runs `klt synthesize` on `request-synth.json` and prints the mapped cell area. It
+fails if the netlist has a latch, a combinational loop or a net with two drivers, or if the
+request does not name exactly the files of `rtl/`. Those are the files that the compiled
+programs run on. It needs `klt`, `yosys` and an installed gf180mcu PDK. CI has no PDK, so CI
+does not run it. The output goes to `flow/build/`, which Git ignores.
+
+- **Library and corner:** `gf180mcu_fd_sc_mcu9t5v0`, the library of `request-par.json`, at
+  `ss_125C_3v00`. That is the slowest corner supplied for the 3.3 V range. There is none at
+  2.97 V.
+- **Clock target:** 125 ns, the 8 MHz of the draft specification. It only steers the
+  mapping. Timing closure is a later step.
+- **Memories:** the data RAM and the registers are in `rtl/` and become flip-flops. The
+  program store is not in `rtl/`: `core` has only the port for it, so the area leaves it out.
+
+[`verification/records/core-area.md`](../verification/records/core-area.md) has the
+recorded result.
+
 ## Structural power delivery (T1 item 11)
 
 **Every `klt place-and-route` request in this directory carries a `power`

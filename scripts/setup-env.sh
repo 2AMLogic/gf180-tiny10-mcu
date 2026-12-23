@@ -3,6 +3,7 @@
 #
 #   scripts/setup-env.sh --check          the compiler, the reference, Icarus and cocotb, each against the pins below
 #   scripts/setup-env.sh --check-compat   the compiler and the reference only
+#   scripts/setup-env.sh --check-core     the compiler, Icarus and cocotb only
 #   scripts/setup-env.sh --check-cocotb   Icarus and cocotb only
 #   scripts/setup-env.sh --pins           print every pin as NAME="value", for scripts and CI to read
 #
@@ -137,8 +138,9 @@ case "${1:-}" in
     --pins)         pins; exit 0 ;;
     --check)        check_avr_gcc; check_avr_binutils; check_avr_libc; check_reference; check_iverilog; check_cocotb ;;
     --check-compat) check_avr_gcc; check_avr_binutils; check_avr_libc; check_reference ;;
+    --check-core)   check_avr_gcc; check_avr_binutils; check_avr_libc; check_iverilog; check_cocotb ;;
     --check-cocotb) check_iverilog; check_cocotb ;;
-    *) echo "usage: $0 --check | --check-compat | --check-cocotb | --pins" >&2; exit 2 ;;
+    *) echo "usage: $0 --check | --check-compat | --check-core | --check-cocotb | --pins" >&2; exit 2 ;;
 esac
 if [[ "$FAILED" -ne 0 ]]; then
     echo "environment does not match the pins in scripts/setup-env.sh" >&2
