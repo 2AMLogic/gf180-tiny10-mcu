@@ -11,6 +11,8 @@ sim/build/
 # per-invocation harness scratch workspaces (kept for diagnosis, never evidence)
 sim/*/_build/
 sim/*/_selftest/
+# cocotb builds and results
+verification/sim_build/
 # synthesis / P&R scratch
 flow/build/
 # local klt install, created by the setup script
