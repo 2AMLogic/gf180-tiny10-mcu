@@ -3,7 +3,8 @@
 #
 #   make -C verification             compat, then every cocotb test
 #   make -C verification programs    build every program into build/
-#   make -C verification compat      programs, then the reference runs and the comparison
+#   make -C verification compat      controls, programs, then the reference runs and the comparison
+#   make -C verification controls    negative controls of the comparison; needs only Python
 #   make -C verification cocotb      every cocotb test:
 #   make -C verification prog_sram     the program store model
 #   make -C verification fetch         reset, instruction fetch and byte reads
@@ -17,7 +18,7 @@
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 TESTS := prog_sram fetch core
 
-.PHONY: all programs compat cocotb clean $(TESTS)
+.PHONY: all programs compat controls cocotb clean $(TESTS)
 all: compat cocotb
 
 # ---- compatibility programs ----
@@ -34,7 +35,7 @@ ASFLAGS := $(MCU) -nostdlib -nostartfiles -x assembler-with-cpp
 BUILD := build
 
 C_PROGRAMS := blink constants interrupts pwm
-INSTRUCTION_CHUNKS := $(shell $(PYTHON_BIN) programs/instructions/gen.py --list 2>/dev/null)
+INSTRUCTION_CHUNKS := $(shell $(PYTHON_BIN) programs/instructions/gen.py --list)
 ELFS := $(addprefix $(BUILD)/,$(addsuffix .elf,$(C_PROGRAMS) $(INSTRUCTION_CHUNKS)))
 
 define CHECK_AVR_GCC
@@ -55,8 +56,11 @@ $(BUILD)/instructions-%.elf: programs/instructions/gen.py programs/instructions/
 	$(PYTHON_BIN) programs/instructions/gen.py --emit instructions-$* --out $(BUILD)
 	$(AVR_GCC) $(ASFLAGS) -o $@ $(BUILD)/instructions-$*.S
 
-compat:
+compat: controls
 	$(PYTHON_BIN) run_compat.py
+
+controls:
+	$(PYTHON_BIN) -m unittest test_run_compat
 
 # ---- cocotb tests ----
 RTL := $(wildcard $(HERE)/../rtl/*.v)

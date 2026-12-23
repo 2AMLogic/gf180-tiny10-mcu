@@ -13,7 +13,8 @@ states what the data sheet says comes out:
     cycles    the row's "#Clocks" for this case's situation
     regs      register contents after the instruction, by register number
     sreg      the SREG byte after the instruction (bits I T H S V N Z C, p.157)
-    mem       data bytes the instruction writes, by data address
+    mem       data bytes the instruction writes, by data address; for SBIC and
+              SBIS, which write nothing, the byte the setup wrote
     note      which value of a ranged "#Clocks" the case uses, and why
 
 The expected bytes are literals worked out from the row's operation and

@@ -8,9 +8,10 @@
 # cc) and make; scripts/setup-env.sh --check verifies the result.
 #
 # The reference is GPL-2.0-or-later software. It runs as a separate program
-# and nothing of it is copied into this repository: build/ is git-ignored,
-# and scripts/setup-env.sh --check fails unless build/avrtest/LICENSE is the
-# licence recorded beside the pin.
+# and nothing of it is copied into this repository: build/ is git-ignored.
+# The COPYING check below is what catches a licence that is not the pinned one.
+# build/avrtest/LICENSE is written from the pin, so scripts/setup-env.sh
+# --check reads it only to notice a build made under an older pin.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

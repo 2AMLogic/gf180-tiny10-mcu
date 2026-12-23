@@ -79,6 +79,10 @@ def hx(value):
     return "nothing" if value is None else f"0x{value:02X}"
 
 
+def shown(aspect, value):
+    return str(value) if aspect == "cycles" else hx(value)
+
+
 def run_tool(argv, what):
     proc = subprocess.run(argv, capture_output=True, text=True, check=False)
     if proc.returncode:
@@ -164,6 +168,7 @@ class Replay:
         self.addresses = trace_addresses(trace)
         self.position = 0
         self.mem = {}
+        self.written = {}
         self.regs = {}
 
     def advance(self, position):
@@ -176,7 +181,12 @@ class Replay:
                     self.regs[int(who[1:])] = int(value, 16)
                 elif direction == "<-" and DATA_ADDRESS.match(who):
                     self.mem[int(who, 16)] = int(value, 16)
+                    self.written[int(who, 16)] = self.position
             self.position += 1
+
+    def stored(self, address, begin):
+        """The byte at `address`, or None if nothing wrote it from position `begin` on."""
+        return self.mem[address] if self.written.get(address, -1) >= begin else None
 
 
 def symbols(elf):
@@ -247,14 +257,14 @@ def judge(case, differences):
         entry = listed.get(aspect)
         if entry is not None and observed == entry["reference"]:
             lines.append(
-                f"KNOWN {case['chunk']} {case['name']}: {aspect} is {hx(observed)}, "
-                f"the data sheet says {hx(expected)} (p.{case['page']}): {entry['why']}"
+                f"KNOWN {case['chunk']} {case['name']}: {aspect} is {shown(aspect, observed)}, "
+                f"the data sheet says {shown(aspect, expected)} (p.{case['page']}): {entry['why']}"
             )
         else:
             failed = True
             lines.append(
-                f"FAIL   {case['chunk']} {case['name']}: {aspect} is {hx(observed)}, "
-                f"the data sheet says {hx(expected)} (p.{case['page']})"
+                f"FAIL   {case['chunk']} {case['name']}: {aspect} is {shown(aspect, observed)}, "
+                f"the data sheet says {shown(aspect, expected)} (p.{case['page']})"
             )
     for aspect, entry in listed.items():
         if not any(aspect == d[0] for d in differences):
@@ -301,18 +311,23 @@ def check_case(case, addresses, names, replay, reference):
             f"{case['test']}: the {case['n_save']} save instructions are not contiguous"
         )
     differences = []
+    # Many cases expect the same byte at the same address, so a byte counts only
+    # if this case wrote it: the instruction under test itself, or, for a
+    # control-flow case (SBIC and SBIS write nothing), the case's own setup.
+    begin = addresses.index(start) if case["next"] else position
     replay.advance(position)
     for address, value in ((int(a), v) for a, v in case["mem"].items()):
-        if replay.mem.get(address) != value:
-            differences.append((f"data {hx(address)}", value, replay.mem.get(address)))
+        observed = replay.stored(address, begin)
+        if observed != value:
+            differences.append((f"data {hx(address)}", value, observed))
     replay.advance(first + case["n_save"] - 1)
-    if replay.mem.get(0x40) != case["sreg"]:
-        differences.append(("SREG", case["sreg"], replay.mem.get(0x40)))
+    observed = replay.stored(0x40, first)
+    if observed != case["sreg"]:
+        differences.append(("SREG", case["sreg"], observed))
     for slot, value in ((int(a), v) for a, v in case["regs"].items()):
-        if replay.mem.get(slot) != value:
-            differences.append(
-                (f"the register saved at {hx(slot)}", value, replay.mem.get(slot))
-            )
+        observed = replay.stored(slot, first)
+        if observed != value:
+            differences.append((f"the register saved at {hx(slot)}", value, observed))
     cycles = reference.cost(BUILD / (case["chunk"] + ".elf"), position)
     if cycles != case["cycles"]:
         differences.append(("cycles", case["cycles"], cycles))
@@ -372,7 +387,7 @@ def check_instructions(reference, report):
             for line in lines:
                 print(line)
             if failed:
-                report.failures.extend(lines)
+                report.failures.extend(x for x in lines if x.startswith("FAIL"))
             elif differences:
                 report.known += 1
             else:

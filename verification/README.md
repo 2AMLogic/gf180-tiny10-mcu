@@ -57,6 +57,11 @@ attiny10 -Os -Wall -Wextra`), runs each program and exits non-zero on any
 mismatch. A deliberate wrong expected value fails it; so does a missing
 compiler or a missing reference.
 
+`make -C verification controls` runs the negative controls of the store check
+(`test_run_compat.py`): a store that does not happen, or that goes to another
+address, must fail even when an earlier case left the expected byte there. They
+need only Python, and `compat` runs them first.
+
 The programs are our own work and include no vendor header. `programs/regs.h`
 gives the I/O register addresses from the data sheet's Register Summary
 (DS40002060A, p.157). `interrupts.c` binds its handler to vector 1 (INT0,
@@ -84,6 +89,9 @@ How it is observed, measured on the pinned commit:
   `(R16)<-5f`, `(48)<-5a` or `(SPL)->005d`. The harness rebuilds data memory
   and the registers from those lines, in execution order. It shows the
   stopping self-jump as one line more than the instruction count counts.
+- Many cases store the same byte at the same address, so a stored byte counts
+  only if the instruction under test wrote it. `SBIC` and `SBIS` write nothing:
+  their cases check that the byte the setup wrote is still there.
 - The summary prints `total instr.`, which is exact, and `total cycles`,
   which equals the cycles executed **plus the cost of the next, unexecuted
   instruction**: a stop on the self-jump adds two, a stop at the `-m` limit
@@ -173,6 +181,7 @@ modeled.
 Makefile              build rules and targets
 cocotb.mk             shared cocotb/Icarus rules
 run_compat.py         builds, runs on the reference, compares, exits
+test_run_compat.py    negative controls of the store check
 programs/             the five programs; regs.h; instructions/cases.py and gen.py
 tests/                the cocotb tests, one directory per target; lib/ is shared
 models/               prog_sram.v, the program store
