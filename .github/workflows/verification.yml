@@ -1,0 +1,75 @@
+name: verification
+
+# The verification gate: the commands live once in scripts/check.sh, and each
+# job calls it. The jobs keep only CI-only setup: the AVR toolchain at the
+# pinned Debian package versions, the reference simulator fetched and built at
+# its pinned commit, Icarus Verilog built from its release source at the
+# pinned version (Ubuntu 24.04 ships 12.0) and the pinned cocotb venv. Every
+# pin is read from scripts/setup-env.sh. This runs on every pull request and
+# on every push to main; there are no path filters.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compat:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the AVR toolchain at the pinned versions
+        run: |
+          eval "$(scripts/setup-env.sh --pins)"
+          test -n "$PIN_AVR_APT"
+          sudo apt-get update
+          sudo apt-get install -y $PIN_AVR_APT
+      - name: Fetch and build the reference at the pinned commit
+        run: scripts/fetch-reference.sh
+      - name: Lint
+        run: scripts/check.sh lint
+      - name: Compatibility programs
+        run: scripts/check.sh compat
+
+  cocotb:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the pin of the Icarus Verilog source
+        id: pin
+        run: |
+          eval "$(scripts/setup-env.sh --pins)"
+          echo "sha256=$PIN_ICARUS_SHA256" >> "$GITHUB_OUTPUT"
+      - name: Cache the Icarus Verilog install
+        uses: actions/cache@v4
+        with:
+          path: ~/.iverilog
+          key: icarus-${{ runner.os }}-${{ steps.pin.outputs.sha256 }}
+      - name: Install the Icarus Verilog build prerequisites
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gperf bison flex autoconf
+      - name: Build Icarus Verilog at the pinned version
+        run: |
+          eval "$(scripts/setup-env.sh --pins)"
+          if [[ -x "$HOME/.iverilog/bin/iverilog" ]]; then
+            echo "restored $HOME/.iverilog from the cache"
+          else
+            curl -fsSL -o /tmp/iverilog.tar.gz "$PIN_ICARUS_URL"
+            echo "$PIN_ICARUS_SHA256  /tmp/iverilog.tar.gz" | sha256sum -c -
+            mkdir -p /tmp/iverilog-src
+            tar -xzf /tmp/iverilog.tar.gz -C /tmp/iverilog-src --strip-components=1
+            cd /tmp/iverilog-src
+            sh autoconf.sh
+            ./configure --prefix="$HOME/.iverilog" > /tmp/iverilog-configure.log
+            make -j"$(nproc)" > /tmp/iverilog-make.log 2>&1 || { tail -n 50 /tmp/iverilog-make.log; exit 1; }
+            make install > /tmp/iverilog-install.log
+          fi
+          echo "$HOME/.iverilog/bin" >> "$GITHUB_PATH"
+      - name: Install cocotb at the pinned version
+        run: |
+          eval "$(scripts/setup-env.sh --pins)"
+          python3 -m venv .venv
+          .venv/bin/pip install "cocotb==$PIN_COCOTB"
+      - name: cocotb tests
+        run: scripts/check.sh cocotb
