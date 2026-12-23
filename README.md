@@ -52,8 +52,8 @@ Known gaps, stated up front:
   sibling arrays are far smaller today:
   [gf180-efuse-otp](https://github.com/2AMLogic/gf180-efuse-otp) is 32 × 8 bits
   and [gf180-antifuse](https://github.com/2AMLogic/gf180-antifuse) is 32 × 32.
-  Which one to grow, and to what size, is an early decision record. The
-  SRAM-loaded part does not wait for it.
+  [DR-0004](spec/decision-records/DR-0004-program-storage.md) proposes growing
+  the antifuse one. The SRAM-loaded part does not wait for it.
 - **Narrower supply.** The ATtiny10 runs from 1.8 V to 5.5 V. The first version
   here targets 3.3 V ± 10%, which is what the sibling blocks support.
 - **Not planned:** the 12 V reset-pin programming mode, capacitive-touch
@@ -72,38 +72,47 @@ using gf180mcu, not just this repo.
 
 ## Target specification (DRAFT — engineering to ratify, see issue #1)
 
+A summary. The full proposed spec, with how each row is checked, the open rows
+and every known difference from the ATtiny10, is
+[`spec/target-spec.md`](spec/target-spec.md). If the two disagree, that file wins.
+
 | Parameter | Target | Stretch |
 |---|---|---|
-| Instruction set | the 54 instructions and 16 registers the ATtiny10 data sheet lists, with its cycle counts | |
+| Instruction set | the instructions and 16 registers the ATtiny10 data sheet lists, with its cycle counts | |
 | Software compatibility | unmodified binaries built by `avr-gcc -mmcu=attiny10` pass this repo's test programs | |
 | Program memory | 1 KB, readable by programs from data address 0x4000 | |
 | Program storage | load into SRAM over the programming pins at each power-up | 1 KB OTP, copied to SRAM at boot |
 | Data memory | 32 bytes | |
 | System clock | 8 MHz at 2.97–3.63 V, all corners, −40 to 125 °C | 12 MHz |
-| Internal clocks | 8 MHz main, 128 kHz for the watchdog; accuracy to be set in issue #1 | |
+| Main clock accuracy | after calibration, ± 3% at 27 °C and ± 11% from −40 to 85 °C (open) | |
+| Watchdog clock | 75 to 225 kHz, nominal 128 kHz (open) | |
 | Timer | one 16-bit timer with input capture and two PWM outputs | |
-| ADC | 8-bit, 4 channels, 15 kSPS | |
-| Other peripherals | analog comparator, watchdog, supply-voltage monitor, power-on reset | |
-| Sleep | idle, ADC noise reduction, standby and power-down behave as documented | |
+| ADC | 8-bit, 4 channels, 15 kSPS, ± 2 LSB total error (accuracy open) | |
+| Comparator | sampled once per I/O clock, offset at most 15 mV at 1.65 V | |
+| Other peripherals | watchdog, power-on reset, supply monitor with one useful level near 2.8 V | |
+| Sleep | idle, ADC noise reduction, standby and power-down behave as documented, with up to 10 µs more to wake | |
 | Pins | 6: four I/O, supply and ground, in the ATtiny10 SOT-23 order | |
-| Programming | the documented two-wire interface on the same pins as the ATtiny10 | |
+| Programming | the documented programming interface on the same pins as the ATtiny10, at 3.3 V | |
 | Supply | 3.3 V ± 10% | 5 V ± 10% |
-| AREA | to be set in issue #1 from a first floorplan | |
+| Rated temperature | −40 to 85 °C; logic, SRAM and reset also simulated to 125 °C | 125 °C for every row |
+| AREA | at most 2.0 mm² including pads (estimate 1.75) | 1.5 mm² |
 
 ## Blocks to reuse
 
-Each is taken by a pinned reference, not redesigned here. "Fit" is a first
-reading of the sibling's README, to be checked before it is relied on.
+Each is taken by a pinned reference, not redesigned here. The commits read are
+in [DR-0005](spec/decision-records/DR-0005-supply-area-sources.md).
 
 | Need | Sibling | Fit |
 |---|---|---|
-| Program SRAM | [gf180-sram](https://github.com/2AMLogic/gf180-sram) | 256 × 32 bits, exactly 1 KB |
-| Main clock | [gf180-rcosc](https://github.com/2AMLogic/gf180-rcosc) | 48 MHz, divides by 6 to 8 MHz |
-| ADC | [gf180-sar-adc](https://github.com/2AMLogic/gf180-sar-adc) | 10-bit; 8 are needed. It currently misses its own 10-bit accuracy targets |
-| Comparator | [gf180-comparator](https://github.com/2AMLogic/gf180-comparator) | clocked; the ATtiny10's is continuous, so this needs a decision |
-| Power-on reset | [gf180-temp-por](https://github.com/2AMLogic/gf180-temp-por) | to be checked |
-| Pads and ESD | [gf180-io-ring](https://github.com/2AMLogic/gf180-io-ring) | 5 V, with a 3.3 V fallback |
-| OTP | [gf180-efuse-otp](https://github.com/2AMLogic/gf180-efuse-otp) or [gf180-antifuse](https://github.com/2AMLogic/gf180-antifuse) | far too small today, see above |
+| Program SRAM | [gf180-sram](https://github.com/2AMLogic/gf180-sram) | 256 × 32 bits, exactly 1 KB, 0.414 mm² |
+| Main clock | [gf180-rcosc](https://github.com/2AMLogic/gf180-rcosc) | 48 MHz, divides by 6 to 8 MHz. It does not yet meet its own accuracy targets |
+| Watchdog clock | none | new design; no sibling makes a low-power 128 kHz clock |
+| ADC | [gf180-sar-adc](https://github.com/2AMLogic/gf180-sar-adc) | 10-bit; 8 are used. It expects external capacitors that a 6-pin part cannot have |
+| Comparator | [gf180-comparator](https://github.com/2AMLogic/gf180-comparator) | clocked; used as a sampled comparator. Known only at one input voltage |
+| Power-on reset | [gf180-temp-por](https://github.com/2AMLogic/gf180-temp-por) | thresholds fit. We need a version without the temperature sensor, and a second threshold |
+| Pads and ESD | [gf180-io-ring](https://github.com/2AMLogic/gf180-io-ring) | 5 V, with a 3.3 V fallback. It has no pad that is both analog and digital |
+| OTP (stretch) | [gf180-antifuse](https://github.com/2AMLogic/gf180-antifuse) | 1,024 bits today; 8,192 needed, and no on-chip source for its programming voltage |
+| CPU core | none | written here; see [DR-0003](spec/decision-records/DR-0003-cpu-core.md) |
 
 Issue #1 takes this target spec through review. A separate EE reviewer and a
 separate market reviewer, neither the author of the PR or of the design, read centrally pinned

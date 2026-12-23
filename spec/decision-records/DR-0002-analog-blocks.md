@@ -1,0 +1,44 @@
+# DR-0002: ADC reference, comparator and supply monitor
+
+- **Status**: proposed
+- **Date**: 2026-12-23
+- **Rows**: A1 to A9
+
+## Decision
+
+1. **ADC.** Use the top 8 bits of `gf180-sar-adc`. The supply is the reference,
+   as on the ATtiny10 (DS p. 91). V_CM is half the supply, made on chip.
+2. **Comparator.** Use `gf180-comparator`, sampled on every I/O clock. The
+   sample takes the place of the first synchronizer stage.
+3. **Supply monitor.** Keep the reset thresholds of `gf180-temp-por`. Add one
+   threshold at 2.67 to 2.93 V for level 2. Levels 1 and 3 have no useful
+   threshold at 3.3 V.
+
+## Evidence
+
+- **ADC speed.** One conversion leaves 9.5 ADC clocks after sampling. At 200 kHz
+  that is 47.5 µs for the sibling's 12 remaining clocks, about 4 µs each. The
+  sibling is designed for 62.5 ns.
+- **ADC source.** A 10 kΩ source and 21 pF settle for 35 time constants in the
+  sampling time (*est.*). V_CM settles if its source is below about 8.7 kΩ
+  (*est.*).
+- **ADC error.** Half an LSB of quantization, 0.13 of INL, 0.5 of offset and
+  0.25 of gain add to 1.4 LSB at 8 bits (*est.*). The offset and gain terms are
+  the sibling's limits. Its missed ENOB row concerns 10-bit use.
+- **ADC gap.** The sibling expects 40 nF on V_REF and V_CM and at least 100 pF on
+  each input. We have no pins for them. Nobody has simulated it without them (O3).
+- **Data sheet conflict.** INL is 0.5 LSB on p. 91 and 1.0 LSB on p. 128. We use
+  the table on p. 128.
+- **Comparator.** The documented status bit already lags by 1 to 2 clocks
+  (DS pp. 89, 128), so programs that poll it see the same timing. What is lost
+  is a pulse that falls between two samples. The sibling's 15 mV offset limit is
+  inside the documented 40 mV. It is proven only at 1.65 V (O4).
+- **Monitor.** Reset can assert as high as 2.63 V and the supply can be as low as
+  2.97 V. The new threshold sits between them with 40 mV on each side. The
+  documented level 2 is 2.5 V typical and level 3 is 3.7 V typical (DS p. 127).
+  The first is inside our reset range; the second is above our supply.
+
+## Rejected
+
+A continuous comparator of our own would remove difference K11, but it would be
+a second design of a block that exists. Reopen this if a test program needs it.
