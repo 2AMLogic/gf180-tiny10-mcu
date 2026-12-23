@@ -8,6 +8,11 @@ __pycache__/
 !sim/*/corners/**/*.log
 # sim/ harness scratch
 sim/build/
+# compatibility harness: fetched reference simulator (GPL, never committed),
+# built programs and cocotb scratch
+build/
+verification/sim_build/
+verification/results.xml
 # per-invocation harness scratch workspaces (kept for diagnosis, never evidence)
 sim/*/_build/
 sim/*/_selftest/

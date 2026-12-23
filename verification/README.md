@@ -1,3 +1,159 @@
 # verification
 
-cocotb testbenches. Recorded results are append-only evidence.
+The compatibility harness and the cocotb testbenches. Compatibility is
+measured, not claimed: a program is built with `avr-gcc -mmcu=attiny10`, run
+on an independent reference, and what the reference shows is compared with
+what the data sheet says. Recorded results are append-only evidence.
+
+## Running it
+
+```
+pnpm check:ci                    everything below, through scripts/check.sh
+scripts/check.sh compat          build the programs, run them on the reference, compare
+scripts/check.sh cocotb          the cocotb/Icarus bench
+scripts/check.sh lint            shellcheck and a byte-compile of the Python
+```
+
+`scripts/check.sh` installs nothing. It first checks every tool against the
+pins in `scripts/setup-env.sh` (`--check`, or the `--check-compat` and
+`--check-cocotb` halves) and fails on a missing tool or a wrong version;
+nothing is skipped. To set up a machine:
+
+- AVR toolchain: on Ubuntu 24.04, `apt-get install` the packages named by
+  `PIN_AVR_APT` in `scripts/setup-env.sh`. Elsewhere, install the same three
+  versions by hand (avr-gcc 7.3.0, binutils 2.26.20160125, avr-libc 2.0.0).
+- Reference: `scripts/fetch-reference.sh` clones and builds it under
+  `build/avrtest/` at the pinned commit. `COMPAT_REFERENCE` points at another
+  directory holding the same build.
+- Icarus Verilog 13.0 and cocotb 2.0.1: Icarus from its release source (the
+  pinned tarball, as in `.github/workflows/verification.yml`); cocotb in a
+  venv at `.venv`, which `scripts/check.sh` picks up:
+  `python3 -m venv .venv && .venv/bin/pip install "cocotb==$(scripts/setup-env.sh --pins | sed -n 's/^PIN_COCOTB="\(.*\)"/\1/p')"`.
+
+CI runs the same `scripts/check.sh` groups on every pull request and on
+every push to `main`, after installing exactly the pinned tools.
+
+## Programs and what a pass means
+
+| Program | Source | On the reference | A pass means |
+|---|---|---|---|
+| `instructions` | `programs/instructions/cases.py`, emitted as four chunks by `gen.py` | run with the instruction log | every row of the data sheet's instruction set summary gives the expected result, SREG byte and cycle count |
+| `blink` | `programs/blink.c` | run with the instruction log | the unmodified binary, linked with the default start-up code, runs from the reset vector to `exit`, and DDRB and PORTB receive `01 01 00 01 00 01 00` in that order |
+| `constants` | `programs/constants.c` | run with the instruction log | eight bytes loaded through data address `0x4000` equal the eight bytes at those flash addresses of the built program, and land in SRAM |
+| `interrupts` | `programs/interrupts.c` | not run | built. Reported NOT MODELLED, never a pass: the reference simulates neither interrupts nor I/O |
+| `pwm` | `programs/pwm.c` | not run | built. NOT MODELLED: the reference simulates no timer |
+
+`verification/run_compat.py` builds with `make programs` (`avr-gcc -mmcu=
+attiny10 -Os -Wall -Wextra`), runs each program and exits non-zero on any
+mismatch. A deliberate wrong expected value fails it; so does a missing
+compiler or a missing reference.
+
+The programs are our own work and include no vendor header. `programs/regs.h`
+gives the I/O register addresses from the data sheet's Register Summary
+(DS40002060A, p.157). `interrupts.c` binds its handler to vector 1 (INT0,
+Table 10-1, p.45) through the `__vector_1` symbol, which the start-up code
+declares weak, so no vendor interrupt header is needed either.
+
+## The reference
+
+`avrtest-tiny` and `avrtest-tiny_log`, the Reduced AVR TINY core simulators of
+[AVRtest](https://github.com/sprintersb/atest), at the commit pinned as
+`PIN_ATEST_COMMIT` in `scripts/setup-env.sh`. It is an instruction-set
+simulator only: its own documentation says it does not simulate timers, I/O
+ports or interrupts.
+
+It is licensed **GPL-2.0-or-later** (the `COPYING` file of its tree), which
+`scripts/fetch-reference.sh` checks before building and records in
+`build/avrtest/LICENSE` beside the commit; `PIN_ATEST_LICENSE` carries the
+same string next to the pin. It runs as a separate program. Nothing of it is
+copied into this repository: the fetch goes to the git-ignored `build/`.
+
+How it is observed, measured on the pinned commit:
+
+- The instruction log (`avrtest-tiny_log`) prints, for each executed
+  instruction, its address and every value it reads and writes, as
+  `(R16)<-5f`, `(48)<-5a` or `(SPL)->005d`. The harness rebuilds data memory
+  and the registers from those lines, in execution order. It shows the
+  stopping self-jump as one line more than the instruction count counts.
+- The summary prints `total instr.`, which is exact, and `total cycles`,
+  which equals the cycles executed **plus the cost of the next, unexecuted
+  instruction**: a stop on the self-jump adds two, a stop at the `-m` limit
+  adds the cost of whatever would have run next.
+- So the cost of the instruction at trace position *i* is
+  `cycles(-m i) - cycles(-m i-1)`: two runs per case, assuming nothing about
+  any other instruction in the program.
+- Without `-q` an illegal opcode still exits 0, so the exit status is not
+  used; the `reason` line is. Every run carries an instruction limit, because
+  a run without one can spin forever on a runaway program.
+
+## Where the expected values come from
+
+From the data sheet, [ATtiny4/5/9/10 Data Sheet DS40002060A](https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny4-5-9-10-Data-Sheet-DS40002060A.pdf).
+Every case names the page of the row it exercises: the instruction set
+summary on p.159-160, the SREG bit order on p.157. The expected results and
+SREG bytes are literals in `cases.py`, worked out from each row's operation
+and flags columns. Nothing is derived from the reference.
+
+Where a row gives a range, the reading is recorded in the case's note and in
+the `cases.py` docstring:
+
+| Rows | Reading |
+|---|---|
+| `BRBS`, `BRBC`, the `BRxx` aliases: 1/2 | 1 not taken, 2 taken |
+| `CPSE`, `SBRC`, `SBRS`, `SBIC`, `SBIS`: 1/2/3 | 1 no skip, 2 skipping a one-word instruction. 3 (a two-word instruction) cannot arise: every instruction of this core is one word, which the harness checks on each built chunk |
+| `RCALL`, `ICALL`: 3/4; `RET`, `RETI`: 4/5 | the lower number, for a program counter pushed as two bytes (p.21 pops two on a return) |
+| `LD Rd, X`, `Y`, `Z`: 1/2; `LD Rd, -X`, `-Y`, `-Z`: 2/3 | 1 and 2 for the data space (I/O and SRAM); 2 and 3 for the mapped program memory at `0x4000` and up (p.24). LDS reaches only 0x0040-0x00BF and is a flat 1, and the stores, which cannot reach the read-only mapping, show no range |
+| `LD Rd, X+`, `Y+`, `Z+`: 2 | flat 2 |
+
+Two further readings belong here for the spec review (#1):
+
+- `BRGE` and `BRLT` are described as tests of `N ⊕ V` but encoded as tests of
+  the S bit, and the reference reads S. The cases load an SREG in which
+  S agrees with `N ⊕ V`, as every flag-updating instruction leaves it.
+- The data sheet says a `PUSH` lowers the stack pointer by one (p.19) but not
+  whether the byte lands at the old or the new value. `push_r16` checks only
+  the stack pointer; `pop_r18` checks the round trip.
+
+## Known differences from the reference
+
+Measured at the pinned commit. `KNOWN_DIFFERENCES` in `cases.py` lists each
+one; the harness accepts exactly those reference values, fails on a
+difference that is not listed, and fails on a listed one that no longer
+reproduces.
+
+| Instruction | Reference | Data sheet | Cases |
+|---|---|---|---|
+| `SBI`, `CBI` | 2 cycles | 1 (p.160) | 4 |
+| `RET`, `RETI` | 6 cycles | 4/5, read as 4 (p.159) | 2 |
+| `LD Rd, X+`, `Y+`, `Z+` from I/O or SRAM | 1 cycle | 2 (p.160) | 6 |
+
+Results and flags agree with the data sheet for every case, and so does every
+other cycle count, including loads from the `0x4000` mapping (2, and 3 with
+pre-decrement), which the reference distinguishes from data-space loads.
+
+The simulator is not the authority: the core must follow the data sheet
+column, and #1 settles the readings above.
+
+## No core yet
+
+`make -C verification cocotb` runs `tests/core/test_core_stub.py` on
+`models/core_stub.v` with Icarus Verilog and cocotb (`cocotb.mk`, the shared
+rules from gf180-riscv-soc). `rtl/` has no core, so the stub holds one test
+that fails on purpose with the message "no core yet". `tools/
+check_core_stub.py` exits 0 only when exactly that happened and then prints
+`cocotb: no core yet`, which is not a pass: it shows that cocotb and Icarus
+run a testbench, nothing about a core. When `rtl/` gains a core, the real
+bench replaces the stub and this paragraph goes.
+
+## Layout
+
+```
+Makefile              build rules and targets
+cocotb.mk             shared cocotb/Icarus rules
+run_compat.py         builds, runs on the reference, compares, exits
+programs/             the five programs; regs.h; instructions/cases.py and gen.py
+tools/                check_core_stub.py
+tests/core/           the core bench (a stub for now)
+models/               core_stub.v
+build/, sim_build/    generated, git-ignored
+```

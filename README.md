@@ -122,7 +122,7 @@ measurements/  silicon characterization (empty until tape-out)
 rtl/           Verilog sources
 sim/           analog testbenches + PVT corner results
 spec/          ratified spec + decision records
-verification/  cocotb testbenches
+verification/  cocotb testbenches + the compatibility harness (programs built with avr-gcc, run on a reference simulator)
 ```
 
 ## License
