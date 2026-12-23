@@ -39,9 +39,15 @@ fastest = 48 / 6 * FAST * HOT_125 * SUPPLY_HIGH
 check("main clock before calibration, high, 125 C", fastest, "MHz", high=14.0)
 check("15 MHz logic timing (T1) over fastest uncalibrated clock, 125 C", 15 / fastest, "x", low=1.1)
 check("15 MHz logic timing (T1) over the T4 upper bound", 15 / 14, "x", low=1.05)
-# Room in one 66.7 ns clock, from spec/timing-estimate/run.sh: slowest result,
-# 7-track cells at ss, 125 C, 3.00 V with the SRAM view at 2.97 V.
-check("estimated slack at 15 MHz, slowest corner, share of the clock", 8.2 / 66.7, "", low=0.1)
+# The extracted record's fastest point is not a centre: it already holds process,
+# supply and -40 to 85 C spread. Carry it on from 85 to 125 C only. The second
+# figure stacks the whole hand spread on it as well, for information (DR-0001).
+HOT_85_TO_125 = 1 / (1 - 1200e-6 * (125 - 85))
+check("15 MHz over the extracted fastest point at 125 C", 15 / (EXTRACTED_MAX / 6 * HOT_85_TO_125), "x", low=1.1)
+check("stacked: extracted fastest point as a centre, 125 C", EXTRACTED_MAX / 6 * FAST * HOT_125 * SUPPLY_HIGH, "MHz", high=14.0)
+# T1 is open (O13): run 3 of spec/timing-estimate (run-core.sh), ss, 125 C.
+# Printed, not checked, because no ratified bound rests on it.
+print("note T1 NOT MET: worst setup slack at 15 MHz is -1.80 ns (7-track), -0.76 ns (9-track)")
 
 # Watchdog oscillator: no sibling exists. Assume the same resistor and
 # capacitor spread, untrimmed, and take the resistor to 125 C (98 K, -1200 ppm/K).

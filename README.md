@@ -94,7 +94,7 @@ and every known difference from the ATtiny10, is
 | Program memory | 1 KB, readable by programs from data address 0x4000 | |
 | Program storage | load into SRAM over the programming pins at each power-up. Every board needs a loader, so this suits development, teaching and boards with a host processor | 1 KB OTP, copied to SRAM at boot |
 | Data memory | 32 bytes | |
-| System clock | 8 MHz at 3.0–3.6 V, −40 to 125 °C. The logic must close timing at 15 MHz, to cover an uncalibrated clock; so far only an estimate supports this | 12 MHz |
+| System clock | *open:* 8 MHz at 3.0–3.6 V, −40 to 125 °C. The logic must close timing at 15 MHz, to cover an uncalibrated clock; an estimate on the core misses this at 125 °C | 12 MHz |
 | Main clock accuracy | *open:* after calibration, ± 3% at 27 °C and ± 11% from −40 to 85 °C; without it, 4 to 14 MHz and no accuracy specification | |
 | Watchdog clock | *open:* 75 to 225 kHz, nominal 128 kHz | |
 | Timer | one 16-bit timer with input capture and two PWM outputs | |
@@ -103,7 +103,7 @@ and every known difference from the ATtiny10, is
 | Other peripherals | watchdog, power-on reset, supply monitor. *Open:* reset thresholds, and one useful monitor level near 2.8 V | |
 | Sleep | idle, ADC noise reduction, standby and power-down behave as documented. *Open:* waking by the watchdog or supply monitor, up to 10 µs more to wake, and turning the main oscillator off | |
 | Pins | 6: four I/O, supply and ground, in the ATtiny10 SOT-23 order | |
-| Programming | the documented programming interface on the same pins as the ATtiny10, at 3.3 V. The user supplies a 3.3 V programmer; its software needs a device entry for our signature, which this repo will supply. Standard 5 V programmers may damage the part. *Open:* the signature's value | |
+| Programming | the documented programming interface on the same pins as the ATtiny10, at 3.3 V. The user supplies a 3.3 V programmer; its software needs a device entry for our signature, which this repo will supply. Standard 5 V programmers may damage the part. *Open:* loading while the system clock runs, and the signature's value | |
 | Supply | 3.0 to 3.6 V | 5 V ± 10% |
 | Rated temperature | −40 to 85 °C; logic and SRAM also simulated to 125 °C | 125 °C for every row |
 | AREA | *open:* at most 2.0 mm² including pads (estimate 1.9) | 1.5 mm² |

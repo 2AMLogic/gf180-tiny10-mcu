@@ -1,8 +1,8 @@
 # DR-0001: Clocks and rated temperature
 
 - **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
-  - **RATIFIED**: the 8 MHz system clock and decisions 2 and 4 (rows C2, C3, T1).
-  - **Not ratified**: decision 1, with the clock figures with or without
+  - **RATIFIED**: decision 4 (rows C2, C3).
+  - **Not ratified**: decision 2 with the 8 MHz rating (T1; open row O13), decision 1, with the clock figures with or without
     calibration (T2 to T4; open row O1), decision 3 and the reset time-out (T5, T6; O2), the wake time
     (T7; O11) and all stretch entries.
 - **Date**: 2026-12-23
@@ -12,7 +12,8 @@
 
 1. The main clock is `gf180-rcosc` (48 MHz) divided by 6. After calibration it
    holds ± 3 % at 27 °C and ± 11 % from −40 to 85 °C, at 3.0 to 3.6 V.
-2. The part is rated at 8 MHz. Its logic must close timing at 15 MHz, up to 125 °C,
+2. The part is rated at 8 MHz. Its logic must close timing at 15 MHz, up to 125 °C
+   at the ss, tt and ff library corners,
    to outrun the clock of a part with no calibration byte. This figure is fixed.
    If the uncalibrated clock turns out faster, the oscillator or its default code
    has to change, not the logic.
@@ -46,31 +47,37 @@
 - **Before calibration (T4).** The first draft used the schematic spread alone
   and gave 5.2 to 12.8 MHz. The extracted record falls below that. Applying the
   same spread to the extracted typical clock gives 4.0 MHz at the slow end. The
-  fast end keeps the schematic centre and is taken at 125 °C: 13.5 MHz (*est.*).
+  fast end keeps the schematic centre, 48 MHz, and is taken at 125 °C: 13.5 MHz
+  (*est.*).
+- **Why the fast end does not start from 48.75 MHz.** That is not a centre. It is
+  the fastest of the record's 27 points, so it already holds the process, supply
+  and −40 to 85 °C spread. Carried on from 85 to 125 °C it gives 8.5 MHz. If the
+  whole hand spread is stacked on it all the same, the result is 13.75 MHz: still
+  under 14 MHz, but 15 MHz is then only 9 % above it, not 10 %.
 - **Why 15 MHz.** The fast end above is an estimate from an open row, so the
   logic bound needs room over it. 15 MHz is 11 % above 13.5 MHz and 7 % above
   the T4 limit of 14 MHz. After reset the documented divide-by-8 (DS p. 29) also
   applies, but a program can switch it off.
-- **Can the logic do 15 MHz?** By estimate, yes. It is not timing closure of
-  this design. We synthesized and placed a stand-in for the core's longest paths
-  ([`timing-estimate/`](../timing-estimate/)) at all five corner pairs below,
-  with the SRAM macro's own timing and an assumed 200 fF on each of its inputs.
-  It has no interrupts, timer or programming port, an ideal clock, no clock tree
-  and no routing.
+- **Can the logic do 15 MHz?** Not yet, so decision 2 and row T1 are not
+  ratified (O13). We synthesized the core in `rtl/` with the SRAM macro, placed
+  it, built a clock tree and routed it globally
+  ([`timing-estimate/`](../timing-estimate/), run 3). Slack at 66.7 ns, *est.*:
 
-  | Corner | 7-track setup / hold slack (*est.*) | 9-track setup / hold slack (*est.*) |
+  | Corner | 7-track setup / hold | 9-track setup / hold |
   |---|---|---|
-  | ss, 125 °C | 11.7 / 3.08 ns | 19.5 / 2.41 ns |
-  | ss, −40 °C | 28.3 / 2.16 ns | 33.5 / 1.66 ns |
-  | tt, 25 °C | 38.9 / 1.51 ns | 41.3 / 1.20 ns |
-  | ff, −40 °C | 43.0 / 0.84 ns | 43.6 / 0.69 ns |
-  | ff, 125 °C | 41.1 / 1.20 ns | 42.0 / 1.00 ns |
+  | ss, 125 °C | **−1.80** / 2.14 ns | **−0.76** / 1.68 ns |
+  | ss, −40 °C | 7.98 / 1.34 ns | 7.94 / 1.00 ns |
+  | tt, 25 °C | 13.01 / 0.81 ns | 12.73 / 0.61 ns |
+  | ff, −40 °C | 18.64 / 0.24 ns | 18.38 / 0.04 ns |
+  | ff, 125 °C | 14.80 / 0.55 ns | 14.64 / 0.43 ns |
 
-  An earlier run with a newer tool build gave 8.2 ns at the worst corner, not
-  11.7. We plan on the lower figure. The SRAM takes at most 6.7 ns from clock to
-  data (ss, 125 °C, 2.97 V, 100 fF). 16 MHz would have left the 7-track library
-  only 4 ns in that earlier run for everything the estimate leaves out, so we did
-  not choose it.
+  Between registers alone, the SRAM included, the slowest corner has −1.22 ns
+  with 7-track cells and 3.86 ns with 9-track cells. The other paths rest on an
+  assumed 20 ns outside the core. The 27.7 ns in
+  [`core-area.json`](../../verification/records/core-area.json) does not answer
+  the question: it is the mapper's figure for the slowest module alone, the ALU,
+  without the SRAM, wires or a clock tree, and mapped for 125 ns. The earlier
+  stand-in runs showed margin; run 3 replaces them.
 - **Corners for the timing check.** The cell libraries and the SRAM macro were
   characterised at slightly different supplies. We pair them as
   `gf180-riscv-soc` plans to: each macro view goes with the nearest library

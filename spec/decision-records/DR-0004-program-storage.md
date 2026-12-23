@@ -2,7 +2,7 @@
 
 - **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
   - **RATIFIED**: decisions 1 to 4 (rows D10 to D12), except the parts below.
-  - **Not ratified**: the signature's value (open row O12), the fixed calibration
+  - **Not ratified**: a load while the system clock runs (open row O14), the signature's value (O12), the fixed calibration
     code (O1), and decision 5, the OTP (stretch; O9).
 - **Date**: 2026-12-23
 - **Rows**: D10 to D12; the OTP stretch
@@ -13,8 +13,9 @@
    power-up. SRAM starts with random contents, so the CPU stays in reset until a
    programming session has written program memory and ended.
    The programming logic runs on the programmer's clock. It does not sample that
-   clock with the system clock, so no ratio between the two is required. The
-   clock may be at any rate up to 2 MHz.
+   clock with the system clock, so no ratio between the two is required. With the
+   system clock stopped, the clock may be at any rate up to 2 MHz. A load while
+   the system clock runs is open (O14).
 2. **Configuration and calibration bytes.** Registers at the documented
    addresses, written in the same session and cleared by power-on reset. The
    calibration byte is copied to OSCCAL at every reset, as documented
@@ -34,9 +35,10 @@ would not meet it: after reset an uncalibrated part runs at about 4.0 MHz divide
 by 8, or 0.5 MHz (*est.*; T4 is open), and a session is needed at every power-up.
 Running the logic on the programming clock removes that dependence. The cost is
 a second clock domain, and a switch of the SRAM clock while the CPU is in reset.
-A 500 ns period is far longer than the logic paths in the
-[timing estimate](../timing-estimate/), but the programming port is not in that
-estimate.
+The switch is not designed, and nothing checks the crossing, so only a load with
+the system clock stopped is claimed (O14). A 500 ns period is far longer than the
+logic paths in the [timing estimate](../timing-estimate/), but the programming
+port is not in that estimate.
 
 **Signature.** `1E 90 03` identifies Microchip's part (DS p. 118). This part is
 not that one. Standard programming software would also accept it and apply the

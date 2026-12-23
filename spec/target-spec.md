@@ -1,17 +1,17 @@
 # Target specification
 
 - **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
-  - **RATIFIED**: C1 to C3, D1 to D12 except the parts below, T1, the result
+  - **RATIFIED**: C1 to C3, D1 to D12 except the parts below, the result
     format in A1, the conversion timing in A2, and A13. These are what the
     digital core and its tests need.
   - **Not ratified**: `BREAK` (D1), the cycle counts marked *open* in D2 and the
     return from interrupt (D6). Microchip's documents disagree on them.
   - **Not ratified**: waking by the watchdog or the supply monitor and turning
     the main oscillator off (D9), pin voltages in D8 and D10, the signature's
-    value (D12), T2 to T7, the ADC reference and input range in A1, A3 to A12
+    value (D12), a load over D10 while the system clock runs, T1 to T7, the ADC reference and input range in A1, A3 to A12
     and A14. They are marked *open* in the tables. Section 5 says what would
     settle each one.
-  - **Not ratified**: every stretch entry, and open rows O1 to O12.
+  - **Not ratified**: every stretch entry, and open rows O1 to O14.
 - **Main limit**: the program is lost at power-off, so the first version cannot
   start on its own. Something on the board must load it at each power-up (D11).
 - **Date**: 2026-12-23 (issue #1)
@@ -23,8 +23,11 @@ It is an original design. "DS" below means the ATtiny4/5/9/10 data sheet,
 DS40002060A, with the page number. "DR" means a record in
 [`decision-records/`](decision-records/).
 
-No bound here has been shown by simulation or measurement. Figures marked
-*est.* are our estimates; [`calc.py`](calc.py) shows the arithmetic. Sibling block figures are
+Nothing here has been measured on silicon. No clock, timing, accuracy or area
+bound has been shown, and the timing estimate for T1 misses its figure at one
+corner. Logic simulation of the core in `rtl/` gives early results for parts of
+D1, D2 and D4 to D6 ([`verification/`](../verification/README.md)); no row is
+complete. Figures marked *est.* are our estimates; [`calc.py`](calc.py) shows the arithmetic. Sibling block figures are
 those blocks' own recorded results, at the commits listed in
 [DR-0005](decision-records/DR-0005-supply-area-sources.md).
 
@@ -52,7 +55,7 @@ ADC, comparator, reset and pads, so they do not wait for the open analog rows.
 | D7 | Timer | One 16-bit timer: all documented modes, input capture, two compare outputs | Test per mode against the DS description |
 | D8 | Ports | The logic of four I/O pins: documented direction, pull-up control, toggle and break-before-make behaviour (DS pp. 51–60). *Open, O6:* pad cells and voltage levels. | Directed test per pin |
 | D9 | Sleep | Idle, ADC noise reduction, standby and power-down stop the documented clocks and wake from the documented sources (DS p. 33), except K7. *Open:* waking by the watchdog (O2) or the supply monitor (O5), and turning the main oscillator off (O11). | Test per mode and wake source |
-| D10 | Programming | The documented programming protocol on the same pins (DS p. 104). The programming logic is clocked by the programmer's clock and does not sample it with the system clock, so any rate up to 2 MHz works, whatever the system clock is doing ([DR-0004](decision-records/DR-0004-program-storage.md)). *Open, O6:* pin voltage levels. The user must supply a programmer that works at 3.3 V. Its software needs a new device entry, which this repo will supply once the signature is chosen (O12). Standard programmers do not work unmodified: the documented procedure uses 5 V, which may damage this part (K3, K5). | Load, read back and run a program through the pins, at 2 MHz and with the system clock stopped during the load; static timing of the programming clock |
+| D10 | Programming | The documented programming protocol on the same pins (DS p. 104). The programming logic is clocked by the programmer's clock and does not sample it with the system clock ([DR-0004](decision-records/DR-0004-program-storage.md)). A load made with the system clock stopped works at any rate up to 2 MHz. *Open, O14:* a load while the system clock runs, and the handover of the SRAM clock between the two clocks. *Open, O6:* pin voltage levels. The user must supply a programmer that works at 3.3 V. Its software needs a new device entry, which this repo will supply once the signature is chosen (O12). Standard programmers do not work unmodified: the documented procedure uses 5 V, which may damage this part (K3, K5). | Load, read back and run a program through the pins, at 2 MHz, with the system clock stopped during the load; static timing of the programming clock |
 | D11 | Program storage | SRAM, loaded over D10 after each power-up. It survives every reset except power-on, while the supply stays within C1. Keeping it through a brown-out is **unverified**: the power-on reset and supply monitor act below C1 (A8, A9), where the SRAM and logic have not been checked (O5). Reload after any dip below C1. Every board therefore needs something to load the program, so this version suits development, teaching and boards with a host processor. | Load, then reset from each source |
 | D12 | Configuration, calibration, signature | Readable at the documented addresses (DS p. 25), stored as in [DR-0004](decision-records/DR-0004-program-storage.md). The signature differs from Microchip's 1E 90 03. *Open, O12:* its value. | Read through the pins and by a program; write configuration and calibration through the pins |
 
@@ -62,7 +65,7 @@ Stretch for D11 (not ratified): 1 KB of OTP, copied to SRAM at start-up.
 
 | # | Item | Bound | How it is checked |
 |---|---|---|---|
-| T1 | System clock the logic supports, internal or on CLKI | Rated at 8 MHz. The logic must close timing at 15 MHz (66.7 ns), so that a part without a calibration byte still runs correctly. Both apply over C1, −40 to 125 °C, at the ss, tt and ff library corners. These are requirements: the core has not been timed, and only an [estimate](timing-estimate/) on a stand-in supports 15 MHz. | Static timing of the built core, setup and hold, with its clock tree and routing and including the SRAM macro, at the five corner pairs in [DR-0001](decision-records/DR-0001-clocks.md) |
+| T1 | System clock the logic supports, internal or on CLKI | *Open, O13:* rated at 8 MHz. The logic must close timing at 15 MHz (66.7 ns), so that a part without a calibration byte still runs correctly. Both apply over C1, −40 to 125 °C, at the ss, tt and ff library corners. These are requirements, and the second is **not met yet**: in an [estimate](timing-estimate/) on the built core the worst setup slack at ss, 125 °C is −1.80 ns with 7-track cells and −0.76 ns with 9-track cells. | Static timing of the built core, setup and hold, with its clock tree and routing and including the SRAM macro, at the five corner pairs in [DR-0001](decision-records/DR-0001-clocks.md) |
 | T2 | Main clock after calibration, 27 °C, 3.0 to 3.6 V | *Open, O1:* 8 MHz ± 3 % | Oscillator simulation, all corners |
 | T3 | Main clock after calibration, −40 to 85 °C, 3.0 to 3.6 V | *Open, O1:* 8 MHz ± 11 % | Same |
 | T4 | Main clock before calibration | *Open, O1:* 4 to 14 MHz (*est.* 4.0 to 13.5). A part with no calibration byte has no clock accuracy specification. | Same, at the default code, −40 to 125 °C |
@@ -77,7 +80,7 @@ Stretch for T1 (not ratified): 12 MHz on CLKI.
 | # | Item | Bound | How it is checked |
 |---|---|---|---|
 | A1 | ADC format | 8-bit result, 4 channels (DS p. 91). Clocking the part from CLKI uses the channel 1 pin (PB1, DS pp. 8, 58) and leaves 3. *Open, O3:* input range 0 V to supply, with the supply as reference. | Register test per channel; code sweep once O3 closes |
-| A2 | ADC conversion timing | 13 ADC clocks, or 25 for the first (DS pp. 91–97). From the 8 MHz system clock that is 9.6 kSPS on 4 channels, at prescale 64. The headline 15 kSPS (DS p. 91) needs a 200 kHz ADC clock, which prescalers that divide by powers of two cannot make from 8 MHz. It takes 6.4 MHz on CLKI and prescale 32, which leaves 3 channels. The ATtiny10 has the same limits (DR-0002). The gap also follows from the supply (C1): to reach about 14.4 kSPS with prescale 64, the ATtiny10 needs a 12 MHz system clock, which it is graded for only from 4.5 V (DS p. 126). Accuracy at either rate is open (A3). | Cycle counter |
+| A2 | ADC conversion timing | 13 ADC clocks, or 25 for the first (DS pp. 91–97). From the 8 MHz system clock that is 9.6 kSPS on 4 channels, at prescale 64. The headline 15 kSPS (DS p. 91) needs a 200 kHz ADC clock, which prescalers that divide by powers of two cannot make from 8 MHz. It takes 6.4 MHz on CLKI and prescale 32, which leaves 3 channels. The ATtiny10 has the same limits (DR-0002). Accuracy at either rate is open (A3). | Cycle counter |
 | A3 | ADC total error | *Open, O3:* ± 2 LSB including quantization (*est.* 1.4) | Post-layout simulation across PVT |
 | A4 | ADC linearity | *Open, O3:* INL and DNL each within ± 1 LSB | Same |
 | A5 | ADC input | *Open, O3:* meets A3 from a source of up to 10 kΩ, with no external parts | Same |
@@ -110,6 +113,8 @@ not support, or no bound yet. None of them blocks the digital core.
 | O10 | `BREAK` in D1; the listed counts in D2; the return in D6 | The data sheet and the newer instruction set manual disagree (DR-0003). We build to the data sheet. The reference simulator also differs on `SBI`, `CBI` and post-increment loads from SRAM or I/O. Those counts are not in this row, because both Microchip documents agree on them (DR-0003). | A timing measurement on a real part, or better public evidence |
 | O11 | T7; main oscillator off in D9 | `gf180-rcosc` has no enable input, so power-down can stop the clock but not the oscillator's current, over 500 µA at worst. The 10 µs start-up is its target; the runs that met it used an older version of the design. | An enable input or a supply switch, and start-up simulated again on the final layout ([#635](https://github.com/2AMLogic/gf180-rcosc/issues/635)) |
 | O12 | Signature value in D12 | The first byte must not be zero, and no value has been chosen. | The operator picks one from the options in [DR-0004](decision-records/DR-0004-program-storage.md) |
+| O13 | T1 | The core in `rtl/` misses 15 MHz at ss, 125 °C in our [estimate](timing-estimate/): −1.80 ns with 7-track cells, −0.76 ns with 9-track cells. With 7-track cells a path from the SRAM to a flip-flop misses by 1.22 ns, whatever is assumed outside the core. The bound is unchanged. | Static timing that meets the bound, by a change to the logic, the cell library or the implementation |
+| O14 | Load while the system clock runs (D10) | The programming logic and the core share one SRAM port on two clocks. The switch between them is not designed, and the D10 check stops the system clock. A real part's clock runs unless the chip gates it, so this must close before the port is built. | A specified clock switch, its timing constraints, and a load and start simulated with the system clock running at several rates and phases |
 
 ## 6. Known differences from the ATtiny10
 
