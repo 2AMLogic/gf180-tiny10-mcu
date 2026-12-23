@@ -1,18 +1,31 @@
-# Builds the compatibility programs with avr-gcc -mmcu=attiny10 and runs them
-# on the reference (../scripts/fetch-reference.sh) through run_compat.py.
+# The compatibility programs on the reference, and the cocotb tests of rtl/ on
+# Icarus Verilog. See README.md for the setup.
 #
-#   make -C verification programs   build every program into build/
-#   make -C verification compat     programs, then the reference runs and the comparison
-#   make -C verification cocotb     the cocotb/Icarus bench: reports "no core yet" until rtl/ has a core
-#   make -C verification all        compat, then cocotb
-#   make -C verification clean      remove build/ and sim_build/
+#   make -C verification             compat, then every cocotb test
+#   make -C verification programs    build every program into build/
+#   make -C verification compat      programs, then the reference runs and the comparison
+#   make -C verification cocotb      every cocotb test:
+#   make -C verification prog_sram     the program store model
+#   make -C verification fetch         reset, instruction fetch and byte reads
+#   make -C verification core          instructions on the core
+#   make -C verification clean       remove build/ and sim_build/
 #
-# The toolchain pins are in ../scripts/setup-env.sh; ../scripts/check.sh calls
-# these targets, and CI calls check.sh. A missing tool fails the build, it is
-# never skipped. One C program is one file programs/<name>.c; the
-# instruction program is generated from programs/instructions/cases.py, in
-# chunks that each fit the 1 KiB flash. Paths are relative to this directory,
-# so run it as make -C verification.
+# The tool pins are in ../scripts/setup-env.sh; ../scripts/check.sh calls these
+# targets, and CI calls check.sh. A missing tool fails the build, it is never
+# skipped.
+
+HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+TESTS := prog_sram fetch core
+
+.PHONY: all programs compat cocotb clean $(TESTS)
+all: compat cocotb
+
+# ---- compatibility programs ----
+# Built with avr-gcc -mmcu=attiny10 and run on the reference
+# (../scripts/fetch-reference.sh) by run_compat.py. One C program is one file
+# programs/<name>.c; the instruction program is generated from
+# programs/instructions/cases.py, in chunks that each fit the 1 KiB flash.
+# These paths are relative to this directory, so use make -C verification.
 PYTHON_BIN ?= python3
 AVR_GCC ?= avr-gcc
 MCU := -mmcu=attiny10
@@ -27,9 +40,6 @@ ELFS := $(addprefix $(BUILD)/,$(addsuffix .elf,$(C_PROGRAMS) $(INSTRUCTION_CHUNK
 define CHECK_AVR_GCC
 @command -v $(AVR_GCC) >/dev/null 2>&1 || { echo "avr-gcc is not on PATH: see scripts/setup-env.sh --check" >&2; exit 1; }
 endef
-
-.PHONY: all programs compat cocotb clean
-all: compat cocotb
 
 programs: $(ELFS)
 
@@ -48,11 +58,28 @@ $(BUILD)/instructions-%.elf: programs/instructions/gen.py programs/instructions/
 compat:
 	$(PYTHON_BIN) run_compat.py
 
-cocotb:
-	@"$(PYTHON_BIN)" tools/check_core_stub.py $(CURDIR)/sim_build/core_stub/results.xml -- \
-	    $(MAKE) -f cocotb.mk TESTDIR=$(CURDIR)/tests/core TOPLEVEL=core_stub COCOTB_TEST_MODULES=test_core_stub \
-	    VERILOG_SOURCES=$(CURDIR)/models/core_stub.v SIM_BUILD=$(CURDIR)/sim_build/core_stub \
-	    COCOTB_RESULTS_FILE=$(CURDIR)/sim_build/core_stub/results.xml
+# ---- cocotb tests ----
+RTL := $(wildcard $(HERE)/../rtl/*.v)
+STORE := $(HERE)/models/prog_sram.v
+
+cocotb: $(TESTS)
+
+# Each target compiles its own list of sources, so all of them can run at once.
+prog_sram: TOP := prog_sram
+prog_sram: SOURCES := $(STORE)
+fetch: TOP := tb_fetch
+fetch: SOURCES := $(RTL) $(STORE) $(HERE)/tests/fetch/tb_fetch.v
+core: TOP := tb_core
+core: SOURCES := $(RTL) $(STORE) $(HERE)/tests/core/tb_core.v
+
+comma := ,
+empty :=
+modules = $(subst $(empty) $(empty),$(comma),$(basename $(notdir $(wildcard $(HERE)/tests/$@/test_*.py))))
+
+$(TESTS):
+	@command -v cocotb-config >/dev/null || { echo "cocotb is not on PATH; see verification/README.md" >&2; exit 1; }
+	$(MAKE) -f $(HERE)/cocotb.mk TESTDIR=$(HERE)/tests/$@ SIM_BUILD=$(HERE)/sim_build/$@ \
+	    COCOTB_TOPLEVEL=$(TOP) COCOTB_TEST_MODULES=$(modules) VERILOG_SOURCES="$(SOURCES)"
 
 clean:
 	rm -rf $(BUILD) sim_build

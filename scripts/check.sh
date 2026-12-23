@@ -8,8 +8,8 @@
 #   scripts/check.sh compat   the compatibility programs: built with
 #                             avr-gcc -mmcu=attiny10, run on the reference
 #                             and compared (verification/run_compat.py)
-#   scripts/check.sh cocotb   the cocotb/Icarus bench; reports "no core yet"
-#                             until rtl/ has a core, which is not a pass
+#   scripts/check.sh cocotb   the cocotb tests of rtl/ on Icarus Verilog
+#                             (verification/tests)
 #   scripts/check.sh lint     shellcheck on scripts/, a byte-compile of the
 #                             Python
 #   scripts/check.sh all      lint, compat, cocotb

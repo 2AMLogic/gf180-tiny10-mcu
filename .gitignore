@@ -9,13 +9,13 @@ __pycache__/
 # sim/ harness scratch
 sim/build/
 # compatibility harness: fetched reference simulator (GPL, never committed),
-# built programs and cocotb scratch
+# built programs
 build/
-verification/sim_build/
-verification/results.xml
 # per-invocation harness scratch workspaces (kept for diagnosis, never evidence)
 sim/*/_build/
 sim/*/_selftest/
+# cocotb builds and results
+verification/sim_build/
 # synthesis / P&R scratch
 flow/build/
 # local klt install, created by the setup script

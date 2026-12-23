@@ -10,7 +10,7 @@ what the data sheet says. Recorded results are append-only evidence.
 ```
 pnpm check:ci                    everything below, through scripts/check.sh
 scripts/check.sh compat          build the programs, run them on the reference, compare
-scripts/check.sh cocotb          the cocotb/Icarus bench
+scripts/check.sh cocotb          the cocotb tests of rtl/ on Icarus Verilog
 scripts/check.sh lint            shellcheck and a byte-compile of the Python
 ```
 
@@ -27,8 +27,17 @@ nothing is skipped. To set up a machine:
   directory holding the same build.
 - Icarus Verilog 13.0 and cocotb 2.0.1: Icarus from its release source (the
   pinned tarball, as in `.github/workflows/verification.yml`); cocotb in a
-  venv at `.venv`, which `scripts/check.sh` picks up:
-  `python3 -m venv .venv && .venv/bin/pip install "cocotb==$(scripts/setup-env.sh --pins | sed -n 's/^PIN_COCOTB="\(.*\)"/\1/p')"`.
+  venv at `.venv`, which `scripts/check.sh` picks up. cocotb 2.0.1 does not
+  install on Python 3.14:
+
+  ```
+  eval "$(scripts/setup-env.sh --pins)"
+  uv venv --python 3.12 .venv
+  uv pip install "cocotb==$PIN_COCOTB"
+  ```
+
+`make -C verification` runs the same programs and tests without checking the
+pins. Activate the venv first (`. .venv/bin/activate`).
 
 CI runs the same `scripts/check.sh` groups on every pull request and on
 every push to `main`, after installing exactly the pinned tools.
@@ -134,16 +143,29 @@ pre-decrement), which the reference distinguishes from data-space loads.
 The simulator is not the authority: the core must follow the data sheet
 column, and #1 settles the readings above.
 
-## No core yet
+## The cocotb tests
 
-`make -C verification cocotb` runs `tests/core/test_core_stub.py` on
-`models/core_stub.v` with Icarus Verilog and cocotb (`cocotb.mk`, the shared
-rules from gf180-riscv-soc). `rtl/` has no core, so the stub holds one test
-that fails on purpose with the message "no core yet". `tools/
-check_core_stub.py` exits 0 only when exactly that happened and then prints
-`cocotb: no core yet`, which is not a pass: it shows that cocotb and Icarus
-run a testbench, nothing about a core. When `rtl/` gains a core, the real
-bench replaces the stub and this paragraph goes.
+`make -C verification cocotb` runs every test of `rtl/`, and fails if any test
+fails or cocotb is missing. Name a target to run one group:
+
+| Target | What it checks |
+|---|---|
+| `prog_sram` | The program store model follows the `gf180-sram` port rules |
+| `fetch` | Reset, every instruction address in order, every program byte, and the one-clock delay when a byte read and a fetch collide |
+| `core` | `NOP` takes one clock |
+
+The fetch and core tests check each clock by number. None of them waits for a
+value to appear, so a result that is one clock early or late fails.
+
+The compatibility programs do not run on the core yet: it executes `NOP` only.
+A `compat` pass is about the reference, not about `rtl/`.
+
+### Program images
+
+`models/prog_sram.v` is a behavioral 1 KB store with the pins of the `gf180-sram`
+macro. `load()` in `tests/lib/prog_image.py` fills it from a list of 512
+instructions. The physical SRAM, the programming pins and the OTP are not
+modeled.
 
 ## Layout
 
@@ -152,8 +174,7 @@ Makefile              build rules and targets
 cocotb.mk             shared cocotb/Icarus rules
 run_compat.py         builds, runs on the reference, compares, exits
 programs/             the five programs; regs.h; instructions/cases.py and gen.py
-tools/                check_core_stub.py
-tests/core/           the core bench (a stub for now)
-models/               core_stub.v
+tests/                the cocotb tests, one directory per target; lib/ is shared
+models/               prog_sram.v, the program store
 build/, sim_build/    generated, git-ignored
 ```
