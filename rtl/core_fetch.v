@@ -1,0 +1,57 @@
+// Instruction fetch, and byte reads of the program image, on one memory port.
+//
+// The memory samples its address on a rising clock edge and answers in the
+// clock after it. Timing is in README.md; page numbers are data sheet
+// DS40002060A.
+`default_nettype none
+
+module core_fetch (
+    input  wire        clk,
+    input  wire        rst_n,        // active low, changes only after a clk edge
+
+    // Program memory: 256 x 32, one synchronous port
+    output wire        mem_cen,      // active low
+    output wire [7:0]  mem_addr,
+    input  wire [31:0] mem_q,
+
+    // The instruction that executes in this clock
+    output reg         instr_valid,
+    output reg  [8:0]  instr_pc,
+    output wire [15:0] instr,        // meaningful only with instr_valid
+
+    // Program byte read: request in one clock, data in the next
+    input  wire        byte_req,
+    input  wire [9:0]  byte_addr,
+    output reg         byte_valid,
+    output wire [7:0]  byte_data     // meaningful only with byte_valid
+);
+    reg [8:0] fetch_pc;              // the next instruction to fetch
+    reg [1:0] byte_lane;
+
+    // Chip enable must be high in reset. Otherwise every clock reads: the byte
+    // if one is asked for, else the next instruction (p. 115).
+    assign mem_cen  = ~rst_n;
+    assign mem_addr = byte_req ? byte_addr[9:2] : fetch_pc[8:1];
+
+    // A word holds two instructions, the even address in the low half. The
+    // unused half is not kept, so a byte read always costs one clock.
+    assign instr     = instr_pc[0] ? mem_q[31:16] : mem_q[15:0];
+    assign byte_data = mem_q[{byte_lane, 3'b000} +: 8];
+
+    always @(posedge clk)
+        if (!rst_n) begin
+            fetch_pc    <= 9'd0;
+            instr_valid <= 1'b0;
+            byte_valid  <= 1'b0;
+        end else begin
+            instr_valid <= ~byte_req;
+            byte_valid  <= byte_req;
+            byte_lane   <= byte_addr[1:0];
+            if (!byte_req) begin
+                instr_pc <= fetch_pc;
+                fetch_pc <= fetch_pc + 9'd1;  // 0x1FF wraps to 0x000
+            end
+        end
+endmodule
+
+`default_nettype wire
