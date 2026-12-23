@@ -4,7 +4,9 @@ Verilog sources for synthesis. Simulation models are in `verification/models/`.
 
 | File | What it is |
 |---|---|
-| `core.v` | The CPU core. It fetches in sequence and executes `NOP` only. |
+| `core.v` | The CPU core and the status register. It fetches in sequence and executes `NOP` and the instructions of `alu.v`. |
+| `alu.v` | Decode, result and flags of the 28 register, ALU and status-bit encodings |
+| `regfile.v` | The registers R16 to R31 |
 | `core_fetch.v` | Instruction fetch, and byte reads of the program image |
 
 "DS" is Microchip data sheet DS40002060A. "ISM" is the AVR Instruction Set
@@ -37,6 +39,20 @@ leaves room for the 2-clock jumps of DS p. 159: the jump executes in clock *n*,
 its target is fetched in *n* + 1 and executes in *n* + 2. Jumps are not built yet
 (issue #9).
 
+## Registers and flags
+
+Every instruction in `alu.v` takes one clock (DS pp. 159-160). It reads its
+registers and the status register, and writes its results at the end of the same
+clock (DS p. 20), so the next instruction can use them. The full list, with page
+numbers, is in `verification/tests/core/isa.py`.
+
+Reset clears the status register (DS p. 22) but not R16 to R31. The CPU chapter
+gives no reset value for them, so a program must load a register before using it.
+
+The core passes over an encoding that is not built yet: it takes one clock,
+changes nothing and is not reported on `trace_valid`. Loads and stores are issue
+#8, and jumps, skips and interrupts are issue #9.
+
 ## Byte reads share the port
 
 A load from data address 0x4000 + `n` reads program byte `n`. The data sheet
@@ -62,6 +78,17 @@ instructions are issue #8.
 
 ## Readings of the data sheet
 
+- **Shifts update S.** The summary leaves S out of the flags for `LSL`, `LSR`,
+  `ROL`, `ROR` and `ASR` (DS p. 159). The register description says S is always
+  N xor V (DS p. 22), and the manual updates it for all five (ISM pp. 29, 96, 98,
+  114, 115). We update it. Otherwise a signed branch after a shift would test an
+  old S.
+- **Register numbers 0 to 15 select R16 to R31.** Only R16 to R31 exist (DS p. 18),
+  but most encodings have room for 0 to 31. Neither document says what the
+  missing numbers do in the instructions built so far. For `LDS` and `STS` the
+  manual says R0 to R15 are remapped to R16 to R31 (ISM pp. 95, 143). We do the
+  same everywhere by ignoring the top bit of the number. A compiler for this
+  core does not use these numbers, so no compiled program tests this reading.
 - **After 0x1FF comes 0x000.** We found no direct statement of this. The PC is 9
   bits wide (DS p. 24) and `NOP` adds one to it (ISM p. 104), so it wraps. The
   ISM also says that relative jumps reach all of a memory this small from every

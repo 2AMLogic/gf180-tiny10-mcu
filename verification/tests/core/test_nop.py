@@ -1,23 +1,14 @@
-"""NOP on the core. "DS" is DS40002060A; "ISM" is the instruction set manual DS40002198B."""
+"""NOP and the words that are not instructions yet. "DS" is DS40002060A."""
+
+import random
 
 import cocotb
-from cocotb.clock import Clock
-from cocotb.triggers import FallingEdge, RisingEdge
-from prog_image import WORDS, load
+from cocotb.triggers import FallingEdge
+from core_bench import Program, restart, start
+from isa import asm, decode
+from prog_image import WORDS
 
-NOP = 0x0000  # ISM pp. 104-105
-
-
-async def start(dut, program):
-    """Load, reset, and stop in the first clock out of reset, which only fetches."""
-    Clock(dut.clk, 125, unit="ns").start()
-    load(dut.u_prog, program)
-    dut.rst_n.value = 0
-    for _ in range(3):
-        await RisingEdge(dut.clk)
-    dut.rst_n.value = 1
-    await FallingEdge(dut.clk)
-    assert dut.trace_valid.value == 0
+NOP = asm("NOP")
 
 
 @cocotb.test()
@@ -32,9 +23,25 @@ async def test_nop_takes_one_clock(dut):
 
 @cocotb.test()
 async def test_other_encodings_are_not_reported_as_executed(dut):
-    """Only NOP is decoded so far. Any one bit set makes a word something else."""
-    others = [1 << bit for bit in range(16)]
-    await start(dut, others + [NOP] * (WORDS - len(others)))
-    for pc in range(len(others) + 2):
-        await FallingEdge(dut.clk)
-        assert dut.trace_valid.value == int(pc >= len(others)), f"at {pc:#05x}"
+    """Of all 65536 words, only those that isa.py lists execute, and each is one instruction."""
+    await start(dut, [NOP] * WORDS)
+    for page in range(0, 1 << 16, WORDS):
+        words = range(page, page + WORDS)
+        await restart(dut, words)
+        for word in words:
+            await FallingEdge(dut.clk)
+            matches = decode(word)
+            assert len(matches) < 2, f"{word:#06x} is {matches}"
+            assert dut.trace_valid.value == len(matches), f"{word:#06x} is {matches}"
+
+
+@cocotb.test()
+async def test_other_encodings_change_nothing(dut):
+    """They take one clock each and leave R16 to R31 and SREG alone."""
+    program = Program()
+    program.fill_registers()
+    program.set_sreg(0x5A)
+    others = [word for word in range(1 << 16) if not decode(word)]
+    for word in random.Random(0).sample(others, WORDS - len(program.steps)):
+        program.add(f"{word:#06x}", word, executes=False)
+    await program.run(dut)
