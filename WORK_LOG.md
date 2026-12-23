@@ -12,6 +12,15 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-23
 
+- **PR #11**: docs: propose the target spec and decision records
+- **PR #22**: fix: fail the interrupts check unless every raised request is served
+- **PR #20**: feat: run compatibility programs on the core and record area
+- **PR #19**: feat: add jumps, skips, calls, returns and interrupts to the core
+- **Issue #1** (closed): Ratify the target spec
+- **Issue #21** (closed): run_compat.py --core passes interrupts on one served request instead of all six
+- **Issue #5** (closed): Write the CPU core in Verilog
+- **Issue #10** (closed): Run the compatibility programs on the completed core and measure mapped area
+- **Issue #9** (closed): Implement control flow, interrupt entry and return on the reduced core
 - **PR #17**: feat: add loads, stores, the stack, I/O and data RAM to the core
 - **PR #15**: feat: add the registers, ALU and status-bit instructions to the core
 - **PR #13**: feat: add the compatibility harness on a reference simulator
