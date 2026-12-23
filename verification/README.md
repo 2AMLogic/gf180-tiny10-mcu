@@ -2,21 +2,22 @@
 
 The compatibility harness and the cocotb testbenches. Compatibility is
 measured, not claimed: a program is built with `avr-gcc -mmcu=attiny10`, run
-on an independent reference, and what the reference shows is compared with
-what the data sheet says. Recorded results are append-only evidence.
+on an independent reference and on the core in `rtl/`, and what each of them shows
+is compared with what the data sheet says. Recorded results are append-only evidence.
 
 ## Running it
 
 ```
 pnpm check:ci                    everything below, through scripts/check.sh
 scripts/check.sh compat          build the programs, run them on the reference, compare
-scripts/check.sh cocotb          the cocotb tests of rtl/ on Icarus Verilog
+scripts/check.sh compat-core     run the same programs on rtl/ with cocotb and Icarus Verilog, compare
+scripts/check.sh cocotb          the cocotb tests of rtl/ on Icarus Verilog, and their coverage
 scripts/check.sh lint            shellcheck and a byte-compile of the Python
 ```
 
 `scripts/check.sh` installs nothing. It first checks every tool against the
-pins in `scripts/setup-env.sh` (`--check`, or the `--check-compat` and
-`--check-cocotb` halves) and fails on a missing tool or a wrong version;
+pins in `scripts/setup-env.sh` (`--check`, or the part that a group needs:
+`--check-compat`, `--check-core`, `--check-cocotb`) and fails on a missing tool or a wrong version;
 nothing is skipped. To set up a machine:
 
 - AVR toolchain: on Ubuntu 24.04, `apt-get install` the packages named by
@@ -44,23 +45,25 @@ every push to `main`, after installing exactly the pinned tools.
 
 ## Programs and what a pass means
 
-| Program | Source | On the reference | A pass means |
-|---|---|---|---|
-| `instructions` | `programs/instructions/cases.py`, emitted as four chunks by `gen.py` | run with the instruction log | every row of the data sheet's instruction set summary gives the expected result, SREG byte and cycle count |
-| `blink` | `programs/blink.c` | run with the instruction log | the unmodified binary, linked with the default start-up code, runs from the reset vector to `exit`, and DDRB and PORTB receive `01 01 00 01 00 01 00` in that order |
-| `constants` | `programs/constants.c` | run with the instruction log | eight bytes loaded through data address `0x4000` equal the eight bytes at those flash addresses of the built program, and land in SRAM |
-| `interrupts` | `programs/interrupts.c` | not run | built. Reported NOT MODELLED, never a pass: the reference simulates neither interrupts nor I/O |
-| `pwm` | `programs/pwm.c` | not run | built. NOT MODELLED: the reference simulates no timer |
+| Program | Source | On the reference | On the core | A pass means |
+|---|---|---|---|---|
+| `instructions` | `programs/instructions/cases.py`, emitted as four chunks by `gen.py` | run with the instruction log | run | every row of the data sheet's instruction set summary gives the expected result, SREG byte and cycle count |
+| `blink` | `programs/blink.c` | run with the instruction log | run | the unmodified binary, linked with the default start-up code, runs from the reset vector to `exit`, and DDRB and PORTB receive `01 01 00 01 00 01 00` in that order |
+| `constants` | `programs/constants.c` | run with the instruction log | run | eight bytes loaded through data address `0x4000` equal the eight bytes at those flash addresses of the built program, and land in SRAM |
+| `interrupts` | `programs/interrupts.c` | not run. Reported NOT MODELLED, never a pass: the reference simulates neither interrupts nor I/O | run, with the request raised by the testbench | the handler writes PORTB and returns, and the main loop goes on |
+| `pwm` | `programs/pwm.c` | not run. NOT MODELLED: the reference simulates no timer | run. Reported INCOMPLETE, never a pass: there is no timer yet | nothing passes yet |
 
 `verification/run_compat.py` builds with `make programs` (`avr-gcc -mmcu=
 attiny10 -Os -Wall -Wextra`), runs each program and exits non-zero on any
 mismatch. A deliberate wrong expected value fails it; so does a missing
-compiler or a missing reference.
+compiler or a missing reference. `run_compat.py --core` does the same on the core:
+see [The programs on the core](#the-programs-on-the-core).
 
 `make -C verification controls` runs the negative controls of the store check
 (`test_run_compat.py`): a store that does not happen, or that goes to another
-address, must fail even when an earlier case left the expected byte there. They
-need only Python, and `compat` runs them first.
+address, must fail even when an earlier case left the expected byte there. It also runs
+those of the coverage check (`test_check_coverage.py`). They need only Python, and
+`compat` runs them first.
 
 The programs are our own work and include no vendor header. `programs/regs.h`
 gives the I/O register addresses from the data sheet's Register Summary
@@ -151,6 +154,50 @@ pre-decrement), which the reference distinguishes from data-space loads.
 The simulator is not the authority: the core must follow the data sheet
 column, and #1 settles the readings above.
 
+## The programs on the core
+
+`scripts/check.sh compat-core` runs the binaries of `compat` on `rtl/`, and compares them
+with the same expected values, through the same checks. The core runs from reset on
+`tests/core/tb_core.v`, with a test register at every address of the peripheral bus.
+Registers, RAM and I/O start with arbitrary bytes, so a program that relies on them
+fails.
+
+`tests/core_programs/test_programs.py` records what the core does, and judges nothing.
+`run_compat.py` compares the records:
+
+- **A result** counts when the program has stored it. A stored byte is read back from the
+  memory at the address where the core raised its write strobe.
+- **The clocks of an instruction** are those from the end of the one before it to its own
+  end.
+- **An interrupt** has to go to its vector and then to the handler. Entry and return take 4
+  clocks each. I is clear in the handler, and the program goes on where it was, with the
+  same R16 to R31, SREG and stack pointer. The testbench raises six requests, and a pass
+  needs every one of them served.
+
+### Open differences
+
+| Instruction | The programs expect | The core takes | Cases |
+|---|---|---|---|
+| `LD Rd, X+`, `Y+`, `Z+` from the `0x4000` mapping | 2 (p.160) | 3 (p.115 adds a clock) | 3 |
+
+Neither count is ratified: issue #1 settles it, and `rtl/README.md` has the core's
+reading. `OPEN_DIFFERENCES` in `cases.py` lists the three cases. They are reported as OPEN
+and are not passes. A difference that is not listed fails the run, and so does a listed
+one that no longer shows.
+
+### What still needs a peripheral
+
+| Program | What the core shows | What is missing |
+|---|---|---|
+| `blink` | the writes to DDRB and PORTB | the port logic, which drives the pin |
+| `interrupts` | the writes to DDRB, EICRA, EIMSK and PORTB, and six interrupts | the pin logic of INT0: the edge detector, EICRA, EIMSK and the flag. The testbench raises `irq[1]` in its place, once the program has written EIMSK |
+| `pwm` | the writes to DDRB and the four timer registers, and the final loop | the 16-bit timer and its output OC0A. Nothing checks a waveform, so the program is INCOMPLETE |
+
+`test_core_compat.py` has the negative controls. It plants errors in the expected values
+and in the records of the last run: a wrong flag or clock count in each of the 192
+instruction cases, a wrong register or stored byte wherever a case expects one, and a
+fault in each step of the other programs. `compat-core` runs it after the comparison.
+
 ## The cocotb tests
 
 `make -C verification cocotb` runs every test of `rtl/`, and fails if any test
@@ -159,14 +206,70 @@ fails or cocotb is missing. Name a target to run one group:
 | Target | What it checks |
 |---|---|
 | `prog_sram` | The program store model follows the `gf180-sram` port rules |
-| `fetch` | Reset, every instruction address in order, every program byte, and the one-clock delay when a byte read and a fetch collide |
-| `core` | `NOP` takes one clock |
+| `fetch` | Reset, every instruction address in order, every program byte, the one-clock delay when a byte read and a fetch collide, holding an instruction, and a jump to every address |
+| `core` | Each of the 71 encodings of the data sheet's instruction summary: result, next address, all of SREG, the stack pointer, the other registers, RAM, the peripheral bus, and the clocks. No other word is reported as executed. Also interrupts: entry, return, priority, and the instruction boundary at which a request is served. |
+| `coverage` | Every row of the instruction summary has tests that passed in `core`: see [Instruction coverage](#instruction-coverage) |
 
 The fetch and core tests check each clock by number. None of them waits for a
 value to appear, so a result that is one clock early or late fails.
 
-The compatibility programs do not run on the core yet: it executes `NOP` only.
-A `compat` pass is about the reference, not about `rtl/`.
+A `compat` pass is about the reference, not about `rtl/`. `compat-core` runs the same
+programs on `rtl/`.
+
+### Instruction tests
+
+These files are in `tests/core/`:
+
+- `isa.py` lists every mnemonic with its encoding and page numbers. It also says
+  which mnemonics are other names for the same encoding.
+- `test_alu.py` has the vectors, worked out by hand. It also runs random programs
+  and compares them with `model.py`, which derives the flags in a different way
+  from the RTL.
+- `test_data.py` has the loads, stores, stack transfers and I/O: every part of the
+  data space, its first and last bytes, and random programs that mix them with the
+  ALU instructions.
+- `test_flow.py` has the jumps, branches, skips, calls and returns, with addresses
+  worked out by hand. It also has random programs of all 71 encodings that jump
+  around the whole memory.
+- `test_interrupts.py` raises requests in chosen clocks: in every clock of
+  instructions of every length, together with `SEI`, `CLI` and `RETI`, and in all 1023
+  combinations of the ten vectors. It also runs the random programs with random
+  requests.
+- `test_open_clocks.py` has the six clock counts on which the data sheet and the
+  manual disagree, apart from the rest. The built counts are in `isa.py`.
+- `core_bench.py` runs a program, which is a list of instructions in the order in
+  which they should run. After every instruction it checks R16 to R31, SREG, the stack
+  pointer, all of RAM and every I/O register, so a store to the wrong address fails. In
+  every clock it checks the strobes of the peripheral bus and the interrupt
+  acknowledge. It reads the state inside the simulator.
+- `random_steps.py` makes the random programs.
+- `tb_core.v` puts a test register at every address of the peripheral bus. The one
+  at 0x14 holds flags that are cleared by writing 1. A register returns an unknown
+  value if the core does not raise the read strobe.
+
+### Instruction coverage
+
+`instruction-coverage.json` has an entry for each of the 112 rows of the data sheet's
+instruction summary (pp. 159-160). The data sheet counts 54 instructions, but its summary does not
+add up to that number, so we use the rows: 71 encodings and 41 other names for them.
+
+| Field | Meaning |
+|---|---|
+| `row`, `page` | the row, spelled as in `SUMMARY` in `cases.py`, and its page |
+| `alias_of` | for another name, the instruction whose encoding it is |
+| `reading` | where we say which clock count we use, if the two Microchip documents disagree |
+| `paths` | each way the row can take its time: `when`, the `clocks`, and the `tests` that check it |
+| `cannot` | in place of `tests`: why this core cannot take that path |
+| `tests` (at the top) | what each test checks after every instruction. `result` is the registers, memory, stack pointer and next address, `flags` is all of SREG, and `clocks` is the count |
+
+A test is named as cocotb reports it, with its parameters in brackets. cocotb gives a
+number for some of them: `way` is 0 for a plain pointer, 1 for post-increment and 2 for
+pre-decrement.
+
+`check_coverage.py` compares the file with `SUMMARY`, with the aliases in `isa.py`, with the
+clocks of the compiled cases, and with the results of the last `core` run. It fails if a row
+is missing, if its tests leave the result, the flags or the clocks of a path unchecked, or if
+a named test did not run and pass.
 
 ### Program images
 
@@ -180,10 +283,15 @@ modeled.
 ```
 Makefile              build rules and targets
 cocotb.mk             shared cocotb/Icarus rules
-run_compat.py         builds, runs on the reference, compares, exits
+run_compat.py         builds, runs on the reference or on the core, compares, exits
 test_run_compat.py    negative controls of the store check
+test_core_compat.py   negative controls of the run on the core
+instruction-coverage.json, check_coverage.py, test_check_coverage.py
+                      the tests of each instruction, their check, and its controls
+records/              recorded results
 programs/             the five programs; regs.h; instructions/cases.py and gen.py
-tests/                the cocotb tests, one directory per target; lib/ is shared
+tests/                the cocotb tests, one directory per target; lib/ is shared.
+                      core_programs/ runs the programs for run_compat.py --core
 models/               prog_sram.v, the program store
 build/, sim_build/    generated, git-ignored
 ```

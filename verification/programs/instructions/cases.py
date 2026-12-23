@@ -52,6 +52,9 @@ KNOWN_DIFFERENCES lists, per case, where the reference at its pinned commit
 measures something other than the data sheet says. run_compat.py accepts
 exactly those values, and fails on any other difference and on a listed
 difference that no longer reproduces.
+
+OPEN_DIFFERENCES does the same for the core in rtl/, where the clock count is
+still to be settled. run_compat.py --core reports these apart from the passes.
 """
 
 from dataclasses import dataclass, field
@@ -223,6 +226,19 @@ KNOWN_DIFFERENCES = {
     "ld_y_post_io": _POST,
     "ld_z_post_sram": _POST,
     "ld_z_post_io": _POST,
+}
+
+_POST_FLASH = {
+    "cycles": {
+        "core": 3,
+        "why": "the summary gives 2 without a range, and p.115 adds a clock to every read of the program memory; rtl/README.md has the core's reading, and issue #1 settles it",
+    }
+}
+
+OPEN_DIFFERENCES = {
+    "ld_x_post_flash": _POST_FLASH,
+    "ld_y_post_flash": _POST_FLASH,
+    "ld_z_post_flash": _POST_FLASH,
 }
 
 # fmt: off

@@ -1,0 +1,300 @@
+{
+ "about": [
+  "The cocotb tests of each row of the instruction set summary in data sheet DS40002060A, pp. 159-160.",
+  "check_coverage.py checks this file; verification/README.md describes the fields."
+ ],
+ "tests": {
+  "test_alu.test_status_bit_instructions": ["result", "flags", "clocks"],
+  "test_alu.test_vectors": ["result", "flags", "clocks"],
+  "test_data.test_bit_updates_at_every_port": ["result", "flags", "clocks"],
+  "test_data.test_direct_addresses": ["result", "flags", "clocks"],
+  "test_data.test_in_and_out_at_every_port": ["result", "flags", "clocks"],
+  "test_data.test_load_through_pointer": ["result", "flags", "clocks"],
+  "test_data.test_push_and_pop": ["result", "flags", "clocks"],
+  "test_data.test_store_through_pointer": ["result", "flags", "clocks"],
+  "test_flow.test_branch_conditions": ["result", "flags", "clocks"],
+  "test_flow.test_branch_range": ["result", "flags", "clocks"],
+  "test_flow.test_call_and_return": ["result", "flags", "clocks"],
+  "test_flow.test_indirect_jumps": ["result", "flags", "clocks"],
+  "test_flow.test_relative_jumps": ["result", "flags", "clocks"],
+  "test_flow.test_return_to_any_address": ["result", "flags", "clocks"],
+  "test_flow.test_skip_conditions": ["result", "flags", "clocks"],
+  "test_flow.test_skipped_instruction_has_no_effect": ["result", "flags", "clocks"],
+  "test_flow.test_sleep_break_and_watchdog_reset": ["result", "flags", "clocks"],
+  "test_nop.test_nop_takes_one_clock": ["clocks"],
+  "test_open_clocks.test_lds": ["clocks"],
+  "test_open_clocks.test_load_with_post_increment_from_program_memory": ["clocks"],
+  "test_open_clocks.test_pop": ["clocks"],
+  "test_open_clocks.test_push": ["clocks"],
+  "test_open_clocks.test_return": ["clocks"]
+ },
+ "rows": [
+  {"row": "ADD", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=ADD]"]}]},
+  {"row": "ADC", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=ADC]"]}]},
+  {"row": "SUB", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=SUB]"]}]},
+  {"row": "SUBI", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=SUBI]"]}]},
+  {"row": "SBC", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=SBC]"]}]},
+  {"row": "SBCI", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=SBCI]"]}]},
+  {"row": "AND", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=AND]"]}]},
+  {"row": "ANDI", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=ANDI]"]}]},
+  {"row": "OR", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=OR]"]}]},
+  {"row": "ORI", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=ORI]"]}]},
+  {"row": "EOR", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=EOR]"]}]},
+  {"row": "COM", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=COM]"]}]},
+  {"row": "NEG", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=NEG]"]}]},
+  {"row": "SBR", "page": 159, "alias_of": "ORI", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=SBR]"]}]},
+  {"row": "CBR", "page": 159, "alias_of": "ANDI", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=CBR]"]}]},
+  {"row": "INC", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=INC]"]}]},
+  {"row": "DEC", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=DEC]"]}]},
+  {"row": "TST", "page": 159, "alias_of": "AND", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=TST]"]}]},
+  {"row": "CLR", "page": 159, "alias_of": "EOR", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=CLR]"]}]},
+  {"row": "SER", "page": 159, "alias_of": "LDI", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=SER]"]}]},
+  {"row": "RJMP", "page": 159, "paths": [
+    {"clocks": 2, "tests": ["test_flow.test_relative_jumps[mnemonic=RJMP]"]}]},
+  {"row": "IJMP", "page": 159, "paths": [
+    {"clocks": 2, "tests": ["test_flow.test_indirect_jumps[mnemonic=IJMP]"]}]},
+  {"row": "RCALL", "page": 159, "reading": "rtl/README.md#readings-of-the-data-sheet", "paths": [
+    {"when": "two-byte return address", "clocks": 3, "tests": ["test_flow.test_relative_jumps[mnemonic=RCALL]", "test_flow.test_call_and_return[call=RCALL]"]},
+    {"when": "three-byte return address", "clocks": 4, "cannot": "the PC has 9 bits, so a return address is two bytes"}]},
+  {"row": "ICALL", "page": 159, "reading": "rtl/README.md#readings-of-the-data-sheet", "paths": [
+    {"when": "two-byte return address", "clocks": 3, "tests": ["test_flow.test_indirect_jumps[mnemonic=ICALL]", "test_flow.test_call_and_return[call=ICALL]"]},
+    {"when": "three-byte return address", "clocks": 4, "cannot": "the PC has 9 bits, so a return address is two bytes"}]},
+  {"row": "RET", "page": 159, "reading": "rtl/README.md#readings-of-the-data-sheet", "paths": [
+    {"when": "two-byte return address", "clocks": 4, "tests": ["test_flow.test_return_to_any_address[back=RET]", "test_flow.test_call_and_return[back=RET]", "test_open_clocks.test_return[mnemonic=RET]"]},
+    {"when": "three-byte return address", "clocks": 5, "cannot": "the PC has 9 bits, so a return address is two bytes"}]},
+  {"row": "RETI", "page": 159, "reading": "rtl/README.md#readings-of-the-data-sheet", "paths": [
+    {"when": "two-byte return address", "clocks": 4, "tests": ["test_flow.test_return_to_any_address[back=RETI]", "test_flow.test_call_and_return[back=RETI]", "test_open_clocks.test_return[mnemonic=RETI]"]},
+    {"when": "three-byte return address", "clocks": 5, "cannot": "the PC has 9 bits, so a return address is two bytes"}]},
+  {"row": "CPSE", "page": 159, "reading": "rtl/README.md#jumps-skips-calls-and-returns", "paths": [
+    {"when": "no skip", "clocks": 1, "tests": ["test_flow.test_skip_conditions[mnemonic=CPSE]"]},
+    {"when": "skips a one-word instruction", "clocks": 2, "tests": ["test_flow.test_skip_conditions[mnemonic=CPSE]", "test_flow.test_skipped_instruction_has_no_effect"]},
+    {"when": "skips a two-word instruction", "clocks": 3, "cannot": "every instruction of this core is one word"}]},
+  {"row": "CP", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=CP]"]}]},
+  {"row": "CPC", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=CPC]"]}]},
+  {"row": "CPI", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=CPI]"]}]},
+  {"row": "SBRC", "page": 159, "reading": "rtl/README.md#jumps-skips-calls-and-returns", "paths": [
+    {"when": "no skip", "clocks": 1, "tests": ["test_flow.test_skip_conditions[mnemonic=SBRC]"]},
+    {"when": "skips a one-word instruction", "clocks": 2, "tests": ["test_flow.test_skip_conditions[mnemonic=SBRC]", "test_flow.test_skipped_instruction_has_no_effect"]},
+    {"when": "skips a two-word instruction", "clocks": 3, "cannot": "every instruction of this core is one word"}]},
+  {"row": "SBRS", "page": 159, "reading": "rtl/README.md#jumps-skips-calls-and-returns", "paths": [
+    {"when": "no skip", "clocks": 1, "tests": ["test_flow.test_skip_conditions[mnemonic=SBRS]"]},
+    {"when": "skips a one-word instruction", "clocks": 2, "tests": ["test_flow.test_skip_conditions[mnemonic=SBRS]", "test_flow.test_skipped_instruction_has_no_effect"]},
+    {"when": "skips a two-word instruction", "clocks": 3, "cannot": "every instruction of this core is one word"}]},
+  {"row": "SBIC", "page": 159, "reading": "rtl/README.md#jumps-skips-calls-and-returns", "paths": [
+    {"when": "no skip", "clocks": 1, "tests": ["test_flow.test_skip_conditions[mnemonic=SBIC]"]},
+    {"when": "skips a one-word instruction", "clocks": 2, "tests": ["test_flow.test_skip_conditions[mnemonic=SBIC]", "test_flow.test_skipped_instruction_has_no_effect"]},
+    {"when": "skips a two-word instruction", "clocks": 3, "cannot": "every instruction of this core is one word"}]},
+  {"row": "SBIS", "page": 159, "reading": "rtl/README.md#jumps-skips-calls-and-returns", "paths": [
+    {"when": "no skip", "clocks": 1, "tests": ["test_flow.test_skip_conditions[mnemonic=SBIS]"]},
+    {"when": "skips a one-word instruction", "clocks": 2, "tests": ["test_flow.test_skip_conditions[mnemonic=SBIS]", "test_flow.test_skipped_instruction_has_no_effect"]},
+    {"when": "skips a two-word instruction", "clocks": 3, "cannot": "every instruction of this core is one word"}]},
+  {"row": "BRBS", "page": 159, "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_range[mnemonic=BRBS]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_range[mnemonic=BRBS]"]}]},
+  {"row": "BRBC", "page": 159, "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_range[mnemonic=BRBC]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_range[mnemonic=BRBC]"]}]},
+  {"row": "BREQ", "page": 159, "alias_of": "BRBS", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BREQ]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BREQ]"]}]},
+  {"row": "BRNE", "page": 159, "alias_of": "BRBC", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRNE]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRNE]"]}]},
+  {"row": "BRCS", "page": 159, "alias_of": "BRBS", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRCS]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRCS]"]}]},
+  {"row": "BRCC", "page": 159, "alias_of": "BRBC", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRCC]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRCC]"]}]},
+  {"row": "BRSH", "page": 159, "alias_of": "BRBC", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRSH]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRSH]"]}]},
+  {"row": "BRLO", "page": 159, "alias_of": "BRBS", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRLO]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRLO]"]}]},
+  {"row": "BRMI", "page": 159, "alias_of": "BRBS", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRMI]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRMI]"]}]},
+  {"row": "BRPL", "page": 159, "alias_of": "BRBC", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRPL]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRPL]"]}]},
+  {"row": "BRGE", "page": 159, "alias_of": "BRBC", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRGE]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRGE]"]}]},
+  {"row": "BRLT", "page": 159, "alias_of": "BRBS", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRLT]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRLT]"]}]},
+  {"row": "BRHS", "page": 159, "alias_of": "BRBS", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRHS]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRHS]"]}]},
+  {"row": "BRHC", "page": 159, "alias_of": "BRBC", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRHC]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRHC]"]}]},
+  {"row": "BRTS", "page": 159, "alias_of": "BRBS", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRTS]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRTS]"]}]},
+  {"row": "BRTC", "page": 159, "alias_of": "BRBC", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRTC]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRTC]"]}]},
+  {"row": "BRVS", "page": 159, "alias_of": "BRBS", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRVS]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRVS]"]}]},
+  {"row": "BRVC", "page": 159, "alias_of": "BRBC", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRVC]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRVC]"]}]},
+  {"row": "BRIE", "page": 159, "alias_of": "BRBS", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRIE]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRIE]"]}]},
+  {"row": "BRID", "page": 159, "alias_of": "BRBC", "paths": [
+    {"when": "not taken", "clocks": 1, "tests": ["test_flow.test_branch_conditions[mnemonic=BRID]"]},
+    {"when": "taken", "clocks": 2, "tests": ["test_flow.test_branch_conditions[mnemonic=BRID]"]}]},
+  {"row": "LSL", "page": 159, "alias_of": "ADD", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=LSL]"]}]},
+  {"row": "LSR", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=LSR]"]}]},
+  {"row": "ROL", "page": 159, "alias_of": "ADC", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=ROL]"]}]},
+  {"row": "ROR", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=ROR]"]}]},
+  {"row": "ASR", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=ASR]"]}]},
+  {"row": "SWAP", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=SWAP]"]}]},
+  {"row": "BSET", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "BCLR", "page": 159, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "SBI", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_data.test_bit_updates_at_every_port[mnemonic=SBI]"]}]},
+  {"row": "CBI", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_data.test_bit_updates_at_every_port[mnemonic=CBI]"]}]},
+  {"row": "BST", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=BST]"]}]},
+  {"row": "BLD", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=BLD]"]}]},
+  {"row": "SEC", "page": 160, "alias_of": "BSET", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "CLC", "page": 160, "alias_of": "BCLR", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "SEN", "page": 160, "alias_of": "BSET", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "CLN", "page": 160, "alias_of": "BCLR", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "SEZ", "page": 160, "alias_of": "BSET", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "CLZ", "page": 160, "alias_of": "BCLR", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "SEI", "page": 160, "alias_of": "BSET", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "CLI", "page": 160, "alias_of": "BCLR", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "SES", "page": 160, "alias_of": "BSET", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "CLS", "page": 160, "alias_of": "BCLR", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "SEV", "page": 160, "alias_of": "BSET", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "CLV", "page": 160, "alias_of": "BCLR", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "SET", "page": 160, "alias_of": "BSET", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "CLT", "page": 160, "alias_of": "BCLR", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "SEH", "page": 160, "alias_of": "BSET", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "CLH", "page": 160, "alias_of": "BCLR", "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_status_bit_instructions"]}]},
+  {"row": "MOV", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=MOV]"]}]},
+  {"row": "LDI", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_alu.test_vectors[mnemonic=LDI]"]}]},
+  {"row": "LD Rd, X", "page": 160, "paths": [
+    {"when": "from RAM or I/O", "clocks": 1, "tests": ["test_data.test_load_through_pointer[pointer=X, way=0]"]},
+    {"when": "from program memory", "clocks": 2, "tests": ["test_data.test_load_through_pointer[pointer=X, way=0]"]}]},
+  {"row": "LD Rd, X+", "page": 160, "reading": "rtl/README.md#readings-of-the-data-sheet", "paths": [
+    {"when": "from RAM or I/O", "clocks": 2, "tests": ["test_data.test_load_through_pointer[pointer=X, way=1]"]},
+    {"when": "from program memory", "clocks": 3, "tests": ["test_data.test_load_through_pointer[pointer=X, way=1]", "test_open_clocks.test_load_with_post_increment_from_program_memory[pointer=X]"]}]},
+  {"row": "LD Rd, -X", "page": 160, "paths": [
+    {"when": "from RAM or I/O", "clocks": 2, "tests": ["test_data.test_load_through_pointer[pointer=X, way=2]"]},
+    {"when": "from program memory", "clocks": 3, "tests": ["test_data.test_load_through_pointer[pointer=X, way=2]"]}]},
+  {"row": "LD Rd, Y", "page": 160, "paths": [
+    {"when": "from RAM or I/O", "clocks": 1, "tests": ["test_data.test_load_through_pointer[pointer=Y, way=0]"]},
+    {"when": "from program memory", "clocks": 2, "tests": ["test_data.test_load_through_pointer[pointer=Y, way=0]"]}]},
+  {"row": "LD Rd, Y+", "page": 160, "reading": "rtl/README.md#readings-of-the-data-sheet", "paths": [
+    {"when": "from RAM or I/O", "clocks": 2, "tests": ["test_data.test_load_through_pointer[pointer=Y, way=1]"]},
+    {"when": "from program memory", "clocks": 3, "tests": ["test_data.test_load_through_pointer[pointer=Y, way=1]", "test_open_clocks.test_load_with_post_increment_from_program_memory[pointer=Y]"]}]},
+  {"row": "LD Rd, -Y", "page": 160, "paths": [
+    {"when": "from RAM or I/O", "clocks": 2, "tests": ["test_data.test_load_through_pointer[pointer=Y, way=2]"]},
+    {"when": "from program memory", "clocks": 3, "tests": ["test_data.test_load_through_pointer[pointer=Y, way=2]"]}]},
+  {"row": "LD Rd, Z", "page": 160, "paths": [
+    {"when": "from RAM or I/O", "clocks": 1, "tests": ["test_data.test_load_through_pointer[pointer=Z, way=0]"]},
+    {"when": "from program memory", "clocks": 2, "tests": ["test_data.test_load_through_pointer[pointer=Z, way=0]"]}]},
+  {"row": "LD Rd, Z+", "page": 160, "reading": "rtl/README.md#readings-of-the-data-sheet", "paths": [
+    {"when": "from RAM or I/O", "clocks": 2, "tests": ["test_data.test_load_through_pointer[pointer=Z, way=1]"]},
+    {"when": "from program memory", "clocks": 3, "tests": ["test_data.test_load_through_pointer[pointer=Z, way=1]", "test_open_clocks.test_load_with_post_increment_from_program_memory[pointer=Z]"]}]},
+  {"row": "LD Rd, -Z", "page": 160, "paths": [
+    {"when": "from RAM or I/O", "clocks": 2, "tests": ["test_data.test_load_through_pointer[pointer=Z, way=2]"]},
+    {"when": "from program memory", "clocks": 3, "tests": ["test_data.test_load_through_pointer[pointer=Z, way=2]"]}]},
+  {"row": "LDS", "page": 160, "reading": "rtl/README.md#readings-of-the-data-sheet", "paths": [
+    {"clocks": 1, "tests": ["test_data.test_direct_addresses", "test_open_clocks.test_lds"]}]},
+  {"row": "ST X, Rr", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_data.test_store_through_pointer[pointer=X, way=0]"]}]},
+  {"row": "ST X+, Rr", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_data.test_store_through_pointer[pointer=X, way=1]"]}]},
+  {"row": "ST -X, Rr", "page": 160, "paths": [
+    {"clocks": 2, "tests": ["test_data.test_store_through_pointer[pointer=X, way=2]"]}]},
+  {"row": "ST Y, Rr", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_data.test_store_through_pointer[pointer=Y, way=0]"]}]},
+  {"row": "ST Y+, Rr", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_data.test_store_through_pointer[pointer=Y, way=1]"]}]},
+  {"row": "ST -Y, Rr", "page": 160, "paths": [
+    {"clocks": 2, "tests": ["test_data.test_store_through_pointer[pointer=Y, way=2]"]}]},
+  {"row": "ST Z, Rr", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_data.test_store_through_pointer[pointer=Z, way=0]"]}]},
+  {"row": "ST Z+, Rr", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_data.test_store_through_pointer[pointer=Z, way=1]"]}]},
+  {"row": "ST -Z, Rr", "page": 160, "paths": [
+    {"clocks": 2, "tests": ["test_data.test_store_through_pointer[pointer=Z, way=2]"]}]},
+  {"row": "STS", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_data.test_direct_addresses"]}]},
+  {"row": "IN", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_data.test_in_and_out_at_every_port"]}]},
+  {"row": "OUT", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_data.test_in_and_out_at_every_port"]}]},
+  {"row": "PUSH", "page": 160, "reading": "rtl/README.md#readings-of-the-data-sheet", "paths": [
+    {"clocks": 2, "tests": ["test_data.test_push_and_pop", "test_open_clocks.test_push"]}]},
+  {"row": "POP", "page": 160, "reading": "rtl/README.md#readings-of-the-data-sheet", "paths": [
+    {"clocks": 2, "tests": ["test_data.test_push_and_pop", "test_open_clocks.test_pop"]}]},
+  {"row": "BREAK", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_flow.test_sleep_break_and_watchdog_reset"]}]},
+  {"row": "NOP", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_nop.test_nop_takes_one_clock", "test_flow.test_skipped_instruction_has_no_effect"]}]},
+  {"row": "SLEEP", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_flow.test_sleep_break_and_watchdog_reset"]}]},
+  {"row": "WDR", "page": 160, "paths": [
+    {"clocks": 1, "tests": ["test_flow.test_sleep_break_and_watchdog_reset"]}]}
+ ]
+}

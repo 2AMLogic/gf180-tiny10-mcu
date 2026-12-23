@@ -69,7 +69,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from cases import CASES, KNOWN_DIFFERENCES, SUMMARY
+from cases import CASES, KNOWN_DIFFERENCES, OPEN_DIFFERENCES, SUMMARY
 
 FLASH_CONST = (0xD5, 0x3A)
 FLASH_CONST_ADDR = 0x3F0
@@ -221,9 +221,9 @@ def check_table():
     for page, mnemonic in SUMMARY:
         if mnemonic not in covered:
             errors.append(f"no case for {mnemonic} (p.{page})")
-    for name in KNOWN_DIFFERENCES:
+    for name in (*KNOWN_DIFFERENCES, *OPEN_DIFFERENCES):
         if name not in names:
-            errors.append(f"a known difference names the unknown case {name}")
+            errors.append(f"a listed difference names the unknown case {name}")
     if errors:
         raise LayoutError("\n".join(errors))
 
@@ -287,6 +287,7 @@ def manifest(name, body):
                 "mem": {str(a): v for a, v in sorted(c.mem.items())},
                 "note": c.note,
                 "known": KNOWN_DIFFERENCES.get(c.name, {}),
+                "open": OPEN_DIFFERENCES.get(c.name, {}),
             }
         )
     return {

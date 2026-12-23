@@ -71,5 +71,12 @@ jobs:
           eval "$(scripts/setup-env.sh --pins)"
           python3 -m venv .venv
           .venv/bin/pip install "cocotb==$PIN_COCOTB"
+      - name: Install the AVR toolchain at the pinned versions
+        run: |
+          eval "$(scripts/setup-env.sh --pins)"
+          test -n "$PIN_AVR_APT"
+          sudo apt-get install -y $PIN_AVR_APT
+      - name: Compatibility programs on the core
+        run: scripts/check.sh compat-core
       - name: cocotb tests
         run: scripts/check.sh cocotb

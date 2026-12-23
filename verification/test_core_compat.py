@@ -1,0 +1,186 @@
+"""Negative controls for `run_compat.py --core`, on the records of its last run.
+
+    make -C verification compat-core
+
+Each test plants an error in what the programs expect, or in what the core did, and
+the check has to report it. The records are real. So with an error in every one of the
+192 instruction cases, none may pass, which shows that each of them is compared.
+"""
+
+import contextlib
+import copy
+import io
+import unittest
+from unittest import mock
+
+import run_compat
+from run_compat import BUILD, Core, Report, read_manifest
+
+CASES = 192
+OPEN = 3  # OPEN_DIFFERENCES in programs/instructions/cases.py
+
+
+def outcome(check, core):
+    """The report of one check, without what it prints."""
+    report = Report()
+    with contextlib.redirect_stdout(io.StringIO()):
+        check(core, report)
+    return report
+
+
+def instructions(plant):
+    """Check the instruction cases after `plant` has changed what each one expects."""
+
+    def planted(chunk):
+        manifest = read_manifest(chunk)
+        for case in manifest["cases"]:
+            plant(case)
+        return manifest
+
+    with mock.patch.object(run_compat, "read_manifest", planted):
+        return outcome(run_compat.check_instructions, Core())
+
+
+def tampered(program, change):
+    """A core whose record of this program has been changed."""
+    core = Core()
+    record = copy.deepcopy(core.record(BUILD / f"{program}.elf"))
+    change(record)
+    core.records[BUILD / f"{program}.elf"] = record
+    return core
+
+
+def replace(old, new):
+    """A change to the first line of the trace that contains `old`."""
+
+    def change(record):
+        number = next(n for n, line in enumerate(record["trace"]) if old in line)
+        record["trace"][number] = record["trace"][number].replace(old, new)
+
+    return change
+
+
+class InstructionCases(unittest.TestCase):
+    def test_as_recorded(self):
+        report = instructions(lambda case: None)
+        self.assertEqual((report.passed, report.listed), (CASES - OPEN, OPEN))
+        self.assertEqual(report.failures, [])
+
+    def test_wrong_flag(self):
+        report = instructions(lambda case: case.update(sreg=case["sreg"] ^ 0x01))
+        self.assertEqual((report.checks, report.passed, report.listed), (CASES, 0, 0))
+
+    def test_wrong_clock_count(self):
+        """One clock more is what the core takes in the listed cases, so there they agree."""
+        for error, listed in ((1, 0), (-1, OPEN)):
+            report = instructions(lambda case, e=error: case.update(cycles=case["cycles"] + e))
+            with self.subTest(error=error):
+                self.assertEqual((report.passed, report.listed), (0, listed))
+                self.assertEqual(len(report.failures), CASES - listed)
+
+    def test_wrong_register_or_stored_byte(self):
+        """Every byte that a case expects is compared, not only the first."""
+        for kind in ("regs", "mem"):
+            for place in range(3):
+
+                def plant(case, kind=kind, place=place):
+                    if place < len(case[kind]):
+                        case[kind][list(case[kind])[place]] ^= 0x80
+
+                affected = sum(
+                    place < len(case[kind])
+                    for chunk in run_compat.chunk_names()
+                    for case in read_manifest(chunk)["cases"]
+                )
+                report = instructions(plant)
+                with self.subTest(kind=kind, place=place, affected=affected):
+                    self.assertEqual(len(report.failures), affected)
+
+    def test_unlisted_difference(self):
+        report = instructions(lambda case: case.update(open={}))
+        self.assertEqual((report.passed, len(report.failures)), (CASES - OPEN, OPEN))
+
+    def test_listed_difference_that_does_not_show(self):
+        entry = {"cycles": {"core": 9, "why": "planted"}}
+        report = instructions(lambda case: case["open"] or case.update(open=entry))
+        self.assertEqual((report.passed, report.listed), (0, OPEN))
+        self.assertEqual(len(report.failures), CASES - OPEN)
+
+
+class Programs(unittest.TestCase):
+    def check_fails(self, program, change):
+        check = getattr(run_compat, f"check_{program}")
+        self.assertEqual(outcome(check, Core()).failures, [])
+        report = outcome(check, tampered(program, change))
+        self.assertTrue(report.failures)
+        self.assertEqual((report.passed, report.incomplete), (0, 0))
+
+    def test_no_final_loop(self):
+        for program in ("blink", "constants", "pwm"):
+            with self.subTest(program=program):
+                self.check_fails(program, lambda record: record.update(stopped=False))
+
+    def test_wrong_byte_or_register(self):
+        for program, old, new in (
+            ("blink", "(02)<-01", "(02)<-03"),
+            ("blink", "(02)<-01", "(03)<-01"),
+            ("constants", "(4066)->80", "(4066)->00"),
+            ("constants", "(42)<-80", "(42)<-00"),
+            ("constants", "(42)<-80", "(52)<-80"),
+            ("interrupts", "(15)<-02", "(15)<-03"),
+            ("interrupts", "(02)<-01", "(02)<-00"),
+            ("pwm", "(2d)<-09", "(2d)<-08"),
+        ):
+            with self.subTest(program=program, old=old, new=new):
+                self.check_fails(program, replace(old, new))
+
+    def test_interrupt_service(self):
+        def first(key, move, change):
+            """Change one value of the first service, `move` instructions after its first one."""
+
+            def apply(record):
+                number = record["entries"][0][0] + move
+                record[key][number] = change(record[key][number])
+
+            return apply
+
+        core = Core().record(BUILD / "interrupts.elf")
+        start = core["entries"][0][0]
+        reti = next(n for n, line in enumerate(core["trace"][start:]) if "RETI" in line)
+        for name, change in {
+            "the entry takes a clock more": first("clocks", 0, lambda clocks: clocks + 1),
+            "the return takes a clock more": first("clocks", reti, lambda clocks: clocks + 1),
+            "I stays set": first("states", 0, lambda state: state.replace(" 00 ", " 80 ")),
+            "the stack pointer is off": first("states", reti, lambda state: state[:-1] + "f"),
+            "R16 is lost": first("states", reti, lambda state: "ff" + state[2:]),
+            "another handler runs": first("trace", 1, lambda line: "0026" + line[4:]),
+            "it returns elsewhere": first("trace", reti + 1, lambda line: "004e" + line[4:]),
+            "another vector": lambda record: record["entries"].__setitem__(0, [start, 2]),
+            "no request is served": lambda record: record["entries"].clear(),
+        }.items():
+            with self.subTest(name):
+                self.check_fails("interrupts", change)
+
+    def test_lost_requests(self):
+        """The record as a core that acknowledged no request after the first would leave it.
+        Only the count check fails on it, so the check is what this control tests."""
+
+        def cut(record):
+            second = record["entries"][1][0]
+            for key in ("trace", "clocks", "states"):
+                del record[key][second:]
+            del record["entries"][1:]
+
+        raised = len(run_compat.INT0_GAPS)
+        report = outcome(run_compat.check_interrupts, tampered("interrupts", cut))
+        self.assertEqual(
+            report.failures,
+            [
+                f"interrupts entry: the core served 1 of the {raised} requests "
+                "the testbench raised"
+            ],
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()

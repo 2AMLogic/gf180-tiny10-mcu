@@ -1,28 +1,34 @@
 #!/usr/bin/env python3
-"""Run the compatibility programs on the reference and compare.
+"""Run the compatibility programs on the reference or on the core, and compare.
 
-    python3 run_compat.py [--no-build] [--only NAME]...
+    python3 run_compat.py [--core] [--no-build] [--only NAME]...
 
 Builds every program (make programs: avr-gcc -mmcu=attiny10), runs each on
 the reference instruction-set simulator at the commit pinned in
 scripts/setup-env.sh, and compares what the reference shows with what the
-data sheet says. The exit status is 0 only when nothing failed.
+data sheet says. With --core it runs the same programs on the RTL in rtl/
+instead (make core_programs: cocotb and Icarus Verilog), and compares them in
+the same way. The exit status is 0 only when nothing failed.
 
     instructions   generated from programs/instructions/cases.py: every row of
                    the data sheet's instruction set summary, checked for
                    result, flags and cycle count. A difference the table lists
                    in KNOWN_DIFFERENCES is reported as KNOWN; one it does not
                    list fails the run, as does a listed one that no longer
-                   reproduces.
+                   reproduces. For the core the table is OPEN_DIFFERENCES, and
+                   such a difference is reported as OPEN.
     blink          an unmodified binary with the default start-up code. It
                    must run from the reset vector to exit and write the
                    expected byte sequence to DDRB and PORTB.
     constants      reads a const table through the data-space mapping of the
                    program memory at 0x4000; every byte loaded must equal the
                    byte at that flash address of the built program.
-    interrupts     built only, reported NOT MODELLED: the reference simulates
-                   neither interrupts nor I/O. Never a pass.
-    pwm            built only, NOT MODELLED: the reference simulates no timer.
+    interrupts     on the reference, built only and reported NOT MODELLED: it
+                   simulates neither interrupts nor I/O. Never a pass. On the
+                   core, the testbench raises the request that INT0 would.
+    pwm            on the reference, built only, NOT MODELLED: it simulates no
+                   timer. On the core, INCOMPLETE: the CPU's part is checked,
+                   and there is no timer yet. Never a pass.
 
 How the reference is observed (avrtest-tiny at the pinned commit, measured
 on it): its instruction log prints, for each executed instruction, its
@@ -32,6 +38,8 @@ cost of the next, unexecuted instruction. So the cost of the instruction at
 trace position i is cycles(-m i) - cycles(-m i-1), which assumes nothing
 about any other instruction. A run without an instruction limit can spin
 forever on a runaway program, so every run carries one.
+
+How the core is observed: tests/core_programs/test_programs.py.
 """
 
 import argparse
@@ -40,6 +48,7 @@ import os
 import re
 import subprocess
 import sys
+from itertools import groupby
 from pathlib import Path
 from shutil import which
 
@@ -52,8 +61,19 @@ AVR_OBJCOPY = os.environ.get("AVR_OBJCOPY", "avr-objcopy")
 FLASH_BYTES = 1024
 NORMAL_EXIT = "infinite loop detected (normal exit)"
 RUN_LIMIT = 200000
-BLINK_DDRB, BLINK_PORTB = 0x01, 0x02
-BLINK_WRITES = [(BLINK_DDRB, 0x01)] + [(BLINK_PORTB, 0x01), (BLINK_PORTB, 0x00)] * 3
+# I/O registers, as in programs/regs.h
+DDRB, PORTB, EIMSK, EICRA = 0x01, 0x02, 0x13, 0x15
+OCR0AL, OCR0AH, TCCR0B, TCCR0A = 0x26, 0x27, 0x2D, 0x2E
+IO_REGISTERS = range(0x00, 0x3D)
+BLINK_WRITES = [(DDRB, 0x01)] + [(PORTB, 0x01), (PORTB, 0x00)] * 3
+INT0_WRITES = [(DDRB, 0x01), (EICRA, 0x02), (EIMSK, 0x01)]
+PWM_WRITES = [(DDRB, 0x01), (TCCR0A, 0x81), (OCR0AH, 0x00), (OCR0AL, 0x80), (TCCR0B, 0x09)]
+INT0_VECTOR = 1  # p.45
+ENTRY_CYCLES = 4  # p.21
+RJMP_CYCLES = 2  # p.159, the jump at the vector
+RETI_CYCLES = 4  # p.21
+# Clocks before each request of INT0. The main loop takes 3, so these are out of step with it.
+INT0_GAPS = range(60, 66)
 CONSTANTS_BYTES = 8
 FLASH_MAPPING = 0x4000
 SRAM_BASE = 0x40
@@ -97,6 +117,9 @@ def need(tool):
 
 
 class Reference:
+    name = "reference"
+    differences = "known"  # the key of its listed differences in a case
+
     def __init__(self, directory):
         self.tiny = directory / "avrtest-tiny"
         self.log = directory / "avrtest-tiny_log"
@@ -150,6 +173,44 @@ class Reference:
         if position < 1:
             raise CompatError(f"nothing runs before trace position {position}")
         return self.run(elf, position)["cycles"] - self.run(elf, position - 1)["cycles"]
+
+
+class Core:
+    """rtl/ on Icarus Verilog, through the records of tests/core_programs/test_programs.py."""
+
+    name = "core"
+    differences = "open"
+
+    def __init__(self):
+        self.records = {}
+
+    def simulate(self):
+        """Run every program in build/ and leave a record of each."""
+        for old in BUILD.glob("*.core.json"):
+            old.unlink()
+        run_tool(["make", "-C", str(HERE), "core_programs"], "running the programs on the core")
+
+    def record(self, elf):
+        if elf not in self.records:
+            path = elf.with_suffix(".core.json")
+            if not path.is_file():
+                raise CompatError(f"{path.name} is missing: {elf.name} did not run on the core")
+            self.records[elf] = json.loads(path.read_text())
+        return self.records[elf]
+
+    def run(self, elf, limit=None, trace=True):
+        """As Reference.run(). The records have a limit of their own."""
+        record = self.record(elf)
+        stopped = record["stopped"]
+        return {
+            "status": 0 if stopped else 10,
+            "reason": NORMAL_EXIT if stopped else "no jump to itself",
+            "instr": len(record["trace"]) - stopped,
+            "trace": list(record["trace"]),
+        }
+
+    def cost(self, elf, position):
+        return self.record(elf)["clocks"][position]
 
 
 def trace_addresses(trace):
@@ -236,8 +297,8 @@ class Report:
     def __init__(self):
         self.checks = 0
         self.passed = 0
-        self.known = 0
-        self.not_modelled = 0
+        self.listed = 0
+        self.incomplete = 0
         self.failures = []
         self.verbose = False
 
@@ -249,15 +310,16 @@ class Report:
         print("PASS   " + text)
 
 
-def judge(case, differences):
-    """Sort a case's differences into known and new ones; return (lines, failed)."""
-    listed = case["known"]
+def judge(case, differences, simulator=Reference):
+    """Sort a case's differences into listed and new ones; return (lines, failed)."""
+    listed = case[simulator.differences]
+    tag = simulator.differences.upper()
     lines, failed = [], False
     for aspect, expected, observed in differences:
         entry = listed.get(aspect)
-        if entry is not None and observed == entry["reference"]:
+        if entry is not None and observed == entry[simulator.name]:
             lines.append(
-                f"KNOWN {case['chunk']} {case['name']}: {aspect} is {shown(aspect, observed)}, "
+                f"{tag:<6} {case['chunk']} {case['name']}: {aspect} is {shown(aspect, observed)}, "
                 f"the data sheet says {shown(aspect, expected)} (p.{case['page']}): {entry['why']}"
             )
         else:
@@ -270,14 +332,13 @@ def judge(case, differences):
         if not any(aspect == d[0] for d in differences):
             failed = True
             lines.append(
-                "FAIL   {} {}: the listed difference in {} did not reproduce (the reference agrees with the data sheet)".format(
-                    case["chunk"], case["name"], aspect
-                )
+                f"FAIL   {case['chunk']} {case['name']}: the listed difference in {aspect} "
+                f"did not reproduce (the {simulator.name} agrees with the data sheet)"
             )
     return lines, failed
 
 
-def check_case(case, addresses, names, replay, reference):
+def check_case(case, addresses, names, replay, simulator):
     test, verify = names["t_" + case["name"]], names["v_" + case["name"]]
     positions = [p for p, a in enumerate(addresses) if a == test]
     if len(positions) != 1:
@@ -328,16 +389,20 @@ def check_case(case, addresses, names, replay, reference):
         observed = replay.stored(slot, first)
         if observed != value:
             differences.append((f"the register saved at {hx(slot)}", value, observed))
-    cycles = reference.cost(BUILD / (case["chunk"] + ".elf"), position)
+    cycles = simulator.cost(BUILD / (case["chunk"] + ".elf"), position)
     if cycles != case["cycles"]:
         differences.append(("cycles", case["cycles"], cycles))
     return differences, cycles
 
 
-def check_instructions(reference, report):
+def read_manifest(chunk):
+    return json.loads((BUILD / (chunk + ".json")).read_text())
+
+
+def check_instructions(simulator, report):
     for chunk in chunk_names():
         elf = BUILD / (chunk + ".elf")
-        manifest = json.loads((BUILD / (chunk + ".json")).read_text())
+        manifest = read_manifest(chunk)
         names = symbols(elf)
         if names.get("flash_k") != manifest["flash_const_addr"] - FLASH_MAPPING:
             raise CompatError(
@@ -359,10 +424,10 @@ def check_instructions(reference, report):
             raise CompatError(
                 f"{chunk}: the program image is not 1 KiB with its constants at the end"
             )
-        run = reference.run(elf, manifest["executed"] + 8, trace=True)
+        run = simulator.run(elf, manifest["executed"] + 8, trace=True)
         if run["status"] != 0:
             raise CompatError(
-                f"{chunk}: the reference stopped with status {run['status']} "
+                f"{chunk}: the {simulator.name} stopped with status {run['status']} "
                 f"({run['reason']}) after {run['instr']} instructions"
             )
         if trace_addresses(run["trace"])[-1:] != [names["done"]]:
@@ -379,17 +444,18 @@ def check_instructions(reference, report):
             )
         addresses = trace_addresses(run["trace"])
         replay = Replay(run["trace"])
+        before = (report.passed, report.listed, len(report.failures))
         for case in manifest["cases"]:
             case["chunk"] = chunk
             report.checks += 1
-            differences, cycles = check_case(case, addresses, names, replay, reference)
-            lines, failed = judge(case, differences)
+            differences, cycles = check_case(case, addresses, names, replay, simulator)
+            lines, failed = judge(case, differences, simulator)
             for line in lines:
                 print(line)
             if failed:
                 report.failures.extend(x for x in lines if x.startswith("FAIL"))
             elif differences:
-                report.known += 1
+                report.listed += 1
             else:
                 report.passed += 1
                 if report.verbose:
@@ -398,12 +464,18 @@ def check_instructions(reference, report):
                         f"{chunk} {case['name']}: {case['mnemonic']}, {cycles} cycle"
                         f"{plural}, SREG {hx(case['sreg'])}"
                     )
-        listed = sum(1 for c in manifest["cases"] if c["known"])
-        report.ok(
-            f"{chunk}: {len(manifest['cases'])} cases "
-            f"({len(manifest['cases']) - listed} agree with the data sheet, "
-            f"{listed} known difference{'' if listed == 1 else 's'})"
+        passed, listed, failures = (
+            now - then
+            for now, then in zip(
+                (report.passed, report.listed, len(report.failures)), before, strict=True
+            )
         )
+        if not failures:
+            report.ok(
+                f"{chunk}: {len(manifest['cases'])} cases "
+                f"({passed} agree with the data sheet, {listed} {simulator.differences} "
+                f"difference{'' if listed == 1 else 's'})"
+            )
 
 
 def io_writes(trace, watched):
@@ -419,36 +491,37 @@ def io_writes(trace, watched):
     return writes
 
 
-def check_blink(reference, report):
+def listing(writes):
+    return " ".join(f"{hx(address)}<-{hx(value)}" for address, value in writes)
+
+
+def check_blink(simulator, report):
     report.checks += 1
-    run = reference.run(BUILD / "blink.elf", RUN_LIMIT, trace=True)
+    run = simulator.run(BUILD / "blink.elf", RUN_LIMIT, trace=True)
     if run["status"] != 0:
         report.fail(
             "blink",
             "run",
-            f"the reference stopped with status {run['status']} "
+            f"the {simulator.name} stopped with status {run['status']} "
             f"({run['reason']}) after {run['instr']} instructions",
         )
         return
-    writes = io_writes(run["trace"], (BLINK_DDRB, BLINK_PORTB))
-    shown = " ".join(f"{hx(a)}<-{hx(v)}" for a, v in writes)
+    writes = io_writes(run["trace"], (DDRB, PORTB))
     if writes != BLINK_WRITES:
         report.fail(
             "blink",
             "io",
-            "DDRB and PORTB saw {}, expected {}".format(
-                shown, " ".join(f"{hx(a)}<-{hx(v)}" for a, v in BLINK_WRITES)
-            ),
+            f"DDRB and PORTB saw {listing(writes)}, expected {listing(BLINK_WRITES)}",
         )
         return
     report.passed += 1
     report.ok(
         f"blink: normal exit after {run['instr']} instructions; "
-        f"DDRB and PORTB saw {shown}"
+        f"DDRB and PORTB saw {listing(writes)}"
     )
 
 
-def check_constants(reference, report):
+def check_constants(simulator, report):
     report.checks += 1
     elf = BUILD / "constants.elf"
     names = symbols(elf)
@@ -472,12 +545,12 @@ def check_constants(reference, report):
     image = flash_image(elf)[
         table - FLASH_MAPPING : table - FLASH_MAPPING + CONSTANTS_BYTES
     ]
-    run = reference.run(elf, RUN_LIMIT, trace=True)
+    run = simulator.run(elf, RUN_LIMIT, trace=True)
     if run["status"] != 0:
         report.fail(
             "constants",
             "run",
-            f"the reference stopped with status {run['status']} "
+            f"the {simulator.name} stopped with status {run['status']} "
             f"({run['reason']}) after {run['instr']} instructions",
         )
         return
@@ -523,15 +596,108 @@ def check_built(report, name):
     if not (BUILD / (name + ".elf")).is_file():
         report.fail(name, "build", f"build/{name}.elf is missing")
         return
-    report.not_modelled += 1
+    report.incomplete += 1
     print(
         f"NOT MODELLED   {name}: built with avr-gcc -mmcu=attiny10; {NOT_MODELLED[name]} (not a pass)"
     )
 
 
+def entry_faults(record, entry, names, follows):
+    """What is wrong with one service of INT0, from the entry to the instruction after RETI."""
+    first, vector = entry
+    addresses, clocks = trace_addresses(record["trace"]), record["clocks"]
+    names_run = [line.split()[1] for line in record["trace"]]
+    if "RETI" not in names_run[first:]:
+        return [f"the handler entered at instruction {first} does not return"]
+    last = names_run.index("RETI", first)
+    back = follows.get(addresses[first - 1])
+    writes = io_writes(record["trace"][first : last + 1], IO_REGISTERS)
+    (_, sreg_before, _), (_, sreg_inside, _) = (
+        record["states"][n].split() for n in (first - 1, first)
+    )
+    return [
+        f"{what} is {observed}, expected {expected}"
+        for what, observed, expected in (
+            ("the vector", vector, INT0_VECTOR),
+            ("the first address", addresses[first], 2 * INT0_VECTOR),
+            ("the entry and its jump, in cycles", clocks[first], ENTRY_CYCLES + RJMP_CYCLES),
+            ("SREG in the handler", int(sreg_inside, 16), int(sreg_before, 16) & 0x7F),
+            ("the address of the handler", addresses[first + 1], names["__vector_1"]),
+            ("what the handler writes to I/O", listing(writes), listing([(PORTB, 0x01)])),
+            ("the return, in cycles", clocks[last], RETI_CYCLES),
+            ("the address after the return", addresses[last + 1 : last + 2], [back]),
+            ("the state after the return", record["states"][last], record["states"][first - 1]),
+        )
+        if observed != expected
+    ]
+
+
+def check_interrupts(core, report):
+    """The testbench raises irq[1] as INT0 would. See int0() in test_programs.py."""
+    report.checks += 1
+    elf = BUILD / "interrupts.elf"
+    record, names = core.record(elf), symbols(elf)
+    served = len(record["entries"])
+    if served != len(INT0_GAPS):
+        report.fail(
+            "interrupts",
+            "entry",
+            f"the core served {served} of the {len(INT0_GAPS)} requests the testbench raised",
+        )
+        return
+    # Before the first request, the main loop shows which instruction follows which.
+    addresses = trace_addresses(record["trace"])[: record["entries"][0][0]]
+    follows = dict(zip(addresses, addresses[1:]))
+    faults = [
+        f"request {number}: {fault}"
+        for number, entry in enumerate(record["entries"], start=1)
+        for fault in entry_faults(record, entry, names, follows)
+    ]
+    # The main loop drives PORTB low before the first request and after every one.
+    writes = io_writes(record["trace"], IO_REGISTERS)
+    levels = [write for write, _ in groupby(writes[len(INT0_WRITES) :])]
+    expected = [(PORTB, 0x00)] + [(PORTB, 0x01), (PORTB, 0x00)] * len(record["entries"])
+    if writes[: len(INT0_WRITES)] + levels != INT0_WRITES + expected:
+        faults.append(
+            f"the I/O registers saw {listing(writes[: len(INT0_WRITES)] + levels)} (repeats left "
+            f"out), expected {listing(INT0_WRITES + expected)}"
+        )
+    for fault in faults:
+        report.fail("interrupts", "service", fault)
+    if not faults:
+        report.passed += 1
+        report.ok(
+            f"interrupts: {len(record['entries'])} requests served. Each time the handler wrote "
+            f"PORTB and returned, and the main loop went on. The testbench raised irq[1]: the pin "
+            f"logic of INT0 (the edge detector, EICRA, EIMSK and the flag) is not built yet"
+        )
+
+
+def check_pwm(core, report):
+    report.checks += 1
+    run = core.run(BUILD / "pwm.elf")
+    writes = io_writes(run["trace"], IO_REGISTERS)
+    if run["status"] != 0:
+        report.fail("pwm", "run", f"the core stopped with status {run['status']} ({run['reason']})")
+    elif writes != PWM_WRITES:
+        report.fail(
+            "pwm", "io", f"the I/O registers saw {listing(writes)}, expected {listing(PWM_WRITES)}"
+        )
+    else:
+        report.incomplete += 1
+        print(
+            f"INCOMPLETE   pwm: needs the 16-bit timer and its output OC0A, which are not built, so "
+            f"nothing checks the waveform (not a pass). The CPU's part agrees: {listing(writes)}, "
+            f"then the final loop"
+        )
+
+
 def main():
     ap = argparse.ArgumentParser(
-        description="run the compatibility programs on the reference"
+        description="run the compatibility programs on the reference or on the core"
+    )
+    ap.add_argument(
+        "--core", action="store_true", help="run them on rtl/, not on the reference"
     )
     ap.add_argument(
         "--no-build", action="store_true", help="use the programs already in build/"
@@ -553,27 +719,33 @@ def main():
     report = Report()
     report.verbose = args.verbose
     wanted = args.only or list(PROGRAMS)
+    simulator = Core if args.core else Reference
     try:
         need(AVR_NM)
         need(AVR_OBJCOPY)
-        reference = Reference(REFERENCE)
+        simulator = Core() if args.core else Reference(REFERENCE)
         if not args.no_build:
             build()
+        if args.core:
+            simulator.simulate()
         if "instructions" in wanted:
-            check_instructions(reference, report)
+            check_instructions(simulator, report)
         if "blink" in wanted:
-            check_blink(reference, report)
+            check_blink(simulator, report)
         if "constants" in wanted:
-            check_constants(reference, report)
-        for name in ("interrupts", "pwm"):
-            if name in wanted:
+            check_constants(simulator, report)
+        for name, check in (("interrupts", check_interrupts), ("pwm", check_pwm)):
+            if name in wanted and args.core:
+                check(simulator, report)
+            elif name in wanted:
                 check_built(report, name)
     except CompatError as exc:
         report.failures.append(str(exc))
         print(f"FAIL   {exc}", file=sys.stderr)
     print(
-        f"compat: {report.checks} checks: {report.passed} passed, {report.known} known "
-        f"differences, {report.not_modelled} not modelled, {len(report.failures)} failed"
+        f"compat on the {simulator.name}: {report.checks} checks: {report.passed} passed, "
+        f"{report.listed} {simulator.differences} differences, {report.incomplete} "
+        f"{'incomplete' if args.core else 'not modelled'}, {len(report.failures)} failed"
     )
     return 1 if report.failures else 0
 
