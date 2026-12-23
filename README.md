@@ -70,13 +70,16 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using gf180mcu, not just this repo.
 
-## Target specification (DRAFT — engineering to ratify, see issue #1)
+## Target specification (partially ratified once PR #11 is ratified and merged)
 
-A summary. The full proposed spec, with how each row is checked, the open rows
+Until that merge, every row is a proposal. After it, rows marked *open* and the
+whole Stretch column are still **not ratified**.
+
+This is a summary. The full spec, with how each row is checked, the open rows
 and every known difference from the ATtiny10, is
 [`spec/target-spec.md`](spec/target-spec.md). If the two disagree, that file wins.
 
-| Parameter | Target | Stretch |
+| Parameter | Target | Stretch (not ratified) |
 |---|---|---|
 | Instruction set | the instructions and 16 registers the ATtiny10 data sheet lists, with its cycle counts | |
 | Software compatibility | unmodified binaries built by `avr-gcc -mmcu=attiny10` pass this repo's test programs | |
@@ -84,18 +87,18 @@ and every known difference from the ATtiny10, is
 | Program storage | load into SRAM over the programming pins at each power-up | 1 KB OTP, copied to SRAM at boot |
 | Data memory | 32 bytes | |
 | System clock | 8 MHz at 2.97–3.63 V, all corners, −40 to 125 °C | 12 MHz |
-| Main clock accuracy | after calibration, ± 3% at 27 °C and ± 11% from −40 to 85 °C (open) | |
-| Watchdog clock | 75 to 225 kHz, nominal 128 kHz (open) | |
+| Main clock accuracy | *open:* after calibration, ± 3% at 27 °C and ± 11% from −40 to 85 °C | |
+| Watchdog clock | *open:* 75 to 225 kHz, nominal 128 kHz | |
 | Timer | one 16-bit timer with input capture and two PWM outputs | |
-| ADC | 8-bit, 4 channels, 15 kSPS, ± 2 LSB total error (accuracy open) | |
-| Comparator | sampled once per I/O clock, offset at most 15 mV at 1.65 V | |
-| Other peripherals | watchdog, power-on reset, supply monitor with one useful level near 2.8 V | |
+| ADC | 8-bit, 4 channels, 15 kSPS. *Open:* ± 2 LSB total error | |
+| Comparator | sampled once per I/O clock, offset at most 15 mV at 1.65 V. *Open:* other input voltages | |
+| Other peripherals | watchdog, power-on reset, supply monitor. *Open:* reset thresholds, and one useful monitor level near 2.8 V | |
 | Sleep | idle, ADC noise reduction, standby and power-down behave as documented, with up to 10 µs more to wake | |
 | Pins | 6: four I/O, supply and ground, in the ATtiny10 SOT-23 order | |
 | Programming | the documented programming interface on the same pins as the ATtiny10, at 3.3 V | |
 | Supply | 3.3 V ± 10% | 5 V ± 10% |
 | Rated temperature | −40 to 85 °C; logic, SRAM and reset also simulated to 125 °C | 125 °C for every row |
-| AREA | at most 2.0 mm² including pads (estimate 1.75) | 1.5 mm² |
+| AREA | *open:* at most 2.0 mm² including pads (estimate 1.75) | 1.5 mm² |
 
 ## Blocks to reuse
 

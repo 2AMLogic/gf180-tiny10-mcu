@@ -1,6 +1,10 @@
 # DR-0001: Clocks and rated temperature
 
-- **Status**: proposed
+- **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
+  - **RATIFIED**: decisions 2 and 4, and dividing `gf180-rcosc` by 6 (rows C2,
+    C3, T1, T4, T6, T7).
+  - **Not ratified**: the accuracy figures in decision 1 (T2, T3; open row O1),
+    decision 3 (T5; O2) and all stretch entries.
 - **Date**: 2026-12-23
 - **Rows**: C2, C3, T1 to T7
 

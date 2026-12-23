@@ -1,6 +1,6 @@
 # DR-0003: Write our own CPU core
 
-- **Status**: proposed
+- **Status**: RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
 - **Date**: 2026-12-23
 - **Rows**: D1, D2
 

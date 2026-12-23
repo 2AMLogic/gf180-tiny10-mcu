@@ -1,6 +1,9 @@
 # DR-0005: Supply, area and sources
 
-- **Status**: proposed
+- **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
+  - **RATIFIED**: the 3.3 V ± 10 % supply (row C1).
+  - **Not ratified**: the area limit (A14; open row O5), the floorplan, package
+    fit (O8) and the 5 V stretch.
 - **Date**: 2026-12-23
 - **Rows**: C1, A14
 

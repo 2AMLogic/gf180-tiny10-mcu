@@ -1,6 +1,8 @@
 # DR-0004: Program loading, configuration bytes and OTP
 
-- **Status**: proposed
+- **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
+  - **RATIFIED**: decisions 1 to 4 (rows D10 to D12).
+  - **Not ratified**: decision 5, the OTP (stretch; open row O9).
 - **Date**: 2026-12-23
 - **Rows**: D10 to D12; the OTP stretch
 

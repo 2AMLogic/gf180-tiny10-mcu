@@ -1,6 +1,11 @@
 # DR-0002: ADC reference, comparator and supply monitor
 
-- **Status**: proposed
+- **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
+  - **RATIFIED**: the format and speed of the ADC, and the sampled comparator with
+    its offset at 1.65 V (rows A1, A2, A6, A7).
+  - **Not ratified**: ADC accuracy and on-chip V_CM (A3 to A5; open row O3), the
+    comparator at other input voltages (O4), and the reset and supply monitor
+    thresholds (A8, A9; O5).
 - **Date**: 2026-12-23
 - **Rows**: A1 to A9
 
