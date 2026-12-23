@@ -1,17 +1,72 @@
-# Run the cocotb tests on Icarus Verilog. See README.md for the setup.
+# The compatibility programs on the reference, and the cocotb tests of rtl/ on
+# Icarus Verilog. See README.md for the setup.
 #
-#   make -C verification             every test
-#   make -C verification prog_sram   the program store model
-#   make -C verification fetch       reset, instruction fetch and byte reads
-#   make -C verification core        instructions on the core
+#   make -C verification             compat, then every cocotb test
+#   make -C verification programs    build every program into build/
+#   make -C verification compat      controls, programs, then the reference runs and the comparison
+#   make -C verification controls    negative controls of the comparison; needs only Python
+#   make -C verification cocotb      every cocotb test:
+#   make -C verification prog_sram     the program store model
+#   make -C verification fetch         reset, instruction fetch and byte reads
+#   make -C verification core          instructions on the core
+#   make -C verification clean       remove build/ and sim_build/
+#
+# The tool pins are in ../scripts/setup-env.sh; ../scripts/check.sh calls these
+# targets, and CI calls check.sh. A missing tool fails the build, it is never
+# skipped.
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+TESTS := prog_sram fetch core
+
+.PHONY: all programs compat controls cocotb clean $(TESTS)
+all: compat cocotb
+
+# ---- compatibility programs ----
+# Built with avr-gcc -mmcu=attiny10 and run on the reference
+# (../scripts/fetch-reference.sh) by run_compat.py. One C program is one file
+# programs/<name>.c; the instruction program is generated from
+# programs/instructions/cases.py, in chunks that each fit the 1 KiB flash.
+# These paths are relative to this directory, so use make -C verification.
+PYTHON_BIN ?= python3
+AVR_GCC ?= avr-gcc
+MCU := -mmcu=attiny10
+CFLAGS := $(MCU) -Os -Wall -Wextra -Iprograms
+ASFLAGS := $(MCU) -nostdlib -nostartfiles -x assembler-with-cpp
+BUILD := build
+
+C_PROGRAMS := blink constants interrupts pwm
+INSTRUCTION_CHUNKS := $(shell $(PYTHON_BIN) programs/instructions/gen.py --list)
+ELFS := $(addprefix $(BUILD)/,$(addsuffix .elf,$(C_PROGRAMS) $(INSTRUCTION_CHUNKS)))
+
+define CHECK_AVR_GCC
+@command -v $(AVR_GCC) >/dev/null 2>&1 || { echo "avr-gcc is not on PATH: see scripts/setup-env.sh --check" >&2; exit 1; }
+endef
+
+programs: $(ELFS)
+
+$(BUILD):
+	mkdir -p $@
+
+$(BUILD)/%.elf: programs/%.c programs/regs.h | $(BUILD)
+	$(CHECK_AVR_GCC)
+	$(AVR_GCC) $(CFLAGS) -o $@ $<
+
+$(BUILD)/instructions-%.elf: programs/instructions/gen.py programs/instructions/cases.py | $(BUILD)
+	$(CHECK_AVR_GCC)
+	$(PYTHON_BIN) programs/instructions/gen.py --emit instructions-$* --out $(BUILD)
+	$(AVR_GCC) $(ASFLAGS) -o $@ $(BUILD)/instructions-$*.S
+
+compat: controls
+	$(PYTHON_BIN) run_compat.py
+
+controls:
+	$(PYTHON_BIN) -m unittest test_run_compat
+
+# ---- cocotb tests ----
 RTL := $(wildcard $(HERE)/../rtl/*.v)
 STORE := $(HERE)/models/prog_sram.v
 
-TESTS := prog_sram fetch core
-.PHONY: all $(TESTS)
-all: $(TESTS)
+cocotb: $(TESTS)
 
 # Each target compiles its own list of sources, so all of them can run at once.
 prog_sram: TOP := prog_sram
@@ -29,3 +84,6 @@ $(TESTS):
 	@command -v cocotb-config >/dev/null || { echo "cocotb is not on PATH; see verification/README.md" >&2; exit 1; }
 	$(MAKE) -f $(HERE)/cocotb.mk TESTDIR=$(HERE)/tests/$@ SIM_BUILD=$(HERE)/sim_build/$@ \
 	    COCOTB_TOPLEVEL=$(TOP) COCOTB_TEST_MODULES=$(modules) VERILOG_SOURCES="$(SOURCES)"
+
+clean:
+	rm -rf $(BUILD) sim_build
