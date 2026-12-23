@@ -40,8 +40,10 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Specification phase.** The CPU core has been started; nothing has been taped
-out, and nothing has been measured.
+**Early digital design.** The CPU core is written in [`rtl/`](rtl/) and runs the
+[compatibility programs](verification/README.md) in logic simulation. Its mapped
+cell area is [estimated before layout](verification/records/core-area.md).
+Nothing has been taped out, and nothing has been measured on silicon.
 
 **What the first version is for:** development, teaching, and boards with a host
 processor. The program is lost at power-off, so something on the board has to
