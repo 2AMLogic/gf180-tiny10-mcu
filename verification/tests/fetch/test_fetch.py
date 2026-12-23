@@ -1,0 +1,126 @@
+"""Reset, instruction fetch and byte reads on the shared program memory port.
+
+"DS" is Microchip data sheet DS40002060A.
+
+Every check names the clock it applies to. Nothing here waits for a value to
+appear, so a result that is one clock early or late fails.
+"""
+
+import cocotb
+from cocotb.clock import Clock
+from cocotb.triggers import FallingEdge, RisingEdge
+from prog_image import WORDS, load
+
+# 512 different instructions. The low byte is 0x80 or more and the high byte is
+# less, and the four bytes of a 32-bit word all differ, so a swapped half, a
+# swapped byte or a neighboring address always shows.
+IMAGE = [((i >> 7) << 5 | i & 0x1F) << 8 | 0x80 | i & 0x7F for i in range(WORDS)]
+BYTES = [byte for instr in IMAGE for byte in (instr & 0xFF, instr >> 8)]
+assert len(set(IMAGE)) == WORDS
+assert all(len(set(BYTES[n : n + 4])) == 4 for n in range(0, len(BYTES), 4))
+
+
+async def clock(dut, rst_n=1, read=None):
+    """Run one clock. Inputs change after its rising edge; the caller sees it at mid-clock."""
+    await RisingEdge(dut.clk)
+    dut.rst_n.value = rst_n
+    dut.byte_req.value = int(read is not None)
+    dut.byte_addr.value = read or 0
+    await FallingEdge(dut.clk)
+
+
+def expect(dut, pc=None, byte=None):
+    """This clock executes the instruction at `pc` and returns program byte `byte`; None is neither."""
+    assert dut.instr_valid.value == int(pc is not None), (
+        f"instr_valid, expected pc {pc}"
+    )
+    if pc is not None:
+        assert dut.instr_pc.value == pc
+        assert dut.instr.value == IMAGE[pc], f"instruction at {pc:#05x}"
+    assert dut.byte_valid.value == int(byte is not None), (
+        f"byte_valid, expected byte {byte}"
+    )
+    if byte is not None:
+        assert dut.byte_data.value == BYTES[byte], f"program byte {byte:#05x}"
+
+
+async def reset(dut, clocks=1):
+    """Hold reset, then run the first clock out of reset, which fetches address 0."""
+    for n in range(clocks):
+        await clock(dut, rst_n=0)
+        assert dut.mem_cen.value == 1, "chip enable must stay high in reset"
+        if n:  # reset is synchronous: it takes effect at the end of its first clock
+            expect(dut)
+    await clock(dut)
+    expect(dut)
+
+
+async def start(dut):
+    Clock(dut.clk, 125, unit="ns").start()
+    load(dut.u_prog, IMAGE)
+    await reset(dut, clocks=3)
+
+
+@cocotb.test()
+async def test_fetches_every_address_in_order(dut):
+    """From 0x000 (DS p. 37), one instruction per clock, to 0x1FF and then 0x000 again.
+
+    The wrap is our reading of the 9-bit program counter; see rtl/README.md.
+    """
+    await start(dut)
+    for n in range(WORDS + 3):
+        await clock(dut)
+        expect(dut, pc=n % WORDS)
+
+
+@cocotb.test()
+@cocotb.parametrize(clocks_run=[1, 2, 7], read=[None, 0x3FE])
+async def test_reset_again_mid_run(dut, clocks_run, read):
+    """A one-clock reset restarts at 0x000 with the same timing, even during a byte read."""
+    await start(dut)
+    for pc in range(clocks_run):
+        await clock(dut, read=read if pc == clocks_run - 1 else None)
+        expect(dut, pc=pc)
+    await reset(dut)
+    for pc in range(4):
+        await clock(dut)
+        expect(dut, pc=pc)
+
+
+@cocotb.test()
+async def test_reads_every_program_byte(dut):
+    """Bytes 0x000 to 0x3FF, low byte of each instruction first (DS pp. 25, 119)."""
+    await start(dut)
+    for n in range(len(BYTES)):
+        await clock(dut, read=n)
+        expect(dut, pc=n % WORDS)
+        await clock(dut)
+        expect(dut, byte=n)
+
+
+@cocotb.test()
+@cocotb.parametrize(
+    pc=[4, 5],
+    # A distant word, the word holding 4 and 5, and the word holding 6 and 7: the
+    # instruction that waits may or may not be in the word that is read.
+    first=[0x3FE, 0x008, 0x00C],
+    reads=[1, 2],
+)
+async def test_byte_read_delays_fetch_one_clock(dut, pc, first, reads):
+    """Each byte read goes first and costs exactly one clock (DS p. 115)."""
+    await start(dut)
+    for n in range(pc):
+        await clock(dut)
+        expect(dut, pc=n)
+
+    # The instruction at `pc` executes while the first read is requested.
+    await clock(dut, read=first)
+    expect(dut, pc=pc)
+    # Each byte arrives on the clock after its request, and nothing executes.
+    for n in range(reads):
+        await clock(dut, read=first + 1 if n + 1 < reads else None)
+        expect(dut, byte=first + n)
+    # The next instruction is `reads` clocks late. None is lost or repeated.
+    for n in range(pc + 1, pc + 5):
+        await clock(dut)
+        expect(dut, pc=n)
