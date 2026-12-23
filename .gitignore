@@ -18,6 +18,8 @@ sim/*/_selftest/
 verification/sim_build/
 # synthesis / P&R scratch
 flow/build/
+# runs that `klt synthesize --check --rerun` keeps
+flow/.klt/
 # local klt install, created by the setup script
 .venv/
 # >>> loom-managed (do not edit) >>>

@@ -1,14 +1,16 @@
 # The compatibility programs on the reference, and the cocotb tests of rtl/ on
 # Icarus Verilog. See README.md for the setup.
 #
-#   make -C verification             compat, then every cocotb test
+#   make -C verification             compat, compat-core, then every cocotb test
 #   make -C verification programs    build every program into build/
 #   make -C verification compat      controls, programs, then the reference runs and the comparison
-#   make -C verification controls    negative controls of the comparison; needs only Python
+#   make -C verification compat-core the same programs on rtl/, the comparison, and its controls
+#   make -C verification controls    negative controls that need only Python
 #   make -C verification cocotb      every cocotb test:
 #   make -C verification prog_sram     the program store model
 #   make -C verification fetch         reset, instruction fetch and byte reads
 #   make -C verification core          instructions on the core
+#   make -C verification coverage    every row of the instruction summary has a test that ran in core
 #   make -C verification clean       remove build/ and sim_build/
 #
 # The tool pins are in ../scripts/setup-env.sh; ../scripts/check.sh calls these
@@ -18,8 +20,8 @@
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 TESTS := prog_sram fetch core
 
-.PHONY: all programs compat controls cocotb clean $(TESTS)
-all: compat cocotb
+.PHONY: all programs compat compat-core core_programs controls cocotb coverage clean $(TESTS)
+all: compat compat-core cocotb
 
 # ---- compatibility programs ----
 # Built with avr-gcc -mmcu=attiny10 and run on the reference
@@ -59,14 +61,21 @@ $(BUILD)/instructions-%.elf: programs/instructions/gen.py programs/instructions/
 compat: controls
 	$(PYTHON_BIN) run_compat.py
 
+compat-core:
+	$(PYTHON_BIN) run_compat.py --core
+	$(PYTHON_BIN) -m unittest test_core_compat
+
 controls:
-	$(PYTHON_BIN) -m unittest test_run_compat
+	$(PYTHON_BIN) -m unittest test_run_compat test_check_coverage
 
 # ---- cocotb tests ----
 RTL := $(wildcard $(HERE)/../rtl/*.v)
 STORE := $(HERE)/models/prog_sram.v
 
-cocotb: $(TESTS)
+cocotb: $(TESTS) coverage
+
+coverage: core
+	$(PYTHON_BIN) check_coverage.py $(HERE)/sim_build/core/results.xml
 
 # Each target compiles its own list of sources, so all of them can run at once.
 prog_sram: TOP := prog_sram
@@ -75,12 +84,16 @@ fetch: TOP := tb_fetch
 fetch: SOURCES := $(RTL) $(STORE) $(HERE)/tests/fetch/tb_fetch.v
 core: TOP := tb_core
 core: SOURCES := $(RTL) $(STORE) $(HERE)/tests/core/tb_core.v
+# Not a test: run_compat.py --core calls it to run the programs in build/, and judges the records.
+core_programs: TOP := tb_core
+core_programs: SOURCES := $(RTL) $(STORE) $(HERE)/tests/core/tb_core.v
+core_programs: export COMPAT_PROGRAMS := $(C_PROGRAMS) $(INSTRUCTION_CHUNKS)
 
 comma := ,
 empty :=
 modules = $(subst $(empty) $(empty),$(comma),$(basename $(notdir $(wildcard $(HERE)/tests/$@/test_*.py))))
 
-$(TESTS):
+$(TESTS) core_programs:
 	@command -v cocotb-config >/dev/null || { echo "cocotb is not on PATH; see verification/README.md" >&2; exit 1; }
 	$(MAKE) -f $(HERE)/cocotb.mk TESTDIR=$(HERE)/tests/$@ SIM_BUILD=$(HERE)/sim_build/$@ \
 	    COCOTB_TOPLEVEL=$(TOP) COCOTB_TEST_MODULES=$(modules) VERILOG_SOURCES="$(SOURCES)"

@@ -8,11 +8,17 @@
 #   scripts/check.sh compat   the compatibility programs: built with
 #                             avr-gcc -mmcu=attiny10, run on the reference
 #                             and compared (verification/run_compat.py)
+#   scripts/check.sh compat-core
+#                             the same programs, run on rtl/ with cocotb and
+#                             Icarus Verilog and compared
 #   scripts/check.sh cocotb   the cocotb tests of rtl/ on Icarus Verilog
-#                             (verification/tests)
+#                             (verification/tests), and that every row of the
+#                             instruction summary has one
 #   scripts/check.sh lint     shellcheck on scripts/, a byte-compile of the
 #                             Python
-#   scripts/check.sh all      lint, compat, cocotb
+#   scripts/check.sh all      lint, compat, compat-core, cocotb
+#
+# Synthesis is not here, because CI has no PDK: see flow/README.md.
 #
 # Behind `pnpm check:ci|check:all|test|lint`. Each group first checks the
 # pins in scripts/setup-env.sh. A missing tool fails the gate; it never
@@ -36,6 +42,13 @@ compat() {
     make -C verification compat
 }
 
+compat_core() {
+    step pins
+    scripts/setup-env.sh --check-core
+    step compat-core
+    make -C verification compat-core
+}
+
 cocotb() {
     step pins
     scripts/setup-env.sh --check-cocotb
@@ -47,13 +60,14 @@ lint() {
     step shellcheck
     shellcheck scripts/*.sh
     step python-byte-compile
-    "$PY" -m compileall -q verification scripts
+    "$PY" -m compileall -q verification scripts flow
 }
 
 case "${1:-}" in
     compat) compat ;;
+    compat-core) compat_core ;;
     cocotb) cocotb ;;
     lint) lint ;;
-    all) lint; compat; cocotb ;;
-    *) echo "usage: $0 compat|cocotb|lint|all" >&2; exit 2 ;;
+    all) lint; compat; compat_core; cocotb ;;
+    *) echo "usage: $0 compat|compat-core|cocotb|lint|all" >&2; exit 2 ;;
 esac

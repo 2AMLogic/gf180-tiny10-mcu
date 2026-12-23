@@ -1,0 +1,18 @@
+{
+  "schema": "klt.synthesize.request/1",
+  "engine": "yosys",
+  "sources": [
+    "../rtl/alu.v",
+    "../rtl/control.v",
+    "../rtl/core.v",
+    "../rtl/core_fetch.v",
+    "../rtl/data_access.v",
+    "../rtl/data_ram.v",
+    "../rtl/regfile.v"
+  ],
+  "hdl_toplevel": "core",
+  "pdk": { "cell_library": "gf180mcu_fd_sc_mcu9t5v0", "corner": "ss_125C_3v00" },
+  "constraints": { "clock_period_ns": 125 },
+  "structural": { "expected_latches": 0 },
+  "outputs": { "dir": "build/core" }
+}

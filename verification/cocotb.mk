@@ -2,5 +2,6 @@
 SIM = icarus
 TOPLEVEL_LANG = verilog
 COCOTB_RESULTS_FILE = $(SIM_BUILD)/results.xml
-export PYTHONPATH := $(TESTDIR):$(dir $(lastword $(MAKEFILE_LIST)))tests/lib
+VERIFICATION := $(dir $(lastword $(MAKEFILE_LIST)))
+export PYTHONPATH := $(TESTDIR):$(VERIFICATION)tests/lib:$(VERIFICATION)tests/core:$(VERIFICATION)
 include $(shell cocotb-config --makefiles)/Makefile.sim
