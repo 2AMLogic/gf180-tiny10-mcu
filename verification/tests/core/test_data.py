@@ -12,7 +12,7 @@ import random
 import cocotb
 from cocotb.triggers import FallingEdge
 from core_bench import INITIAL, Program, restart, start
-from isa import DATA, ENCODINGS, OPEN_CLOCKS, asm
+from isa import ALU, DATA, OPEN_CLOCKS, asm
 from model import BUS, FLAG_PORT, POINTERS, RAM, SPH, SPL, SREG, program_byte
 from prog_image import WORDS
 from random_steps import add_random_alu, add_random_data
@@ -48,7 +48,7 @@ def prepared(**kwargs):
 async def test_load_through_pointer(dut, pointer, way):
     """LD from each part of the data space, and its first and last bytes (DS pp. 24-26, 160)."""
     program = prepared(tail=TAIL)
-    first = program.steps[0].word
+    first = program.words[0]
     places = [(address, INITIAL[address], 0) for address in (0x40, 0x41, 0x5E, 0x5F)]
     places += [(address, INITIAL[address], 0) for address in (0x00, 0x14, 0x20, 0x3C)]
     places += [(0x4000, first & 0xFF, 1), (0x4001, first >> 8, 1)]
@@ -469,7 +469,7 @@ async def test_random_programs(dut, seed):
     choose = random.Random(seed)
     program = prepared()
     while len(program.steps) < WORDS - 8:
-        mnemonic = choose.choice(list(ENCODINGS))
+        mnemonic = choose.choice([*ALU, *DATA])
         add = add_random_data if mnemonic in DATA else add_random_alu
         add(program, choose, mnemonic)
     await program.run(dut)

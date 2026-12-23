@@ -1,9 +1,10 @@
-"""The four clock counts on which the data sheet and the manual disagree.
+"""The six clock counts on which the data sheet and the manual disagree.
 
 "DS" is the data sheet DS40002060A and "ISM" is the instruction set manual
 DS40002198B. rtl/README.md says why the core has the data sheet's counts. They are
 open until the spec settles them, so they are listed apart from the other tests.
-If one changes, change it in rtl/data_access.v and in OPEN_CLOCKS in isa.py.
+If one changes, change it in rtl/data_access.v, or in rtl/control.v for RET and RETI,
+and in OPEN_CLOCKS in isa.py.
 """
 
 import cocotb
@@ -16,12 +17,11 @@ NOP = asm("NOP")
 POINT_AT_PROGRAM = [asm("LDI", d=d, K=K) for d in (26, 28, 30) for d, K in ((d, 0), (d + 1, 0x40))]
 
 
-async def clocks_of(dut, word):
+async def clocks_of(dut, word, before=(*POINT_AT_PROGRAM, NOP)):
     """Clocks from the end of the instruction before `word` to the end of `word`."""
-    before = [*POINT_AT_PROGRAM, NOP]
     await start(dut, [*before, word] + [NOP] * (WORDS - len(before) - 1))
     ends = {}
-    for clock in range(len(before) + 8):
+    for clock in range(2 * len(before) + 12):
         await FallingEdge(dut.clk)
         if dut.trace_valid.value == 1:
             ends[int(dut.trace_pc.value)] = clock
@@ -54,3 +54,12 @@ async def test_load_with_post_increment_from_program_memory(dut, pointer):
     """DS p. 160 gives 2. DS p. 115 adds a clock to it, and ISM pp. 88 to 92 allow 3."""
     clocks = await clocks_of(dut, asm(f"LD {pointer}+", d=16))
     assert clocks == OPEN_CLOCKS["LD+ from program memory"]
+
+
+@cocotb.test()
+@cocotb.parametrize(mnemonic=["RET", "RETI"])
+async def test_return(dut, mnemonic):
+    """DS p. 159 gives 4 for a 2-byte return address, and ISM pp. 112, 113 give 6."""
+    # Push the address after the return, so that the NOP there runs next.
+    before = [asm("LDI", d=16, K=5), asm("PUSH", r=16), asm("LDI", d=16, K=0), asm("PUSH", r=16)]
+    assert await clocks_of(dut, asm(mnemonic), before) == OPEN_CLOCKS[mnemonic]

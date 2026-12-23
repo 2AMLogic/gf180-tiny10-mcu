@@ -20,13 +20,15 @@ assert len(set(IMAGE)) == WORDS
 assert all(len(set(BYTES[n : n + 4])) == 4 for n in range(0, len(BYTES), 4))
 
 
-async def clock(dut, rst_n=1, read=None, hold=0):
+async def clock(dut, rst_n=1, read=None, hold=0, jump=None):
     """Run one clock. Inputs change after its rising edge; the caller sees it at mid-clock."""
     await RisingEdge(dut.clk)
     dut.rst_n.value = rst_n
     dut.hold.value = hold
     dut.byte_req.value = int(read is not None)
     dut.byte_addr.value = read or 0
+    dut.jump.value = int(jump is not None)
+    dut.target.value = jump or 0
     await FallingEdge(dut.clk)
 
 
@@ -37,6 +39,7 @@ def expect(dut, pc=None, byte=None):
     )
     if pc is not None:
         assert dut.instr_pc.value == pc
+        assert dut.fetch_pc.value == (pc + 1) % WORDS
         assert dut.instr.value == IMAGE[pc], f"instruction at {pc:#05x}"
     assert dut.byte_valid.value == int(byte is not None), (
         f"byte_valid, expected byte {byte}"
@@ -136,18 +139,80 @@ async def test_hold_keeps_the_instruction(dut, pc, holds, read):
         await clock(dut)
         expect(dut, pc=n)
 
-    for _ in range(holds):
+    for n in range(holds):
         await clock(dut, hold=1)
         expect(dut, pc=pc)
+        assert dut.waited.value == n
         assert dut.mem_cen.value == 1, "a held clock must not read"
     await clock(dut, read=read)  # its last clock
     expect(dut, pc=pc)
+    assert dut.waited.value == holds
     if read is not None:
         await clock(dut)
         expect(dut, byte=read)
     for n in range(pc + 1, pc + 5):
         await clock(dut)
         expect(dut, pc=n)
+        assert dut.waited.value == 0
+
+
+@cocotb.test()
+@cocotb.parametrize(pc=[4, 5], holds=[0, 1, 4])
+async def test_jump(dut, pc, holds):
+    """The target runs two clocks after the clock of the jump, for every target (DS p. 159).
+
+    The clock between them executes nothing, and still shows the address of the jump.
+    """
+    await start(dut)
+    for target in range(WORDS):
+        await reset(dut)
+        for _ in range(pc):
+            await clock(dut)
+        for _ in range(holds):  # as in a call or a return
+            await clock(dut, hold=1)
+        await clock(dut, jump=target)
+        expect(dut, pc=pc)
+        await clock(dut)
+        expect(dut)
+        assert dut.instr_pc.value == pc
+        for n in range(target, target + 3):
+            await clock(dut)
+            expect(dut, pc=n % WORDS)
+
+
+@cocotb.test()
+async def test_jumps_in_a_row(dut):
+    """Each jump takes two clocks, also to itself."""
+    await start(dut)
+    await clock(dut, jump=0x123)
+    expect(dut, pc=0)
+    for here, there in ((0x123, 0x0FE), (0x0FE, 0x0FE), (0x0FE, 0x1FF), (0x1FF, 0x000)):
+        await clock(dut)
+        expect(dut)
+        await clock(dut, jump=there)
+        expect(dut, pc=here)
+    await clock(dut)
+    expect(dut)
+    await clock(dut)
+    expect(dut, pc=0)
+
+
+@cocotb.test()
+@cocotb.parametrize(after=[0, 1])
+async def test_reset_during_jump(dut, after):
+    """Reset wins over a jump, in the clock of the jump and in the next one."""
+    await start(dut)
+    await clock(dut)
+    if after:
+        await clock(dut, jump=0x155)
+        await clock(dut, rst_n=0)
+    else:
+        await clock(dut, rst_n=0, jump=0x155)
+    await clock(dut)
+    expect(dut)
+    for pc in range(3):
+        await clock(dut)
+        expect(dut, pc=pc)
 
 
 @cocotb.test()

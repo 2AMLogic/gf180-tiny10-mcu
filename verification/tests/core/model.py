@@ -4,10 +4,12 @@ execute() is a second derivation of the flag rules in the instruction set manual
 (DS40002198B, pages in isa.py). The RTL works from the carries out of bits 3 and
 7. Here H, C and V say that a sum is outside its range.
 
-transfer() is the loads and stores. "DS" is the data sheet DS40002060A.
+transfer() is the loads and stores, and flow() the jumps, skips, calls and returns.
+"DS" is the data sheet DS40002060A.
 """
 
 from isa import FLAGS, OPEN_CLOCKS
+from prog_image import WORDS
 
 # The data space, DS p. 25. The rest of it is reserved.
 BUS = range(0x00, 0x3D)  # I/O addresses that have a test register in tb_core.v
@@ -142,6 +144,7 @@ def transfer(mnemonic, operands, state, image):
             change["sp"] = value * 256 + state.sp % 256
         elif address == SREG:
             change["sreg"] = value
+            change["one_more"] = value > 127
         elif address in RAM:
             change["mem"] = {address: value}
         elif address in BUS:
@@ -150,3 +153,46 @@ def transfer(mnemonic, operands, state, image):
             change["mem"] = {address: new}
             change["write"] = (address, mask)
     return {"regs": regs, "clocks": clocks, **change}
+
+
+def flow(mnemonic, operands, state):
+    """What an instruction of FLOW does, likewise. `state` also has the attribute pc."""
+    after = (state.pc + 1) % WORDS
+    target, change = None, {}  # target is None if it goes on to the next instruction
+    match mnemonic:
+        case "RJMP" | "RCALL":
+            target = after + operands["k"]
+        case "IJMP" | "ICALL":
+            target = state.regs[30] + 256 * state.regs[31]
+        case "RET" | "RETI":
+            target = 256 * state.mem[state.sp + 1] + state.mem[state.sp + 2]
+            change["sp"] = state.sp + 2
+            if mnemonic == "RETI":
+                change |= {"sreg": state.sreg | 0x80, "one_more": True}
+        case "BRBS" | "BRBC":
+            if state.sreg >> operands["s"] & 1 == (mnemonic == "BRBS"):
+                target = after + operands["k"]
+        case "CPSE":
+            if state.regs[operands["d"]] == state.regs[operands["r"]]:
+                target = after + 1
+        case "SBRC" | "SBRS" | "SBIC" | "SBIS":
+            value = state.regs[operands["r"]] if "r" in operands else state.mem[operands["A"]]
+            if value >> operands["b"] & 1 == mnemonic.endswith("S"):
+                target = after + 1
+            if "A" in operands:
+                change |= {"read": operands["A"], "bus_clock": 1}
+        case "BREAK" | "SLEEP" | "WDR":
+            pass
+        case _:
+            raise ValueError(mnemonic)
+    if mnemonic in ("RCALL", "ICALL"):
+        change |= return_address(after, state.sp)
+    if target is None:
+        return {"clocks": 1, **change}
+    clocks = 3 if mnemonic in ("RCALL", "ICALL") else OPEN_CLOCKS.get(mnemonic, 2)
+    return {"clocks": clocks, "to": target % WORDS, **change}
+
+
+def return_address(address, sp):
+    """What storing a return address changes: the low byte goes to SP (rtl/README.md)."""
+    return {"mem": {sp: address % 256, sp - 1: address // 256}, "sp": sp - 2}

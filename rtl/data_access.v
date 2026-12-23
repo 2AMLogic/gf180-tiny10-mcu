@@ -13,6 +13,7 @@ module data_access (
 
     input  wire        instr_valid,
     input  wire [15:0] instr,
+    input  wire [2:0]  waited,       // clocks it has been held
     output wire        hold,         // instr is one of these and has to wait
     output wire        done,         // one of these completes in this clock
 
@@ -24,6 +25,13 @@ module data_access (
     output wire        load,         // load_data goes to register load_num
     output wire [3:0]  load_num,
     output wire [7:0]  load_data,
+
+    // For control.v: the stack, and the I/O byte that SBIC and SBIS test
+    input  wire        push,         // store push_data at SP, then SP moves down
+    input  wire [7:0]  push_data,
+    input  wire        sp_up,        // SP moves up at the end of this clock
+    input  wire        pull,         // read the byte at SP
+    output wire [7:0]  rdata,        // the byte read in this clock
 
     // The status register is in core.v
     input  wire [7:0]  sreg,
@@ -44,23 +52,23 @@ module data_access (
 );
     // The clock counts on which DS and ISM disagree. Each is set here and
     // nowhere else. README.md gives both values and says why we build these.
-    localparam [1:0] LDS_CLOCKS          = 2'd1,
-                     PUSH_CLOCKS         = 2'd2,
-                     POP_CLOCKS          = 2'd2,  // 2 or more: SP moves first
-                     LD_POST_PROG_CLOCKS = 2'd3;  // 2 or more: the byte is a clock late
+    localparam [2:0] LDS_CLOCKS          = 3'd1,
+                     PUSH_CLOCKS         = 3'd2,
+                     POP_CLOCKS          = 3'd2,  // 2 or more: SP moves first
+                     LD_POST_PROG_CLOCKS = 3'd3;  // 2 or more: the byte is a clock late
 
     localparam [5:0] SPL = 6'h3D, SPH = 6'h3E, SREG = 6'h3F;  // DS p. 157
 
     reg [15:0] sp;                   // all 16 bits exist: see README.md
-    reg [1:0]  waited;               // clocks this instruction has waited
     reg [3:0]  byte_num;             // the register that a program byte goes to
 
     // Set by the decoder below
     reg        known;                // instr is one of the instructions here
     reg        store;                // else it is a load
+    reg        test;                 // a load for control.v, which also completes it
     reg        stack;                // the address is in SP, not in X, Y or Z
     reg        pre, post;            // the address register moves before or after the access
-    reg [1:0]  waits;                // clocks to wait before the access
+    reg [2:0]  waits;                // clocks to wait before the access
     reg [15:0] addr;
     reg [7:0]  wmask;                // bits to store; only I/O uses less than all
 
@@ -78,23 +86,24 @@ module data_access (
     // ---- clocks ----
     wire active = instr_valid && known;
     wire access = active && waited == waits;
-    wire read   = access && !store;
-    wire write  = access && store;
+    wire to_reg = access && !store && !test;  // a load to a register
+    wire read   = (access && !store) || pull;
+    wire write  = (access && store) || push;
 
     assign hold     = active && waited != waits;
-    assign byte_req = read && in_prog;
-    assign done     = (access && !byte_req) || byte_valid;
+    assign byte_req = to_reg && in_prog;
+    assign done     = (access && !byte_req && !test) || byte_valid;
 
     // ---- loads ----
     wire [7:0] ram_rdata;
-    wire [7:0] rdata = in_ram  ? ram_rdata :
-                       on_bus  ? io_rdata  :
-                       at_spl  ? sp[7:0]   :
-                       at_sph  ? sp[15:8]  :
-                       at_sreg ? sreg      : 8'h00;  // reserved addresses read as 0
+    assign rdata = in_ram  ? ram_rdata :
+                   on_bus  ? io_rdata  :
+                   at_spl  ? sp[7:0]   :
+                   at_sph  ? sp[15:8]  :
+                   at_sreg ? sreg      : 8'h00;  // reserved addresses read as 0
 
     assign byte_addr = addr[9:0];
-    assign load      = (read && !in_prog) || byte_valid;
+    assign load      = (to_reg && !in_prog) || byte_valid;
     assign load_num  = byte_valid ? byte_num  : instr[7:4];
     assign load_data = byte_valid ? byte_data : rdata;
 
@@ -113,8 +122,8 @@ module data_access (
 
     // ---- the address registers ----
     // X, Y and Z move down before an access and up after it. SP moves up before
-    // a POP and down after a PUSH (ISM pp. 108, 109).
-    wire        move = active && (pre ? waited == 2'd0 : post && access);
+    // a POP or a return, and down after a PUSH or a call (ISM pp. 108-111).
+    wire        move = active && (pre ? waited == 3'd0 : post && access);
     wire [15:0] next = (stack ? sp : pointer) + (pre ^ stack ? 16'hFFFF : 16'h0001);
 
     assign pointer_write = move && !stack;
@@ -122,23 +131,22 @@ module data_access (
 
     always @(posedge clk)
         if (!rst_n) begin
-            sp     <= 16'h005F;      // the last byte of RAM (DS pp. 22, 25)
-            waited <= 2'd0;
+            sp       <= 16'h005F;    // the last byte of RAM (DS pp. 22, 25)
         end else begin
-            waited   <= hold ? waited + 2'd1 : 2'd0;
             byte_num <= instr[7:4];
             if (write && at_spl) sp[7:0]  <= wdata;
             if (write && at_sph) sp[15:8] <= wdata;
-            if (move && stack)   sp       <= next;
+            if ((move && stack) || push || sp_up) sp <= next;
         end
 
     always @* begin
         known  = 1'b1;
         store  = instr[9];           // for LD, ST, POP and PUSH
+        test   = 1'b0;
         stack  = 1'b0;
         pre    = 1'b0;
         post   = 1'b0;
-        waits  = 2'd0;
+        waits  = 3'd0;
         addr   = pointer;
         wdata  = rr;
         wmask  = 8'hFF;
@@ -151,23 +159,23 @@ module data_access (
             16'b1001_00??_????_1101,
             16'b1001_00??_????_?001: begin
                 post = 1;
-                if (!store) waits = in_prog ? LD_POST_PROG_CLOCKS - 2'd2 : 2'd1;
+                if (!store) waits = in_prog ? LD_POST_PROG_CLOCKS - 3'd2 : 3'd1;
             end
             // LD, ST: -X, -Y, -Z
             16'b1001_00??_????_1110,
-            16'b1001_00??_????_?010: begin pre = 1; waits = 2'd1; end
+            16'b1001_00??_????_?010: begin pre = 1; waits = 3'd1; end
             // POP, PUSH
             16'b1001_000?_????_1111: begin
-                stack = 1; addr = sp; pre = 1; waits = POP_CLOCKS - 2'd1;
+                stack = 1; addr = sp; pre = 1; waits = POP_CLOCKS - 3'd1;
             end
             16'b1001_001?_????_1111: begin
-                stack = 1; addr = sp; post = 1; waits = PUSH_CLOCKS - 2'd1;
+                stack = 1; addr = sp; post = 1; waits = PUSH_CLOCKS - 3'd1;
             end
             // LDS, STS: bit 7 of the address is the inverse of bit 6 (ISM pp. 94, 142)
             16'b1010_????_????_????: begin
                 store = instr[11];
                 addr  = {8'h00, ~instr[8], instr[8], instr[10:9], instr[3:0]};
-                if (!store) waits = LDS_CLOCKS - 2'd1;
+                if (!store) waits = LDS_CLOCKS - 3'd1;
             end
             // IN, OUT
             16'b1011_????_????_????: begin
@@ -181,8 +189,23 @@ module data_access (
                 wdata = {8{instr[9]}};
                 wmask = 8'd1 << instr[2:0];
             end
+            // SBIC, SBIS: read the port, and control.v tests the bit
+            16'b1001_10?1_????_????: begin
+                store = 0;
+                test  = 1;
+                addr  = {11'd0, instr[7:3]};
+            end
             default: known = 0;
         endcase
+
+        // A return address moves. In an interrupt entry, instr does not execute.
+        if (push || pull || sp_up) begin
+            stack = 1;
+            pre   = sp_up;
+            addr  = sp;
+            wdata = push_data;
+            wmask = 8'hFF;
+        end
     end
 endmodule
 
