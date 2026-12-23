@@ -20,10 +20,11 @@ assert len(set(IMAGE)) == WORDS
 assert all(len(set(BYTES[n : n + 4])) == 4 for n in range(0, len(BYTES), 4))
 
 
-async def clock(dut, rst_n=1, read=None):
+async def clock(dut, rst_n=1, read=None, hold=0):
     """Run one clock. Inputs change after its rising edge; the caller sees it at mid-clock."""
     await RisingEdge(dut.clk)
     dut.rst_n.value = rst_n
+    dut.hold.value = hold
     dut.byte_req.value = int(read is not None)
     dut.byte_addr.value = read or 0
     await FallingEdge(dut.clk)
@@ -124,3 +125,40 @@ async def test_byte_read_delays_fetch_one_clock(dut, pc, first, reads):
     for n in range(pc + 1, pc + 5):
         await clock(dut)
         expect(dut, pc=n)
+
+
+@cocotb.test()
+@cocotb.parametrize(pc=[4, 5], holds=[1, 2], read=[None, 0x3FE, 0x008])
+async def test_hold_keeps_the_instruction(dut, pc, holds, read):
+    """Each clock of hold costs one clock and leaves the memory idle, also before a byte read."""
+    await start(dut)
+    for n in range(pc):
+        await clock(dut)
+        expect(dut, pc=n)
+
+    for _ in range(holds):
+        await clock(dut, hold=1)
+        expect(dut, pc=pc)
+        assert dut.mem_cen.value == 1, "a held clock must not read"
+    await clock(dut, read=read)  # its last clock
+    expect(dut, pc=pc)
+    if read is not None:
+        await clock(dut)
+        expect(dut, byte=read)
+    for n in range(pc + 1, pc + 5):
+        await clock(dut)
+        expect(dut, pc=n)
+
+
+@cocotb.test()
+async def test_reset_during_hold(dut):
+    """Reset wins over hold."""
+    await start(dut)
+    await clock(dut)
+    await clock(dut, hold=1)
+    await clock(dut, rst_n=0, hold=1)
+    await clock(dut)
+    expect(dut)
+    for pc in range(3):
+        await clock(dut)
+        expect(dut, pc=pc)

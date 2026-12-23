@@ -4,6 +4,7 @@
 module tb_fetch (
     input  wire        clk,
     input  wire        rst_n,
+    input  wire        hold,
     input  wire        byte_req,
     input  wire [9:0]  byte_addr,
     output wire        byte_valid,
@@ -19,7 +20,7 @@ module tb_fetch (
     core_fetch u_fetch (
         .clk(clk), .rst_n(rst_n),
         .mem_cen(mem_cen), .mem_addr(mem_addr), .mem_q(mem_q),
-        .instr_valid(instr_valid), .instr_pc(instr_pc), .instr(instr),
+        .instr_valid(instr_valid), .instr_pc(instr_pc), .instr(instr), .hold(hold),
         .byte_req(byte_req), .byte_addr(byte_addr),
         .byte_valid(byte_valid), .byte_data(byte_data)
     );

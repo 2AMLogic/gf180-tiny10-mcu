@@ -1,11 +1,22 @@
-"""What one instruction does to Rd and SREG, worked out with integer arithmetic.
+"""What one instruction does, worked out with integer arithmetic.
 
-This is a second derivation of the flag rules in the instruction set manual
+execute() is a second derivation of the flag rules in the instruction set manual
 (DS40002198B, pages in isa.py). The RTL works from the carries out of bits 3 and
 7. Here H, C and V say that a sum is outside its range.
+
+transfer() is the loads and stores. "DS" is the data sheet DS40002060A.
 """
 
-from isa import FLAGS
+from isa import FLAGS, OPEN_CLOCKS
+
+# The data space, DS p. 25. The rest of it is reserved.
+BUS = range(0x00, 0x3D)  # I/O addresses that have a test register in tb_core.v
+SPL, SPH, SREG = 0x3D, 0x3E, 0x3F
+RAM = range(0x40, 0x60)
+PROGRAM = range(0x4000, 0x4400)
+
+FLAG_PORT = 0x14  # the test register whose bits are cleared by writing 1
+POINTERS = {"X": 26, "Y": 28, "Z": 30}  # the low byte, DS p. 18
 
 
 def signed(value):
@@ -77,3 +88,65 @@ def execute(mnemonic, rd, operand, sreg):
         bit = 1 << 7 - FLAGS.index(flag)
         sreg = sreg | bit if value else sreg & ~bit
     return (rd if mnemonic in ("CP", "CPI", "CPC") else result), sreg
+
+
+def program_byte(image, address):
+    """The byte that a load from the program window returns, even addresses low (DS p. 119)."""
+    return image[(address - PROGRAM.start) // 2] >> 8 * (address % 2) & 0xFF
+
+
+def transfer(mnemonic, operands, state, image):
+    """What a load or store does, as the keyword arguments of Program.add().
+
+    `state` has the attributes regs, sreg, sp and mem of Program. `image` is the
+    512 instructions.
+    """
+    kind, _, way = mnemonic.partition(" ")  # way is the pointer, with its + or -
+    clocks = OPEN_CLOCKS.get(kind, 1)
+    regs, change = {}, {}
+    if way:
+        low = POINTERS[way.strip("+-")]
+        address = state.regs[low] + 256 * state.regs[low + 1]
+        moved = (address + way.count("+") - way.count("-")) % 65536
+        regs = {low: moved % 256, low + 1: moved // 256}
+        if way.startswith("-"):
+            address = moved
+        clocks = 2 if "-" in way or mnemonic in ("LD X+", "LD Y+", "LD Z+") else 1
+    elif kind == "PUSH":
+        address, change["sp"] = state.sp, state.sp - 1
+    elif kind == "POP":
+        address = change["sp"] = state.sp + 1
+    else:
+        address = operands["k"] if "k" in operands else operands["A"]
+
+    if kind in ("LD", "LDS", "POP", "IN"):
+        if address in PROGRAM:
+            value = program_byte(image, address)
+            clocks = OPEN_CLOCKS["LD+ from program memory"] if "+" in way else clocks + 1
+        elif address in BUS:
+            value = state.mem[address]
+            change["read"] = address
+        elif address in RAM:
+            value = state.mem[address]
+        else:
+            value = {SPL: state.sp % 256, SPH: state.sp // 256, SREG: state.sreg}.get(address, 0)
+        regs[operands["d"]] = value
+    else:
+        if kind in ("SBI", "CBI"):
+            mask, value = 1 << operands["b"], 0xFF if kind == "SBI" else 0x00
+        else:
+            mask, value = 0xFF, state.regs[operands["r"]]
+        if address == SPL:
+            change["sp"] = state.sp // 256 * 256 + value
+        elif address == SPH:
+            change["sp"] = value * 256 + state.sp % 256
+        elif address == SREG:
+            change["sreg"] = value
+        elif address in RAM:
+            change["mem"] = {address: value}
+        elif address in BUS:
+            old = state.mem[address]
+            new = old & ~(mask & value) if address == FLAG_PORT else old & ~mask | mask & value
+            change["mem"] = {address: new}
+            change["write"] = (address, mask)
+    return {"regs": regs, "clocks": clocks, **change}
