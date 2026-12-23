@@ -7,10 +7,13 @@
 - [`decision-records/`](decision-records/): why each bound was chosen.
 - [`calc.py`](calc.py): the arithmetic. `python3 spec/calc.py` fails if a bound
   stops covering its estimate.
+- [`conformance-set.md`](conformance-set.md): the programs that row D3 is judged
+  by. Items can be added; removing or weakening one needs a decision record.
+- [`timing-estimate/`](timing-estimate/): the logic timing estimate behind row T1.
 
 | Record | Covers | Not ratified |
 |---|---|---|
-| [DR-0001](decision-records/DR-0001-clocks.md) | clock accuracy, watchdog clock, rated temperature | main clock figures and the logic timing margin (O1), watchdog clock and reset time-out (O2), wake time (O11) |
+| [DR-0001](decision-records/DR-0001-clocks.md) | clock accuracy, watchdog clock, rated temperature | main clock figures (O1), watchdog clock and reset time-out (O2), wake time (O11) |
 | [DR-0002](decision-records/DR-0002-analog-blocks.md) | ADC reference, comparator, supply monitor | ADC reference and accuracy (O3), comparator (O4), reset and monitor thresholds (O5) |
 | [DR-0003](decision-records/DR-0003-cpu-core.md) | CPU core, register and data memory storage, cycle counts | disputed cycle counts and `BREAK` (O10) |
 | [DR-0004](decision-records/DR-0004-program-storage.md) | program loading, trim and signature bytes, OTP | signature value (O12), OTP (O9) |

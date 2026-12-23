@@ -16,7 +16,7 @@
 2. **Comparator.** Use `gf180-comparator`, sampled on every I/O clock. The
    sample takes the place of the first synchronizer stage.
 3. **Supply monitor.** Keep the reset thresholds of `gf180-temp-por`. Add one
-   threshold at 2.67 to 2.93 V for level 2. Levels 1 and 3 have no useful
+   threshold of our own at 2.67 to 2.93 V for level 2. Levels 1 and 3 have no useful
    threshold at 3.3 V.
 
 ## Evidence
@@ -37,12 +37,13 @@
   (*est.*).
 - **ADC error.** Half an LSB of quantization, 0.13 of INL, 0.5 of offset and
   0.25 of gain add to 1.4 LSB at 8 bits (*est.*). The offset and gain terms are
-  the sibling's limits. Its missed ENOB row concerns 10-bit use.
+  the sibling's limits. The rows it misses, ENOB and SFDR, are set for 10-bit use.
 - **ADC droop, not in that sum.** The sampled charge leaks between bit trials. The
   sibling records at least 0.136 LSB at 10 bits, at 125 °C and its own clock. Our
   clock is about 63 times slower, which would be about 2 LSB at 8 bits if it
-  scales in proportion (*est.*). It should be smaller at 85 °C, but nobody has
-  simulated it, so ± 2 LSB may not hold (O3).
+  scales in proportion (*est.*). It should be smaller at 85 °C. The sibling has
+  since [tried one case](https://github.com/2AMLogic/gf180-sar-adc/issues/1359) and saw much less, but not as a recorded result, and the
+  PDK models leave out junction leakage. So ± 2 LSB may not hold (O3).
 - **ADC gap.** The sibling expects 40 nF on V_REF and V_CM and at least 100 pF on
   each input. We have no pins for them. Nobody has simulated it without them (O3).
 - **Data sheet conflict.** INL is 0.5 LSB on p. 91 and 1.0 LSB on p. 128. We use
@@ -51,8 +52,9 @@
   (DS pp. 89, 128), so programs that poll it see the same timing. What is lost
   is a pulse that falls between two samples.
 - **Comparator offset.** The sibling's 15 mV limit is inside the documented
-  40 mV (DS p. 128). Its offset result, 2.8 to 3.8 mV, comes from the schematic
-  at 1.65 V and leaves out kickback. The two together, from a real source, may
+  40 mV (DS p. 128). Its offset result, 3.0 to 3.8 mV, comes from the schematic
+  at 1.65 V, includes a hand estimate for the load resistors, and leaves out
+  kickback. The two together, from a real source, may
   pass 15 mV, so the whole row stays open (O4).
 - **Comparator rate.** The sibling measured kickback for one decision, into 1 kΩ,
   and missed its limit (8.5 to 14.6 mV against 5 mV). Nothing shows that an input
@@ -62,6 +64,10 @@
   below the second. The
   documented level 2 is 2.5 V typical and level 3 is 3.7 V typical (DS p. 127).
   The first is inside our reset range; the second is above our supply.
+- **Who builds the monitor.** We asked `gf180-temp-por`, and it
+  [declined for now](https://github.com/2AMLogic/gf180-temp-por/blob/4803d8a6d4bab981dc4eeea406dd21b8201152af/spec/decision-records/DR-034-supply-monitor-refusal.md): its reset comparator is known to trip early when
+  the supply falls fast, and our request gave no clearing level or fall rate. So
+  the threshold needs its own design, and those two limits, before O5 can close.
 
 ## Rejected
 

@@ -14,17 +14,32 @@
 
 ## Supply
 
-The SRAM, oscillator, ADC and reset siblings are all characterised around 3.3 V.
-Most cover ± 10 %, but the oscillator's budget covers only 3.0 to 3.6 V. The
-PDK's slow and fast standard cell libraries are also at 3.00 and 3.60 V, so
-logic timing cannot be checked outside that range.
-Two pieces already look towards 5 V: the pads and the standard cells. The others
-would need new design. This excludes:
+The range is the one `gf180-rcosc` is specified for: 3.0 to 3.6 V. It is the
+narrowest of the blocks we plan to use. The SRAM, ADC, comparator and reset
+siblings are characterised from 2.97 to 3.63 V.
+
+The standard cells do not set the limit. In the pinned PDK, both the 7-track and
+the 9-track library have timing views for three supplies: 1.62 to 1.98 V, 3.00
+to 3.60 V and 4.50 to 5.50 V.
+
+This range excludes:
 
 - boards that run at 5 V, and standard 5 V programmers;
 - batteries that fall below 3.0 V, such as coin cells and pairs of AA cells;
 - programs that watch for a 4.5 V or 3.7 V supply level;
-- clocks above 8 MHz.
+- programs that need the original's 12 MHz grade, which it has only from 4.5 V
+  (DS p. 126).
+
+**What would have to change to widen it:**
+
+- *To 2.97 to 3.63 V:* an oscillator budget over that range. Timing would then
+  need cell views at 2.97 and 3.63 V, or a stated derating.
+- *Lower:* all of that further down, and new reset thresholds. Today reset can
+  stay asserted up to 2.73 V.
+- *To 5 V (stretch):* the SRAM, oscillator, ADC, comparator and most of the reset
+  block are built from 3.3 V transistors. Each would need a new design in 5 V
+  devices, or a 3.3 V regulator on the chip. The cells have 5 V timing views, and
+  the pads are designed for a 5 V supply beside a 3.3 V core.
 
 ## Area
 
@@ -33,20 +48,20 @@ First floorplan. All areas in mm².
 | Part | Area | Basis |
 |---|---|---|
 | Program SRAM | 0.414 | sibling LEF, 676.5 × 611.6 µm |
-| Digital logic, data memory, registers | 0.250 | allowance; two estimates give 0.19 and 0.36 |
+| Digital logic, data memory, registers | 0.250 | allowance; estimates give 0.19 (7-track cells), 0.24 (9-track) and 0.36 (scaled from `gf180-riscv-soc`) |
 | Main oscillator | 0.116 | sibling layout, 1042.6 × 111.3 µm |
 | ADC | 0.117 | sibling record |
-| Reset cells without temperature sensor | 0.223 | sum of three sibling cells; no such layout exists |
+| Reset cells without temperature sensor | 0.350 | upper end of the sibling's [own estimate](https://github.com/2AMLogic/gf180-temp-por/issues/834), 0.33 to 0.35; no such layout exists. The three bare cells add up to 0.223 |
 | Second supply threshold | 0.074 | allowance: one more comparator like the first |
 | Comparator | 0.021 | sibling record |
 | Watchdog oscillator | 0.030 | allowance |
 | ADC input switches and V_CM | 0.030 | allowance |
-| **Blocks** | **1.275** | |
-| At 80 % utilization | 1.594 | |
+| **Blocks** | **1.402** | |
+| At 80 % utilization | 1.753 | |
 | Six pads, 75 × 350 µm | 0.158 | sibling pad size |
-| **Die** | **1.75** | |
+| **Die** | **1.91** | |
 
-- With the higher digital estimate the die is 1.89 mm², still inside the bound.
+- With the higher digital estimate the die is 2.05 mm², just outside the bound.
 - With the whole `gf180-temp-por` it is 2.19 mm², outside. The bound depends on
   a reset-only version (O5).
 - Four ring corners would add 0.504 mm² and also break it. The pads therefore

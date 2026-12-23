@@ -59,7 +59,9 @@ Known gaps, stated up front:
   [DR-0004](spec/decision-records/DR-0004-program-storage.md) proposes growing
   the antifuse one. The SRAM-loaded part does not wait for it.
 - **Narrower supply.** The ATtiny10 runs from 1.8 V to 5.5 V. The first version
-  here targets 3.0 V to 3.6 V, which is what the sibling blocks support.
+  here targets 3.0 V to 3.6 V, the range its oscillator block is specified for.
+  [DR-0005](spec/decision-records/DR-0005-supply-area-sources.md) says what would
+  have to change to widen it.
 - **Lower rated temperature, and no ESD rating yet.** Both are in the list of
   [known differences](spec/target-spec.md#6-known-differences-from-the-attiny10).
 - **Not planned:** the 12 V reset-pin programming mode, capacitive-touch
@@ -88,11 +90,11 @@ and every known difference from the ATtiny10, is
 | Parameter | Target | Stretch (not ratified) |
 |---|---|---|
 | Instruction set | the instructions in the ATtiny10 data sheet's summary table, on 16 registers, with its cycle counts. *Open:* the timing of six instructions, and whether `BREAK` exists, because Microchip's documents disagree | |
-| Software compatibility | unmodified binaries built by `avr-gcc -mmcu=attiny10` pass this repo's test programs | |
+| Software compatibility | unmodified binaries built by `avr-gcc -mmcu=attiny10` pass a fixed [conformance set](spec/conformance-set.md). Code that depends on real time needs a calibrated clock | |
 | Program memory | 1 KB, readable by programs from data address 0x4000 | |
 | Program storage | load into SRAM over the programming pins at each power-up. Every board needs a loader, so this suits development, teaching and boards with a host processor | 1 KB OTP, copied to SRAM at boot |
 | Data memory | 32 bytes | |
-| System clock | 8 MHz at 3.0–3.6 V, all corners, −40 to 125 °C | 12 MHz |
+| System clock | 8 MHz at 3.0–3.6 V, all corners, −40 to 125 °C. Logic timing closes at 15 MHz, to cover an uncalibrated clock | 12 MHz |
 | Main clock accuracy | *open:* after calibration, ± 3% at 27 °C and ± 11% from −40 to 85 °C; without it, 4 to 14 MHz and no accuracy specification | |
 | Watchdog clock | *open:* 75 to 225 kHz, nominal 128 kHz | |
 | Timer | one 16-bit timer with input capture and two PWM outputs | |
@@ -101,10 +103,10 @@ and every known difference from the ATtiny10, is
 | Other peripherals | watchdog, power-on reset, supply monitor. *Open:* reset thresholds, and one useful monitor level near 2.8 V | |
 | Sleep | idle, ADC noise reduction, standby and power-down behave as documented. *Open:* waking by the watchdog or supply monitor, up to 10 µs more to wake, and turning the main oscillator off | |
 | Pins | 6: four I/O, supply and ground, in the ATtiny10 SOT-23 order | |
-| Programming | the documented programming interface on the same pins as the ATtiny10, at 3.3 V. The user supplies a 3.3 V programmer and a device entry for our signature. Standard 5 V programmers may damage the part. *Open:* the signature's value | |
+| Programming | the documented programming interface on the same pins as the ATtiny10, at 3.3 V. The user supplies a 3.3 V programmer; its software needs a device entry for our signature, which this repo will supply. Standard 5 V programmers may damage the part. *Open:* the signature's value | |
 | Supply | 3.0 to 3.6 V | 5 V ± 10% |
 | Rated temperature | −40 to 85 °C; logic and SRAM also simulated to 125 °C | 125 °C for every row |
-| AREA | *open:* at most 2.0 mm² including pads (estimate 1.75) | 1.5 mm² |
+| AREA | *open:* at most 2.0 mm² including pads (estimate 1.9) | 1.5 mm² |
 
 ## Blocks to reuse
 
@@ -118,7 +120,7 @@ in [DR-0005](spec/decision-records/DR-0005-supply-area-sources.md).
 | Watchdog clock | none | new design; no sibling makes a low-power 128 kHz clock |
 | ADC | [gf180-sar-adc](https://github.com/2AMLogic/gf180-sar-adc) | 10-bit; 8 are used. It expects external capacitors that a 6-pin part cannot have |
 | Comparator | [gf180-comparator](https://github.com/2AMLogic/gf180-comparator) | clocked; used as a sampled comparator. Known only at one input voltage |
-| Power-on reset | [gf180-temp-por](https://github.com/2AMLogic/gf180-temp-por) | thresholds fit. We need a version without the temperature sensor, and a second threshold |
+| Power-on reset | [gf180-temp-por](https://github.com/2AMLogic/gf180-temp-por) | thresholds fit. We need a version without the temperature sensor. The second threshold needs a design of its own |
 | Pads and ESD | [gf180-io-ring](https://github.com/2AMLogic/gf180-io-ring) | 5 V, with a 3.3 V fallback. It has no pad that is both analog and digital |
 | OTP (stretch) | [gf180-antifuse](https://github.com/2AMLogic/gf180-antifuse) | 1,024 bits today; 8,192 needed, and no on-chip source for its programming voltage |
 | CPU core | none | written here; see [DR-0003](spec/decision-records/DR-0003-cpu-core.md) |

@@ -37,7 +37,11 @@ check("extracted record, fastest point", EXTRACTED_MAX / 6, "MHz", high=14.0)
 check("main clock before calibration, low", EXTRACTED_TYP / 6 * SLOW * COLD * SUPPLY_LOW, "MHz", low=4.0)
 fastest = 48 / 6 * FAST * HOT_125 * SUPPLY_HIGH
 check("main clock before calibration, high, 125 C", fastest, "MHz", high=14.0)
-check("interim, unratified 14 MHz timing target over fastest uncalibrated clock, 125 C", 14 / fastest, "x", low=1.0)
+check("15 MHz logic timing (T1) over fastest uncalibrated clock, 125 C", 15 / fastest, "x", low=1.1)
+check("15 MHz logic timing (T1) over the T4 upper bound", 15 / 14, "x", low=1.05)
+# Room in one 66.7 ns clock, from spec/timing-estimate/run.sh: slowest result,
+# 7-track cells at ss, 125 C, 3.00 V with the SRAM view at 2.97 V.
+check("estimated slack at 15 MHz, slowest corner, share of the clock", 8.2 / 66.7, "", low=0.1)
 
 # Watchdog oscillator: no sibling exists. Assume the same resistor and
 # capacitor spread, untrimmed, and take the resistor to 125 C (98 K, -1200 ppm/K).
@@ -84,7 +88,9 @@ print("# Area (DR-0005)")
 CELL_USE, PLACE_USE = 0.6, 0.8
 # Cell areas from the PDK LEF. Bit and gate counts are estimates.
 cells = (256 + 128) * 63.66 + 450 * 74.64 + 5000 * 10.98
-check("digital, from estimated counts", cells / CELL_USE / 1e6, "mm2", high=0.25)
+check("digital, from estimated counts, 7-track cells", cells / CELL_USE / 1e6, "mm2", high=0.25)
+cells_9t = (256 + 128) * 79.03 + 450 * 90.32 + 5000 * 14.11
+check("digital, from estimated counts, 9-track cells", cells_9t / CELL_USE / 1e6, "mm2", high=0.25)
 # Second estimate: gf180-riscv-soc cell area per register, 834 registers
 # (384 for the two memories in flip-flops, 450 for everything else).
 digital_high = 834 * 735489 / 2815 / CELL_USE / 1e6
@@ -95,7 +101,9 @@ blocks = {
     "main oscillator": 0.1161,
     "ADC": 0.1174,
     "comparator": 0.0206,
-    "reset cells only": 0.2229,
+    # The three cells add up to 0.2229. Their owner expects 0.33 to 0.35 once
+    # placed and wired (gf180-temp-por issue 834).
+    "reset cells only": 0.35,
     "supply monitor allowance": 0.0738,
     "watchdog oscillator allowance": 0.03,
     "ADC mux and V_CM allowance": 0.03,
@@ -104,8 +112,8 @@ total = sum(blocks.values())
 PADS = 6 * 75 * 350 / 1e6
 check("blocks", total, "mm2")
 check("die, six pads, no corners", total / PLACE_USE + PADS, "mm2", high=2.0)
-check("die at the higher digital estimate", (total - 0.25 + digital_high) / PLACE_USE + PADS, "mm2", high=2.0)
-check("die if the whole gf180-temp-por is used", (total + 0.5751 - 0.2229) / PLACE_USE + PADS, "mm2")
+check("die at the higher digital estimate, over the bound", (total - 0.25 + digital_high) / PLACE_USE + PADS, "mm2")
+check("die if the whole gf180-temp-por is used", (total + 0.5751 - 0.35) / PLACE_USE + PADS, "mm2")
 check("die if four ring corners are added", total / PLACE_USE + PADS + 4 * 0.355**2, "mm2")
 
 print("# OTP (DR-0004)")

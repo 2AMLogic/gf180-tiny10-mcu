@@ -66,7 +66,10 @@ nothing. The counts in the table above therefore stay open (O10). We build:
   on-chip debugger.
 
 The core sets each open count in one place, so that it is easy to change. The
-tests report the open counts as a separate list.
+tests report the open counts as a separate list. The harness in
+[`verification/`](../../verification/README.md) uses the same counts, with one exception: it expects
+2 for a post-increment load from program memory, where we build 3. That count is
+open, so its result does not count either way.
 
 **Rows that look different but do not conflict here:**
 

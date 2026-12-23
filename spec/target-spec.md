@@ -12,6 +12,8 @@
     and A14. They are marked *open* in the tables. Section 5 says what would
     settle each one.
   - **Not ratified**: every stretch entry, and open rows O1 to O12.
+- **Main limit**: the program is lost at power-off, so the first version cannot
+  start on its own. Something on the board must load it at each power-up (D11).
 - **Date**: 2026-12-23 (issue #1)
 - **PDK**: gf180mcu, variant `gf180mcuD`, open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`
 - **Replaces**: the draft table in `README.md`
@@ -43,14 +45,14 @@ ADC, comparator, reset and pads, so they do not wait for the open analog rows.
 |---|---|---|---|
 | D1 | Instructions | Every row of the DS summary table (pp. 159–160), with registers R16 to R31 only. *Open, O10:* whether `BREAK` exists. Any other opcode is undefined. | One directed test per mnemonic and addressing mode, including flags |
 | D2 | Cycle counts | The DS summary, with the readings in [DR-0003](decision-records/DR-0003-cpu-core.md). *Open, O10:* `LDS` 1, `PUSH` 2, `POP` 2, `RET` and `RETI` 4, and `LD` with post-increment from program memory 3. The core sets each open count in one place. | Cycle counter in the same tests; the open counts are listed separately |
-| D3 | Software compatibility | Binaries from an unmodified `avr-gcc -mmcu=attiny10` pass all of this repo's test programs. A result that depends on an open row is reported separately and does not count as a pass. | Simulation of the compiled binary |
+| D3 | Software compatibility | Binaries from an unmodified `avr-gcc -mmcu=attiny10` pass every item of the [conformance set](conformance-set.md), run on our core. Items may be added freely; removing or weakening one needs a decision record. A result that depends on an open row is reported separately and does not count as a pass. Programs that depend on real time, such as serial ports and delays, also need a calibrated clock (T2, T3, open) or an accurate one on CLKI. | Simulation of the compiled binary |
 | D4 | Program memory | 1,024 bytes; programs can read it from data address 0x4000 (DS p. 25) | Directed test, first and last byte |
 | D5 | Data memory | 32 bytes at 0x0040 to 0x005F (DS p. 25), built from flip-flops ([DR-0003](decision-records/DR-0003-cpu-core.md)) | Directed test |
 | D6 | Interrupts | 11 vectors in DS order (p. 45). Response takes 4 cycles, plus 4 from sleep (DS p. 21). Oscillator start-up comes on top (T7, open). *Open, O10:* return takes 4. | Cycle counter, each source |
 | D7 | Timer | One 16-bit timer: all documented modes, input capture, two compare outputs | Test per mode against the DS description |
 | D8 | Ports | The logic of four I/O pins: documented direction, pull-up control, toggle and break-before-make behaviour (DS pp. 51–60). *Open, O6:* pad cells and voltage levels. | Directed test per pin |
 | D9 | Sleep | Idle, ADC noise reduction, standby and power-down stop the documented clocks and wake from the documented sources (DS p. 33), except K7. *Open:* waking by the watchdog (O2) or the supply monitor (O5), and turning the main oscillator off (O11). | Test per mode and wake source |
-| D10 | Programming | The documented programming protocol on the same pins (DS p. 104), clock up to 2 MHz (DS p. 129). *Open, O6:* pin voltage levels. The user must supply a programmer that works at 3.3 V, and a new device entry for the signature in its software (O12). Standard programmers do not work unmodified: the documented procedure uses 5 V, which may damage this part (K3, K5). | Load, read back and run a program through the pins |
+| D10 | Programming | The documented programming protocol on the same pins (DS p. 104), clock up to 2 MHz (DS p. 129). *Open, O6:* pin voltage levels. The user must supply a programmer that works at 3.3 V. Its software needs a new device entry, which this repo will supply once the signature is chosen (O12). Standard programmers do not work unmodified: the documented procedure uses 5 V, which may damage this part (K3, K5). | Load, read back and run a program through the pins |
 | D11 | Program storage | SRAM, loaded over D10 after each power-up. It survives every reset except power-on, while the supply stays within C1. Every board therefore needs something to load the program, so this version suits development, teaching and boards with a host processor. | Load, then reset from each source |
 | D12 | Configuration, calibration, signature | Readable at the documented addresses (DS p. 25), stored as in [DR-0004](decision-records/DR-0004-program-storage.md). The signature differs from Microchip's 1E 90 03. *Open, O12:* its value. | Read through the pins and by a program; write configuration and calibration through the pins |
 
@@ -60,7 +62,7 @@ Stretch for D11 (not ratified): 1 KB of OTP, copied to SRAM at start-up.
 
 | # | Item | Bound | How it is checked |
 |---|---|---|---|
-| T1 | System clock the logic supports, internal or on CLKI | 8 MHz, over C1, −40 to 125 °C and all process corners | Static timing at 8 MHz with the PDK's 3.00 V slow and 3.60 V fast libraries, −40 to 125 °C |
+| T1 | System clock the logic supports, internal or on CLKI | Rated at 8 MHz. Logic timing closes at 15 MHz (66.7 ns), so that a part without a calibration byte still runs correctly. Both hold over C1, −40 to 125 °C and all process corners. | Static timing at 15 MHz, including the SRAM macro, at the five corner pairs in [DR-0001](decision-records/DR-0001-clocks.md) |
 | T2 | Main clock after calibration, 27 °C, 3.0 to 3.6 V | *Open, O1:* 8 MHz ± 3 % | Oscillator simulation, all corners |
 | T3 | Main clock after calibration, −40 to 85 °C, 3.0 to 3.6 V | *Open, O1:* 8 MHz ± 11 % | Same |
 | T4 | Main clock before calibration | *Open, O1:* 4 to 14 MHz (*est.* 4.0 to 13.5). A part with no calibration byte has no clock accuracy specification. | Same, at the default code, −40 to 125 °C |
@@ -75,7 +77,7 @@ Stretch for T1 (not ratified): 12 MHz on CLKI.
 | # | Item | Bound | How it is checked |
 |---|---|---|---|
 | A1 | ADC format | 8-bit result, 4 channels (DS p. 91). Clocking the part from CLKI uses the channel 1 pin (PB1, DS pp. 8, 58) and leaves 3. *Open, O3:* input range 0 V to supply, with the supply as reference. | Register test per channel; code sweep once O3 closes |
-| A2 | ADC conversion timing | 13 ADC clocks, or 25 for the first (DS pp. 91–97). From the 8 MHz system clock that is 9.6 kSPS on 4 channels, at prescale 64. 15 kSPS needs a 200 kHz ADC clock, so 6.4 MHz on CLKI and prescale 32, which leaves 3 channels. The ATtiny10 has the same limits (DR-0002). Accuracy at either rate is open (A3). | Cycle counter |
+| A2 | ADC conversion timing | 13 ADC clocks, or 25 for the first (DS pp. 91–97). From the 8 MHz system clock that is 9.6 kSPS on 4 channels, at prescale 64. The headline 15 kSPS (DS p. 91) needs a 200 kHz ADC clock, which prescalers that divide by powers of two cannot make from 8 MHz. It takes 6.4 MHz on CLKI and prescale 32, which leaves 3 channels. The ATtiny10 has the same limits (DR-0002). Accuracy at either rate is open (A3). | Cycle counter |
 | A3 | ADC total error | *Open, O3:* ± 2 LSB including quantization (*est.* 1.4) | Post-layout simulation across PVT |
 | A4 | ADC linearity | *Open, O3:* INL and DNL each within ± 1 LSB | Same |
 | A5 | ADC input | *Open, O3:* meets A3 from a source of up to 10 kΩ, with no external parts | Same |
@@ -87,7 +89,7 @@ Stretch for T1 (not ratified): 12 MHz on CLKI.
 | A11 | Output drive | *Open, O6:* low at most 0.4 V while sinking 2 mA | Pad simulation |
 | A12 | Pull-ups | *Open, O6:* 25 to 100 kΩ | Pad simulation |
 | A13 | Pins | 1 PB0, 2 GND, 3 PB1, 4 PB2, 5 supply, 6 PB3/RESET (DS p. 8) | Pad order in the layout |
-| A14 | AREA | *Open, O5:* at most 2.0 mm² including six pads (*est.* 1.75). Stretch (not ratified): 1.5 mm² | Measured on the final layout |
+| A14 | AREA | *Open, O5:* at most 2.0 mm² including six pads (*est.* 1.9). Stretch (not ratified): 1.5 mm² | Measured on the final layout |
 
 ## 5. Open rows
 
@@ -96,12 +98,12 @@ not support, or no bound yet. None of them blocks the digital core.
 
 | # | Row | Why it is open | What closes it |
 |---|---|---|---|
-| O1 | T2 to T4 | `gf180-rcosc` runs 27 to 32 % slow after layout at a fixed code and has not met its own accuracy rows. Its newest data, not yet merged, says a typical, fast and slow die can still be calibrated close to 48 MHz. Nothing shows this for a spread of dies. T4 also decides how fast the logic must run on a part that has no calibration byte: *est.* at most 13.5 MHz at 125 °C. Builders can aim for timing at 14 MHz meanwhile, but that figure is interim and unratified. See [DR-0001](decision-records/DR-0001-clocks.md). | A merged sibling record on its final layout: calibration, accuracy, a spread of dies, and the fastest uncalibrated clock, with logic timing above it ([#633](https://github.com/2AMLogic/gf180-rcosc/issues/633), [#634](https://github.com/2AMLogic/gf180-rcosc/issues/634), [#317](https://github.com/2AMLogic/gf180-rcosc/issues/317)) |
+| O1 | T2 to T4 | `gf180-rcosc` runs 27 to 32 % slow after layout at a fixed code and has not met its own accuracy rows. Its newest data, not yet merged, says a typical, fast and slow die can still be calibrated close to 48 MHz. Nothing shows this for a spread of dies. See [DR-0001](decision-records/DR-0001-clocks.md). | A merged sibling record on its final layout: calibration, accuracy, a spread of dies, and an uncalibrated clock that stays below the 15 MHz in T1 ([#633](https://github.com/2AMLogic/gf180-rcosc/issues/633), [#634](https://github.com/2AMLogic/gf180-rcosc/issues/634), [#317](https://github.com/2AMLogic/gf180-rcosc/issues/317)) |
 | O2 | T5, T6; watchdog wake in D9 | No sibling makes a low-power 128 kHz clock | A design and its decision record |
 | O3 | A3 to A5; reference and input range in A1 | `gf180-sar-adc` is characterised with external reference parts and a low-resistance source, which a 6-pin part cannot have. At our slow clock its sampled charge also has about 60 times longer to leak, which the A3 estimate leaves out. | A simulation in our conditions, with on-chip V_CM and hold droop to 85 °C |
-| O4 | A6, A7 | `gf180-comparator` is characterised at one input voltage (1.65 V) and for single decisions. Its offset, 2.8 to 3.8 mV (3 σ), comes from the schematic. Its kickback into 1 kΩ is 8.5 to 14.6 mV against its own 5 mV limit, and nothing shows the input recovers before the next sample. | A stated source impedance, and an error budget for the whole input path that adds offset, kickback and layout effects, across input voltage and with a repeating 8 MHz strobe |
-| O5 | A8, A9, A14; monitor wake in D9 | `gf180-temp-por` has no version without the temperature sensor, and only one threshold. It does not promise a reset for a dip shorter than 30 µs. Our logic and SRAM are not verified between 3.0 V and the point where reset asserts. | A reset-only layout with a second threshold, or our own recorded design; and logic and SRAM checked down to 2.22 V |
-| O6 | A10 to A12; pin voltages in D8 and D10 | `gf180-io-ring` has no pad that is both analog and digital, and is not ESD-rated | Such a pad, and a stated ESD target |
+| O4 | A6, A7 | `gf180-comparator` is characterised at one input voltage (1.65 V) and for single decisions. Its offset, 3.0 to 3.8 mV (3 σ), comes from the schematic and includes a hand estimate for the load resistors. Its kickback into 1 kΩ is 8.5 to 14.6 mV against its own 5 mV limit, and nothing shows the input recovers before the next sample. | A stated source impedance, and an error budget for the whole input path that adds offset, kickback and layout effects, across input voltage and with a repeating 8 MHz strobe |
+| O5 | A8, A9, A14; monitor wake in D9 | `gf180-temp-por` has no version without the temperature sensor, and only one threshold. It has [declined](https://github.com/2AMLogic/gf180-temp-por/blob/4803d8a6d4bab981dc4eeea406dd21b8201152af/spec/decision-records/DR-034-supply-monitor-refusal.md) to add a second one for now. It does not promise a reset for a dip shorter than 30 µs. Our logic and SRAM are not verified between 3.0 V and the point where reset asserts. | A reset-only layout with a measured area, and our own recorded design for the second threshold; and logic and SRAM checked down to 2.22 V |
+| O6 | A10 to A12; pin voltages in D8 and D10 | `gf180-io-ring` has no pad that is both analog and digital, and is not ESD-rated. A six-pad version is [proposed](https://github.com/2AMLogic/gf180-io-ring/blob/93c18f6ec692ea3fbedadd2f2825ca0883fde013/spec/decisions/0009-six-pad-support.md) there; no cell exists yet. | Such a pad, and a stated ESD target |
 | O7 | Supply current | No bound. Leakage of the SRAM and logic in power-down is unknown, and the main oscillator cannot be turned off (O11). | Post-synthesis leakage, then a bound by decision record |
 | O8 | Fit in a SOT-23-6 package | The package body is 1.60 mm wide (DS p. 161); no assembly house rules are in hand | Die size limits from an assembler |
 | O9 | OTP (stretch) | See [DR-0004](decision-records/DR-0004-program-storage.md) | The three results listed there |
@@ -117,7 +119,7 @@ come from an open row are proposals too.
 | # | ATtiny10 | This part | Who notices |
 |---|---|---|---|
 | K1 | Flash, keeps its program | SRAM, reloaded after each power-up. The CPU stays in reset until a program is loaded. | Everyone |
-| K2 | 1.8 to 5.5 V | 3.0 to 3.6 V | 5 V boards, coin cells and other batteries that fall below 3.0 V |
+| K2 | 1.8 to 5.5 V | 3.0 to 3.6 V. [DR-0005](decision-records/DR-0005-supply-area-sources.md) says what would have to change to widen it. | 5 V boards, coin cells and other batteries that fall below 3.0 V |
 | K3 | Programmed at 5 V | Programmed at 3.3 V. A programmer that applies 5 V may damage it. | Users of standard programmers |
 | K4 | 12 V on RESET recovers a part whose reset pin is disabled | No 12 V mode. A power cycle clears that setting instead. | Programs that use PB3 as I/O |
 | K5 | Signature 1E 90 03 | A different signature; value open (O12) | Programming software, which needs a new device entry |
