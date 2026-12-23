@@ -1,0 +1,130 @@
+# gf180-tiny10-mcu
+
+An ATtiny10-compatible microcontroller on the [gf180mcu](https://github.com/google/gf180mcu-pdk) open PDK,
+designed by AI agents driving
+[klayout-tools](https://github.com/2AMLogic/klayout-tools) and the open-source
+flow — cocotb + Icarus and Yosys/OpenROAD on the digital side, xschem + ngspice
+on the analog side.
+
+It is an original 8-bit microcontroller small enough for a 6-pin package: four
+I/O pins, a 16-bit timer, a small ADC and 1 KB of program memory. The goal is to
+run programs compiled for Microchip's ATtiny10 without changing them.
+
+**Compatible, not copied.** The design is written from public documentation,
+chiefly the [ATtiny4/5/9/10 data sheet (DS40002060A)](https://ww1.microchip.com/downloads/en/DeviceDoc/ATtiny4-5-9-10-Data-Sheet-DS40002060A.pdf).
+It uses no Microchip source code, netlist, layout or die image. This project is
+not affiliated with or endorsed by Microchip. ATtiny10, AVR and tinyAVR are
+Microchip's names, used here only to say what the chip aims to be compatible
+with.
+
+## Status
+
+```
+Area (measured, post-layout): not yet measured
+Design stage: spec
+```
+
+<!-- The two fields above are correct as they stand for a repo where nothing is
+     built yet, so there is nothing to fill in here — only to keep current. They
+     are a fixed-location summary a chip-level integrator reads without parsing
+     the prose below, so the keys, their spelling, and their order do not change.
+
+     Area (measured, post-layout): the as-built area of a DRC-clean,
+     LVS-matched layout, as a number with units (e.g. 1.059 mm²), taken from
+     this repo's own committed measurement. Never a target, a plan, or an
+     estimate — the ratified bound is the AREA row of the target-specification
+     table below. Until a layout exists, the literal "not yet measured".
+
+     Design stage: exactly one token, from this ladder, in order —
+     spec | schematic-sim | layout-DRC-LVS-clean | extracted-verified | silicon
+     — describing what this repo has produced and recorded evidence for, never
+     what it is aiming at. One token; not a range, not a hedge, not prose. -->
+
+**Just opened, specification phase.** Nothing is designed yet, nothing has been
+taped out, and nothing has been measured.
+
+Known gaps, stated up front:
+
+- **No flash.** gf180mcu has none, so this part cannot be reprogrammed in place
+  the way an ATtiny10 can. Programs load into SRAM for development, and burn
+  once into one-time-programmable (OTP) memory for standalone use.
+- **The OTP is the hardest open problem.** A 1 KB program is 8,192 bits. The
+  sibling arrays are far smaller today:
+  [gf180-efuse-otp](https://github.com/2AMLogic/gf180-efuse-otp) is 32 × 8 bits
+  and [gf180-antifuse](https://github.com/2AMLogic/gf180-antifuse) is 32 × 32.
+  Which one to grow, and to what size, is an early decision record. The
+  SRAM-loaded part does not wait for it.
+- **Narrower supply.** The ATtiny10 runs from 1.8 V to 5.5 V. The first version
+  here targets 3.3 V ± 10%, which is what the sibling blocks support.
+- **Not planned:** the 12 V reset-pin programming mode, capacitive-touch
+  library support, and matching the ATtiny10's current consumption.
+
+## Built agent-native
+
+Every specification, decision record, testbench, and line of documentation in
+this repo is produced by AI agents working from a ratified spec and an
+append-only evidence trail — not human-authored work that agents merely
+assisted with. Verification is the product: every claim traces to a recorded
+result. Where the agents hit friction with the open-source tooling — most often
+[klayout-tools](https://github.com/2AMLogic/klayout-tools) — that friction gets
+filed as a public issue against the tool itself, so the fix benefits everyone
+using gf180mcu, not just this repo.
+
+## Target specification (DRAFT — engineering to ratify, see issue #1)
+
+| Parameter | Target | Stretch |
+|---|---|---|
+| Instruction set | the 54 instructions and 16 registers the ATtiny10 data sheet lists, with its cycle counts | |
+| Software compatibility | unmodified binaries built by `avr-gcc -mmcu=attiny10` pass this repo's test programs | |
+| Program memory | 1 KB, readable by programs from data address 0x4000 | |
+| Program storage | load into SRAM over the programming pins at each power-up | 1 KB OTP, copied to SRAM at boot |
+| Data memory | 32 bytes | |
+| System clock | 8 MHz at 2.97–3.63 V, all corners, −40 to 125 °C | 12 MHz |
+| Internal clocks | 8 MHz main, 128 kHz for the watchdog; accuracy to be set in issue #1 | |
+| Timer | one 16-bit timer with input capture and two PWM outputs | |
+| ADC | 8-bit, 4 channels, 15 kSPS | |
+| Other peripherals | analog comparator, watchdog, supply-voltage monitor, power-on reset | |
+| Sleep | idle, ADC noise reduction, standby and power-down behave as documented | |
+| Pins | 6: four I/O, supply and ground, in the ATtiny10 SOT-23 order | |
+| Programming | the documented two-wire interface on the same pins as the ATtiny10 | |
+| Supply | 3.3 V ± 10% | 5 V ± 10% |
+| AREA | to be set in issue #1 from a first floorplan | |
+
+## Blocks to reuse
+
+Each is taken by a pinned reference, not redesigned here. "Fit" is a first
+reading of the sibling's README, to be checked before it is relied on.
+
+| Need | Sibling | Fit |
+|---|---|---|
+| Program SRAM | [gf180-sram](https://github.com/2AMLogic/gf180-sram) | 256 × 32 bits, exactly 1 KB |
+| Main clock | [gf180-rcosc](https://github.com/2AMLogic/gf180-rcosc) | 48 MHz, divides by 6 to 8 MHz |
+| ADC | [gf180-sar-adc](https://github.com/2AMLogic/gf180-sar-adc) | 10-bit; 8 are needed. It currently misses its own 10-bit accuracy targets |
+| Comparator | [gf180-comparator](https://github.com/2AMLogic/gf180-comparator) | clocked; the ATtiny10's is continuous, so this needs a decision |
+| Power-on reset | [gf180-temp-por](https://github.com/2AMLogic/gf180-temp-por) | to be checked |
+| Pads and ESD | [gf180-io-ring](https://github.com/2AMLogic/gf180-io-ring) | 5 V, with a 3.3 V fallback |
+| OTP | [gf180-efuse-otp](https://github.com/2AMLogic/gf180-efuse-otp) or [gf180-antifuse](https://github.com/2AMLogic/gf180-antifuse) | far too small today, see above |
+
+Issue #1 takes this target spec through review. A separate EE reviewer and a
+separate market reviewer, neither the author of the PR or of the design, read centrally pinned
+instructions and record their reviews against the PR's current head; the
+operator then ratifies, and the `2am/ratification` status turns green. The
+review instructions are not stored in this repo, and a new push to the PR
+starts the reviews over.
+
+## Repo layout
+
+```
+design/        schematics (xschem)
+flow/          synthesis + place-and-route (Yosys, OpenROAD)
+layout/        physical verification (DRC/LVS) + its tooling; artifact locations set by the adopted flow
+measurements/  silicon characterization (empty until tape-out)
+rtl/           Verilog sources
+sim/           analog testbenches + PVT corner results
+spec/          ratified spec + decision records
+verification/  cocotb testbenches
+```
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE).
