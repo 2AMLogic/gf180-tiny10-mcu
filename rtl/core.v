@@ -1,4 +1,5 @@
-// The CPU core. So far it fetches in sequence and executes NOP only.
+// The CPU core. So far it fetches in sequence and executes NOP and the
+// register, ALU and status-bit instructions of alu.v, one per clock.
 `default_nettype none
 
 module core (
@@ -27,8 +28,31 @@ module core (
         .byte_req(1'b0), .byte_addr(10'd0), .byte_valid(), .byte_data()
     );
 
+    reg  [7:0] sreg;                 // I T H S V N Z C (DS40002060A p. 22)
+    wire [7:0] sreg_next;
+    wire [7:0] rd, rr, result;
+    wire       alu_known, alu_write;
+
     // Any other encoding is fetched and passed over without being reported.
-    assign trace_valid = instr_valid && instr == NOP;
+    assign trace_valid = instr_valid && (alu_known || instr == NOP);
+
+    // The top bit of a register number, instr[8] or instr[9], is ignored:
+    // see "Readings of the data sheet" in README.md.
+    regfile u_regs (
+        .clk(clk),
+        .rd_num(instr[7:4]), .rd(rd),
+        .rr_num(instr[3:0]), .rr(rr),
+        .write(instr_valid && alu_write), .result(result)
+    );
+
+    alu u_alu (
+        .instr(instr), .rd(rd), .rr(rr), .sreg(sreg),
+        .known(alu_known), .write(alu_write), .result(result), .sreg_next(sreg_next)
+    );
+
+    always @(posedge clk)
+        if (!rst_n)                        sreg <= 8'd0;
+        else if (instr_valid && alu_known) sreg <= sreg_next;
 endmodule
 
 `default_nettype wire
