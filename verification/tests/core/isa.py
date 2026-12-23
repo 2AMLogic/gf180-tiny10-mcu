@@ -1,4 +1,4 @@
-"""The instructions the core executes so far, and an assembler for them.
+"""The instructions the core executes, and an assembler for them.
 
 "DS" is the data sheet DS40002060A and "ISM" is the instruction set manual
 DS40002198B. The DS page gives the clock count and the ISM page is where the
@@ -79,11 +79,40 @@ DATA = {
     "CBI": ("1001 1000 AAAA Abbb", 160, 55),
 }
 
-ENCODINGS = {**ALU, **DATA}
+# Jumps, calls, returns, skips and branches, and the instructions that act on a
+# peripheral. k is the signed distance from the next instruction.
+FLOW = {
+    "RJMP": ("1100 kkkk kkkk kkkk", 159, 113),
+    "IJMP": ("1001 0100 0000 1001", 159, 81),
+    "RCALL": ("1101 kkkk kkkk kkkk", 159, 110),
+    "ICALL": ("1001 0101 0000 1001", 159, 80),
+    "RET": ("1001 0101 0000 1000", 159, 111),
+    "RETI": ("1001 0101 0001 1000", 159, 112),
+    "CPSE": ("0001 00rd dddd rrrr", 159, 68),
+    "SBRC": ("1111 110r rrrr 0bbb", 159, 123),
+    "SBRS": ("1111 111r rrrr 0bbb", 159, 124),
+    "SBIC": ("1001 1001 AAAA Abbb", 159, 119),
+    "SBIS": ("1001 1011 AAAA Abbb", 159, 120),
+    "BRBS": ("1111 00kk kkkk ksss", 159, 33),
+    "BRBC": ("1111 01kk kkkk ksss", 159, 32),
+    "BREAK": ("1001 0101 1001 1000", 160, 36),
+    "SLEEP": ("1001 0101 1000 1000", 160, 132),
+    "WDR": ("1001 0101 1010 1000", 160, 147),
+}
 
-# The clock counts on which the two documents disagree. The RTL sets the same
-# four in rtl/data_access.v, and rtl/README.md has the reasons.
-OPEN_CLOCKS = {"LDS": 1, "PUSH": 2, "POP": 2, "LD+ from program memory": 3}
+ENCODINGS = {**ALU, **DATA, **FLOW}
+
+# The clock counts on which the two documents disagree. The RTL sets the last two
+# in rtl/control.v, as one number, and the others in rtl/data_access.v.
+# rtl/README.md has the reasons.
+OPEN_CLOCKS = {
+    "LDS": 1,
+    "PUSH": 2,
+    "POP": 2,
+    "LD+ from program memory": 3,
+    "RET": 4,
+    "RETI": 4,
+}
 
 # Other names for encodings above: (the encoding, its operands, DS page, ISM page)
 ALIASES = {
@@ -112,16 +141,43 @@ ALIASES = {
     "CLI": ("BCLR", lambda: {"s": 7}, 160, 58),
 }
 
+# Other names for BRBS and BRBC: (the encoding, its SREG bit, DS page, ISM page)
+BRANCHES = {
+    "BREQ": ("BRBS", 1, 159, 36),
+    "BRNE": ("BRBC", 1, 159, 45),
+    "BRCS": ("BRBS", 0, 159, 35),
+    "BRCC": ("BRBC", 0, 159, 34),
+    "BRSH": ("BRBC", 0, 159, 47),
+    "BRLO": ("BRBS", 0, 159, 42),
+    "BRMI": ("BRBS", 2, 159, 44),
+    "BRPL": ("BRBC", 2, 159, 46),
+    "BRGE": ("BRBC", 4, 159, 37),
+    "BRLT": ("BRBS", 4, 159, 43),
+    "BRHS": ("BRBS", 5, 159, 39),
+    "BRHC": ("BRBC", 5, 159, 38),
+    "BRTS": ("BRBS", 6, 159, 49),
+    "BRTC": ("BRBC", 6, 159, 48),
+    "BRVS": ("BRBS", 3, 159, 51),
+    "BRVC": ("BRBC", 3, 159, 50),
+    "BRIE": ("BRBS", 7, 159, 41),
+    "BRID": ("BRBC", 7, 159, 40),
+}
+
 
 def asm(mnemonic, **operands):
     """The 16-bit word for one instruction, e.g. asm("ADD", d=16, r=31)."""
     if mnemonic in ALIASES:
         mnemonic, resolve, *_ = ALIASES[mnemonic]
         operands = resolve(**operands)
+    elif mnemonic in BRANCHES:
+        mnemonic, operands["s"], *_ = BRANCHES[mnemonic]
     pattern = ENCODINGS[mnemonic][0].replace(" ", "")
     assert set(operands) == set(re.sub("[01]", "", pattern)), f"{mnemonic} {operands}"
-    if "k" in operands:
+    if mnemonic in ("LDS", "STS"):
         operands["k"] = direct(operands["k"])
+    elif "k" in operands:
+        reach = 1 << pattern.count("k") - 1
+        assert -reach <= operands["k"] < reach, f"{mnemonic} does not reach {operands['k']}"
     word = int(re.sub("[^01]", "0", pattern), 2)
     for letter, value in operands.items():
         # Fill from the low end. The immediate forms have four d bits: R16 is 0.

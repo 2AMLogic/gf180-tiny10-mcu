@@ -159,15 +159,14 @@ fails or cocotb is missing. Name a target to run one group:
 | Target | What it checks |
 |---|---|
 | `prog_sram` | The program store model follows the `gf180-sram` port rules |
-| `fetch` | Reset, every instruction address in order, every program byte, the one-clock delay when a byte read and a fetch collide, and holding an instruction |
-| `core` | Each of the 28 register, ALU and status-bit encodings, the 26 load, store, stack and I/O encodings, and `NOP`: result, all of SREG, the stack pointer, the other registers, RAM, the peripheral bus, and the clocks. No other word is reported as executed. |
+| `fetch` | Reset, every instruction address in order, every program byte, the one-clock delay when a byte read and a fetch collide, holding an instruction, and a jump to every address |
+| `core` | Each of the 71 encodings of the data sheet's instruction summary: result, next address, all of SREG, the stack pointer, the other registers, RAM, the peripheral bus, and the clocks. No other word is reported as executed. Also interrupts: entry, return, priority, and the instruction boundary at which a request is served. |
 
 The fetch and core tests check each clock by number. None of them waits for a
 value to appear, so a result that is one clock early or late fails.
 
-The compatibility programs do not run on the core yet, because jumps, skips and
-interrupts are issue #9. A `compat` pass is about the reference, not about `rtl/`.
-One count will differ when they do: the programs expect 2 clocks for a
+The compatibility programs do not run on the core yet: that is issue #10. A `compat`
+pass is about the reference, not about `rtl/`. One count will differ when they do: the programs expect 2 clocks for a
 post-increment `LD` from program memory, and the core takes 3. `rtl/README.md` has
 the reason, and issue #10 has to settle it.
 
@@ -183,12 +182,21 @@ These files are in `tests/core/`:
 - `test_data.py` has the loads, stores, stack transfers and I/O: every part of the
   data space, its first and last bytes, and random programs that mix them with the
   ALU instructions.
-- `test_open_clocks.py` has the four clock counts on which the data sheet and the
+- `test_flow.py` has the jumps, branches, skips, calls and returns, with addresses
+  worked out by hand. It also has random programs of all 71 encodings that jump
+  around the whole memory.
+- `test_interrupts.py` raises requests in chosen clocks: in every clock of
+  instructions of every length, together with `SEI`, `CLI` and `RETI`, and in all 1023
+  combinations of the ten vectors. It also runs the random programs with random
+  requests.
+- `test_open_clocks.py` has the six clock counts on which the data sheet and the
   manual disagree, apart from the rest. The built counts are in `isa.py`.
-- `core_bench.py` runs a program. After every instruction it checks R16 to R31,
-  SREG, the stack pointer, all of RAM and every I/O register, so a store to the
-  wrong address fails. In every clock it checks the read and write strobes of the
-  peripheral bus. It reads the state inside the simulator.
+- `core_bench.py` runs a program, which is a list of instructions in the order in
+  which they should run. After every instruction it checks R16 to R31, SREG, the stack
+  pointer, all of RAM and every I/O register, so a store to the wrong address fails. In
+  every clock it checks the strobes of the peripheral bus and the interrupt
+  acknowledge. It reads the state inside the simulator.
+- `random_steps.py` makes the random programs.
 - `tb_core.v` puts a test register at every address of the peripheral bus. The one
   at 0x14 holds flags that are cleared by writing 1. A register returns an unknown
   value if the core does not raise the read strobe.

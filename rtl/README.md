@@ -4,12 +4,13 @@ Verilog sources for synthesis. Simulation models are in `verification/models/`.
 
 | File | What it is |
 |---|---|
-| `core.v` | The CPU core and the status register. It fetches in sequence and executes `NOP` and the instructions of `alu.v` and `data_access.v`. |
+| `core.v` | The CPU core and the status register. It executes `NOP` and the instructions of `alu.v`, `data_access.v` and `control.v`. |
 | `alu.v` | Decode, result and flags of the 28 register, ALU and status-bit encodings |
 | `data_access.v` | Decode, clocks and addresses of the 26 load, store, stack and I/O encodings, and the stack pointer |
+| `control.v` | Decode, clocks and targets of the 16 jump, branch, skip, call, return and MCU control encodings, and interrupt entry |
 | `data_ram.v` | The 32 bytes of data memory |
 | `regfile.v` | The registers R16 to R31, of which the last six are also the pointers X, Y and Z |
-| `core_fetch.v` | Instruction fetch, and byte reads of the program image |
+| `core_fetch.v` | Instruction fetch, jumps to a new address, and byte reads of the program image |
 
 "DS" is Microchip data sheet DS40002060A. "ISM" is the AVR Instruction Set
 Manual, DS40002198B.
@@ -36,10 +37,10 @@ next one is fetched (DS p. 19). Clock 0 is the first clock with `rst_n` high.
 | Address sampled at the end of the clock | 0x000 | 0x001 | 0x002 | 0x003 |
 | Executes (`instr_valid` high) | none | 0x000 | 0x001 | 0x002 |
 
-A new PC value therefore costs one clock before its instruction executes. That
-leaves room for the 2-clock jumps of DS p. 159: the jump executes in clock *n*,
-its target is fetched in *n* + 1 and executes in *n* + 2. Jumps are not built yet
-(issue #9).
+A new PC value therefore costs one clock before its instruction executes. This
+gives the 2-clock jumps of DS p. 159: the jump executes in clock *n*, its target is
+fetched in *n* + 1 and executes in *n* + 2. The word that is read in clock *n* is
+dropped.
 
 ## Registers and flags
 
@@ -51,9 +52,8 @@ numbers, is in `verification/tests/core/isa.py`.
 Reset clears the status register (DS p. 22) but not R16 to R31. The CPU chapter
 gives no reset value for them, so a program must load a register before using it.
 
-The core passes over an encoding that is not built yet: it takes one clock,
-changes nothing and is not reported on `trace_valid`. Jumps, skips and interrupts
-are issue #9.
+The core passes over a word that is not an instruction: it takes one clock,
+changes nothing and is not reported on `trace_valid`.
 
 ## Data space
 
@@ -108,6 +108,69 @@ For example, `LD R16, -X` from program memory at address *p*:
   clock of a `PUSH`.
 - `trace_valid` marks the last clock of an instruction.
 
+## Jumps, skips, calls and returns
+
+| Instruction | Clocks | The next instruction is at |
+|---|---|---|
+| `RJMP`, `IJMP` | 2 | PC + 1 + *k*, or Z |
+| `RCALL`, `ICALL` | 3 | the same |
+| `RET`, `RETI` | 4 (open) | the address on the stack |
+| `BRBS`, `BRBC` | 1 not taken, 2 taken | PC + 1, or PC + 1 + *k* |
+| `CPSE`, `SBRC`, `SBRS`, `SBIC`, `SBIS` | 1 not taken, 2 taken | PC + 1, or PC + 2 |
+| `SLEEP`, `BREAK`, `WDR` | 1 | PC + 1 |
+
+The counts are from DS pp. 159-160. `control.v` gives `core_fetch.v` a target, and
+the target is fetched in the last clock of the instruction. Calls, returns and
+interrupt entry move the return address first, one byte in each clock:
+
+| Clock | *n* | *n* + 1 | *n* + 2 | *n* + 3 |
+|---|---|---|---|---|
+| `RCALL` | low byte stored | high byte stored | target fetched | |
+| `RET` | SP moves up | high byte read, SP moves up | low byte read | target fetched |
+| Interrupt entry | I cleared, `irq_ack` | low byte stored | high byte stored | vector fetched |
+
+- **A skip is a jump to PC + 2.** The skipped instruction never reaches the rest of
+  the core. It therefore has no effect, and costs one clock whatever it would have
+  taken. No instruction of this core has two words, so there is no 3-clock skip.
+- **The stack has to be in RAM,** as DS p. 19 requires. Calls and returns with SP
+  anywhere else are not tested.
+
+`SLEEP`, `BREAK` and `WDR` take their clock and change nothing. What is missing:
+
+| Instruction | Still needed |
+|---|---|
+| `SLEEP` | The sleep modes: something that stops the clock and starts it again. Until then the program goes straight on. |
+| `WDR` | The watchdog, and a signal that restarts it |
+| `BREAK` | Nothing for a program. It would stop the CPU for a debugger, and without one it does nothing (ISM p. 36). |
+
+## Interrupts
+
+| Signal | Meaning |
+|---|---|
+| `irq[n]` | A request for the vector at word address *n*, 1 to 10 (DS p. 45). The flag and its enable bit are both set. |
+| `irq_ack[n]` | High for one clock when the core serves that request. The peripheral then clears its flag. |
+
+An entry takes 4 clocks and takes the place of the next instruction. It stores the
+address of that instruction, clears I and goes to the vector (DS pp. 19-21). `RETI`
+goes back and sets I. The other bits of SREG do not change. The lowest address wins
+if several requests are up (DS p. 20).
+
+A request is served between two instructions, if I is set, and if the request was up
+in the last clock of the first one and still is in the next clock. So:
+
+- An instruction of several clocks finishes first (DS p. 21).
+- A request that comes in the clock of a `CLI` is not served (DS p. 20).
+- A request is not served if the instruction before has just cleared its flag or its
+  enable bit.
+- A request that stays up is served again after the return, such as the low level of
+  INT0 (DS p. 46). It needs no flag, so its peripheral can ignore `irq_ack`.
+
+After an instruction that writes 1 to I, one more instruction runs first. DS pp. 20
+and 21 say so for `SEI` and `RETI`.
+
+The interrupts that the CPU ignores after a write to the CCP register (DS p. 21) are
+not built. They belong with the registers that CCP protects.
+
 ## Peripheral bus
 
 I/O addresses 0x00 to 0x3C go to the peripherals. A read or a write takes one clock.
@@ -120,9 +183,10 @@ I/O addresses 0x00 to 0x3C go to the peripherals. A read or a write takes one cl
 | `io_wmask` | The bits to write at the end of this clock, 0 for none |
 | `io_wdata` | Their new values |
 
-- `io_read` is high for one clock of an `IN`, or of an `LD` or `POP` from one of
-  these addresses, and never otherwise. A read can have a side effect: reading the
-  low byte of the timer copies its high byte (DS p. 66).
+- `io_read` is high for one clock of an `IN`, `SBIC` or `SBIS`, or of an `LD` or `POP`
+  from one of these addresses, and never otherwise while the stack is in RAM. A read
+  can have a side effect: reading the low byte of the timer copies its high byte
+  (DS p. 66).
 - `SBI` and `CBI` set one bit of `io_wmask` and do not read. Some flags are cleared
   by writing 1, so reading a register and writing it back would clear the others.
   The data sheet says that these two instructions change only the named bit (DS p. 26).
@@ -153,20 +217,44 @@ Here `byte_req` is raised while the instruction at address *p* executes:
 
 ## Readings of the data sheet
 
-- **Four clock counts are open.** The two documents disagree on them:
+- **Six clock counts are open.** The two documents disagree on them:
 
   | Instruction | DS | ISM | Built |
   |---|---|---|---|
   | `LDS` | 1 (p. 160) | 2 (p. 95) | 1 |
   | `PUSH` | 2 (p. 160) | 1 (p. 110) | 2 |
   | `POP` | 2 (p. 160) | 3 (p. 109) | 2 |
+  | `RET`, `RETI` | 4 or 5 (p. 159), 4 for an interrupt return (p. 21) | 6 (pp. 112, 113) | 4 |
   | `LD` with post-increment, from program memory | 2 (p. 160), but p. 115 adds a clock | 2 or 3 (pp. 88, 90, 92) | 3 |
 
   We build the data sheet's counts, because it is the document for this part. For
   the last row we follow p. 115: the CPU waits one clock whenever a program reads
   that memory, because it has one read port. That also explains why p. 160 gives a
-  range for the other two forms of `LD`. Each count is one constant at the top of
-  `data_access.v`, and `verification/tests/core/test_open_clocks.py` tests them.
+  range for the other two forms of `LD`. Each count is one constant, at the top of
+  `control.v` for `RET` and `RETI` and of `data_access.v` for the others.
+  `verification/tests/core/test_open_clocks.py` tests them.
+- **Calls take 3 clocks and returns 4,** the lower numbers of DS p. 159. The higher
+  ones are for a return address of three bytes. The data sheet does not say that, but
+  the ISM gives the same pairs and separates them by the size of the PC (pp. 111, 112).
+- **The low byte of a return address goes to SP,** and the high byte to the address
+  below. Neither document gives the order, but a program can see it. We measured it on
+  the reference simulator (`avrtest-tiny_log` at the commit in `scripts/setup-env.sh`):
+  `RCALL` at 0x0122 with SP at 0x5F stores 0x23 at 0x5F and 0x01 at 0x5E. That is a
+  simulator, not a real part, and it has no interrupts. We use the same order for
+  them, because DS p. 19 describes both in the same way.
+- **Only 9 bits of an address count.** The PC has 9 bits (DS p. 24), so the top 7 bits
+  of Z in `IJMP` and `ICALL`, and of the address that a return reads, are ignored.
+- **The jump at a vector is an ordinary `RJMP`** and takes 2 clocks after the 4 of the
+  entry. DS p. 21 says that this jump takes 3, but both documents give 2 for `RJMP`
+  (DS p. 159, ISM p. 19).
+- **A store that sets I delays interrupts as `SEI` does.** DS pp. 20 and 21 give the
+  one-instruction delay only for `SEI` and `RETI`. Writing SREG with `OUT` or `ST` gets
+  it too, because compilers rely on it: on parts with SPH, avr-gcc 7.3.0 writes SREG
+  back between the two halves of the stack pointer (`gcc/config/avr/avr.c`). A program
+  that does not need the delay sees a request served one instruction later.
+- **`BREAK` is an instruction here.** DS p. 160 lists it, but the ISM says that this
+  part does not have it (p. 154). Without a debugger the difference does not show: it
+  takes one clock and does nothing, like a word that is not an instruction.
 - **A RAM access takes one clock.** DS p. 25 says two. DS p. 160 gives one clock
   for a whole `ST`, `STS` or plain `LD`, and the ISM agrees (pp. 88, 138, 143). A
   program can only see the instruction's count, so we follow that.
@@ -189,7 +277,7 @@ Here `byte_req` is raised while the instruction at address *p* executes:
   old S.
 - **Register numbers 0 to 15 select R16 to R31.** Only R16 to R31 exist (DS p. 18),
   but most encodings have room for 0 to 31. Neither document says what the
-  missing numbers do in the instructions built so far. For `LDS` and `STS` the
+  missing numbers do in most instructions. For `LDS` and `STS` the
   manual says R0 to R15 are remapped to R16 to R31 (ISM pp. 95, 143). We do the
   same everywhere by ignoring the top bit of the number. A compiler for this
   core does not use these numbers, so no compiled program tests this reading.

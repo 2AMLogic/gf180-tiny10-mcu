@@ -10,6 +10,8 @@ module tb_core (
     output wire [5:0]   io_addr,
     output wire         io_read,
     output wire [7:0]   io_wmask,
+    input  wire [10:1]  irq,
+    output wire [10:1]  irq_ack,
     output wire [255:0] ram,         // data RAM, 0x0040 in bits 7:0
     output wire [487:0] io           // the test registers, I/O address 0 in bits 7:0
 );
@@ -23,6 +25,7 @@ module tb_core (
         .prog_cen(prog_cen), .prog_addr(prog_addr), .prog_q(prog_q),
         .io_addr(io_addr), .io_read(io_read), .io_rdata(io_rdata),
         .io_wmask(io_wmask), .io_wdata(io_wdata),
+        .irq(irq), .irq_ack(irq_ack),
         .trace_valid(trace_valid), .trace_pc(trace_pc)
     );
 

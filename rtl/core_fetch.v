@@ -19,6 +19,12 @@ module core_fetch (
     output reg  [8:0]  instr_pc,
     output wire [15:0] instr,        // meaningful only with instr_valid
     input  wire        hold,         // execute it in the next clock too
+    output reg  [2:0]  waited,       // clocks it has been held
+
+    output reg  [8:0]  fetch_pc,     // the next instruction to fetch: instr_pc + 1 if
+                                     // instr_valid
+    input  wire        jump,         // fetch the one at target next; not with hold
+    input  wire [8:0]  target,       // or byte_req
 
     // Program byte read: request in one clock, data in the next
     input  wire        byte_req,
@@ -26,12 +32,12 @@ module core_fetch (
     output reg         byte_valid,
     output wire [7:0]  byte_data     // meaningful only with byte_valid
 );
-    reg [8:0] fetch_pc;              // the next instruction to fetch
     reg [1:0] byte_lane;
 
     // Chip enable must be high in reset. A held instruction needs it high too:
     // the memory keeps its output until the next read. Every other clock reads
-    // the byte if one is asked for, else the next instruction (p. 115).
+    // the byte if one is asked for, else the next instruction (p. 115). In the
+    // clock of a jump that instruction is dropped.
     assign mem_cen  = ~rst_n | hold;
     assign mem_addr = byte_req ? byte_addr[9:2] : fetch_pc[8:1];
 
@@ -45,11 +51,17 @@ module core_fetch (
             fetch_pc    <= 9'd0;
             instr_valid <= 1'b0;
             byte_valid  <= 1'b0;
-        end else if (!hold) begin
-            instr_valid <= ~byte_req;
+            waited      <= 3'd0;
+        end else if (hold)
+            waited      <= waited + 3'd1;
+        else begin
+            waited      <= 3'd0;
+            instr_valid <= ~byte_req & ~jump;
             byte_valid  <= byte_req;
             byte_lane   <= byte_addr[1:0];
-            if (!byte_req) begin
+            if (jump)
+                fetch_pc <= target;
+            else if (!byte_req) begin
                 instr_pc <= fetch_pc;
                 fetch_pc <= fetch_pc + 9'd1;  // 0x1FF wraps to 0x000
             end
