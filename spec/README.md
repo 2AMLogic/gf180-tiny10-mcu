@@ -3,15 +3,15 @@
 - [`target-spec.md`](target-spec.md): what the chip must do, the open rows, and
   the known differences from the ATtiny10. **Status: partially
   ratified once pull request #11 is ratified and merged; proposed until then.**
-  Open rows O1 to O11 and all stretch entries are not ratified.
+  Open rows O1 to O12 and all stretch entries are not ratified.
 - [`decision-records/`](decision-records/): why each bound was chosen.
 - [`calc.py`](calc.py): the arithmetic. `python3 spec/calc.py` fails if a bound
   stops covering its estimate.
 
 | Record | Covers | Not ratified |
 |---|---|---|
-| [DR-0001](decision-records/DR-0001-clocks.md) | clock accuracy, watchdog clock, rated temperature | main clock figures (O1), watchdog clock and reset time-out (O2), wake time (O11) |
-| [DR-0002](decision-records/DR-0002-analog-blocks.md) | ADC reference, comparator, supply monitor | ADC accuracy (O3), comparator away from 1.65 V and its sampling rate (O4), reset and monitor thresholds (O5) |
-| [DR-0003](decision-records/DR-0003-cpu-core.md) | CPU core and cycle counts | disputed cycle counts and `BREAK` (O10) |
-| [DR-0004](decision-records/DR-0004-program-storage.md) | program loading, trim and signature bytes, OTP | OTP (O9) |
+| [DR-0001](decision-records/DR-0001-clocks.md) | clock accuracy, watchdog clock, rated temperature | main clock figures and the logic timing margin (O1), watchdog clock and reset time-out (O2), wake time (O11) |
+| [DR-0002](decision-records/DR-0002-analog-blocks.md) | ADC reference, comparator, supply monitor | ADC reference and accuracy (O3), comparator (O4), reset and monitor thresholds (O5) |
+| [DR-0003](decision-records/DR-0003-cpu-core.md) | CPU core, register and data memory storage, cycle counts | disputed cycle counts and `BREAK` (O10) |
+| [DR-0004](decision-records/DR-0004-program-storage.md) | program loading, trim and signature bytes, OTP | signature value (O12), OTP (O9) |
 | [DR-0005](decision-records/DR-0005-supply-area-sources.md) | supply, area, and the sibling commits used | area (O5), package fit (O8), 5 V |

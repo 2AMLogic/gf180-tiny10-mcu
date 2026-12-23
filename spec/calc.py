@@ -23,7 +23,7 @@ print("# Clocks (DR-0001)")
 # gf180-rcosc README: untrimmed -27.7/+47.6 % at fixed supply and temperature;
 # temperature -7.91 % at -40 C, +6.84 % at 85 C; supply -2.07/+1.17 %.
 SLOW, FAST = 1 - 0.277, 1 + 0.476
-COLD, HOT = 1 - 0.0791, 1 + 0.0684
+COLD = 1 - 0.0791  # the hot side uses HOT_125 below
 SUPPLY_LOW, SUPPLY_HIGH = 1 - 0.0207, 1 + 0.0117
 # Its post-layout record of 2026-12-19 (27 points, one fixed trim code, three
 # process corners, -40 to 85 C, 3.0 to 3.6 V) is slower: 28.30 to 48.75 MHz,
@@ -33,11 +33,11 @@ HOT_125 = 1 / (1 - 1200e-6 * (125 - 27))  # -1200 ppm/K resistor, 98 K above 27 
 check("extracted record, slowest point", EXTRACTED_MIN / 6, "MHz", low=4.0)
 check("extracted record, fastest point", EXTRACTED_MAX / 6, "MHz", high=14.0)
 # Slow end: extracted centre with the full hand spread. Fast end: 48 MHz centre
-# at 125 C, the temperature the logic timing covers (T1).
+# at 125 C, the hottest temperature the logic covers (C3).
 check("main clock before calibration, low", EXTRACTED_TYP / 6 * SLOW * COLD * SUPPLY_LOW, "MHz", low=4.0)
 fastest = 48 / 6 * FAST * HOT_125 * SUPPLY_HIGH
 check("main clock before calibration, high, 125 C", fastest, "MHz", high=14.0)
-check("logic timing limit over fastest uncalibrated clock, 125 C", 14 / fastest, "x", low=1.0)
+check("interim, unratified 14 MHz timing target over fastest uncalibrated clock, 125 C", 14 / fastest, "x", low=1.0)
 
 # Watchdog oscillator: no sibling exists. Assume the same resistor and
 # capacitor spread, untrimmed, and take the resistor to 125 C (98 K, -1200 ppm/K).
@@ -76,8 +76,9 @@ check("absolute error, 8-bit", 0.5 + 0.5175 / 4 + 2 / 4 + 1.0 / 4, "LSB", high=2
 check("hold droop at our clock, 125 C, 8-bit", 0.136 * (window_us / 12) / 0.0625 / 4, "LSB")
 
 print("# Supply monitor (DR-0002)")
+# Limits sit 1 mV under the intended 40 and 70 mV to absorb floating-point error.
 check("room above highest reset assert level", 2.67 - 2.63, "V", low=0.039)
-check("room below lowest supply", 2.97 - 2.93, "V", low=0.039)
+check("room below lowest supply", 3.0 - 2.93, "V", low=0.069)
 
 print("# Area (DR-0005)")
 CELL_USE, PLACE_USE = 0.6, 0.8

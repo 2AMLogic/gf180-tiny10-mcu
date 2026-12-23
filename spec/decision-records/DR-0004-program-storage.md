@@ -1,8 +1,9 @@
 # DR-0004: Program loading, configuration bytes and OTP
 
 - **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
-  - **RATIFIED**: decisions 1 to 4 (rows D10 to D12).
-  - **Not ratified**: decision 5, the OTP (stretch; open row O9).
+  - **RATIFIED**: decisions 1 to 4 (rows D10 to D12), except the parts below.
+  - **Not ratified**: the signature's value (open row O12), the fixed calibration
+    code (O1), and decision 5, the OTP (stretch; O9).
 - **Date**: 2026-12-23
 - **Rows**: D10 to D12; the OTP stretch
 
@@ -14,9 +15,11 @@
 2. **Configuration and calibration bytes.** Registers at the documented
    addresses, written in the same session and cleared by power-on reset. The
    calibration byte is copied to OSCCAL at every reset, as documented
-   (DS p. 28). Without one, a fixed mid-range code is used.
+   (DS p. 28). Without one, a fixed code is used; its value waits for the
+   oscillator (O1).
 3. **Lock bits.** Read as unlocked; writes are ignored.
-4. **Signature.** Fixed in logic as `00 54 10`, not `1E 90 03`.
+4. **Signature.** Three bytes fixed in logic and readable at the documented
+   address. They differ from Microchip's `1E 90 03`. The value is not chosen yet.
 5. **OTP stays a stretch goal.** If it is built, it grows from `gf180-antifuse`.
 
 ## Evidence
@@ -24,7 +27,27 @@
 **Signature.** `1E 90 03` identifies Microchip's part (DS p. 118). This part is
 not that one. Standard programming software would also accept it and apply the
 5 V that the documented procedure needs (DS p. 105), which this part does not
-tolerate. The proposed bytes are not a registered manufacturer code.
+tolerate.
+
+**Choosing the value (open, O12).** The first byte is the manufacturer's code
+(DS p. 118). It must not be `00` or `FF`, which is what a missing part can read
+as. It must not be `7F`, which JEDEC's JEP106 list uses to continue to the next
+bank. JEP106 codes have odd parity, and every such byte from `01` to `FE` in the
+first bank belongs to a company. We have no JEP106 code. Options:
+
+| Option | For | Against |
+|---|---|---|
+| `A5 54 10` | `A5` has even parity, so it is no company's JEP106 code | a tool that ignores the parity bit reads `A5` as `25`, listed for Tristar |
+| `5A 54 10` | same parity argument | a tool that ignores parity reads the code listed for Winbond, a maker of memory chips |
+| `1E` with unused device bytes | existing tools know the maker | claims to be a Microchip part; not recommended |
+| A code from JEDEC | the only one that is really ours | needs an application by the company |
+
+`A5 54 10` is our suggestion. The last two bytes are free choices. We checked two
+public lists on 2026-12-23: the device signatures in
+[avrdude](https://github.com/avrdudes/avrdude/blob/cd9a696bde5cefac6a64f1e8f47edfd5ec6506ea/src/avrdude.conf.in),
+where no part starts with `A5` or `5A`, and the JEP106 table in
+[OpenOCD](https://github.com/openocd-org/openocd/blob/6cd330fa2511e527387f65adea4225a0137b209d/src/helper/jep106.inc).
+Other tools may use other lists. None of these values is registered to us.
 
 **OTP choice** (macro areas scaled by bit count, *est.*):
 

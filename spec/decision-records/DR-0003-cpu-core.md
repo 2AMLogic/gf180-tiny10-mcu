@@ -1,16 +1,20 @@
 # DR-0003: Write our own CPU core
 
 - **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
-  - **RATIFIED**: writing our own core, the instruction list, and every cycle
-    count on which the documents agree (rows D1, D2).
+  - **RATIFIED**: writing our own core, the instruction list, flip-flops for the
+    registers and data memory, and every cycle count on which the documents
+    agree (rows D1, D2, D5).
   - **Not ratified**: the disputed counts and `BREAK` (open row O10).
 - **Date**: 2026-12-23
-- **Rows**: D1, D2, D6
+- **Rows**: D1, D2, D5, D6
 
 ## Decision
 
 Write the core here, from the data sheet and the published instruction set
 manual. Where they disagree, build to the data sheet. Do not use an existing open core.
+
+Build the 16 registers and the 32 bytes of data memory from flip-flops, 384 in
+all. Only the program uses the SRAM macro.
 
 ## Evidence
 
@@ -76,11 +80,17 @@ tests report the open counts as a separate list.
 
 - DS p. 25 says an SRAM access takes two cycles. The summary gives one for `LDS`,
   `STS` and plain `LD`, and we follow it. The ISM agrees for `STS` and plain
-  `LD`, but not for `LDS`.
+  `LD`, but not for `LDS`. One cycle can be built here: flip-flops can be read in
+  the clock that computes the address, and written at its end. A clocked memory
+  macro could not do that. Page 25 describes how the original's memory works
+  inside. A program sees only the cycle count.
 - DS p. 21 says the jump at an interrupt vector takes three cycles. Both
   summaries give 2 for `RJMP`, and we use 2.
 
 ## Consequences
 
-Issue #5 can start once this is ratified. The one-cycle read of `gf180-sram`
-matches the extra cycle for loads from program memory.
+Issue #5 can start once this is ratified. The core in
+[`rtl/README.md`](../../rtl/README.md) fetches from `gf180-sram`, which returns
+data one clock after the address. A byte read from program memory therefore costs
+one extra clock every time, as DS p. 115 says. That gives 2 for a plain `LD` and
+3 with pre-decrement (DS p. 160), and 3 with post-increment (open, above).

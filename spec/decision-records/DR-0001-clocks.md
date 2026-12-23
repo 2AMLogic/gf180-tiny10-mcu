@@ -1,10 +1,9 @@
 # DR-0001: Clocks and rated temperature
 
 - **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
-  - **RATIFIED**: decisions 2 and 4, and dividing `gf180-rcosc` by 6 (rows C2,
-    C3, T1).
-  - **Not ratified**: the clock figures with or without calibration (T2 to T4;
-    open row O1), decision 3 and the reset time-out (T5, T6; O2), the wake time
+  - **RATIFIED**: the 8 MHz system clock and decision 4 (rows C2, C3, T1).
+  - **Not ratified**: decisions 1 and 2, with the clock figures with or without
+    calibration (T2 to T4; open row O1), decision 3 and the reset time-out (T5, T6; O2), the wake time
     (T7; O11) and all stretch entries.
 - **Date**: 2026-12-23
 - **Rows**: C2, C3, T1 to T7
@@ -13,16 +12,17 @@
 
 1. The main clock is `gf180-rcosc` (48 MHz) divided by 6. After calibration it
    holds ± 3 % at 27 °C and ± 11 % from −40 to 85 °C, at 3.0 to 3.6 V.
-2. Logic timing closes at 14 MHz up to 125 °C, although the part is rated at 8 MHz.
+2. The logic must outrun the clock of a part with no calibration byte. The
+   interim timing target for builders is 14 MHz up to 125 °C.
 3. The watchdog has its own small, untrimmed oscillator: 75 to 225 kHz.
-4. The part is rated to 85 °C. Logic, SRAM and reset are also simulated to 125 °C.
+4. The part is rated to 85 °C. Logic and SRAM are also simulated to 125 °C.
 
 ## Evidence
 
 - **Main clock.** The data sheet promises ± 10 % from the factory and ± 1 % if
   the user calibrates at a fixed voltage and temperature (DS p. 126). The
   sibling's budget is −2.9/+2.0 % at 27 °C and −10.8/+8.8 % over −40 to 85 °C.
-  Both are stated at 3.0 to 3.6 V, slightly narrower than our supply range.
+  Both are stated at 3.0 to 3.6 V, which is our supply range (C1).
   Our bounds enclose it, so the part is close to the factory figure but cannot
   match the ± 1 % one.
 - **The sibling is not there yet.** Its accuracy rows are recorded as not met.
@@ -46,7 +46,8 @@
   same spread to the extracted typical clock gives 4.0 MHz at the slow end. The
   fast end keeps the schematic centre and is taken at 125 °C: 13.5 MHz (*est.*).
 - **14 MHz.** A freshly powered part has no calibration, so its logic must
-  survive the fast end at the hottest temperature the logic covers. After reset
+  survive the fast end at the hottest temperature the logic covers. That fast
+  end is an estimate from an open row, so 14 MHz stays open with it (O1). After reset
   the documented divide-by-8 (DS p. 29) also applies.
 - **Watchdog.** Dividing the main clock would work, but `gf180-rcosc` draws
   hundreds of microamps, which defeats power-down. It also has no enable input

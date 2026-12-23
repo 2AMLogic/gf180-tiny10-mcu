@@ -1,7 +1,7 @@
 # DR-0005: Supply, area and sources
 
 - **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
-  - **RATIFIED**: the 3.3 V ± 10 % supply (row C1).
+  - **RATIFIED**: the 3.0 to 3.6 V supply (row C1).
   - **Not ratified**: the area limit (A14; open row O5), the floorplan, package
     fit (O8) and the 5 V stretch.
 - **Date**: 2026-12-23
@@ -9,17 +9,20 @@
 
 ## Decision
 
-1. The supply is 3.3 V ± 10 %. 5 V ± 10 % is a stretch goal.
+1. The supply is 3.0 to 3.6 V. 5 V ± 10 % is a stretch goal.
 2. The die is at most 2.0 mm², including six pads and no closed pad ring.
 
 ## Supply
 
 The SRAM, oscillator, ADC and reset siblings are all characterised around 3.3 V.
+Most cover ± 10 %, but the oscillator's budget covers only 3.0 to 3.6 V. The
+PDK's slow and fast standard cell libraries are also at 3.00 and 3.60 V, so
+logic timing cannot be checked outside that range.
 Two pieces already look towards 5 V: the pads and the standard cells. The others
 would need new design. This excludes:
 
 - boards that run at 5 V, and standard 5 V programmers;
-- batteries that fall below 2.97 V, such as coin cells and pairs of AA cells;
+- batteries that fall below 3.0 V, such as coin cells and pairs of AA cells;
 - programs that watch for a 4.5 V or 3.7 V supply level;
 - clocks above 8 MHz.
 

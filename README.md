@@ -40,8 +40,12 @@ Design stage: spec
      — describing what this repo has produced and recorded evidence for, never
      what it is aiming at. One token; not a range, not a hedge, not prose. -->
 
-**Just opened, specification phase.** Nothing is designed yet, nothing has been
-taped out, and nothing has been measured.
+**Specification phase.** The CPU core has been started; nothing has been taped
+out, and nothing has been measured.
+
+**What the first version is for:** development, teaching, and boards with a host
+processor. The program is lost at power-off, so something on the board has to
+load it each time.
 
 Known gaps, stated up front:
 
@@ -55,7 +59,9 @@ Known gaps, stated up front:
   [DR-0004](spec/decision-records/DR-0004-program-storage.md) proposes growing
   the antifuse one. The SRAM-loaded part does not wait for it.
 - **Narrower supply.** The ATtiny10 runs from 1.8 V to 5.5 V. The first version
-  here targets 3.3 V ± 10%, which is what the sibling blocks support.
+  here targets 3.0 V to 3.6 V, which is what the sibling blocks support.
+- **Lower rated temperature, and no ESD rating yet.** Both are in the list of
+  [known differences](spec/target-spec.md#6-known-differences-from-the-attiny10).
 - **Not planned:** the 12 V reset-pin programming mode, capacitive-touch
   library support, and matching the ATtiny10's current consumption.
 
@@ -84,20 +90,20 @@ and every known difference from the ATtiny10, is
 | Instruction set | the instructions in the ATtiny10 data sheet's summary table, on 16 registers, with its cycle counts. *Open:* the timing of six instructions, and whether `BREAK` exists, because Microchip's documents disagree | |
 | Software compatibility | unmodified binaries built by `avr-gcc -mmcu=attiny10` pass this repo's test programs | |
 | Program memory | 1 KB, readable by programs from data address 0x4000 | |
-| Program storage | load into SRAM over the programming pins at each power-up, so every board needs a loader | 1 KB OTP, copied to SRAM at boot |
+| Program storage | load into SRAM over the programming pins at each power-up. Every board needs a loader, so this suits development, teaching and boards with a host processor | 1 KB OTP, copied to SRAM at boot |
 | Data memory | 32 bytes | |
-| System clock | 8 MHz at 2.97–3.63 V, all corners, −40 to 125 °C | 12 MHz |
+| System clock | 8 MHz at 3.0–3.6 V, all corners, −40 to 125 °C | 12 MHz |
 | Main clock accuracy | *open:* after calibration, ± 3% at 27 °C and ± 11% from −40 to 85 °C; without it, 4 to 14 MHz and no accuracy specification | |
 | Watchdog clock | *open:* 75 to 225 kHz, nominal 128 kHz | |
 | Timer | one 16-bit timer with input capture and two PWM outputs | |
-| ADC | 8-bit, 4 channels, 15 kSPS with a 6.4 MHz external clock, 9.6 kSPS at 8 MHz. *Open:* ± 2 LSB total error | |
-| Comparator | offset at most 15 mV at 1.65 V. *Open:* sampling on every I/O clock, and other input voltages | |
+| ADC | 8-bit, 4 channels, 9.6 kSPS at 8 MHz. 15 kSPS needs a 6.4 MHz external clock, which uses one ADC pin and leaves 3 channels. *Open:* supply as reference, ± 2 LSB total error | |
+| Comparator | *open:* offset at most 15 mV, sampled on every I/O clock | |
 | Other peripherals | watchdog, power-on reset, supply monitor. *Open:* reset thresholds, and one useful monitor level near 2.8 V | |
 | Sleep | idle, ADC noise reduction, standby and power-down behave as documented. *Open:* waking by the watchdog or supply monitor, up to 10 µs more to wake, and turning the main oscillator off | |
 | Pins | 6: four I/O, supply and ground, in the ATtiny10 SOT-23 order | |
-| Programming | the documented programming interface on the same pins as the ATtiny10, at 3.3 V; standard 5 V programmers may damage the part | |
-| Supply | 3.3 V ± 10% | 5 V ± 10% |
-| Rated temperature | −40 to 85 °C; logic, SRAM and reset also simulated to 125 °C | 125 °C for every row |
+| Programming | the documented programming interface on the same pins as the ATtiny10, at 3.3 V. The user supplies a 3.3 V programmer and a device entry for our signature. Standard 5 V programmers may damage the part. *Open:* the signature's value | |
+| Supply | 3.0 to 3.6 V | 5 V ± 10% |
+| Rated temperature | −40 to 85 °C; logic and SRAM also simulated to 125 °C | 125 °C for every row |
 | AREA | *open:* at most 2.0 mm² including pads (estimate 1.75) | 1.5 mm² |
 
 ## Blocks to reuse

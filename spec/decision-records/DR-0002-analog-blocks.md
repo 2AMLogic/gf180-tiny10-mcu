@@ -1,11 +1,11 @@
 # DR-0002: ADC reference, comparator and supply monitor
 
 - **Status**: PARTIALLY RATIFIED on merge of pull request #11, after the operator ratifies it. Until then: proposed.
-  - **RATIFIED**: the format and speed of the ADC, and the comparator's delay and
-    its offset at 1.65 V (rows A1, A2, A6, A7).
-  - **Not ratified**: ADC accuracy and on-chip V_CM (A3 to A5; open row O3), the
-    comparator at other input voltages and its sampling rate (O4), and the reset and supply monitor
-    thresholds (A8, A9; O5).
+  - **RATIFIED**: the ADC's 8-bit result, its channels and its conversion timing
+    (rows A1, A2).
+  - **Not ratified**: the ADC reference, input range, accuracy and on-chip V_CM
+    (A1, A3 to A5; open row O3), the comparator (A6, A7; O4), and the reset and
+    supply monitor thresholds (A8, A9; O5).
 - **Date**: 2026-12-23
 - **Rows**: A1 to A9
 
@@ -25,7 +25,10 @@
   documented limit for full resolution is 200 kHz (DS p. 93). Both prescalers
   divide by powers of two (DS pp. 32, 102), so an 8 MHz system clock gives
   125 kHz (9.6 kSPS) or 250 kHz, never 200 kHz. An external 6.4 MHz clock and
-  prescale 32 give 200 kHz. The same limit applies to the ATtiny10.
+  prescale 32 give 200 kHz. The same limits apply to the ATtiny10.
+- **ADC channels.** The external clock comes in on PB1, which is also ADC
+  channel 1 (DS pp. 8, 58). PB2 and channel 2 carry the clock *output*, CLKO
+  (DS p. 59). So 15 kSPS is available on three channels, 9.6 kSPS on four.
 - **ADC speed.** One conversion leaves 9.5 ADC clocks after sampling. At 200 kHz
   that is 47.5 µs for the sibling's 12 remaining clocks, about 4 µs each. The
   sibling is designed for 62.5 ns.
@@ -46,13 +49,17 @@
   the table on p. 128.
 - **Comparator.** The documented status bit already lags by 1 to 2 clocks
   (DS pp. 89, 128), so programs that poll it see the same timing. What is lost
-  is a pulse that falls between two samples. The sibling's 15 mV offset limit is
-  inside the documented 40 mV. It is proven only at 1.65 V (O4).
+  is a pulse that falls between two samples.
+- **Comparator offset.** The sibling's 15 mV limit is inside the documented
+  40 mV (DS p. 128). Its offset result, 2.8 to 3.8 mV, comes from the schematic
+  at 1.65 V and leaves out kickback. The two together, from a real source, may
+  pass 15 mV, so the whole row stays open (O4).
 - **Comparator rate.** The sibling measured kickback for one decision, into 1 kΩ,
   and missed its limit (8.5 to 14.6 mV against 5 mV). Nothing shows that an input
   recovers within one I/O clock, so the sampling rate stays open (O4).
 - **Monitor.** Reset can assert as high as 2.63 V and the supply can be as low as
-  2.97 V. The new threshold sits between them with 40 mV on each side. The
+  3.0 V. The new threshold sits between them, 40 mV above the first and 70 mV
+  below the second. The
   documented level 2 is 2.5 V typical and level 3 is 3.7 V typical (DS p. 127).
   The first is inside our reset range; the second is above our supply.
 
