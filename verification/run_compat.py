@@ -72,6 +72,8 @@ INT0_VECTOR = 1  # p.45
 ENTRY_CYCLES = 4  # p.21
 RJMP_CYCLES = 2  # p.159, the jump at the vector
 RETI_CYCLES = 4  # p.21
+# Clocks before each request of INT0. The main loop takes 3, so these are out of step with it.
+INT0_GAPS = range(60, 66)
 CONSTANTS_BYTES = 8
 FLASH_MAPPING = 0x4000
 SRAM_BASE = 0x40
@@ -635,8 +637,13 @@ def check_interrupts(core, report):
     report.checks += 1
     elf = BUILD / "interrupts.elf"
     record, names = core.record(elf), symbols(elf)
-    if not record["entries"]:
-        report.fail("interrupts", "entry", "the core served no request")
+    served = len(record["entries"])
+    if served != len(INT0_GAPS):
+        report.fail(
+            "interrupts",
+            "entry",
+            f"the core served {served} of the {len(INT0_GAPS)} requests the testbench raised",
+        )
         return
     # Before the first request, the main loop shows which instruction follows which.
     addresses = trace_addresses(record["trace"])[: record["entries"][0][0]]
