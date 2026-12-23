@@ -71,6 +71,15 @@ tests report the open counts as a separate list. The harness in
 2 for a post-increment load from program memory, where we build 3. That count is
 open, so its result does not count either way.
 
+**Where the reference simulator differs.** The pinned
+[reference](../../verification/README.md) also charges 2 cycles for `SBI` and
+`CBI`, and 1 for a post-increment load from SRAM or I/O. The data sheet gives 1
+and 2 (p. 160), and the manual does not differ from it on either. These counts
+stay ratified. The simulator is an independent model, not a Microchip document
+about this part, and we have no record of what its two figures rest on. It could
+still be right. A measurement on a real part, or public evidence for its figures,
+would reopen these counts by a new decision record.
+
 **Rows that look different but do not conflict here:**
 
 - `RCALL` and `ICALL` are 3 or 4 in the DS and 3 in the ISM (pp. 19, 81, 111).

@@ -12,7 +12,7 @@
 
 1. The main clock is `gf180-rcosc` (48 MHz) divided by 6. After calibration it
    holds ± 3 % at 27 °C and ± 11 % from −40 to 85 °C, at 3.0 to 3.6 V.
-2. The part is rated at 8 MHz. Its logic closes timing at 15 MHz, up to 125 °C,
+2. The part is rated at 8 MHz. Its logic must close timing at 15 MHz, up to 125 °C,
    to outrun the clock of a part with no calibration byte. This figure is fixed.
    If the uncalibrated clock turns out faster, the oscillator or its default code
    has to change, not the logic.
@@ -51,21 +51,26 @@
   logic bound needs room over it. 15 MHz is 11 % above 13.5 MHz and 7 % above
   the T4 limit of 14 MHz. After reset the documented divide-by-8 (DS p. 29) also
   applies, but a program can switch it off.
-- **Can the logic do 15 MHz?** By estimate, yes. We synthesized and placed a
-  stand-in for the core's longest paths ([`timing-estimate/`](../timing-estimate/)),
-  with the SRAM macro's own timing. It has no interrupts, timer or programming
-  port, an ideal clock and no routing.
+- **Can the logic do 15 MHz?** By estimate, yes. It is not timing closure of
+  this design. We synthesized and placed a stand-in for the core's longest paths
+  ([`timing-estimate/`](../timing-estimate/)) at all five corner pairs below,
+  with the SRAM macro's own timing and an assumed 200 fF on each of its inputs.
+  It has no interrupts, timer or programming port, an ideal clock, no clock tree
+  and no routing.
 
-  | Cells | Corner | Slack in 66.7 ns (*est.*) | Limit (*est.*) |
-  |---|---|---|---|
-  | 7-track | ss, 125 °C | 8.2 ns | 17.1 MHz |
-  | 7-track | ss, −40 °C | 20.1 ns | 21.4 MHz |
-  | 9-track | ss, 125 °C | 13.3 ns | 18.7 MHz |
-  | 9-track | ss, −40 °C | 22.6 ns | 22.7 MHz |
+  | Corner | 7-track setup / hold slack (*est.*) | 9-track setup / hold slack (*est.*) |
+  |---|---|---|
+  | ss, 125 °C | 11.7 / 3.08 ns | 19.5 / 2.41 ns |
+  | ss, −40 °C | 28.3 / 2.16 ns | 33.5 / 1.66 ns |
+  | tt, 25 °C | 38.9 / 1.51 ns | 41.3 / 1.20 ns |
+  | ff, −40 °C | 43.0 / 0.84 ns | 43.6 / 0.69 ns |
+  | ff, 125 °C | 41.1 / 1.20 ns | 42.0 / 1.00 ns |
 
-  The SRAM takes at most 6.7 ns of that from clock to data (ss, 125 °C, 2.97 V,
-  100 fF). 16 MHz would leave the 7-track library only 4 ns for everything the
-  estimate leaves out, so we did not choose it.
+  An earlier run with a newer tool build gave 8.2 ns at the worst corner, not
+  11.7. We plan on the lower figure. The SRAM takes at most 6.7 ns from clock to
+  data (ss, 125 °C, 2.97 V, 100 fF). 16 MHz would have left the 7-track library
+  only 4 ns in that earlier run for everything the estimate leaves out, so we did
+  not choose it.
 - **Corners for the timing check.** The cell libraries and the SRAM macro were
   characterised at slightly different supplies. We pair them as
   `gf180-riscv-soc` plans to: each macro view goes with the nearest library

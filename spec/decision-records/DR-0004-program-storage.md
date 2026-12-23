@@ -12,6 +12,9 @@
 1. **Program.** Loaded into SRAM over the documented programming pins after each
    power-up. SRAM starts with random contents, so the CPU stays in reset until a
    programming session has written program memory and ended.
+   The programming logic runs on the programmer's clock. It does not sample that
+   clock with the system clock, so no ratio between the two is required. The
+   clock may be at any rate up to 2 MHz.
 2. **Configuration and calibration bytes.** Registers at the documented
    addresses, written in the same session and cleared by power-on reset. The
    calibration byte is copied to OSCCAL at every reset, as documented
@@ -23,6 +26,17 @@
 5. **OTP stays a stretch goal.** If it is built, it grows from `gf180-antifuse`.
 
 ## Evidence
+
+**Programming clock.** The data sheet's 2 MHz limit (p. 129) is stated with its
+5 V programming conditions, so it says nothing about this part at 3.3 V. We keep
+2 MHz as our own requirement, not yet shown. Oversampling with the system clock
+would not meet it: after reset an uncalibrated part runs at about 4.0 MHz divided
+by 8, or 0.5 MHz (*est.*; T4 is open), and a session is needed at every power-up.
+Running the logic on the programming clock removes that dependence. The cost is
+a second clock domain, and a switch of the SRAM clock while the CPU is in reset.
+A 500 ns period is far longer than the logic paths in the
+[timing estimate](../timing-estimate/), but the programming port is not in that
+estimate.
 
 **Signature.** `1E 90 03` identifies Microchip's part (DS p. 118). This part is
 not that one. Standard programming software would also accept it and apply the

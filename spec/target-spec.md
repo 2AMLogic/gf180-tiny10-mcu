@@ -52,8 +52,8 @@ ADC, comparator, reset and pads, so they do not wait for the open analog rows.
 | D7 | Timer | One 16-bit timer: all documented modes, input capture, two compare outputs | Test per mode against the DS description |
 | D8 | Ports | The logic of four I/O pins: documented direction, pull-up control, toggle and break-before-make behaviour (DS pp. 51–60). *Open, O6:* pad cells and voltage levels. | Directed test per pin |
 | D9 | Sleep | Idle, ADC noise reduction, standby and power-down stop the documented clocks and wake from the documented sources (DS p. 33), except K7. *Open:* waking by the watchdog (O2) or the supply monitor (O5), and turning the main oscillator off (O11). | Test per mode and wake source |
-| D10 | Programming | The documented programming protocol on the same pins (DS p. 104), clock up to 2 MHz (DS p. 129). *Open, O6:* pin voltage levels. The user must supply a programmer that works at 3.3 V. Its software needs a new device entry, which this repo will supply once the signature is chosen (O12). Standard programmers do not work unmodified: the documented procedure uses 5 V, which may damage this part (K3, K5). | Load, read back and run a program through the pins |
-| D11 | Program storage | SRAM, loaded over D10 after each power-up. It survives every reset except power-on, while the supply stays within C1. Every board therefore needs something to load the program, so this version suits development, teaching and boards with a host processor. | Load, then reset from each source |
+| D10 | Programming | The documented programming protocol on the same pins (DS p. 104). The programming logic is clocked by the programmer's clock and does not sample it with the system clock, so any rate up to 2 MHz works, whatever the system clock is doing ([DR-0004](decision-records/DR-0004-program-storage.md)). *Open, O6:* pin voltage levels. The user must supply a programmer that works at 3.3 V. Its software needs a new device entry, which this repo will supply once the signature is chosen (O12). Standard programmers do not work unmodified: the documented procedure uses 5 V, which may damage this part (K3, K5). | Load, read back and run a program through the pins, at 2 MHz and with the system clock stopped during the load; static timing of the programming clock |
+| D11 | Program storage | SRAM, loaded over D10 after each power-up. It survives every reset except power-on, while the supply stays within C1. Keeping it through a brown-out is **unverified**: the power-on reset and supply monitor act below C1 (A8, A9), where the SRAM and logic have not been checked (O5). Reload after any dip below C1. Every board therefore needs something to load the program, so this version suits development, teaching and boards with a host processor. | Load, then reset from each source |
 | D12 | Configuration, calibration, signature | Readable at the documented addresses (DS p. 25), stored as in [DR-0004](decision-records/DR-0004-program-storage.md). The signature differs from Microchip's 1E 90 03. *Open, O12:* its value. | Read through the pins and by a program; write configuration and calibration through the pins |
 
 Stretch for D11 (not ratified): 1 KB of OTP, copied to SRAM at start-up.
@@ -62,7 +62,7 @@ Stretch for D11 (not ratified): 1 KB of OTP, copied to SRAM at start-up.
 
 | # | Item | Bound | How it is checked |
 |---|---|---|---|
-| T1 | System clock the logic supports, internal or on CLKI | Rated at 8 MHz. Logic timing closes at 15 MHz (66.7 ns), so that a part without a calibration byte still runs correctly. Both hold over C1, −40 to 125 °C and all process corners. | Static timing at 15 MHz, including the SRAM macro, at the five corner pairs in [DR-0001](decision-records/DR-0001-clocks.md) |
+| T1 | System clock the logic supports, internal or on CLKI | Rated at 8 MHz. The logic must close timing at 15 MHz (66.7 ns), so that a part without a calibration byte still runs correctly. Both apply over C1, −40 to 125 °C, at the ss, tt and ff library corners. These are requirements: the core has not been timed, and only an [estimate](timing-estimate/) on a stand-in supports 15 MHz. | Static timing of the built core, setup and hold, with its clock tree and routing and including the SRAM macro, at the five corner pairs in [DR-0001](decision-records/DR-0001-clocks.md) |
 | T2 | Main clock after calibration, 27 °C, 3.0 to 3.6 V | *Open, O1:* 8 MHz ± 3 % | Oscillator simulation, all corners |
 | T3 | Main clock after calibration, −40 to 85 °C, 3.0 to 3.6 V | *Open, O1:* 8 MHz ± 11 % | Same |
 | T4 | Main clock before calibration | *Open, O1:* 4 to 14 MHz (*est.* 4.0 to 13.5). A part with no calibration byte has no clock accuracy specification. | Same, at the default code, −40 to 125 °C |
@@ -77,7 +77,7 @@ Stretch for T1 (not ratified): 12 MHz on CLKI.
 | # | Item | Bound | How it is checked |
 |---|---|---|---|
 | A1 | ADC format | 8-bit result, 4 channels (DS p. 91). Clocking the part from CLKI uses the channel 1 pin (PB1, DS pp. 8, 58) and leaves 3. *Open, O3:* input range 0 V to supply, with the supply as reference. | Register test per channel; code sweep once O3 closes |
-| A2 | ADC conversion timing | 13 ADC clocks, or 25 for the first (DS pp. 91–97). From the 8 MHz system clock that is 9.6 kSPS on 4 channels, at prescale 64. The headline 15 kSPS (DS p. 91) needs a 200 kHz ADC clock, which prescalers that divide by powers of two cannot make from 8 MHz. It takes 6.4 MHz on CLKI and prescale 32, which leaves 3 channels. The ATtiny10 has the same limits (DR-0002). Accuracy at either rate is open (A3). | Cycle counter |
+| A2 | ADC conversion timing | 13 ADC clocks, or 25 for the first (DS pp. 91–97). From the 8 MHz system clock that is 9.6 kSPS on 4 channels, at prescale 64. The headline 15 kSPS (DS p. 91) needs a 200 kHz ADC clock, which prescalers that divide by powers of two cannot make from 8 MHz. It takes 6.4 MHz on CLKI and prescale 32, which leaves 3 channels. The ATtiny10 has the same limits (DR-0002). The gap also follows from the supply (C1): to reach about 14.4 kSPS with prescale 64, the ATtiny10 needs a 12 MHz system clock, which it is graded for only from 4.5 V (DS p. 126). Accuracy at either rate is open (A3). | Cycle counter |
 | A3 | ADC total error | *Open, O3:* ± 2 LSB including quantization (*est.* 1.4) | Post-layout simulation across PVT |
 | A4 | ADC linearity | *Open, O3:* INL and DNL each within ± 1 LSB | Same |
 | A5 | ADC input | *Open, O3:* meets A3 from a source of up to 10 kΩ, with no external parts | Same |
@@ -107,7 +107,7 @@ not support, or no bound yet. None of them blocks the digital core.
 | O7 | Supply current | No bound. Leakage of the SRAM and logic in power-down is unknown, and the main oscillator cannot be turned off (O11). | Post-synthesis leakage, then a bound by decision record |
 | O8 | Fit in a SOT-23-6 package | The package body is 1.60 mm wide (DS p. 161); no assembly house rules are in hand | Die size limits from an assembler |
 | O9 | OTP (stretch) | See [DR-0004](decision-records/DR-0004-program-storage.md) | The three results listed there |
-| O10 | `BREAK` in D1; the listed counts in D2; the return in D6 | The data sheet and the newer instruction set manual disagree (DR-0003). We build to the data sheet. | A timing measurement on a real part, or better public evidence |
+| O10 | `BREAK` in D1; the listed counts in D2; the return in D6 | The data sheet and the newer instruction set manual disagree (DR-0003). We build to the data sheet. The reference simulator also differs on `SBI`, `CBI` and post-increment loads from SRAM or I/O. Those counts are not in this row, because both Microchip documents agree on them (DR-0003). | A timing measurement on a real part, or better public evidence |
 | O11 | T7; main oscillator off in D9 | `gf180-rcosc` has no enable input, so power-down can stop the clock but not the oscillator's current, over 500 µA at worst. The 10 µs start-up is its target; the runs that met it used an older version of the design. | An enable input or a supply switch, and start-up simulated again on the final layout ([#635](https://github.com/2AMLogic/gf180-rcosc/issues/635)) |
 | O12 | Signature value in D12 | The first byte must not be zero, and no value has been chosen. | The operator picks one from the options in [DR-0004](decision-records/DR-0004-program-storage.md) |
 
@@ -118,7 +118,7 @@ come from an open row are proposals too.
 
 | # | ATtiny10 | This part | Who notices |
 |---|---|---|---|
-| K1 | Flash, keeps its program | SRAM, reloaded after each power-up. The CPU stays in reset until a program is loaded. | Everyone |
+| K1 | Flash, keeps its program | SRAM, reloaded after each power-up. The CPU stays in reset until a program is loaded. Keeping it through a brown-out is unverified (D11). | Everyone |
 | K2 | 1.8 to 5.5 V | 3.0 to 3.6 V. [DR-0005](decision-records/DR-0005-supply-area-sources.md) says what would have to change to widen it. | 5 V boards, coin cells and other batteries that fall below 3.0 V |
 | K3 | Programmed at 5 V | Programmed at 3.3 V. A programmer that applies 5 V may damage it. | Users of standard programmers |
 | K4 | 12 V on RESET recovers a part whose reset pin is disabled | No 12 V mode. A power cycle clears that setting instead. | Programs that use PB3 as I/O |

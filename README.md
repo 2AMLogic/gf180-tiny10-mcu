@@ -94,7 +94,7 @@ and every known difference from the ATtiny10, is
 | Program memory | 1 KB, readable by programs from data address 0x4000 | |
 | Program storage | load into SRAM over the programming pins at each power-up. Every board needs a loader, so this suits development, teaching and boards with a host processor | 1 KB OTP, copied to SRAM at boot |
 | Data memory | 32 bytes | |
-| System clock | 8 MHz at 3.0–3.6 V, all corners, −40 to 125 °C. Logic timing closes at 15 MHz, to cover an uncalibrated clock | 12 MHz |
+| System clock | 8 MHz at 3.0–3.6 V, −40 to 125 °C. The logic must close timing at 15 MHz, to cover an uncalibrated clock; so far only an estimate supports this | 12 MHz |
 | Main clock accuracy | *open:* after calibration, ± 3% at 27 °C and ± 11% from −40 to 85 °C; without it, 4 to 14 MHz and no accuracy specification | |
 | Watchdog clock | *open:* 75 to 225 kHz, nominal 128 kHz | |
 | Timer | one 16-bit timer with input capture and two PWM outputs | |
