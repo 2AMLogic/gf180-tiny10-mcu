@@ -1,11 +1,10 @@
 """The 16-bit timer/counter 0 of rtl/timer.v, over the peripheral bus. "DS" is DS40002060A.
 
 The timer is chapter 12 of the data sheet (pp. 62-88); its registers are on p. 157.
-The bus is driven as the core drives it: a write is io_addr, io_wmask and io_wdata
-for one clock, and store() is that clock. A read is io_read high for one clock
-while io_addr holds the address, and load() is that clock: only then does a read of
-a low byte copy the high byte into TEMP (DS p. 66). t0 and icp0 are the levels on
-PB2 and PB1.
+The bus is driven as the core drives it, by lib/io_bus.py, and rests on NOWHERE
+between accesses. A read is io_read high for one clock while io_addr holds the
+address, and load() is that clock: only then does a read of a low byte copy the
+high byte into TEMP (DS p. 66). t0 and icp0 are the levels on PB2 and PB1.
 
 Clocks run from rising edge to rising edge. settled() returns just after one, when
 the registers hold what it changed. A flag or an output that a compare match changes
@@ -13,11 +12,14 @@ changes at the edge that ends the cycle of the match, so it can be read in the c
 after it (DS p. 68). With CS02:0 = 1 every clock is a timer clock.
 """
 
+from functools import partial
 from itertools import groupby
 
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
+import io_bus
+from io_bus import read, settled
 
 ICR0L, ICR0H, OCR0BL, OCR0BH, OCR0AL, OCR0AH, TCNT0L, TCNT0H = range(0x22, 0x2A)
 TIFR0, TIMSK0, TCCR0C, TCCR0B, TCCR0A, GTCCR = 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F
@@ -59,16 +61,8 @@ def runs(levels):
     return [(level, len(list(group))) for level, group in groupby(levels)]
 
 
-def idle(dut):
-    dut.io_addr.value = NOWHERE
-    dut.io_wdata.value = 0xFF
-    dut.io_wmask.value = 0
-
-
-async def settled(dut):
-    """Just after the next rising edge, when everything it changed can be read."""
-    await RisingEdge(dut.clk)
-    await Timer(1, unit="ns")
+idle = partial(io_bus.idle, nowhere=NOWHERE)
+store = partial(io_bus.store, nowhere=NOWHERE)
 
 
 _clock_task = None  # the clock of the running test: cocotb ends its tasks with the test
@@ -93,23 +87,6 @@ async def start(dut):
     idle(dut)
     dut.rst_n.value = 0
     await release(dut)
-
-
-async def store(dut, address, byte, mask=0xFF):
-    """A write of these bits of this byte, in the clock that follows. Ends just after its edge."""
-    await FallingEdge(dut.clk)
-    dut.io_addr.value = address
-    dut.io_wdata.value = byte
-    dut.io_wmask.value = mask
-    await settled(dut)
-    idle(dut)
-
-
-async def read(dut, address):
-    """What a read of this I/O address gives."""
-    dut.io_addr.value = address
-    await Timer(1, unit="ns")
-    return int(dut.io_rdata.value)
 
 
 async def load(dut, address):
