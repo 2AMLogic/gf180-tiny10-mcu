@@ -1,0 +1,340 @@
+{
+ "variant": "otp",
+ "units": "um",
+ "die_um": [
+  0.0,
+  0.0,
+  1102.633,
+  4298.049999999999
+ ],
+ "die_area_mm2": 4.739172,
+ "spacing_um": {
+  "EDGE": 30.0,
+  "CH": 30.0,
+  "HV_GAP": 100.0,
+  "HV_CH": 60.0
+ },
+ "blocks": [
+  {
+   "name": "pad_pb0",
+   "label": "Pad",
+   "kind": "pad",
+   "orient": "R0",
+   "rect_um": [
+    30.0,
+    0.0,
+    105.0,
+    350.0
+   ],
+   "area_mm2": 0.02625,
+   "pin": "1 PB0",
+   "source": {
+    "repo": "gf180-io-ring",
+    "path": "layout/gf180_io_ring.gds",
+    "commit": "179331021e81dae036028bfbb7b07fff08a055b3",
+    "sha256": "2a489f66af9318f50e40ed391aebc6b7da2b66d1ebe5fbc39a0c27e76d735904",
+    "cell": "gpio"
+   }
+  },
+  {
+   "name": "pad_gnd",
+   "label": "Pad",
+   "kind": "pad",
+   "orient": "R0",
+   "rect_um": [
+    105.0,
+    0.0,
+    180.0,
+    350.0
+   ],
+   "area_mm2": 0.02625,
+   "pin": "2 GND",
+   "source": {
+    "repo": "gf180-io-ring",
+    "path": "layout/gf180_io_ring.gds",
+    "commit": "179331021e81dae036028bfbb7b07fff08a055b3",
+    "sha256": "2a489f66af9318f50e40ed391aebc6b7da2b66d1ebe5fbc39a0c27e76d735904",
+    "cell": "dvss_pad"
+   }
+  },
+  {
+   "name": "pad_pb1",
+   "label": "Pad",
+   "kind": "pad",
+   "orient": "R0",
+   "rect_um": [
+    180.0,
+    0.0,
+    255.0,
+    350.0
+   ],
+   "area_mm2": 0.02625,
+   "pin": "3 PB1",
+   "source": {
+    "repo": "gf180-io-ring",
+    "path": "layout/gf180_io_ring.gds",
+    "commit": "179331021e81dae036028bfbb7b07fff08a055b3",
+    "sha256": "2a489f66af9318f50e40ed391aebc6b7da2b66d1ebe5fbc39a0c27e76d735904",
+    "cell": "gpio"
+   }
+  },
+  {
+   "name": "pad_pb2",
+   "label": "Pad",
+   "kind": "pad",
+   "orient": "R0",
+   "rect_um": [
+    255.0,
+    0.0,
+    330.0,
+    350.0
+   ],
+   "area_mm2": 0.02625,
+   "pin": "4 PB2",
+   "source": {
+    "repo": "gf180-io-ring",
+    "path": "layout/gf180_io_ring.gds",
+    "commit": "179331021e81dae036028bfbb7b07fff08a055b3",
+    "sha256": "2a489f66af9318f50e40ed391aebc6b7da2b66d1ebe5fbc39a0c27e76d735904",
+    "cell": "gpio"
+   }
+  },
+  {
+   "name": "pad_vdd",
+   "label": "Pad",
+   "kind": "pad",
+   "orient": "R0",
+   "rect_um": [
+    330.0,
+    0.0,
+    405.0,
+    350.0
+   ],
+   "area_mm2": 0.02625,
+   "pin": "5 supply",
+   "source": {
+    "repo": "gf180-io-ring",
+    "path": "layout/gf180_io_ring.gds",
+    "commit": "179331021e81dae036028bfbb7b07fff08a055b3",
+    "sha256": "2a489f66af9318f50e40ed391aebc6b7da2b66d1ebe5fbc39a0c27e76d735904",
+    "cell": "dvdd_pad"
+   }
+  },
+  {
+   "name": "pad_pb3",
+   "label": "Pad",
+   "kind": "pad",
+   "orient": "R0",
+   "rect_um": [
+    405.0,
+    0.0,
+    480.0,
+    350.0
+   ],
+   "area_mm2": 0.02625,
+   "pin": "6 PB3/RESET",
+   "source": {
+    "repo": "gf180-io-ring",
+    "path": "layout/gf180_io_ring.gds",
+    "commit": "179331021e81dae036028bfbb7b07fff08a055b3",
+    "sha256": "2a489f66af9318f50e40ed391aebc6b7da2b66d1ebe5fbc39a0c27e76d735904",
+    "cell": "gpio"
+   }
+  },
+  {
+   "name": "dig",
+   "label": "Digital logic",
+   "kind": "placeholder",
+   "orient": "R0",
+   "rect_um": [
+    30.0,
+    380.0,
+    706.53,
+    749.53
+   ],
+   "area_mm2": 0.249998,
+   "pin": null,
+   "source": null
+  },
+  {
+   "name": "sram",
+   "label": "Program SRAM 256 x 32",
+   "kind": "lef",
+   "orient": "R0",
+   "rect_um": [
+    30.0,
+    779.53,
+    706.53,
+    1391.155
+   ],
+   "area_mm2": 0.413783,
+   "pin": null,
+   "source": {
+    "repo": "gf180-sram",
+    "path": "views/sram_256x32.lef",
+    "commit": "dbb89b0477770e63eca0e235b73f08e3003eeca1",
+    "sha256": "310bbe855e7a0e55b5f7e93e7094b0dd34b208f64abbfdc3133934118e71ec70",
+    "cell": "sram_256x32"
+   }
+  },
+  {
+   "name": "por",
+   "label": "Reset",
+   "kind": "placeholder",
+   "orient": "R0",
+   "rect_um": [
+    736.53,
+    380.0,
+    1072.63,
+    1421.35
+   ],
+   "area_mm2": 0.349998,
+   "pin": null,
+   "source": null
+  },
+  {
+   "name": "adc",
+   "label": "ADC",
+   "kind": "gds",
+   "orient": "R0",
+   "rect_um": [
+    30.0,
+    1451.35,
+    701.705,
+    1626.1499999999999
+   ],
+   "area_mm2": 0.117414,
+   "pin": null,
+   "source": {
+    "repo": "gf180-sar-adc",
+    "path": "layout/adc-top/adc_block.gds",
+    "commit": "7a03c75e8bce3952aa057e756a40f12f5ac3b6f0",
+    "sha256": "b70635c8b3a7ced119222048716f297c289857d8435559f9bee5148d5c5fbf79",
+    "cell": "ADC_BLOCK"
+   }
+  },
+  {
+   "name": "cmp",
+   "label": "Comparator",
+   "kind": "gds",
+   "orient": "R180",
+   "rect_um": [
+    731.705,
+    1451.35,
+    1057.805,
+    1539.55
+   ],
+   "area_mm2": 0.028762,
+   "pin": null,
+   "source": {
+    "repo": "gf180-comparator",
+    "path": "layout/comparator.gds",
+    "commit": "bfcd2ce2c658bad514c4267cf86b67f51d5f8969",
+    "sha256": "d668ccb543c4ec6482ee78fb00805a7472955944fce07022c505e78eeec6b8ed",
+    "cell": "COMPARATOR"
+   }
+  },
+  {
+   "name": "osc",
+   "label": "Main oscillator",
+   "kind": "gds",
+   "orient": "R180",
+   "rect_um": [
+    30.0,
+    1656.1499999999999,
+    1072.633,
+    1767.4899999999998
+   ],
+   "area_mm2": 0.116087,
+   "pin": null,
+   "source": {
+    "repo": "gf180-rcosc",
+    "path": "layout/cells/rcosc_top.gds",
+    "commit": "cd2cbf66608ad8c20fdb448cbee05098bbb440ae",
+    "sha256": "2452839b6f43156ce0eb8aa51869243dbdee07578a85af9047ff71260d44ba26",
+    "cell": "rcosc_top"
+   }
+  },
+  {
+   "name": "array",
+   "label": "Antifuse array 8,192 bits",
+   "kind": "placeholder",
+   "orient": "R0",
+   "rect_um": [
+    30.0,
+    1867.4899999999998,
+    1072.63,
+    3173.7999999999997
+   ],
+   "area_mm2": 1.361998,
+   "pin": null,
+   "source": null
+  },
+  {
+   "name": "pump",
+   "label": "Charge pump, 10 V",
+   "kind": "lef",
+   "orient": "R180",
+   "rect_um": [
+    241.3230000000001,
+    3233.7999999999997,
+    1072.633,
+    4268.049999999999
+   ],
+   "area_mm2": 0.859782,
+   "pin": null,
+   "source": {
+    "repo": "gf180-charge-pump",
+    "path": "layout/hv/charge_pump_hv_macro.lef",
+    "commit": "581d6ea9f355a268dacbd9512e71e932113ad9b3",
+    "sha256": "feb5b289e34038246619d40adfa0942ff89bf0f3fcf8e576c55a28d5d97e0632",
+    "cell": "charge_pump_hv_macro"
+   }
+  },
+  {
+   "name": "vth2",
+   "label": "Supply threshold 2",
+   "kind": "placeholder",
+   "orient": "R0",
+   "rect_um": [
+    510.0,
+    60.0,
+    1072.63,
+    191.52
+   ],
+   "area_mm2": 0.073997,
+   "pin": null,
+   "source": null
+  },
+  {
+   "name": "wdt",
+   "label": "Watchdog oscillator",
+   "kind": "placeholder",
+   "orient": "R0",
+   "rect_um": [
+    510.0,
+    221.52,
+    743.5,
+    350.0
+   ],
+   "area_mm2": 0.03,
+   "pin": null,
+   "source": null
+  },
+  {
+   "name": "vcm",
+   "label": "ADC switches and V_CM",
+   "kind": "placeholder",
+   "orient": "R0",
+   "rect_um": [
+    773.5,
+    221.52,
+    1007.0,
+    350.0
+   ],
+   "area_mm2": 0.03,
+   "pin": null,
+   "source": null
+  }
+ ]
+}
