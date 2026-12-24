@@ -143,6 +143,7 @@ flow/          synthesis + place-and-route (Yosys, OpenROAD)
 layout/        physical verification (DRC/LVS) + its tooling; artifact locations set by the adopted flow
 measurements/  silicon characterization (empty until tape-out)
 rtl/           Verilog sources
+scripts/       environment setup, checks and reference-simulator fetch
 sim/           analog testbenches + PVT corner results
 spec/          ratified spec + decision records
 verification/  cocotb testbenches + the compatibility harness (programs built with avr-gcc, run on a reference simulator)
