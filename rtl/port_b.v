@@ -104,15 +104,16 @@ module port_b (
     wire       int0_set    = edge_mode && int0_change && (isc == 2'b01 || pin[2] == isc[0]);
 
     // ---- the pin change interrupt (DS pp. 46, 47, 49) ----
-    // PCMSK comes first, as in Figure 10-1: a pin counts when it is in PCMSK, and
-    // its change is found one clock later, from what PINB held then.
-    reg  [3:0] watched;              // the pins in PCMSK, one clock earlier
-    wire [3:0] watching = pin & pcmsk;
-    wire       pcint_set = |(watching ^ watched);
+    // The change is found first, as in Figure 10-1: a pin that differs from what PINB
+    // held one clock earlier has changed. PCMSK then lets that change through, so a
+    // write to PCMSK sets no flag while the pins are steady (README.md, Readings).
+    reg  [3:0] watched;              // PINB one clock earlier
+    wire [3:0] changed  = pin ^ watched;
+    wire       pcint_set = |(changed & pcmsk);
 
     always @(posedge clk) begin
         int0_then <= pin[2];
-        watched   <= watching;
+        watched   <= pin;
     end
 
     // INTF0 is constantly zero in the level mode (DS p. 48). An edge that comes in the

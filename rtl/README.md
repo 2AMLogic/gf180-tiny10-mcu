@@ -374,9 +374,15 @@ Here `byte_req` is raised while the instruction at address *p* executes:
 - **An edge wins over a clear in the same clock.** The flags are cleared by
   `irq_ack` and by writing 1 (DS pp. 48, 49). An edge that comes in the clock of a
   clear is a new request, so the flag stays set. The data sheet does not say.
-- **`PCMSK` comes before the change is detected.** Figure 10-1 (p. 47) masks each
-  pin and then delays it. So a pin that reads 1 at the moment its `PCINTn` is set
-  counts as one change.
+- **`PCMSK` lets a change through, and never makes one.** Figure 10-1 (p. 47) draws
+  the detector before the mask: a pin is compared with the level the synchroniser
+  last held for it, and the `PCMSK` bit of that pin then lets the difference through.
+  The text says only that a change on a pin in `PCMSK` sets the flag, and nothing
+  about a write to `PCMSK` (pp. 46, 49). We take the figure as drawn, so both
+  directions of a write are alike: while PBn is steady, neither setting `PCINTn` nor
+  clearing it sets a flag. A pin that has just been masked in has to change again to
+  count, and one that has been masked off stops counting from that write.
+  `test_mask_on_a_high_pin` and `test_mask_off_a_high_pin` hold both directions.
 - **The low level is the pin itself, not `PINB`.** DS p. 46 says the level is
   detected without a clock. `PINB` is a clock behind, so the level mode reads
   `pb_in`.
