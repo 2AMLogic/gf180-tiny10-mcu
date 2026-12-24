@@ -82,6 +82,8 @@ async def start(dut):
     """From reset, with T0 and ICP0 low. Ends just after an edge, with rst_n high."""
     dut.t0.value = 0
     dut.icp0.value = 0
+    dut.acic.value = 0
+    dut.aco.value = 0
     dut.io_read.value = 0
     dut.irq_ack.value = 0
     idle(dut)
@@ -956,8 +958,9 @@ async def test_interrupts(dut):
 
 @cocotb.test()
 async def test_events(dut):
-    """events is high for one clock after the edge that set a flag by hardware: bit 0 for a
-    capture, bit 1 for an overflow, bit 2 for a compare match on A. A clear does not show."""
+    """events is high for one clock in which a flag rises by hardware: bit 0 for a capture,
+    bit 1 for an overflow, bit 2 for a compare match on A. An event whose flag is set
+    already gives nothing, and a clear does not show."""
     await start(dut)
     await write16(dut, OCR0AL, 2)
     await write16(dut, OCR0BL, 0xFFFF)  # out of the way
@@ -967,8 +970,8 @@ async def test_events(dut):
     await store(dut, TCCR0B, tccrb(FP_OCRA, ices=ICES0))
     rows = await watch(dut, 8, dut.tcnt, dut.events, dut.tifr)
     assert [row[0] for row in rows] == [0, 1, 2, 0, 1, 2, 0, 1]
-    assert [row[1] for row in rows] == [0, 0, 1, 6, 0, 0, 6, 0], (
-        "at the capture, then at each overflow"
+    assert [row[1] for row in rows] == [0, 0, 1, 6, 0, 0, 0, 0], (
+        "at the capture, then at the first overflow only: the second finds its flags set"
     )
     assert [row[2] for row in rows] == [0, 0, ICF0] + [ICF0 | TOV0 | OCF0A] * 5
     await store(dut, TCCR0B, tccrb(FP_OCRA, STOPPED, ices=ICES0))

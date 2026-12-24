@@ -25,6 +25,10 @@ module timer (
     // synchroniser here.
     input  wire        t0,           // PB2: the external clock
     input  wire        icp0,         // PB1: the input capture pin
+    // The analog comparator as the capture source (#34): while acic (ACSR bit 2) is set the
+    // capture logic sees aco, the comparator's synchronised output, instead of the pin
+    input  wire        acic,
+    input  wire        aco,
 
     // The compare outputs, to the port logic (DS p. 70)
     output wire        oc0a,         // OC0A is on PB0
@@ -32,9 +36,9 @@ module timer (
     output wire        oc0b,         // OC0B is on PB1
     output wire        oc0b_over,
 
-    // For the ADC, which these three events can trigger (#34): a capture, an overflow
-    // and a match on A, each for one clock after the edge that set its flag
-    output wire [2:0]  events
+    // For the ADC, which these four events can trigger (#34): for one clock in which a
+    // flag rises, 0 ICF0, 1 TOV0, 2 OCF0A and 3 OCF0B
+    output wire [3:0]  events
 );
     localparam [5:0] ICR0L = 6'h22, ICR0H = 6'h23, OCR0BL = 6'h24, OCR0BH = 6'h25,
                       OCR0AL = 6'h26, OCR0AH = 6'h27, TCNT0L = 6'h28, TCNT0H = 6'h29,
@@ -142,11 +146,14 @@ module timer (
     // ---- the input capture unit (DS pp. 66-68) ----
     // ICP0 is sampled like T0. With the noise canceler on, four equal samples are needed
     // before the level the edge detector sees changes.
+    // The comparator's output has been sampled on clkI/O already (acomp.v), so it takes the
+    // place of the pin's synchroniser and goes straight to the noise canceler.
     reg icp_lat, icp_s0, icp_s1, icp_then, icnc_changed;
     reg [2:0] noise;
     reg noise_out;
     always @(negedge clk) icp_lat <= icp0;
-    wire icp_selected = icnc ? noise_out : icp_s1;
+    wire capture_in = acic ? aco : icp_s1;
+    wire icp_selected = icnc ? noise_out : capture_in;
     always @(posedge clk)
         if (!rst_n) begin
             icp_s0 <= 1'b0;  icp_s1 <= 1'b0;  icp_then <= 1'b0;  icnc_changed <= 1'b0;
@@ -154,9 +161,9 @@ module timer (
         end else begin
             icp_s0 <= icp_lat;
             icp_s1 <= icp_s0;
-            noise <= {noise[1:0], icp_s1};
-            if (&{icp_s1, noise[2:0]})       noise_out <= 1'b1;
-            else if (~|{icp_s1, noise[2:0]}) noise_out <= 1'b0;
+            noise <= {noise[1:0], capture_in};
+            if (&{capture_in, noise[2:0]})       noise_out <= 1'b1;
+            else if (~|{capture_in, noise[2:0]}) noise_out <= 1'b0;
             icp_then <= icp_selected;
             icnc_changed <= write && io_addr == TCCR0B && io_wmask[7] && io_wdata[7] != icnc;
         end
@@ -287,10 +294,13 @@ module timer (
     assign oc0a_over = |com_a && !(pwm && com_a == 2'b01 && !wgm[3]);
     assign oc0b_over = |com_b && !(pwm && com_b == 2'b01 && !wgm[3]);
 
-    reg [2:0] event_pulse;
+    // An event whose flag is set already gives nothing: the ADC triggers on the rising edge
+    // of a flag, and that flag has not risen (DS p. 93).
+    reg [3:0] event_pulse;
     always @(posedge clk)
-        if (!rst_n)  event_pulse <= 3'd0;
-        else         event_pulse <= {set_ocfa, set_tov, set_icf};
+        if (!rst_n)  event_pulse <= 4'd0;
+        else         event_pulse <= {set_ocfb && !tifr[2], set_ocfa && !tifr[1],
+                                     set_tov && !tifr[0], set_icf && !tifr[5]};
     assign events = event_pulse;
 
     // ---- what the CPU reads ----

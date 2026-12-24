@@ -12,6 +12,8 @@
 #   make -C verification core          instructions on the core
 #   make -C verification ports          port B and the pin interrupts of rtl/port_b.v
 #   make -C verification timer          the 16-bit timer of rtl/timer.v
+#   make -C verification adc             the ADC: rtl/adc_ctrl.v around the sequencer and the modelled block
+#   make -C verification acomp           the analog comparator's control of rtl/acomp.v
 #   make -C verification coverage    every row of the instruction summary has a test that ran in core
 #   make -C verification clean       remove build/ and sim_build/
 #
@@ -20,7 +22,7 @@
 # skipped.
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-TESTS := prog_sram fetch core ports timer
+TESTS := prog_sram fetch core ports timer adc acomp
 
 .PHONY: all programs compat compat-core core_programs mcu_programs controls cocotb coverage clean $(TESTS)
 all: compat compat-core cocotb
@@ -74,6 +76,8 @@ controls:
 RTL := $(wildcard $(HERE)/../rtl/*.v)
 STORE := $(HERE)/models/prog_sram.v
 PINS := $(HERE)/models/pin_model.v
+ADC := $(HERE)/models/adc_block.v
+COMPARATOR := $(HERE)/models/comparator_dut.v
 
 cocotb: $(TESTS) coverage
 
@@ -97,6 +101,12 @@ ports: SOURCES := $(RTL) $(PINS) $(HERE)/tests/ports/tb_ports.v
 timer: DIR := timer
 timer: TOP := timer
 timer: SOURCES := $(RTL)
+adc: DIR := adc
+adc: TOP := tb_adc
+adc: SOURCES := $(RTL) $(ADC) $(HERE)/tests/adc/tb_adc.v
+acomp: DIR := acomp
+acomp: TOP := tb_acomp
+acomp: SOURCES := $(RTL) $(COMPARATOR) $(HERE)/tests/acomp/tb_acomp.v
 # Not tests: run_compat.py --core calls these to run the programs in build/, and judges
 # the records. The instruction chunks want a test register at every I/O address, which
 # tb_core.v has. The C programs run with the port logic, which answers its own addresses.

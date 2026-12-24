@@ -25,11 +25,19 @@ module port_b (
     input  wire [3:0]  pvoe,
     input  wire [3:0]  pvov,
 
+    // DIDR0 of the ADC (#34): a 1 switches off the digital input buffer of that pin. The
+    // port then sees the pin as 0, in PINB and in both interrupts.
+    input  wire [3:0]  din_dis,
+
     // The pads. No pad cell is chosen yet; these are what one needs.
     output wire [3:0]  pb_out,       // the value to drive
     output wire [3:0]  pb_oe,        // drive it; low is tri-state
     output wire [3:0]  pb_pue,       // enable the pull-up
-    input  wire [3:0]  pb_in         // the level on the pin
+    input  wire [3:0]  pb_in,        // the level on the pin
+
+    // For the ADC's auto trigger (#34): a 1 for one clock in which a flag rises: bit 0
+    // INTF0, bit 1 PCIF0
+    output wire [1:0]  events
 );
     localparam [5:0] PINB = 6'h00, DDRB = 6'h01, PORTB = 6'h02, PUEB = 6'h03,
                       PORTCR = 6'h0C, PCMSK = 6'h10, PCIFR = 6'h11, PCICR = 6'h12,
@@ -96,7 +104,8 @@ module port_b (
     // PINB flip-flop at the next rising edge. A register clocked on the falling edge
     // stands in for the latch: both hold the level the pin had when the clock fell.
     reg [3:0] pin_latched, pin;      // PINB follows the pins and has no reset value
-    always @(negedge clk) pin_latched <= pb_in;
+    wire [3:0] level = pb_in & ~din_dis;   // what is left of the pins after DIDR0
+    always @(negedge clk) pin_latched <= level;
     always @(posedge clk) pin       <= pin_latched;
 
     // ---- INT0 (DS pp. 46-48) ----
@@ -137,8 +146,16 @@ module port_b (
 
     // The level is detected without a clock (DS p. 46); the enables let a request
     // through and do not gate the flags.
-    assign irq[1] = int0 && (edge_mode ? intf : ~pb_in[2]);
+    assign irq[1] = int0 && (edge_mode ? intf : ~level[2]);
     assign irq[2] = pcie && pcif;
+
+    // An event whose flag is set already gives nothing: the ADC triggers on the rising
+    // edge of a flag, and that flag has not risen (DS p. 93).
+    reg [1:0] event_r;
+    always @(posedge clk)
+        if (!rst_n) event_r <= 2'd0;
+        else        event_r <= {pcint_set && !pcif, int0_set && !intf};
+    assign events = event_r;
 
     // EIFR reads 0 in the level mode from the clock that selects it, which is one
     // clock before the register itself is cleared.

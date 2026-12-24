@@ -54,6 +54,7 @@ module tb_mcu (
         .io_wmask(to_timer ? io_wmask : 8'h00), .io_wdata(io_wdata), .io_rdata(timer_rdata),
         .irq(timer_irq), .irq_ack(irq_ack[6:3]),
         .t0(pin[2]), .icp0(pin[1]),       // T0 is PB2 and ICP0 is PB1 (DS p. 8)
+        .acic(1'b0), .aco(1'b0),
         .oc0a(oc0a), .oc0a_over(oc0a_over), .oc0b(oc0b), .oc0b_over(oc0b_over),
         .events()
     );
@@ -62,6 +63,7 @@ module tb_mcu (
         .clk(clk), .rst_n(rst_n),
         .io_addr(io_addr), .io_wmask(to_port ? io_wmask : 8'h00), .io_wdata(io_wdata),
         .io_rdata(port_rdata),
+        .din_dis(4'd0), .events(),
         .irq(port_irq), .irq_ack(irq_ack[2:1]),
         // OC0A is on PB0 and OC0B on PB1 (DS p. 8)
         .pvoe({2'b00, oc0b_over, oc0a_over}), .pvov({2'b00, oc0b, oc0a}),

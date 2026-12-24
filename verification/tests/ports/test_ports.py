@@ -65,6 +65,7 @@ async def start(dut):
     dut.ext_oe.value = 0
     dut.pvoe.value = 0
     dut.pvov.value = 0
+    dut.din_dis.value = 0
     dut.irq_ack.value = 0
     idle(dut)
     dut.rst_n.value = 0
@@ -704,3 +705,86 @@ async def test_the_two_flags_are_separate(dut):
     dut.irq_ack.value = 0
     await settled(dut)
     assert (await read(dut, EIFR), await read(dut, PCIFR), dut.irq.value) == (0, 0, 0)
+
+
+# ---- the events for the ADC, and the digital input disable (#34) ----
+
+
+@cocotb.test()
+async def test_events(dut):
+    """events is high for the one clock in which INTF0 or PCIF0 rises: bit 0 and bit 1. The
+    ADC triggers on a flag's rising edge, so an event that finds its flag set already gives
+    nothing, and a clear does not show."""
+
+    async def move(value):
+        """The outside puts `value` on the pins just after a rising edge; returns events two
+        edges later, when the flags of the change have risen, and after that."""
+        await settled(dut)
+        dut.ext.value = value
+        await settled(dut)
+        await settled(dut)
+        first = int(dut.events.value)
+        await settled(dut)
+        return first, int(dut.events.value)
+
+    await start(dut)
+    dut.ext_oe.value = 0xF
+    await outside(dut, 0x0)
+    await store(dut, PCMSK, 0xFF)
+    await store(dut, EICRA, CHANGE)
+    assert await move(0xF) == (0b11, 0) and await read(dut, EIFR) == 1
+    assert await move(0x0) == (0, 0), "the flags are still set: no rising edge"
+    await store(dut, EIFR, 1)
+    await store(dut, PCIFR, 1)
+    assert int(dut.events.value) == 0
+    assert await move(INT0_PIN) == (0b11, 0), "PB2 rises: both flags"
+    await store(dut, PCIFR, 1)
+    assert await move(0x0) == (0b10, 0), "INTF0 is still set: only PCIF0 rises"
+    await store(dut, EIFR, 1)
+    assert await move(0xF) == (0b01, 0), "PCIF0 is still set: only INTF0 rises"
+    await store(dut, EIFR, 1)
+    await store(dut, PCIFR, 1)
+    assert await move(0x0) == (0b11, 0), "both cleared: both rise again"
+
+
+@cocotb.test()
+async def test_digital_input_disable(dut):
+    """A 1 in DIDR0 switches off the digital input buffer of that pin: the pin reads 0 in
+    PINB, a change on it reaches no interrupt, and the level mode reads it low, while the
+    other pins are as before (DS pp. 89-90)."""
+    await start(dut)
+    dut.ext_oe.value = 0xF
+    await outside(dut, 0xF)
+    await store(dut, PCMSK, 0xFF)
+    await store(dut, EICRA, CHANGE)
+    assert await read(dut, PINB) == 0xF
+    dut.din_dis.value = 0b0101
+    await seen(dut)
+    assert await read(dut, PINB) == 0b1010 and int(dut.pin.value) == 0xF
+    await store(dut, PCIFR, 1)
+    await store(dut, EIFR, 1)
+    await outside(dut, 0x0)
+    assert await read(dut, PCIFR) == 1, "PB1 and PB3 still count"
+    assert await read(dut, EIFR) == 0, "and PB2, whose buffer is off, does not"
+    dut.din_dis.value = 0xF
+    await seen(dut)
+    await seen(dut)
+    assert await read(dut, PINB) == 0
+    await store(dut, PCIFR, 1)
+    await store(dut, EIFR, 1)
+    await outside(dut, 0xF)
+    await outside(dut, 0x0)
+    assert await read(dut, PCIFR) == 0 and await read(dut, EIFR) == 0, "nothing reaches the port"
+    await outside(dut, 0xF)
+    dut.din_dis.value = 0b0100
+    await seen(dut)
+    assert await read(dut, PINB) == 0b1011
+    await store(dut, EICRA, LEVEL)
+    await store(dut, EIMSK, 1)
+    await outside(dut, 0xF)
+    assert dut.irq.value == INT0, "PB2 is high, but with its buffer off the level reads low"
+    dut.din_dis.value = 0
+    await Timer(1, unit="ns")
+    assert dut.irq.value == 0, "the level needs no clock (DS p. 46)"
+    await seen(dut)
+    assert await read(dut, PINB) == 0xF
