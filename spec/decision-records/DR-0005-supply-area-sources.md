@@ -151,7 +151,7 @@ Run 3 commits were read again for #23; the others are unchanged:
 | gf180-temp-por | `d9b5905ae1cbe4e2a9e816418ac5f0b0cbced30d` |
 | gf180-io-ring | `179331021e81dae036028bfbb7b07fff08a055b3` |
 | gf180-efuse-otp | `a8a20fbb1d771760669c7cca3ea32adddbc5cd5f` |
-| gf180-antifuse | `e7a8b4d24e084cdb6b8bff4fa92c750d17cb80a3` (was `b9652551981a2de4d1c9aee6f0faefd1ddd348e1`) |
+| gf180-antifuse | `e7a8b4d24e084cdb6b8bff4fa92c750d17cb80a3` (was `b9652551981a2de4d1c9aee6f0faefd1ddd348e1`); the Run 3 bench plan's ramp-rate decision at `325ec3a5f2a6cd44627af1e4812e5523b8a09085` |
 | gf180-charge-pump | `581d6ea9f355a268dacbd9512e71e932113ad9b3` (was `1a0d6087ef4a334893b9c7605f6dab86d19a4148`) |
 | gf180-ws-run3 | `1bdfa572e215694726884569aab39ba5130793ea` (release `A.5`) |
 | gf180-riscv-soc | `adf5eed5f50526a1cc32e42be418412edff06b34` |

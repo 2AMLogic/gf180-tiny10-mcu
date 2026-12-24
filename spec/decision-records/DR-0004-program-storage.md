@@ -160,10 +160,15 @@ expected range.
 Variant B is anchored on the foundry's typical voltage, so thickness moves it little near
 the anchor. Among the `E0` readings at 8 nm, variant B is the
 pessimistic one for programming: its median cell needs 7 s to break down at
-8.53 V, which is 15 hours for 8,192 bits (*model*). The 99.99 % point uses the
-model's intrinsic spread. Its bound for defective cells puts that point 0.1 V
-higher, and puts the 0.1 % point 0.5 V *below* the median, which matters for
-unselected cells. The model has no temperature term.
+8.53 V, which is 15 hours for 8,192 bits (*model*). The 99.99 % points in this
+table use the model's intrinsic spread. Its bound for defective cells (Weibull
+shape 1.5 instead of 3.2) puts that point 0.1 V higher, and puts the 0.1 %
+point 0.5 V *below* the median, which matters for unselected cells. **Every
+pulse and array time below uses the defect bound.** The target is 99.99 % of
+cells, and it is the defective ones that set that tail. It makes each time 2.5
+times longer than the intrinsic spread would. It treats the whole population as
+defect-limited, so it is the pessimistic end of the two. The model has no
+temperature term.
 
 *How much the assumed slope and cell size matter.* The table takes `gamma`, the
 field acceleration, as 3 decades per MV/cm, the model's assumed value in a range
@@ -174,30 +179,38 @@ each `gamma`:
 
 | Cell voltage and case | `gamma` 3 | 3.27 | 4 |
 |---|---|---|---|
-| 8.09 V, nominal | 1 µs | 1 µs | under 1 µs |
-| 8.09 V, `E0` + 2 | 1.0 s | 3.3 s | 80 s |
-| 8.09 V, variant B | 11 min | 21 min | 1.9 h |
-| 8.49 V, `E0` + 2 | 33 ms | 77 ms | 0.80 s |
-| 8.49 V, variant B | 21 s | 29 s | 69 s |
-| 9.5 V, variant B | 3.5 ms | 2.2 ms | 0.6 ms |
+| 8.09 V, nominal | under 10 µs | under 10 µs | under 10 µs |
+| 8.09 V, `E0` + 2 | 2.6 s | 8.3 s | 200 s |
+| 8.09 V, variant B | 28 min | 52 min | 4.8 h |
+| 8.49 V, `E0` + 2 | 82 ms | 0.19 s | 2.0 s |
+| 8.49 V, variant B | 53 s | 72 s | 170 s |
+| 9.5 V, variant B | 8.7 ms | 5.4 ms | 1.5 ms |
 
 All *model*, at 8 nm. At 10.2 nm the same figures for the nominal `E0` are:
 
 | Cell voltage and case | `gamma` 3 | 3.27 | 4 |
 |---|---|---|---|
-| 8.09 V, 10.2 nm | 3.6 s | 13 s | 420 s |
-| 8.49 V, 10.2 nm | 0.24 s | 0.68 s | 11 s |
-| 9.5 V, 10.2 nm | 0.26 ms | 0.39 ms | 1.2 ms |
+| 8.09 V, 10.2 nm | 9.0 s | 33 s | 1100 s |
+| 8.49 V, 10.2 nm | 0.60 s | 1.7 s | 29 s |
+| 9.5 V, 10.2 nm | 0.64 ms | 0.98 ms | 3.1 ms |
 
 *Model*. All of these are the thin cell, not the thick-oxide one. A 10.2 nm film
-together with the `E0` + 2 reading is far worse: 42 days
-or more per bit at 8.09 V, and at 9.5 V from 4 minutes to 35 hours. The plan has
+together with the `E0` + 2 reading is far worse: 104 days
+or more per bit at 8.09 V, and at 9.5 V from 11 minutes to 87 hours. The plan has
 no answer to that case. The 1 µm² cell is a placeholder too. The sibling's decided minimum
 thin-oxide capacitor is 1.0 × 0.28 µm
 ([design notes](https://github.com/2AMLogic/gf180-antifuse/blob/e7a8b4d24e084cdb6b8bff4fa92c750d17cb80a3/design/README.md)).
-A cell that size raises the median by 0.05 V with the intrinsic spread and 0.10 V
-with the defect bound, which makes every time above 1.5 to 2.3 times longer
-(*model*).
+A cell that size raises the median by 0.10 V with the defect bound and makes
+every time above 2.3 times longer (*model*; 0.05 V and 1.5 times with the
+intrinsic spread).
+
+*The anchor of variant B has its own unknown.* The foundry states no ramp for
+its 9.0 V, and the model assumes 1 V per second within two decades either way
+(its section 5.2). Every variant B time scales inversely with that rate. At
+8.09 V, over `gamma` 3 to 4, it is 28 minutes to 4.8 hours at 1 V per second,
+47 hours to 20 days per bit at 0.01 V per second, and 17 to 170 s at 100 V per
+second (*model*). At 9.5 V and 0.01 V per second it is at most 0.87 s per bit
+under the E-model and 1.1 s under the 1/E law below (*model*).
 
 *Two more things the model does not fix.* First, an offset voltage `V_off`,
 assumed 0 within ±1 V (model sections 2 and 6), shifts every breakdown voltage by
@@ -210,12 +223,12 @@ which we match at its anchor. Time for 99.99 % of cells at 8 nm, for `gamma`
 
 | Cell voltage and case | E-model, `V_off` 0 | E-model, `V_off` +1 V | 1/E law, `V_off` 0 |
 |---|---|---|---|
-| 8.09 V, `E0` + 2 | 1.0, 3.3, 80 s | 1.6 h, 11 h, 92 days | 12 s, 47 s, 34 min |
-| 8.09 V, variant B | 11 min, 21 min, 1.9 h | the same | 27 min, 55 min, 6.2 h |
-| 9.5 V, `E0` + 2 | under 10 µs | 30 ms, 70 ms, 0.71 s | under 10 µs |
-| 9.5 V, variant B | 3.5, 2.2, 0.6 ms | the same | 4.4, 2.8, 0.8 ms |
+| 8.09 V, `E0` + 2 | 2.6, 8.3, 200 s | 4.0 h, 28 h, 230 days | 29 s, 120 s, 85 min |
+| 8.09 V, variant B | 28 min, 52 min, 4.8 h | the same | 68 min, 2.3 h, 16 h |
+| 9.5 V, `E0` + 2 | under 20 µs | 75 ms, 0.18 s, 1.8 s | under 20 µs |
+| 9.5 V, variant B | 8.7, 5.4, 1.5 ms | the same | 11, 6.9, 2.1 ms |
 
-All *model*. At `V_off` -1 V programming gets easy (under 1 ms in the `E0` + 2
+All *model*. At `V_off` -1 V programming gets easy (2 ms or less in the `E0` + 2
 case) and disturb gets worse. The two effects are not combined with each other or
 with the 10.2 nm film.
 
@@ -236,36 +249,63 @@ leakage current times their resistance, and that leakage is not recorded at
 8.5 V. Each 0.1 V of drop multiplies the pulse time by 2.4 to 3.2, for `gamma`
 3 to 4 (*model*).
 
+*Pulse time over the pump's load range.* The load is not bounded, so the lowest
+recorded hold at each of the pump's three load points is taken as the cell
+voltage. Time for 99.99 % of 1 µm² cells at 8 nm, `V_off` 0, E-model, for
+`gamma` 3, 3.27 and 4:
+
+| Load, cell voltage | `E0` + 2 | Variant B (1 V per second) |
+|---|---|---|
+| 250 µA, 8.09 V | 2.6, 8.3, 200 s | 28 min, 52 min, 4.8 h |
+| 0.5 mA, 7.82 V | 27 s, 110 s, 74 min | 4.8 h, 11 h, 4.5 days |
+| 1.0 mA, 7.21 V | 86 min, 9.2 h, 58 days | 39 days, 140 days, 14 years |
+
+All *model*.
+
 *Pulse plan (proposed).*
 
 - The pump stays at its set point. The pulse width is what the programming
   sequence sets, and the sibling's sequencer already has a pulse-width register.
 - The target is 99.99 % of cells programmed, for the reason under error
-  correction. With the cell at 8.09 V that takes 1.0 to 80 s in the `E0` + 2
-  case and 11 minutes to 1.9 hours in variant B, over `gamma` 3 to 4 (*model*).
-  A 10.2 nm film (3.6 to 420 s with the nominal `E0`), a positive `V_off` or the
-  1/E law each make it longer (*model*).
+  correction. With the cell at 8.09 V that takes 2.6 to 200 s in the `E0` + 2
+  case and 28 minutes to 4.8 hours in variant B at 1 V per second, over `gamma`
+  3 to 4 (*model*). A heavier pump load, a slower variant B ramp, a 10.2 nm film
+  (9.0 to 1100 s with the nominal `E0`), a positive `V_off` or the 1/E law each
+  make it longer (*model*).
 - The first, production pulse is at most 1 s. The programmer reads each word back
   and repeats the pulse, ten times longer, on bits that have not taken, at most
   twice. So we propose to design the pulse generator for up to 100 s. A part that
   still fails is rejected. The production width is chosen from the Run 3
   breakdown data, without a redesign.
-- At the lowest pump output the 100 s reach covers the `E0` + 2 case only at
-  8 nm with `V_off` at or below 0 under the E-model. Under the 1/E law it covers that case up
-  to `gamma` 3.27, and at `V_off` +1 V not at all. With a 10.2 nm film it covers
-  the nominal `E0` up to `gamma` 3.27. It covers variant B nowhere. Reach is not a
-  usable programming time. With every bit pulsed, an 11,264-bit array takes 3.2 h
-  at 1.0 s per bit, 10 h at 3.3 s and 10 days at 80 s (*est.*). The 10.2 nm case
-  is 11 h at 3.6 s and 55 days at 420 s. No bound on the programming time per part is
-  committed. It is set with the Run 3 data.
-- The plan at the pump's present voltage is void if those data show variant B, a
-  slope that puts the `E0` + 2 case near its `gamma` 4 figure, or that case with
-  an offset near +1 V. In variant B at 8.09 V it is 11 minutes or more per bit
-  (*model*). The other lever is the set point. At 9.5 V variant B at 8 nm needs at
-  most 4.4 ms per bit and 50 s per array under either law, `E0` + 2 with `V_off`
-  +1 V at most 0.71 s per bit, and the nominal `E0` at 10.2 nm at most 1.2 ms per
-  bit (*model*). It does not rescue a 10.2 nm film with the `E0` + 2 reading. Whether the pump can hold 9.5 V within its device
-  limits is unknown, so the pump request asks for both cases.
+- What the 100 s reach covers in the `E0` + 2 case at 8 nm, with `V_off` 0 (a
+  negative `V_off` only helps) (*model*):
+
+  | Pump load | E-model | 1/E law |
+  |---|---|---|
+  | up to 250 µA | `gamma` up to 3.27; not 4 | `gamma` 3 only |
+  | 0.5 mA | `gamma` 3 only | nothing |
+  | 1.0 mA | nothing | nothing |
+
+  At `V_off` +1 V it covers nothing. At 250 µA it also covers the nominal `E0`
+  on a 10.2 nm film up to `gamma` 3.27. Variant B is covered only if its ramp
+  is near the fast end: at 100 V per second and 250 µA, up to `gamma` 3.27
+  under the E-model, and not at all at 1 V per second or slower. A 0.28 µm
+  wide cell does not change which of these E-model cases are covered.
+- Reach is not a usable programming time. With every bit pulsed, an 11,264-bit
+  array takes 8.1 h at 2.6 s per bit, 26 h at 8.3 s and 26 days at 200 s
+  (*est.*). The 10.2 nm case is 28 h at 9.0 s and 140 days at 1100 s. No bound
+  on the programming time per part is committed. It is set with the Run 3 data.
+- The plan at the pump's present voltage is void if those data show variant B at
+  1 V per second or slower, a slope that puts the `E0` + 2 case near its
+  `gamma` 4 figure, or that case with an offset near +1 V. It is also void if
+  the array loads the pump to 1.0 mA, and at 0.5 mA it holds only near `gamma`
+  3. The other lever is the set point. At 9.5 V variant B at 8 nm and 1 V per
+  second needs at most 11 ms per bit and 130 s per array under either law, and
+  at 0.01 V per second at most 1.1 s per bit and 3.4 h per array. `E0` + 2 with
+  `V_off` +1 V needs at most 1.8 s per bit, and the nominal `E0` at 10.2 nm at
+  most 3.1 ms per bit (*model*). It does not rescue a 10.2 nm film with the
+  `E0` + 2 reading. Whether the pump can hold 9.5 V within its device limits,
+  and at what load, is unknown, so the pump request asks for both cases.
 - Programming happens once in a part's life. The pump runs for one session.
 
 *Error correction (proposed): six check bits per word.* The array would hold 512
@@ -339,23 +379,25 @@ results that would confirm or change the plan:
 
 - **Ramp breakdown voltage of the thin NMOS cell**, on 16 pad-accessible
   instances, in four groups of four that share a bit line in pairs. The model
-  predicts a median between 5.4 and 11.4 V. The sibling's bench plan uses one
-  ramp rate for every cell, not yet chosen, and leaves the dependence on rate
-  unmeasured. So each measurement cell gives one voltage at one effective time, and
-  placing that time needs `gamma`. We ask for the rate to be recorded, and for two
-  or more rates at least two decades apart on the same geometry, which would
-  differ by about 0.4 to 0.5 V (*model*,
-  `gamma` 4 to 3). Without that, the result cannot be turned into a pulse width
-  except by assuming `gamma`. The request is
-  [antifuse #937](https://github.com/2AMLogic/gf180-antifuse/issues/937), not yet accepted. A high voltage may come from a high `E0`, a thicker
-  film or a positive `V_off`.
+  predicts a median between 5.4 and 11.4 V. The sibling's bench plan records the
+  rate and uses one rate, not yet chosen, for every cell. We asked for two or
+  more ([antifuse #937](https://github.com/2AMLogic/gf180-antifuse/issues/937));
+  the sibling decided on 2026-12-24 to keep one, because four instances per
+  group cannot show a rate effect
+  ([bench plan, section 15](https://github.com/2AMLogic/gf180-antifuse/blob/325ec3a5f2a6cd44627af1e4812e5523b8a09085/spec/run3-bench-plan.md)).
+  So Run 3 gives one voltage at one effective time, and placing that time needs
+  an assumed `gamma`. It does replace the foundry's unstated ramp with a known
+  one. A high voltage may come from a high `E0`, a thicker film or a positive
+  `V_off`.
 - **The spread within one cell type.** Four instances give a range, not a
-  slope. A range wider than the model's 0.32 V moves the 99.99 % point up and
-  lengthens the pulse.
+  slope. The plan already takes the defect bound, 0.68 V from 0.1 % to 99.9 %.
+  A range near the intrinsic 0.32 V would be a reason to shorten the pulse, by
+  up to 2.5 times; four cells cannot show the defect tail.
 - **Time to breakdown inside one pulse**, if the breakdown detector
   ([antifuse #783](https://github.com/2AMLogic/gf180-antifuse/issues/783)) is
-  built. With ramps at two rates it checks the 0.2 to 0.27 V per decade (`gamma`
-  4 to 3, at 8 nm) the plan rests on a second way.
+  built. Run 3 has one ramp rate, so a breakdown time at a second voltage,
+  set against the ramp result, is what would check the 0.2 to 0.27 V per decade
+  (`gamma` 4 to 3, at 8 nm) the plan rests on.
 - **Programming yield and read margin** on the 1,024-cell array, at its five pulse
   conditions per cell type. Its sequencer cannot make a pulse longer than 3.3 ms.
   It shows whether 1 bad bit in 10,000 is anywhere near.
@@ -368,15 +410,20 @@ results that would confirm or change the plan:
 *Unselected cells under long pulses.* A cell that shares a line with the one being
 programmed has the programming voltage on one terminal of its access device,
 which is off, for the whole pulse. Its capacitor plate floats, and leakage through
-the off device charges it. For a 1 ms pulse that is small. For pulses of 1 s and
-longer, with a hundred or more neighbours on a shared line (127 in a 64 × 128
-array; the 11,264-bit geometry is not chosen), it is not known, and a bit that
-should stay clear could break down. The code corrects single cases. A
-disturb that flips 1 bit in 1,000 leaves 11 % of parts with a word it cannot
-correct (*est.*). This needs a simulation at 8.5 V and 85 °C, and a soak
-measurement on a later die. With a 6.39 nm oxide an intact cell breaks down at
-5.1 V in 1 s (median, nominal `E0`, *model*), and at 4.1 V with `V_off` -1 V, so
-the simulation must take the thin end too.
+the off device charges it. It takes this from every pulse given to every
+neighbour on that line, not from one. With 127 neighbours (a 64 × 128 array; the
+11,264-bit geometry is not chosen), all of them programmed, that is 127 s of
+half-select at 1 s per bit, 2.8 h at 80 s, and 3.9 h if each needs the whole
+1, 10 and 100 s ladder. Even 1 ms pulses add up to 0.13 s. Whether a bit that
+should stay clear breaks down in that time is not known. The simulation at
+8.5 V and 85 °C, and a soak measurement on a later die, should cover 3.9 h of
+cumulative exposure, with any plate charge carried from pulse to pulse. The
+code corrects single cases. To show what it can absorb: if 1 bit in 1,000 were
+disturbed over a whole session, 11 % of parts would have a word it cannot
+correct (*est.*; that rate is an example, not derived from the exposure). With a
+6.39 nm oxide an intact cell breaks down at 4.7 V in 127 s and 4.2 V in 3.9 h
+(median, nominal `E0`, `V_off` 0, *model*), so the simulation must take the thin
+end too.
 
 *Temperature.* The model has no temperature term, and breakdown comes sooner when
 hot. Programming at one temperature, on the programmer's bench, would take that

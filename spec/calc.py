@@ -185,6 +185,10 @@ print("# OTP programming (DR-0004): oxide model, constants assumed")
 #   V_q = E0 * tox + (tox / gamma) * (log10(TREF / t) + log10(-ln(1 - q) / ln 2) / beta)
 # gamma in decades per MV/cm, beta 3.2 intrinsic and 1.5 extrinsic bound.
 TOX_CM, GAMMA, TREF, BETA = 8e-7, 3.0, 1e-6, 3.2
+# The plan targets 99.99 % of cells, and defective cells set that tail, so every
+# pulse and array time uses the model's defect bound. Voltages (v_bd) stay
+# intrinsic unless a beta is passed, as in the sibling's tables.
+BETA_DEFECT = 1.5
 DECADE = TOX_CM * 1e6 / GAMMA
 
 
@@ -192,7 +196,7 @@ def v_bd(e0, t, q, beta=BETA):
     return e0 * TOX_CM * 1e6 + DECADE * (math.log10(TREF / t) + math.log10(-math.log(1 - q) / math.log(2)) / beta)
 
 
-def pulse(e0, v_cell, q=0.9999, beta=BETA):
+def pulse(e0, v_cell, q=0.9999, beta=BETA_DEFECT):
     decades = (v_cell - e0 * TOX_CM * 1e6) / DECADE - math.log10(-math.log(1 - q) / math.log(2)) / beta
     return TREF / 10 ** decades
 
@@ -210,9 +214,9 @@ check("model: 0.1 % to 99.9 % at 1 us, extrinsic (0.683)", extrinsic, "V", low=0
 check("model: E0 + 2 median at 1 ms (8.8)", v_bd(12, 1e-3, 0.5), "V", low=8.79, high=8.81)
 
 
-def e0_variant_b(gamma):
-    """E0 that puts the median at S1's typical 9.0 V under an assumed 1 V/s ramp (model 5.2)."""
-    ramp = 1.0 / TOX_CM / 1e6  # MV/cm per second
+def e0_variant_b(gamma, rate=1.0):
+    """E0 that puts the median at S1's typical 9.0 V under an assumed ramp in V/s (model 5.2)."""
+    ramp = rate / TOX_CM / 1e6  # MV/cm per second
     t_eff = 1 / (gamma * math.log(10) * ramp)
     return 9.0 / (TOX_CM * 1e6) + math.log10(t_eff / TREF) / gamma
 
@@ -296,7 +300,7 @@ DECADE = TOX_CM * 1e6 / GAMMA
 # anchor (9.0 V, the ramp's effective time), so that it still meets the anchor.
 
 
-def pulse_1e(e_match, t_match, gamma, v_cell, q=0.9999, beta=BETA):
+def pulse_1e(e_match, t_match, gamma, v_cell, q=0.9999, beta=BETA_DEFECT):
     e = v_cell / (TOX_CM * 1e6)
     g = gamma * math.log(10) * e_match**2
     median = t_match * math.exp(g * (1 / e - 1 / e_match))
@@ -326,6 +330,49 @@ for gamma in (3.0, 4.0):
     for load, v in (("0.5 mA", 7.82), ("1.0 mA", 7.21)):
         check(f"gamma {gamma}: pulse time factor, {load} load instead of 250 uA", 10 ** ((V_LOW - v) * gamma / (TOX_CM * 1e6)), "x")
 check("250 uA shared by every cell of the array", 250e-6 / ECC_BITS * 1e9, "nA")
+
+print("# OTP coverage of the 100 s reach (DR-0004)")
+check("pulse time factor, defect bound over intrinsic spread, 99.99 % of cells",
+      pulse(E0_HIGH, V_LOW) / pulse(E0_HIGH, V_LOW, beta=BETA), "x")
+AREA_FACTOR = (1 / 0.28) ** (1 / BETA_DEFECT)  # 1.0 x 0.28 um cell instead of 1 um2
+for gamma in (3.0, 3.27, 4.0):
+    DECADE = TOX_CM * 1e6 / gamma
+    # Pump load: the lowest whole-hold output at each recorded load point.
+    for load, v in (("250 uA", V_LOW), ("0.5 mA", 7.82), ("1.0 mA", 7.21)):
+        for case, e0 in (("E0 + 2", E0_HIGH), ("variant B", e0_variant_b(gamma))):
+            t = pulse(e0, v)
+            check(f"gamma {gamma}: {case}, {load}, pulse", t, "s")
+            check(f"gamma {gamma}: {case}, {load}, pulse, 0.28 um2 cell", t * AREA_FACTOR, "s")
+    # Variant B's one input that is not the foundry's: the ramp behind 9.0 V.
+    for rate in (0.01, 100.0):
+        for v in (V_LOW, V_NOM, V_HIGH):
+            t = pulse(e0_variant_b(gamma, rate), v)
+            check(f"gamma {gamma}: variant B at {rate:g} V/s, {v} V, pulse", t, "s")
+            check(f"gamma {gamma}: variant B at {rate:g} V/s, {v} V, array", t * ECC_BITS / 3600, "h")
+        t_match = rate ** -1 / (gamma * math.log(10) / TOX_CM / 1e6)
+        t = pulse_1e(9.0 / (TOX_CM * 1e6), t_match, gamma, V_HIGH)
+        check(f"1/E, gamma {gamma}: variant B at {rate:g} V/s, 9.5 V, pulse", t, "s")
+        check(f"1/E, gamma {gamma}: variant B at {rate:g} V/s, 9.5 V, array", t * ECC_BITS / 3600, "h")
+# The 1/E law under load, E0 + 2.
+for gamma in (3.0, 3.27, 4.0):
+    for load, v in (("0.5 mA", 7.82), ("1.0 mA", 7.21)):
+        check(f"1/E, gamma {gamma}: E0 + 2, {load}, pulse", pulse_1e(E0_HIGH, TREF, gamma, v), "s")
+DECADE = TOX_CM * 1e6 / GAMMA
+for rate in (0.01, 100.0):
+    check(f"variant B at {rate:g} V/s, median cell, at 8.53 V", pulse(e0_variant_b(GAMMA, rate), 8.53, 0.5), "s")
+
+print("# OTP unselected-cell exposure (DR-0004)")
+# A cell on a shared line takes every pulse given to its neighbours on that line.
+NEIGHBOURS = 127
+LADDER = 1 + 10 + 100  # s, one neighbour that needs all three pulses
+for name, t in (("1 ms pulses", 1e-3), ("1 s pulses", 1.0), ("80 s pulses", 80.0), ("the whole retry ladder", LADDER)):
+    check(f"half-select time, {NEIGHBOURS} neighbours, {name}", NEIGHBOURS * t, "s")
+TOX_CM = 6.39e-7
+DECADE = TOX_CM * 1e6 / GAMMA
+for t in (NEIGHBOURS * 1.0, NEIGHBOURS * LADDER):
+    check(f"tox 6.39 nm: V for {t:g} s, nominal, median", v_bd(E0_NOMINAL, t, 0.5), "V")
+TOX_CM = 8e-7
+DECADE = TOX_CM * 1e6 / GAMMA
 
 print("# OTP error correction (DR-0004)")
 # Bad bits independent, same rate in both directions. A 22-bit word fails on two.
