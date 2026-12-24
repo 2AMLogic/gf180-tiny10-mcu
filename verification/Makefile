@@ -12,6 +12,8 @@
 #   make -C verification core          instructions on the core
 #   make -C verification ports          port B and the pin interrupts of rtl/port_b.v
 #   make -C verification timer          the 16-bit timer of rtl/timer.v
+#   make -C verification sysctrl        clock control, reset, sleep, the watchdog and the monitor of rtl/sysctrl.v, alone
+#   make -C verification sleep          the same with the core: SLEEP, WDR and the wake-up
 #   make -C verification coverage    every row of the instruction summary has a test that ran in core
 #   make -C verification clean       remove build/ and sim_build/
 #
@@ -20,7 +22,7 @@
 # skipped.
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-TESTS := prog_sram fetch core ports timer
+TESTS := prog_sram fetch core ports timer sysctrl sleep
 
 .PHONY: all programs compat compat-core core_programs mcu_programs controls cocotb coverage clean $(TESTS)
 all: compat compat-core cocotb
@@ -97,6 +99,12 @@ ports: SOURCES := $(RTL) $(PINS) $(HERE)/tests/ports/tb_ports.v
 timer: DIR := timer
 timer: TOP := timer
 timer: SOURCES := $(RTL)
+sysctrl: DIR := sysctrl
+sysctrl: TOP := tb_sysctrl
+sysctrl: SOURCES := $(RTL) $(HERE)/tests/sysctrl/tb_sysctrl.v
+sleep: DIR := sleep
+sleep: TOP := tb_sleep
+sleep: SOURCES := $(RTL) $(STORE) $(PINS) $(HERE)/tests/core/tb_core.v $(HERE)/tests/sleep/tb_sleep.v
 # Not tests: run_compat.py --core calls these to run the programs in build/, and judges
 # the records. The instruction chunks want a test register at every I/O address, which
 # tb_core.v has. The C programs run with the port logic, which answers its own addresses.
