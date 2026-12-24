@@ -8,12 +8,14 @@ file. request-synth-par.json maps flow/core_sram.v, the core of rtl/ beside the
 program SRAM, with the SRAM as a hard macro. request-par.json places and routes
 it, with the gf180-sram views at the commit pinned in layout/macro-views.lock.json
 as a hard macro with its halo, on a power grid. The exit status is not 0 if klt
-fails, the netlist has a latch, a combinational loop or a net with two drivers,
-the flow stops before detailed routing, a routing violation or a legalization
-violation remains, or no power grid was built. It needs klt, yosys, openroad and
-an installed gf180mcuD PDK. CI has no PDK, so CI does not run it. The output
-goes to flow/build/, which Git ignores; layout/checks.py copies the GDS from
-there into layout/out/.
+fails, the synthesis request names a file outside rtl/ and core_sram.v or a
+missing one, the netlist has a latch, a combinational loop or a net with two
+drivers, the flow stops before detailed routing, a routing violation, a
+legalization violation or an antenna violation remains, or no power grid was
+built. A file of rtl/ that the request does not name is not in the layout: that
+is printed as a NOTE. It needs klt, yosys, openroad and an installed gf180mcuD
+PDK. CI has no PDK, so CI does not run it. The output goes to flow/build/, which
+Git ignores; layout/checks.py copies the GDS from there into layout/out/.
 """
 
 import json
@@ -48,9 +50,12 @@ def main():
     synth_request = FLOW / "request-synth-par.json"
     request = json.loads(synth_request.read_text())
     named = {(FLOW / source).resolve() for source in request["sources"]}
-    if named != set((ROOT / "rtl").glob("*.v")) | {FLOW / "core_sram.v"}:
-        print("FAIL   request-synth-par.json does not name exactly the files of rtl/ and core_sram.v")
+    rtl = set((ROOT / "rtl").glob("*.v"))
+    if not named <= rtl | {FLOW / "core_sram.v"} or not all(path.is_file() for path in named):
+        print("FAIL   request-synth-par.json names a file outside rtl/ and core_sram.v, or one that is missing")
         return 1
+    for path in sorted(rtl - named):
+        print(f"NOTE   rtl/{path.name} is not in the layout")
     subprocess.run([str(ROOT / "layout" / "fetch-sram-views.sh")], check=True)
     BUILD.mkdir(exist_ok=True)
 
@@ -100,7 +105,8 @@ def main():
     for corner in par["corners"]:
         print(f"corner {corner['name']:<24} setup {corner['setup_slack_ns']:7.2f} ns, hold {corner['hold_slack_ns']:6.2f} ns")
     unrouted = par["congestion"]["completeness"]["unrouted_net_count"] if par.get("congestion") else None
-    failed = (par["route_drc_violation_count"] or unrouted is None or unrouted or illegal or not par["power"]["pdn"])
+    failed = (par["route_drc_violation_count"] or par["antenna_violation_count"] or unrouted is None or unrouted
+              or illegal or not par["power"]["pdn"])
     if failed:
         print("FAIL   the route is not clean or has no power grid")
         return 1

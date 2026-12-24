@@ -116,7 +116,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:0667fe2aa3682b6ace5efdbf100aa3aa3bad1d0647c0957dab1a862805359f54",
+      "content_hash": "sha256:cf0140ada32b86a4cb4feac097e03a7fb3c1e3ad2fcdf6f74e4246c5a43dc173",
       "role": "layout"
     },
     "spec": {
@@ -128,7 +128,7 @@
       {
         "name": "Metal1",
         "label_layer": "34/10",
-        "label_text_count": 27729
+        "label_text_count": 27730
       },
       {
         "name": "Metal3",

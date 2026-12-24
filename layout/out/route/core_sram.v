@@ -2165,6 +2165,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__antenna ANTENNA_1 (.I(\u_core/u_regs/_115_ ));
  gf180mcu_fd_sc_mcu9t5v0__antenna ANTENNA_2 (.I(\u_core/u_regs/_121_ ));
  gf180mcu_fd_sc_mcu9t5v0__antenna ANTENNA_3 (.I(\u_core/u_regs/regs[1] [7]));
+ gf180mcu_fd_sc_mcu9t5v0__antenna ANTENNA_4 (.I(\u_core/u_regs/_121_ ));
  gf180mcu_fd_sc_mcu9t5v0__tieh _065_ (.Z(_000_));
  gf180mcu_fd_sc_mcu9t5v0__tieh _066_ (.Z(_001_));
  gf180mcu_fd_sc_mcu9t5v0__tieh _067_ (.Z(_002_));

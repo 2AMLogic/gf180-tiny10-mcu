@@ -48,11 +48,11 @@ Nothing has been taped out, and nothing has been measured on silicon.
 **The first layout exists**: the core beside the program SRAM, placed and routed
 through the open flow ([`layout/`](layout/README.md)). It takes 0.636 mm², of which
 0.414 mm² is the SRAM, and meets 66.7 ns at all five corner pairs of DR-0001 under the
-assumptions [the record](verification/records/core-sram-layout.md) states. It matches its
-netlist in LVS and its two supplies are each one island. It is not yet clean on the stock
-DRC deck: 123 implant-spacing violations remain, all between tap cells and end caps beside
-the SRAM. The status line above counts a layout only once it is DRC-clean, so it stays where
-it is.
+assumptions [the record](verification/records/core-sram-layout-antenna.md) states. It matches its
+netlist in LVS, its two supplies are each one island, and no net violates the antenna rule. It
+is not yet clean on the stock DRC deck: 123 implant-spacing violations remain, all between tap
+cells and end caps beside the SRAM. The status line above counts a layout only once it is
+DRC-clean, so it stays where it is.
 
 [![The first layout: the program SRAM above, the core's standard cells below](layout/out/render/overview.png)](layout/out/core_sram.gds)
 
