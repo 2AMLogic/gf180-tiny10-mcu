@@ -43,6 +43,12 @@ on a shared host). The output goes to `build/` and `.klt/` here, which Git ignor
 [`verification/records/core-sram-layout-antenna.md`](../verification/records/core-sram-layout-antenna.md)
 has the recorded result.
 
+- **Stale request: `flow/par.py` fails at synthesis.** `rtl/alu.v`, `rtl/control.v` and
+  `rtl/data_access.v` instantiate `rtl/carry_add.v`, which `request-synth-par.json` does not
+  name. The committed layout in `layout/out/` was made before that module existed. The
+  request changes together with a new layout run
+  ([#59](https://github.com/2AMLogic/gf180-tiny10-mcu/issues/59)); the NOTE that the flow and
+  `layout/check_layout.py` print for `carry_add.v` means this.
 - **Sources:** the request names the RTL the layout holds. A file of `rtl/` that it does not
   name is not in the layout: the flow prints a NOTE and goes on, so the layout can be routed
   again as it is. Adding new RTL to the layout is an edit of the request, not a side effect of
