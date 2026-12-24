@@ -326,6 +326,7 @@ COMPONENTS 9081 ;
     - ANTENNA_1 gf180mcu_fd_sc_mcu9t5v0__antenna + PLACED ( 47040 241920 ) N ;
     - ANTENNA_2 gf180mcu_fd_sc_mcu9t5v0__antenna + PLACED ( 51520 362880 ) N ;
     - ANTENNA_3 gf180mcu_fd_sc_mcu9t5v0__antenna + PLACED ( 28000 1421280 ) FS ;
+    - ANTENNA_4 gf180mcu_fd_sc_mcu9t5v0__antenna + PLACED ( 51520 403200 ) N ;
     - FILLER_0_1000 gf180mcu_fd_sc_mcu9t5v0__fill_1 + SOURCE DIST + PLACED ( 1140160 20160 ) N ;
     - FILLER_0_1016 gf180mcu_fd_sc_mcu9t5v0__fill_4 + SOURCE DIST + PLACED ( 1158080 20160 ) N ;
     - FILLER_0_1020 gf180mcu_fd_sc_mcu9t5v0__fill_2 + SOURCE DIST + PLACED ( 1162560 20160 ) N ;
@@ -3660,11 +3661,11 @@ COMPONENTS 9081 ;
     - FILLER_38_236 gf180mcu_fd_sc_mcu9t5v0__fill_8 + SOURCE DIST + PLACED ( 284480 403200 ) N ;
     - FILLER_38_271 gf180mcu_fd_sc_mcu9t5v0__fill_8 + SOURCE DIST + PLACED ( 323680 403200 ) N ;
     - FILLER_38_279 gf180mcu_fd_sc_mcu9t5v0__fill_4 + SOURCE DIST + PLACED ( 332640 403200 ) N ;
-    - FILLER_38_28 gf180mcu_fd_sc_mcu9t5v0__fill_16 + SOURCE DIST + PLACED ( 51520 403200 ) N ;
     - FILLER_38_283 gf180mcu_fd_sc_mcu9t5v0__fill_2 + SOURCE DIST + PLACED ( 337120 403200 ) N ;
     - FILLER_38_285 gf180mcu_fd_sc_mcu9t5v0__fill_1 + SOURCE DIST + PLACED ( 339360 403200 ) N ;
     - FILLER_38_288 gf180mcu_fd_sc_mcu9t5v0__fill_2 + SOURCE DIST + PLACED ( 342720 403200 ) N ;
     - FILLER_38_298 gf180mcu_fd_sc_mcu9t5v0__fill_1 + SOURCE DIST + PLACED ( 353920 403200 ) N ;
+    - FILLER_38_30 gf180mcu_fd_sc_mcu9t5v0__fill_16 + SOURCE DIST + PLACED ( 53760 403200 ) N ;
     - FILLER_38_310 gf180mcu_fd_sc_mcu9t5v0__fill_16 + SOURCE DIST + PLACED ( 367360 403200 ) N ;
     - FILLER_38_340 gf180mcu_fd_sc_mcu9t5v0__fill_8 + SOURCE DIST + PLACED ( 400960 403200 ) N ;
     - FILLER_38_348 gf180mcu_fd_sc_mcu9t5v0__fill_4 + SOURCE DIST + PLACED ( 409920 403200 ) N ;
@@ -3678,15 +3679,14 @@ COMPONENTS 9081 ;
     - FILLER_38_421 gf180mcu_fd_sc_mcu9t5v0__fill_4 + SOURCE DIST + PLACED ( 491680 403200 ) N ;
     - FILLER_38_425 gf180mcu_fd_sc_mcu9t5v0__fill_2 + SOURCE DIST + PLACED ( 496160 403200 ) N ;
     - FILLER_38_427 gf180mcu_fd_sc_mcu9t5v0__fill_1 + SOURCE DIST + PLACED ( 498400 403200 ) N ;
-    - FILLER_38_44 gf180mcu_fd_sc_mcu9t5v0__fill_4 + SOURCE DIST + PLACED ( 69440 403200 ) N ;
     - FILLER_38_444 gf180mcu_fd_sc_mcu9t5v0__fill_2 + SOURCE DIST + PLACED ( 517440 403200 ) N ;
     - FILLER_38_450 gf180mcu_fd_sc_mcu9t5v0__fill_4 + SOURCE DIST + PLACED ( 524160 403200 ) N ;
     - FILLER_38_454 gf180mcu_fd_sc_mcu9t5v0__fill_1 + SOURCE DIST + PLACED ( 528640 403200 ) N ;
+    - FILLER_38_46 gf180mcu_fd_sc_mcu9t5v0__fill_4 + SOURCE DIST + PLACED ( 71680 403200 ) N ;
     - FILLER_38_460 gf180mcu_fd_sc_mcu9t5v0__fill_8 + SOURCE DIST + PLACED ( 535360 403200 ) N ;
     - FILLER_38_468 gf180mcu_fd_sc_mcu9t5v0__fill_2 + SOURCE DIST + PLACED ( 544320 403200 ) N ;
     - FILLER_38_470 gf180mcu_fd_sc_mcu9t5v0__fill_1 + SOURCE DIST + PLACED ( 546560 403200 ) N ;
     - FILLER_38_479 gf180mcu_fd_sc_mcu9t5v0__fill_2 + SOURCE DIST + PLACED ( 556640 403200 ) N ;
-    - FILLER_38_48 gf180mcu_fd_sc_mcu9t5v0__fill_2 + SOURCE DIST + PLACED ( 73920 403200 ) N ;
     - FILLER_38_481 gf180mcu_fd_sc_mcu9t5v0__fill_1 + SOURCE DIST + PLACED ( 558880 403200 ) N ;
     - FILLER_38_490 gf180mcu_fd_sc_mcu9t5v0__fill_4 + SOURCE DIST + PLACED ( 568960 403200 ) N ;
     - FILLER_38_496 gf180mcu_fd_sc_mcu9t5v0__fill_8 + SOURCE DIST + PLACED ( 575680 403200 ) N ;
@@ -65071,27 +65071,32 @@ NETS 2669 ;
       NEW Metal2 ( 54880 28000 ) Via2_VH
       NEW Metal1 ( 56560 36960 ) Via1_VV
       NEW Metal2 ( 31360 28000 ) RECT ( -280 -660 280 0 )  ;
-    - u_core/u_regs/_121_ ( ANTENNA_2 I ) ( u_core/u_regs/_879_ D ) ( u_core/u_regs/_748_ Z ) + USE SIGNAL
-      + ROUTED Metal3 ( 29120 1433600 ) ( 61600 * )
-      NEW Metal2 ( 61040 386960 ) ( 61600 * )
-      NEW Metal2 ( 61600 386960 ) ( * 425600 )
-      NEW Metal2 ( 61600 425600 ) ( 62720 * )
-      NEW Metal2 ( 62720 425600 ) ( * 436800 )
-      NEW Metal2 ( 61600 436800 ) ( 62720 * )
-      NEW Metal2 ( 60480 386960 ) ( 61040 * )
-      NEW Metal2 ( 61600 436800 ) ( * 1433600 )
-      NEW Metal2 ( 52080 368480 ) ( 52640 * )
+    - u_core/u_regs/_121_ ( ANTENNA_4 I ) ( ANTENNA_2 I ) ( u_core/u_regs/_879_ D ) ( u_core/u_regs/_748_ Z ) + USE SIGNAL
+      + ROUTED Metal2 ( 52080 368480 ) ( 52640 * )
       NEW Metal2 ( 52640 368480 ) ( * 370720 )
       NEW Metal3 ( 52640 370720 ) ( 60480 * )
-      NEW Metal2 ( 60480 370720 ) ( * 386960 )
-      NEW Metal2 ( 61600 1433600 ) Via2_VH
+      NEW Metal3 ( 59360 387520 ) ( 60480 * )
+      NEW Metal4 ( 59360 387520 ) ( * 1433600 )
+      NEW Metal2 ( 60480 386960 ) ( 61040 * )
+      NEW Metal3 ( 52080 408800 ) ( 59360 * )
+      NEW Metal3 ( 29120 1433600 ) ( 59360 * )
+      NEW Metal2 ( 60480 370720 ) ( * 387520 )
       NEW Metal1 ( 29120 1433600 ) Via1_VV
       NEW Metal2 ( 29120 1433600 ) Via2_VH
-      NEW Metal1 ( 61040 386960 ) Via1_VV
       NEW Metal1 ( 52080 368480 ) Via1_VV
       NEW Metal2 ( 52640 370720 ) Via2_VH
       NEW Metal2 ( 60480 370720 ) Via2_VH
-      NEW Metal2 ( 29120 1433600 ) RECT ( -280 -660 280 0 )  ;
+      NEW Metal2 ( 60480 387520 ) Via2_VH
+      NEW Metal3 ( 59360 387520 ) Via3_HV
+      NEW Metal3 ( 59360 1433600 ) Via3_HV
+      NEW Metal1 ( 61040 386960 ) Via1_VV
+      NEW Metal1 ( 52080 408800 ) Via1_VV
+      NEW Metal2 ( 52080 408800 ) Via2_VH
+      NEW Metal3 ( 59360 408800 ) Via3_HV
+      NEW Metal2 ( 29120 1433600 ) RECT ( -280 -660 280 0 ) 
+      NEW Metal2 ( 61040 386960 ) RECT ( -280 0 280 480 ) 
+      NEW Metal2 ( 52080 408800 ) RECT ( -280 0 280 660 ) 
+      NEW Metal4 ( 59360 408800 ) RECT ( -280 -660 280 0 )  ;
     - u_core/u_regs/_122_ ( u_core/u_regs/_887_ D ) ( u_core/u_regs/_749_ Z ) + USE SIGNAL
       + ROUTED Metal3 ( 10080 440160 ) ( 30240 * )
       NEW Metal2 ( 30240 440160 ) ( 31920 * )
@@ -73119,18 +73124,9 @@ NETS 2669 ;
       NEW Metal3 ( 262080 235200 ) Via3_HV
       NEW Metal3 ( 262080 235200 ) RECT ( -660 -280 0 280 )  ;
     - u_core/u_regs/regs\[5\][4] ( u_core/u_regs/_844_ Q ) ( u_core/u_regs/_614_ I0 ) ( u_core/u_regs/_501_ I1 ) ( u_core/u_regs/_449_ I2 ) + USE SIGNAL
-      + ROUTED Metal3 ( 38080 1254400 ) ( 51520 * )
-      NEW Metal2 ( 38080 1253960 ) ( * 1254400 )
+      + ROUTED Metal2 ( 38080 1253960 ) ( * 1254400 )
       NEW Metal2 ( 76160 397600 ) ( 76720 * )
-      NEW Metal3 ( 52640 397600 ) ( 76160 * )
-      NEW Metal2 ( 52640 397600 ) ( * 431200 )
-      NEW Metal2 ( 52640 431200 ) ( 53760 * )
-      NEW Metal2 ( 53760 431200 ) ( * 460320 )
-      NEW Metal3 ( 50400 460320 ) ( 53760 * )
       NEW Metal3 ( 76160 396480 ) ( * 397600 )
-      NEW Metal2 ( 50400 460320 ) ( * 504000 )
-      NEW Metal2 ( 50400 504000 ) ( 51520 * )
-      NEW Metal2 ( 51520 504000 ) ( * 1254400 )
       NEW Metal2 ( 124880 338800 ) ( 126560 * )
       NEW Metal4 ( 119840 396000 ) ( * 396480 )
       NEW Metal5 ( 119840 396000 ) ( 189280 * )
@@ -73141,14 +73137,13 @@ NETS 2669 ;
       NEW Metal4 ( 119840 374080 ) ( * 396000 )
       NEW Metal3 ( 76160 396480 ) ( 119840 * )
       NEW Metal2 ( 126560 338800 ) ( * 374080 )
-      NEW Metal2 ( 51520 1254400 ) Via2_VH
+      NEW Metal4 ( 51520 397600 ) ( * 1254400 )
+      NEW Metal3 ( 38080 1254400 ) ( 51520 * )
+      NEW Metal3 ( 51520 397600 ) ( 76160 * )
       NEW Metal2 ( 38080 1254400 ) Via2_VH
       NEW Metal1 ( 38080 1253960 ) Via1_HV
       NEW Metal1 ( 76720 397600 ) Via1_VV
       NEW Metal2 ( 76160 397600 ) Via2_VH
-      NEW Metal2 ( 52640 397600 ) Via2_VH
-      NEW Metal2 ( 53760 460320 ) Via2_VH
-      NEW Metal2 ( 50400 460320 ) Via2_VH
       NEW Metal1 ( 124880 338800 ) Via1_VV
       NEW Metal3 ( 119840 396480 ) Via3_HV
       NEW Metal4 ( 119840 396000 ) Via4_VH
@@ -73158,6 +73153,8 @@ NETS 2669 ;
       NEW Metal1 ( 190960 388080 ) Via1_VV
       NEW Metal2 ( 126560 374080 ) Via2_VH
       NEW Metal3 ( 119840 374080 ) Via3_HV
+      NEW Metal3 ( 51520 1254400 ) Via3_HV
+      NEW Metal3 ( 51520 397600 ) Via3_HV
       NEW Metal3 ( 189280 392000 ) RECT ( -660 -280 0 280 )  ;
     - u_core/u_regs/regs\[5\][5] ( u_core/u_regs/_845_ Q ) ( u_core/u_regs/_613_ I0 ) ( u_core/u_regs/_493_ I2 ) ( u_core/u_regs/_438_ I2 ) + USE SIGNAL
       + ROUTED Metal3 ( 112000 193760 ) ( 114240 * )

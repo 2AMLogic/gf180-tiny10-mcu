@@ -322,8 +322,9 @@ async def test_reserved_bits_and_addresses(dut):
     await store(dut, PORTCR, 0x00, mask=0xFD)
     for address in (0x04, 0x0B, 0x0D, 0x0F, 0x16, 0x3C):
         await store(dut, address, 0xFF)
-    # PCIF0 is set: PCMSK was written while the pins were high (test_mask_on_a_high_pin).
-    expected = [0xF, 0xF, 0xF, 0xF, 0x02, 0xF, 1, 1, 1, 0, 0x03]
+    # PCIF0 is clear: PCMSK was written while the pins were high, and that is no change
+    # (test_mask_on_a_high_pin).
+    expected = [0xF, 0xF, 0xF, 0xF, 0x02, 0xF, 0, 1, 1, 0, 0x03]
     assert [await read(dut, a) for a in ADDRESSES] == expected
 
 
@@ -567,22 +568,53 @@ async def test_pin_change_mask(dut, pin):
 
 
 @cocotb.test()
-@cocotb.parametrize(pin=list(PINS))
-async def test_mask_on_a_high_pin(dut, pin):
-    """PCMSK comes before the change is detected (Figure 10-1, DS p. 47): a pin that is high
-    when its PCINTn is set counts as a change, once.
+@cocotb.parametrize(pin=list(PINS), how=["SBI", "a byte"])
+async def test_mask_on_a_high_pin(dut, pin, how):
+    """Setting PCINTn while PBn reads 1 sets no flag (Figure 10-1, DS p. 47): the change is
+    found before PCMSK lets it through, and a steady pin has not changed.
+
+    A change on the pin afterwards still counts.
     """
     b = bit(pin)
     await start(dut)
     dut.ext_oe.value = 0xF
     await outside(dut, b)
-    await store(dut, PCMSK, 0xFF, mask=b)
-    assert await read(dut, PCIFR) == 0, "not in the clock of the write"
-    await settled(dut)
+    assert await read(dut, PINB) == b and await read(dut, PCIFR) == 0
+    if how == "SBI":
+        await store(dut, PCMSK, 0xFF, mask=b)  # SBI PCMSK, n
+    else:
+        await store(dut, PCMSK, b)  # OUT PCMSK, Rr
+    assert (await read(dut, PCMSK), await read(dut, PCIFR)) == (b, 0), "in the clock of the write"
+    await seen(dut)
+    assert await read(dut, PCIFR) == 0, "and in the clocks after"
+    await outside(dut, 0)  # a change on a pin that is in PCMSK
+    assert await read(dut, PCIFR) == 1
+
+
+@cocotb.test()
+@cocotb.parametrize(pin=list(PINS), how=["CBI", "a byte"])
+async def test_mask_off_a_high_pin(dut, pin, how):
+    """Clearing PCINTn while PBn reads 1 sets no flag either (Figure 10-1, DS p. 47), and
+    the pin stops counting from that write.
+    """
+    b = bit(pin)
+    await start(dut)
+    dut.ext_oe.value = 0xF
+    await outside(dut, 0)
+    await store(dut, PCMSK, 0xFF, mask=b)  # SBI PCMSK, n while the pin reads 0
+    await outside(dut, b)  # high, and counted
     assert await read(dut, PCIFR) == 1
     await store(dut, PCIFR, 1)
+    assert (await read(dut, PINB), await read(dut, PCIFR)) == (b, 0)
+    if how == "CBI":
+        await store(dut, PCMSK, 0x00, mask=b)  # CBI PCMSK, n
+    else:
+        await store(dut, PCMSK, 0)  # OUT PCMSK, Rr with the bit clear
+    assert (await read(dut, PCMSK), await read(dut, PCIFR)) == (0, 0), "in the clock of the write"
     await seen(dut)
-    assert await read(dut, PCIFR) == 0, "once"
+    assert await read(dut, PCIFR) == 0, "and in the clocks after"
+    await outside(dut, 0)  # not in PCMSK: the change does not count
+    assert await read(dut, PCIFR) == 0
 
 
 @cocotb.test()

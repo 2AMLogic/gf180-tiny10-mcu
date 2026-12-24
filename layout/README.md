@@ -2,7 +2,7 @@
 
 The first layout: the CPU core beside the program SRAM (`core_sram`), placed and routed
 through `klt` and checked here. The measured figures, and what they do not cover, are in
-[`verification/records/core-sram-layout.md`](../verification/records/core-sram-layout.md).
+[`verification/records/core-sram-layout-antenna.md`](../verification/records/core-sram-layout-antenna.md).
 
 | File | What |
 |---|---|
