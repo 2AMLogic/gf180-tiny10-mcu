@@ -107,13 +107,28 @@ Run 3's figures were printed again by its script on this host before any change.
 - **Cells.** 9-track cells stay: `flow/` names them already, their
   register-to-register margin is the larger when no margin is forced on the
   repair (10.40 against 5.19 ns above), and both libraries meet the bound here.
-  The placed cells take 523,069 µm² with 9-track cells and 499,655 µm² with
-  7-track cells, 4.7 % more. Both are under 0.11 mm², against the 0.250 mm²
-  that [DR-0005](../decision-records/DR-0005-supply-area-sources.md) allows for
-  all digital logic before placement.
-- **Limit violations.** The repair leaves 26 nets over the slew limit and one
-  over the capacitance limit with 9-track cells (23 and one with 7-track cells),
-  as run 3 did.
+  At the end of the script the design, SRAM macro included, takes 548,964 µm²
+  with 9-track cells and 522,792 µm² with 7-track cells (`report_design_area`,
+  added to a scratch copy of the script; `openroad` prints it as "Design
+  area"). The macro is 413,783 µm² of each and has its own line in
+  [DR-0005](../decision-records/DR-0005-supply-area-sources.md). The standard
+  cells alone are the difference:
+
+  | Cells | Standard-cell area | Of DR-0005's 0.250 mm² for digital logic, data memory and registers |
+  |---|---|---|
+  | 7-track | 109,009 µm² (0.109 mm²) | 44 % |
+  | 9-track | 135,181 µm² (0.135 mm²) | 54 % |
+
+  So 9-track cells cost 26,172 µm², 24 % more standard-cell area. The figures
+  include the clock tree and the buffers of every repair. They do not include
+  the parts left out below, which the same 0.250 mm² has to hold, and the
+  buffers of the last repair are not moved to legal sites.
+- **Limit violations.** The report after the last repair lists no slew or
+  capacitance violator with 7-track cells. With 9-track cells it lists no slew
+  violator and two capacitance violators, `_2321_/ZN` and `_2447_/ZN`, each
+  with a limit and a load that both print as 0.19 and a slack of -0.00. Run 3's
+  9-track layout also ended with two load-limit findings, on `Q[3]` of the SRAM
+  and on one flip-flop output.
 - **The compiled programs** give the same result as on `main`:
   `scripts/check.sh compat-core` passes 192 of its 196 checks, with the same
   three open differences and the one incomplete check
