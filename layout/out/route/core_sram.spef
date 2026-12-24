@@ -80,11 +80,11 @@ trace_pc_7 B
 trace_pc_8 B
 trace_valid B
 
-*D_NET VDD 12673.377022
+*D_NET VDD 12673.363483
 *CONN
 *P VDD B
 *CAP
-1 VDD:2 11721.414574
+1 VDD:2 11721.754607
 2 VDD:2 VSS:2 538.288849
 3 VDD:2 _000_:2 0.082307
 4 VDD:2 _001_:2 0.082307
@@ -2213,7 +2213,7 @@ trace_valid B
 2127 VDD:2 u_core/u_regs/_118_:2 0.036030
 2128 VDD:2 u_core/u_regs/_119_:2 0.382554
 2129 VDD:2 u_core/u_regs/_120_:2 0.014875
-2130 VDD:2 u_core/u_regs/_121_:2 0.181517
+2130 VDD:2 u_core/u_regs/_121_:2 0.329613
 2131 VDD:2 u_core/u_regs/_122_:2 0.012396
 2132 VDD:2 u_core/u_regs/_123_:2 0.040822
 2133 VDD:2 u_core/u_regs/_126_:2 0.068036
@@ -2482,7 +2482,7 @@ trace_valid B
 2396 VDD:2 u_core/u_regs/regs\[5\][1]:2 0.160338
 2397 VDD:2 u_core/u_regs/regs\[5\][2]:2 0.227903
 2398 VDD:2 u_core/u_regs/regs\[5\][3]:2 0.443447
-2399 VDD:2 u_core/u_regs/regs\[5\][4]:2 0.941243
+2399 VDD:2 u_core/u_regs/regs\[5\][4]:2 0.439575
 2400 VDD:2 u_core/u_regs/regs\[5\][5]:2 0.321882
 2401 VDD:2 u_core/u_regs/regs\[5\][6]:2 0.254262
 2402 VDD:2 u_core/u_regs/regs\[5\][7]:2 0.568490
@@ -2534,11 +2534,11 @@ trace_valid B
 1 VDD VDD:2 22831.720800
 *END
 
-*D_NET VSS 12256.378787
+*D_NET VSS 12256.448810
 *CONN
 *P VSS B
 *CAP
-1 VSS:2 11858.098339
+1 VSS:2 11858.417320
 2 VSS:2 _000_:2 0.122469
 3 VSS:2 _001_:2 0.122469
 4 VSS:2 _002_:2 0.196513
@@ -4662,7 +4662,7 @@ trace_valid B
 2122 VSS:2 u_core/u_regs/_117_:2 0.196513
 2123 VSS:2 u_core/u_regs/_118_:2 0.014875
 2124 VSS:2 u_core/u_regs/_119_:2 0.398267
-2125 VSS:2 u_core/u_regs/_121_:2 0.166536
+2125 VSS:2 u_core/u_regs/_121_:2 0.391370
 2126 VSS:2 u_core/u_regs/_123_:2 0.049581
 2127 VSS:2 u_core/u_regs/_124_:2 0.014875
 2128 VSS:2 u_core/u_regs/_125_:2 0.014875
@@ -4934,7 +4934,7 @@ trace_valid B
 2394 VSS:2 u_core/u_regs/regs\[5\][1]:2 0.218300
 2395 VSS:2 u_core/u_regs/regs\[5\][2]:2 0.197913
 2396 VSS:2 u_core/u_regs/regs\[5\][3]:2 0.320078
-2397 VSS:2 u_core/u_regs/regs\[5\][4]:2 0.976007
+2397 VSS:2 u_core/u_regs/regs\[5\][4]:2 0.502215
 2398 VSS:2 u_core/u_regs/regs\[5\][5]:2 0.318040
 2399 VSS:2 u_core/u_regs/regs\[5\][6]:2 0.181206
 2400 VSS:2 u_core/u_regs/regs\[5\][7]:2 0.622205
@@ -12699,7 +12699,7 @@ trace_valid B
 20 clknet_leaf_4_clk_regs:1 clkbuf_leaf_4_clk_regs:Z 0.000000
 *END
 
-*D_NET clknet_leaf_5_clk_regs 19.842442
+*D_NET clknet_leaf_5_clk_regs 19.843233
 *CONN
 *I clkload5:I B
 *I u_core/u_regs/_774_:CLK B
@@ -12721,7 +12721,7 @@ trace_valid B
 *I u_core/u_regs/_879_:CLK B
 *I clkbuf_leaf_5_clk_regs:Z B
 *CAP
-1 clknet_leaf_5_clk_regs:2 18.920664
+1 clknet_leaf_5_clk_regs:2 18.921455
 2 clknet_leaf_5_clk_regs:2 u_core/_007_:2 0.004628
 3 clknet_leaf_5_clk_regs:2 u_core/_008_:2 0.005609
 4 clknet_leaf_5_clk_regs:2 u_core/_009_:2 0.004628
@@ -92342,12 +92342,12 @@ trace_valid B
 3 u_core/u_regs/_032_:1 u_core/u_regs/_601_:Z 0.000000
 *END
 
-*D_NET u_core/u_regs/_033_ 37.162984
+*D_NET u_core/u_regs/_033_ 37.163775
 *CONN
 *I u_core/u_regs/_854_:D B
 *I u_core/u_regs/_603_:Z B
 *CAP
-1 u_core/u_regs/_033_:2 37.010265
+1 u_core/u_regs/_033_:2 37.011056
 2 u_core/u_regs/_033_:2 u_core/u_regs/_040_:2 0.009255
 3 u_core/u_regs/_033_:2 u_core/u_regs/_047_:2 0.004628
 4 u_core/u_regs/_033_:2 u_core/u_regs/_049_:2 0.004628
@@ -92649,41 +92649,42 @@ trace_valid B
 3 u_core/u_regs/_041_:1 u_core/u_regs/_613_:Z 0.000000
 *END
 
-*D_NET u_core/u_regs/_042_ 31.699967
+*D_NET u_core/u_regs/_042_ 31.703418
 *CONN
 *I u_core/u_regs/_844_:D B
 *I u_core/u_regs/_614_:Z B
 *CAP
-1 u_core/u_regs/_042_:2 31.547245
+1 u_core/u_regs/_042_:2 31.546068
 2 u_core/u_regs/_042_:2 u_core/u_regs/_054_:2 0.004628
 3 u_core/u_regs/_042_:2 u_core/u_regs/_056_:2 0.004628
 4 u_core/u_regs/_042_:2 u_core/u_regs/_063_:2 0.004628
 5 u_core/u_regs/_042_:2 u_core/u_regs/_119_:2 0.009255
-6 u_core/u_regs/_042_:2 u_core/u_regs/_177_:2 0.004628
-7 u_core/u_regs/_042_:2 u_core/u_regs/_180_:2 0.004628
-8 u_core/u_regs/_042_:2 u_core/u_regs/_195_:2 0.004628
-9 u_core/u_regs/_042_:2 u_core/u_regs/_196_:2 0.004628
-10 u_core/u_regs/_042_:2 u_core/u_regs/_294_:2 0.004628
-11 u_core/u_regs/_042_:2 u_core/u_regs/_297_:2 0.004628
-12 u_core/u_regs/_042_:2 u_core/u_regs/_301_:2 0.004628
-13 u_core/u_regs/_042_:2 u_core/u_regs/_304_:2 0.004628
-14 u_core/u_regs/_042_:2 u_core/u_regs/_307_:2 0.004628
-15 u_core/u_regs/_042_:2 u_core/u_regs/_308_:2 0.004628
-16 u_core/u_regs/_042_:2 u_core/u_regs/regs\[0\][6]:2 0.004628
-17 u_core/u_regs/_042_:2 u_core/u_regs/regs\[0\][7]:2 0.004628
-18 u_core/u_regs/_042_:2 u_core/u_regs/regs\[1\][4]:2 0.004628
-19 u_core/u_regs/_042_:2 u_core/u_regs/regs\[1\][6]:2 0.004628
-20 u_core/u_regs/_042_:2 u_core/u_regs/regs\[1\][7]:2 0.018511
-21 u_core/u_regs/_042_:2 u_core/u_regs/regs\[2\][6]:2 0.004628
-22 u_core/u_regs/_042_:2 u_core/u_regs/regs\[3\][4]:2 0.004628
-23 u_core/u_regs/_042_:2 u_core/u_regs/regs\[3\][6]:2 0.004628
-24 u_core/u_regs/_042_:2 u_core/u_regs/regs\[4\][6]:2 0.004628
-25 u_core/u_regs/_042_:2 u_core/u_regs/regs\[5\][4]:2 0.004628
-26 u_core/u_regs/_042_:2 u_core/u_regs/regs\[6\][4]:2 0.004628
-27 u_core/u_regs/_042_:2 u_core/u_regs/regs\[7\][4]:2 0.004628
-28 u_core/u_regs/_042_:2 u_core/u_regs/regs\[7\][6]:2 0.004628
-29 u_core/u_regs/_042_:2 u_core/u_regs/regs\[8\][6]:2 0.004628
-30 u_core/u_regs/_042_:2 u_core/u_regs/regs\[9\][4]:2 0.004628
+6 u_core/u_regs/_042_:2 u_core/u_regs/_121_:2 0.004628
+7 u_core/u_regs/_042_:2 u_core/u_regs/_177_:2 0.004628
+8 u_core/u_regs/_042_:2 u_core/u_regs/_180_:2 0.004628
+9 u_core/u_regs/_042_:2 u_core/u_regs/_195_:2 0.004628
+10 u_core/u_regs/_042_:2 u_core/u_regs/_196_:2 0.004628
+11 u_core/u_regs/_042_:2 u_core/u_regs/_294_:2 0.004628
+12 u_core/u_regs/_042_:2 u_core/u_regs/_297_:2 0.004628
+13 u_core/u_regs/_042_:2 u_core/u_regs/_301_:2 0.004628
+14 u_core/u_regs/_042_:2 u_core/u_regs/_304_:2 0.004628
+15 u_core/u_regs/_042_:2 u_core/u_regs/_307_:2 0.004628
+16 u_core/u_regs/_042_:2 u_core/u_regs/_308_:2 0.004628
+17 u_core/u_regs/_042_:2 u_core/u_regs/regs\[0\][6]:2 0.004628
+18 u_core/u_regs/_042_:2 u_core/u_regs/regs\[0\][7]:2 0.004628
+19 u_core/u_regs/_042_:2 u_core/u_regs/regs\[1\][4]:2 0.004628
+20 u_core/u_regs/_042_:2 u_core/u_regs/regs\[1\][6]:2 0.004628
+21 u_core/u_regs/_042_:2 u_core/u_regs/regs\[1\][7]:2 0.018511
+22 u_core/u_regs/_042_:2 u_core/u_regs/regs\[2\][6]:2 0.004628
+23 u_core/u_regs/_042_:2 u_core/u_regs/regs\[3\][4]:2 0.004628
+24 u_core/u_regs/_042_:2 u_core/u_regs/regs\[3\][6]:2 0.004628
+25 u_core/u_regs/_042_:2 u_core/u_regs/regs\[4\][6]:2 0.004628
+26 u_core/u_regs/_042_:2 u_core/u_regs/regs\[5\][4]:2 0.004628
+27 u_core/u_regs/_042_:2 u_core/u_regs/regs\[6\][4]:2 0.004628
+28 u_core/u_regs/_042_:2 u_core/u_regs/regs\[7\][4]:2 0.004628
+29 u_core/u_regs/_042_:2 u_core/u_regs/regs\[7\][6]:2 0.004628
+30 u_core/u_regs/_042_:2 u_core/u_regs/regs\[8\][6]:2 0.004628
+31 u_core/u_regs/_042_:2 u_core/u_regs/regs\[9\][4]:2 0.004628
 *RES
 1 u_core/u_regs/_042_:1 u_core/u_regs/_042_:2 144.156300
 2 u_core/u_regs/_042_:1 u_core/u_regs/_844_:D 0.000000
@@ -93029,7 +93030,7 @@ trace_valid B
 3 u_core/u_regs/_053_:1 u_core/u_regs/_627_:Z 0.000000
 *END
 
-*D_NET u_core/u_regs/_054_ 20.492833
+*D_NET u_core/u_regs/_054_ 20.497461
 *CONN
 *I u_core/u_regs/_830_:D B
 *I u_core/u_regs/_629_:Z B
@@ -93038,25 +93039,26 @@ trace_valid B
 2 u_core/u_regs/_054_:2 u_core/u_regs/_056_:2 0.004628
 3 u_core/u_regs/_054_:2 u_core/u_regs/_063_:2 0.004628
 4 u_core/u_regs/_054_:2 u_core/u_regs/_119_:2 0.009255
-5 u_core/u_regs/_054_:2 u_core/u_regs/_177_:2 0.004628
-6 u_core/u_regs/_054_:2 u_core/u_regs/_180_:2 0.004628
-7 u_core/u_regs/_054_:2 u_core/u_regs/_195_:2 0.004628
-8 u_core/u_regs/_054_:2 u_core/u_regs/_196_:2 0.004628
-9 u_core/u_regs/_054_:2 u_core/u_regs/_301_:2 0.004628
-10 u_core/u_regs/_054_:2 u_core/u_regs/_304_:2 0.004628
-11 u_core/u_regs/_054_:2 u_core/u_regs/_306_:2 0.004628
-12 u_core/u_regs/_054_:2 u_core/u_regs/_307_:2 0.004628
-13 u_core/u_regs/_054_:2 u_core/u_regs/_308_:2 0.004628
-14 u_core/u_regs/_054_:2 u_core/u_regs/regs\[0\][6]:2 0.004628
-15 u_core/u_regs/_054_:2 u_core/u_regs/regs\[0\][7]:2 0.009255
-16 u_core/u_regs/_054_:2 u_core/u_regs/regs\[1\][6]:2 0.000826
-17 u_core/u_regs/_054_:2 u_core/u_regs/regs\[3\][6]:2 0.004628
-18 u_core/u_regs/_054_:2 u_core/u_regs/regs\[4\][6]:2 0.004628
-19 u_core/u_regs/_054_:2 u_core/u_regs/regs\[5\][4]:2 0.004628
-20 u_core/u_regs/_054_:2 u_core/u_regs/regs\[6\][4]:2 0.004628
-21 u_core/u_regs/_054_:2 u_core/u_regs/regs\[6\][6]:2 0.004628
-22 u_core/u_regs/_054_:2 u_core/u_regs/regs\[7\][4]:2 0.004628
-23 u_core/u_regs/_054_:2 u_core/u_regs/regs\[9\][4]:2 0.004628
+5 u_core/u_regs/_054_:2 u_core/u_regs/_121_:2 0.004628
+6 u_core/u_regs/_054_:2 u_core/u_regs/_177_:2 0.004628
+7 u_core/u_regs/_054_:2 u_core/u_regs/_180_:2 0.004628
+8 u_core/u_regs/_054_:2 u_core/u_regs/_195_:2 0.004628
+9 u_core/u_regs/_054_:2 u_core/u_regs/_196_:2 0.004628
+10 u_core/u_regs/_054_:2 u_core/u_regs/_301_:2 0.004628
+11 u_core/u_regs/_054_:2 u_core/u_regs/_304_:2 0.004628
+12 u_core/u_regs/_054_:2 u_core/u_regs/_306_:2 0.004628
+13 u_core/u_regs/_054_:2 u_core/u_regs/_307_:2 0.004628
+14 u_core/u_regs/_054_:2 u_core/u_regs/_308_:2 0.004628
+15 u_core/u_regs/_054_:2 u_core/u_regs/regs\[0\][6]:2 0.004628
+16 u_core/u_regs/_054_:2 u_core/u_regs/regs\[0\][7]:2 0.009255
+17 u_core/u_regs/_054_:2 u_core/u_regs/regs\[1\][6]:2 0.000826
+18 u_core/u_regs/_054_:2 u_core/u_regs/regs\[3\][6]:2 0.004628
+19 u_core/u_regs/_054_:2 u_core/u_regs/regs\[4\][6]:2 0.004628
+20 u_core/u_regs/_054_:2 u_core/u_regs/regs\[5\][4]:2 0.004628
+21 u_core/u_regs/_054_:2 u_core/u_regs/regs\[6\][4]:2 0.004628
+22 u_core/u_regs/_054_:2 u_core/u_regs/regs\[6\][6]:2 0.004628
+23 u_core/u_regs/_054_:2 u_core/u_regs/regs\[7\][4]:2 0.004628
+24 u_core/u_regs/_054_:2 u_core/u_regs/regs\[9\][4]:2 0.004628
 *RES
 1 u_core/u_regs/_054_:1 u_core/u_regs/_054_:2 92.212700
 2 u_core/u_regs/_054_:1 u_core/u_regs/_830_:D 0.000000
@@ -94831,13 +94833,14 @@ trace_valid B
 3 u_core/u_regs/_120_:1 u_core/u_regs/_747_:Z 0.000000
 *END
 
-*D_NET u_core/u_regs/_121_ 40.028318
+*D_NET u_core/u_regs/_121_ 34.001792
 *CONN
+*I ANTENNA_4:I B
 *I ANTENNA_2:I B
 *I u_core/u_regs/_879_:D B
 *I u_core/u_regs/_748_:Z B
 *CAP
-1 u_core/u_regs/_121_:2 39.861713
+1 u_core/u_regs/_121_:2 33.820477
 2 u_core/u_regs/_121_:2 u_core/u_regs/_166_:2 0.004628
 3 u_core/u_regs/_121_:2 u_core/u_regs/_177_:2 0.004628
 4 u_core/u_regs/_121_:2 u_core/u_regs/_180_:2 0.004628
@@ -94845,7 +94848,7 @@ trace_valid B
 6 u_core/u_regs/_121_:2 u_core/u_regs/_196_:2 0.004628
 7 u_core/u_regs/_121_:2 u_core/u_regs/_294_:2 0.004628
 8 u_core/u_regs/_121_:2 u_core/u_regs/_297_:2 0.004628
-9 u_core/u_regs/_121_:2 u_core/u_regs/_301_:2 0.009255
+9 u_core/u_regs/_121_:2 u_core/u_regs/_301_:2 0.013883
 10 u_core/u_regs/_121_:2 u_core/u_regs/_304_:2 0.004628
 11 u_core/u_regs/_121_:2 u_core/u_regs/_307_:2 0.004628
 12 u_core/u_regs/_121_:2 u_core/u_regs/_308_:2 0.004628
@@ -94860,10 +94863,10 @@ trace_valid B
 21 u_core/u_regs/_121_:2 u_core/u_regs/regs\[3\][6]:2 0.004628
 22 u_core/u_regs/_121_:2 u_core/u_regs/regs\[3\][7]:2 0.004628
 23 u_core/u_regs/_121_:2 u_core/u_regs/regs\[4\][6]:2 0.004628
-24 u_core/u_regs/_121_:2 u_core/u_regs/regs\[5\][4]:2 0.004628
+24 u_core/u_regs/_121_:2 u_core/u_regs/regs\[5\][4]:2 0.005454
 25 u_core/u_regs/_121_:2 u_core/u_regs/regs\[5\][6]:2 0.004628
 26 u_core/u_regs/_121_:2 u_core/u_regs/regs\[6\][4]:2 0.004628
-27 u_core/u_regs/_121_:2 u_core/u_regs/regs\[6\][6]:2 0.013883
+27 u_core/u_regs/_121_:2 u_core/u_regs/regs\[6\][6]:2 0.023139
 28 u_core/u_regs/_121_:2 u_core/u_regs/regs\[7\][4]:2 0.004628
 29 u_core/u_regs/_121_:2 u_core/u_regs/regs\[7\][5]:2 0.004628
 30 u_core/u_regs/_121_:2 u_core/u_regs/regs\[7\][6]:2 0.004628
@@ -94871,10 +94874,11 @@ trace_valid B
 32 u_core/u_regs/_121_:2 u_core/u_regs/regs\[8\][6]:2 0.004628
 33 u_core/u_regs/_121_:2 u_core/u_regs/regs\[9\][4]:2 0.004628
 *RES
-1 u_core/u_regs/_121_:1 u_core/u_regs/_121_:2 180.515600
-2 u_core/u_regs/_121_:1 ANTENNA_2:I 0.000000
-3 u_core/u_regs/_121_:1 u_core/u_regs/_879_:D 0.000000
-4 u_core/u_regs/_121_:1 u_core/u_regs/_748_:Z 0.000000
+1 u_core/u_regs/_121_:1 u_core/u_regs/_121_:2 182.097000
+2 u_core/u_regs/_121_:1 ANTENNA_4:I 0.000000
+3 u_core/u_regs/_121_:1 ANTENNA_2:I 0.000000
+4 u_core/u_regs/_121_:1 u_core/u_regs/_879_:D 0.000000
+5 u_core/u_regs/_121_:1 u_core/u_regs/_748_:Z 0.000000
 *END
 
 *D_NET u_core/u_regs/_122_ 27.954251
@@ -101054,7 +101058,7 @@ trace_valid B
 10 u_core/u_regs/_300_:1 u_core/u_regs/_594_:ZN 0.000000
 *END
 
-*D_NET u_core/u_regs/_301_ 71.109308
+*D_NET u_core/u_regs/_301_ 71.108130
 *CONN
 *I u_core/u_regs/_745_:S B
 *I u_core/u_regs/_609_:S B
@@ -101066,7 +101070,7 @@ trace_valid B
 *I u_core/u_regs/_603_:S B
 *I u_core/u_regs/_602_:ZN B
 *CAP
-1 u_core/u_regs/_301_:2 70.609518
+1 u_core/u_regs/_301_:2 70.608340
 2 u_core/u_regs/_301_:2 u_core/u_regs/_302_:2 0.016858
 3 u_core/u_regs/_301_:2 u_core/u_regs/_304_:2 0.018511
 4 u_core/u_regs/_301_:2 u_core/u_regs/_306_:2 0.017684
@@ -103765,14 +103769,14 @@ trace_valid B
 5 u_core/u_regs/regs\[0\][6]:1 u_core/u_regs/_428_:I0 0.000000
 *END
 
-*D_NET u_core/u_regs/regs\[0\][7] 37.570343
+*D_NET u_core/u_regs/regs\[0\][7] 37.563741
 *CONN
 *I u_core/u_regs/_887_:Q B
 *I u_core/u_regs/_749_:I1 B
 *I u_core/u_regs/_537_:I0 B
 *I u_core/u_regs/_531_:I0 B
 *CAP
-1 u_core/u_regs/regs\[0\][7]:2 37.264911
+1 u_core/u_regs/regs\[0\][7]:2 37.266738
 2 u_core/u_regs/regs\[0\][7]:2 u_core/u_regs/regs\[10\][4]:2 0.004628
 3 u_core/u_regs/regs\[0\][7]:2 u_core/u_regs/regs\[13\][4]:2 0.013883
 4 u_core/u_regs/regs\[0\][7]:2 u_core/u_regs/regs\[15\][4]:2 0.004628
@@ -103795,7 +103799,7 @@ trace_valid B
 21 u_core/u_regs/regs\[0\][7]:2 u_core/u_regs/regs\[4\][5]:2 0.009255
 22 u_core/u_regs/regs\[0\][7]:2 u_core/u_regs/regs\[4\][6]:2 0.013883
 23 u_core/u_regs/regs\[0\][7]:2 u_core/u_regs/regs\[4\][7]:2 0.004628
-24 u_core/u_regs/regs\[0\][7]:2 u_core/u_regs/regs\[5\][4]:2 0.018511
+24 u_core/u_regs/regs\[0\][7]:2 u_core/u_regs/regs\[5\][4]:2 0.010082
 25 u_core/u_regs/regs\[0\][7]:2 u_core/u_regs/regs\[5\][5]:2 0.004628
 26 u_core/u_regs/regs\[0\][7]:2 u_core/u_regs/regs\[5\][6]:2 0.004628
 27 u_core/u_regs/regs\[0\][7]:2 u_core/u_regs/regs\[6\][3]:2 0.004628
@@ -105203,14 +105207,14 @@ trace_valid B
 5 u_core/u_regs/regs\[1\][5]:1 u_core/u_regs/_440_:I1 0.000000
 *END
 
-*D_NET u_core/u_regs/regs\[1\][6] 43.518418
+*D_NET u_core/u_regs/regs\[1\][6] 43.519210
 *CONN
 *I u_core/u_regs/_878_:Q B
 *I u_core/u_regs/_578_:I1 B
 *I u_core/u_regs/_486_:I0 B
 *I u_core/u_regs/_428_:I1 B
 *CAP
-1 u_core/u_regs/regs\[1\][6]:2 43.207264
+1 u_core/u_regs/regs\[1\][6]:2 43.208056
 2 u_core/u_regs/regs\[1\][6]:2 u_core/u_regs/regs\[1\][7]:2 0.023139
 3 u_core/u_regs/regs\[1\][6]:2 u_core/u_regs/regs\[2\][4]:2 0.027766
 4 u_core/u_regs/regs\[1\][6]:2 u_core/u_regs/regs\[2\][5]:2 0.004628
@@ -106184,14 +106188,14 @@ trace_valid B
 5 u_core/u_regs/regs\[5\][3]:1 u_core/u_regs/_452_:I2 0.000000
 *END
 
-*D_NET u_core/u_regs/regs\[5\][4] 38.528198
+*D_NET u_core/u_regs/regs\[5\][4] 33.293457
 *CONN
 *I u_core/u_regs/_844_:Q B
 *I u_core/u_regs/_614_:I0 B
 *I u_core/u_regs/_501_:I1 B
 *I u_core/u_regs/_449_:I2 B
 *CAP
-1 u_core/u_regs/regs\[5\][4]:2 38.453714
+1 u_core/u_regs/regs\[5\][4]:2 33.218973
 2 u_core/u_regs/regs\[5\][4]:2 u_core/u_regs/regs\[5\][7]:2 0.004848
 3 u_core/u_regs/regs\[5\][4]:2 u_core/u_regs/regs\[6\][4]:2 0.013883
 4 u_core/u_regs/regs\[5\][4]:2 u_core/u_regs/regs\[6\][5]:2 0.004628
@@ -106203,7 +106207,7 @@ trace_valid B
 10 u_core/u_regs/regs\[5\][4]:2 u_core/u_regs/regs\[8\][6]:2 0.009476
 11 u_core/u_regs/regs\[5\][4]:2 u_core/u_regs/regs\[9\][4]:2 0.009255
 *RES
-1 u_core/u_regs/regs\[5\][4]:1 u_core/u_regs/regs\[5\][4]:2 170.581700
+1 u_core/u_regs/regs\[5\][4]:1 u_core/u_regs/regs\[5\][4]:2 169.617400
 2 u_core/u_regs/regs\[5\][4]:1 u_core/u_regs/_844_:Q 0.000000
 3 u_core/u_regs/regs\[5\][4]:1 u_core/u_regs/_614_:I0 0.000000
 4 u_core/u_regs/regs\[5\][4]:1 u_core/u_regs/_501_:I1 0.000000
@@ -106444,14 +106448,14 @@ trace_valid B
 5 u_core/u_regs/regs\[6\][5]:1 u_core/u_regs/_438_:I1 0.000000
 *END
 
-*D_NET u_core/u_regs/regs\[6\][6] 54.872659
+*D_NET u_core/u_regs/regs\[6\][6] 54.870305
 *CONN
 *I u_core/u_regs/_838_:Q B
 *I u_core/u_regs/_621_:I0 B
 *I u_core/u_regs/_485_:I1 B
 *I u_core/u_regs/_431_:I1 B
 *CAP
-1 u_core/u_regs/regs\[6\][6]:2 54.775476
+1 u_core/u_regs/regs\[6\][6]:2 54.773122
 2 u_core/u_regs/regs\[6\][6]:2 u_core/u_regs/regs\[6\][7]:2 0.009255
 3 u_core/u_regs/regs\[6\][6]:2 u_core/u_regs/regs\[7\][0]:2 0.004628
 4 u_core/u_regs/regs\[6\][6]:2 u_core/u_regs/regs\[7\][3]:2 0.004628
@@ -106630,14 +106634,14 @@ trace_valid B
 5 u_core/u_regs/regs\[7\][5]:1 u_core/u_regs/_438_:I3 0.000000
 *END
 
-*D_NET u_core/u_regs/regs\[7\][6] 28.517898
+*D_NET u_core/u_regs/regs\[7\][6] 28.518689
 *CONN
 *I u_core/u_regs/_830_:Q B
 *I u_core/u_regs/_629_:I1 B
 *I u_core/u_regs/_487_:I1 B
 *I u_core/u_regs/_431_:I3 B
 *CAP
-1 u_core/u_regs/regs\[7\][6]:2 28.480876
+1 u_core/u_regs/regs\[7\][6]:2 28.481667
 2 u_core/u_regs/regs\[7\][6]:2 u_core/u_regs/regs\[8\][4]:2 0.009255
 3 u_core/u_regs/regs\[7\][6]:2 u_core/u_regs/regs\[8\][6]:2 0.004628
 4 u_core/u_regs/regs\[7\][6]:2 u_core/u_regs/regs\[8\][7]:2 0.009255

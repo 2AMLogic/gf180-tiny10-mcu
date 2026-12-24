@@ -55,7 +55,8 @@
   ],
   "_comment": {
     "library.dont_use": "The eight masters of this library wider than the 28.00 um gap between the tap cells that tapcell -distance 15 leaves (29.12 um pitch less the 1.12 um tap). None is in the synthesized netlist, but repair and CTS pick clkbuf_20 and buf_20, which then cannot be legalized: OpenROAD ends the place stage with DPL-0701 and overlaps with a tap cell. gf180-riscv-soc found the same for the 7-track library (layout/lvs-repair-dont-use.txt there).",
-    "floorplan": "The die is 40 um wider than the SRAM on each side, so 17 um row pieces remain beside the macro; without them (a die as wide as the macro, or a tapcell row_cut_halo that removes them) OpenROAD's legalizer does not converge at this klt pin (DPL-0701, about 2,500 cells). The top of the core is the SRAM's, the rest is the core's logic."
+    "floorplan": "The die is 40 um wider than the SRAM on each side, so 17 um row pieces remain beside the macro; without them (a die as wide as the macro, or a tapcell row_cut_halo that removes them) OpenROAD's legalizer does not converge at this klt pin (DPL-0701, about 2,500 cells). The top of the core is the SRAM's, the rest is the core's logic.",
+    "max_antenna_repair_iterations": "Passes of repair_antennas and a re-route. The pinned klt defaults to 1, which left one net of the first layout violating the antenna rule (issue #45). Two passes clear this route; the other two are margin for OpenROAD's run-to-run variation, and a pass that finds nothing costs about 25 seconds. The request accepts 0 to 8."
   },
   "library": {
     "dont_use": [
@@ -81,6 +82,7 @@
     "output_delay_ns": 20
   },
   "post_route_spef": true,
+  "max_antenna_repair_iterations": 4,
   "portable_paths": true,
   "seed": 1,
   "target_stage": "route"
