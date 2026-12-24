@@ -167,8 +167,10 @@ async def test_power_up(dut, sys_level, ld_level):
     await Timer(10, "ns")
     for name, value in (("turn", 1), ("late", 1), ("sys_meta", 1), ("sys_arm", 1),
                         ("ld_meta", 1), ("ld_arm", 1),
-                        ("sys_open", 1), ("ld_open", 1), ("quiet", 7)):
+                        ("quiet", 7)):
         getattr(dut, name).value = value
+    dut.u_sys_gate.q.value = 1  # the two latches
+    dut.u_ld_gate.q.value = 1
     await Timer(10, "ns")
 
     dut.por_n.value = 0

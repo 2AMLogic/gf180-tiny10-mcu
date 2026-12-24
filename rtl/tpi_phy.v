@@ -19,6 +19,7 @@ module tpi_phy (
     output reg        rx_error,     // a stop bit was low, or the parity bit was wrong
     input  wire [2:0] guard,        // GT2:0 of TPIPCR: idle bits before a reply
     input  wire       tx_start,     // one clk: send tx_byte
+    input  wire       tx_mem,       // with tx_start: two clocks went on reading the program memory
     input  wire [7:0] tx_byte,
     output reg        collision     // one clk: the programmer pulled the pin low during a reply
 );
@@ -85,8 +86,13 @@ module tpi_phy (
     end
 
     // ---- transmission ----
-    // The access layer asks for a reply with tx_start. The line then stays idle
-    // for the guard time and two bits more, the start bit follows (DS p. 108).
+    // The access layer asks for a reply with tx_start. The line is then to stay
+    // idle for the guard time and two bits more before the start bit (DS p. 108),
+    // counted from the last stop bit of the instruction. Some of those bits pass
+    // in this port in any case: rx_done, tx_start and the load of this counter
+    // take a clock each, and a read of the program memory two more. So the line
+    // is idle for at least three bit times, five for the program memory, and the
+    // counter holds only what the guard time asks beyond that.
     reg [7:0]  idle_cnt;         // idle clocks still to wait
     reg [3:0]  tx_bit;           // the bit the programmer samples next; 0 is the start bit
     reg [11:0] tx_shift;         // start, data, parity, stop, stop: the next is bit 0
@@ -106,6 +112,9 @@ module tpi_phy (
         endcase
     endfunction
 
+    // The clocks already spent, less the two bits that the data sheet adds
+    wire [1:0] spent = tx_mem ? 2'd3 : 2'd1;
+
     always @(posedge clk or negedge session) begin
         if (!session) begin
             tx_state   <= TX_IDLE;
@@ -118,7 +127,8 @@ module tpi_phy (
                 TX_IDLE:
                     if (tx_start) begin
                         tx_shift  <= {2'b11, ^tx_byte, tx_byte, 1'b0};
-                        idle_cnt  <= guard_bits(guard) + 8'd2;
+                        idle_cnt  <= guard_bits(guard) > {6'd0, spent} ?
+                                     guard_bits(guard) - {6'd0, spent} : 8'd0;
                         tx_state  <= TX_GUARD;
                     end
                 TX_GUARD:

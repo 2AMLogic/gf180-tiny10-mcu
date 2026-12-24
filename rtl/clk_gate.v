@@ -8,7 +8,7 @@
 // Every gated clock of this design is made here, and each instance is named, so that the
 // timing constraints can find the clock it makes (#33). The one exception is the
 // handover of the program memory clock (sram_port.v, DR-0007, proposed), whose two
-// gates must also be forced shut while their clock is stopped high.
+// gates must also be forced shut while their clock is stopped high (gate_latch.v).
 `default_nettype none
 
 module clk_gate (

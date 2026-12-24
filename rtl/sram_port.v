@@ -67,7 +67,8 @@ module sram_port (
     // metastable; it has a whole cycle to resolve before the second, which alone
     // drives the gate, takes it. A power-on reset closes both gates, whatever the
     // registers woke up with and whether or not either clock is running.
-    reg  sys_open, ld_open, sys_meta, sys_arm, ld_meta, ld_arm;
+    reg  sys_meta, sys_arm, ld_meta, ld_arm;
+    wire sys_open, ld_open;
     always @(negedge clk or posedge turn or negedge por_n)
         if (!por_n)     {sys_arm, sys_meta} <= 2'b00;
         else if (turn)  {sys_arm, sys_meta} <= 2'b00;
@@ -76,12 +77,8 @@ module sram_port (
         if (!por_n)     {ld_arm, ld_meta} <= 2'b00;
         else if (!turn) {ld_arm, ld_meta} <= 2'b00;
         else            {ld_arm, ld_meta} <= {ld_meta, ~sys_open};
-    always @*
-        if (sys_force | ~por_n) sys_open = 1'b0;
-        else if (!clk) sys_open = sys_arm & ~turn;
-    always @*
-        if (ld_force | ~por_n) ld_open = 1'b0;
-        else if (!ld_clk)      ld_open = ld_arm & turn;
+    gate_latch u_sys_gate (.clk(clk), .shut(sys_force | ~por_n), .d(sys_arm & ~turn), .q(sys_open));
+    gate_latch u_ld_gate (.clk(ld_clk), .shut(ld_force | ~por_n), .d(ld_arm & turn), .q(ld_open));
 
     assign sram_clk  = (clk & sys_open) | (ld_clk & ld_open);
     // The session itself cuts both enables, so it never matters whether a clock

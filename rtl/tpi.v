@@ -60,12 +60,14 @@ module tpi (
     // these two is reset when a session ends.
     reg  nvmen;
     reg  busy;                     // NVMBSY: an erase of the program memory is running
-    assign session = ~rst_pin_n | nvmen | busy;
+    reg  erase_tail;               // the clock after an erase's last write
+    assign session = ~rst_pin_n | nvmen | busy | erase_tail;
 
     // ---- the physical layer ----
     wire       rx_done, rx_break, rx_error, collide;
     wire [7:0] rx_data;
     reg        tx_start;
+    reg        tx_mem;             // with tx_start: the byte was read from the program memory
     reg [7:0]  tx_byte;
     reg [2:0]  guard;
 
@@ -73,7 +75,7 @@ module tpi (
         .clk(clk), .session(session), .data_in(data_in),
         .data_oe(data_oe), .data_out(data_out),
         .rx_done(rx_done), .rx_data(rx_data), .rx_break(rx_break), .rx_error(rx_error),
-        .guard(guard), .tx_start(tx_start), .tx_byte(tx_byte), .collision(collide)
+        .guard(guard), .tx_start(tx_start), .tx_mem(tx_mem), .tx_byte(tx_byte), .collision(collide)
     );
 
     // ---- the state ----
@@ -155,15 +157,19 @@ module tpi (
 
     // ---- the program memory ----
     // An erase writes one word a clock, from the last to the first, so it ends
-    // only while the programmer keeps clocking.
-    assign mem_cen  = ~(mem_rd | mem_wr | busy);
+    // only while the programmer keeps clocking. One read cycle follows the last
+    // write, with the address, data and masks unchanged: the chip enable is then
+    // held for a whole TPICLK after that write, and the session, which may end
+    // after this cycle, cuts the enable of a read and not of a write.
+    wire erasing = busy | erase_tail;
+    assign mem_cen  = ~(mem_rd | mem_wr | erasing);
     assign mem_gwen = ~(mem_wr | busy);
-    assign mem_addr = busy ? erase_cnt : mem_a;
-    assign mem_data = busy ? 32'hFFFF_FFFF : mem_d;   // an erased word is all ones
-    assign mem_wen  = busy ? 32'd0 : mem_wmask;
+    assign mem_addr = erasing ? erase_cnt : mem_a;
+    assign mem_data = erasing ? 32'hFFFF_FFFF : mem_d;   // an erased word is all ones
+    assign mem_wen  = erasing ? 32'd0 : mem_wmask;
 
     // ---- the registers a session does not reset ----
-    // A session cannot end while nvmen or busy is set, so neither needs a clear of
+    // A session cannot end while nvmen, busy or erase_tail is set, so none needs a clear of
     // its own; one from `session` would be a loop through the register itself.
     always @(posedge clk or negedge por_n)
         if (!por_n) nvmen <= 1'b0;
@@ -181,6 +187,10 @@ module tpi (
         else if (erase_start)               busy <= 1'b1;
         else if (busy && erase_cnt == 8'd0) busy <= 1'b0;
 
+    always @(posedge clk or negedge por_n)
+        if (!por_n) erase_tail <= 1'b0;
+        else        erase_tail <= busy && erase_cnt == 8'd0;
+
     // Only a power-on reset clears it, so the program runs again after any other reset.
     always @(posedge clk or negedge por_n)
         if (!por_n)       loaded <= 1'b0;
@@ -192,12 +202,12 @@ module tpi (
             state <= IDLE;  pr <= 16'd0;  nvmcmd <= NO_OPERATION;
             erase_cnt <= 8'd0;  low_byte <= 8'd0;  have_low <= 1'b0;  key_cnt <= 3'd0;  key_ok <= 1'b0;
             insn <= 8'd0;  read_lane <= 2'd0;  read_cnt <= 2'd0;  guard <= 3'd0;
-            tx_start <= 1'b0;  tx_byte <= 8'd0;  touched <= 1'b0;
+            tx_start <= 1'b0;  tx_mem <= 1'b0;  tx_byte <= 8'd0;  touched <= 1'b0;
             mem_rd <= 1'b0;  mem_wr <= 1'b0;  mem_a <= 8'd0;  mem_d <= 32'd0;
             mem_wmask <= 32'hFFFF_FFFF;
             cfg_write <= 1'b0;  cfg_erase <= 1'b0;  cal_write <= 1'b0;  cal_erase <= 1'b0;
         end else begin
-            tx_start <= 1'b0;  mem_rd <= 1'b0;  mem_wr <= 1'b0;  touched <= 1'b0;
+            tx_start <= 1'b0;  tx_mem <= 1'b0;  mem_rd <= 1'b0;  mem_wr <= 1'b0;  touched <= 1'b0;
             cfg_write <= 1'b0;  cfg_erase <= 1'b0;  cal_write <= 1'b0;  cal_erase <= 1'b0;
 
             if (busy) begin
@@ -274,6 +284,7 @@ module tpi (
                 if (read_cnt == 2'd1) begin
                     tx_byte  <= mem_q[{read_lane, 3'b000} +: 8];
                     tx_start <= 1'b1;
+                    tx_mem   <= 1'b1;
                     state    <= IDLE;
                 end
             end

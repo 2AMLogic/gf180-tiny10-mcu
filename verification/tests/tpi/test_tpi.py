@@ -17,7 +17,13 @@ from programmer import (
 
 SIGNATURE = (0x5A, 0xA5, 0xC3)  # the parameter of tb_tpi.v, in address order from 0x3FC0
 GUARD = (128, 64, 32, 16, 8, 4, 2, 0)  # Table 15-13
-IDLE_EXTRA = 5  # idle bit times beyond the guard time, from the frame's last stop bit
+
+
+def idle(guard, fixed=3):
+    """Idle bit times before a reply, from the frame's last stop bit: the guard time and two bits
+    (DS p. 108), but no fewer than the port needs, 3 bits, or 5 for the program memory (K30)."""
+    return max(guard + 2, fixed)
+
 
 
 async def power(dut, period=None, phase=0):
@@ -162,7 +168,7 @@ async def test_enable_and_key(dut):
     await p.begin(key=False)
     assert await p.css(TPIIR) == 0x80, "the identification code (DS Table 15-12)"
     assert await p.css(TPISR) == 0, "NVMEN is clear until the key comes"
-    assert p.idle_bits == 128 + IDLE_EXTRA, "the default guard time is 128 bits"
+    assert p.idle_bits == idle(128), "the default guard time is 128 bits"
 
     # Without the key: no command, no write.
     await p.io_write(NVMCMD, WORD_WRITE)
@@ -196,13 +202,17 @@ async def test_enable_and_key(dut):
 @cocotb.parametrize(gt=list(range(8)))
 async def test_guard_time(dut, gt):
     """GT2:0 sets the idle time before a reply: the guard time of Table 15-13 and two bits
-    (DS p. 108). Here that is six bit times after the frame's last stop bit."""
+    (DS p. 108), and three bit times where that is only two."""
     p, _ = await power(dut)
     await p.begin(key=False, guard=None)
     await p.css_write(TPIPCR, gt)
     assert await p.css(TPIPCR) == gt
     assert await p.css(TPIIR) == 0x80
-    assert p.idle_bits == GUARD[gt] + IDLE_EXTRA, f"guard time {gt}"
+    assert p.idle_bits == idle(GUARD[gt]), f"guard time {gt}"
+    dut.u_prog.mem[0].value = 0x0000_005A
+    await p.point(CODE)
+    assert await p.ask(SLD) == 0x5A
+    assert p.idle_bits == idle(GUARD[gt], 5), f"guard time {gt}, the program memory"
 
 
 # ---- the instructions ----
@@ -233,7 +243,7 @@ async def test_instructions(dut):
     assert words(dut)[1] == 0x5678_1234
     # SLD and SLD+ read the low byte, then the high one.
     assert await p.load(CODE + 4, 4) == [0x34, 0x12, 0x78, 0x56]
-    assert p.idle_bits == GUARD[0] + IDLE_EXTRA + 2, "the program memory takes two more clocks (K30)"
+    assert p.idle_bits == idle(GUARD[0], 5), "the program memory, with the default guard time"
     await p.point(CODE + 5)
     assert [await p.ask(0x20), await p.ask(0x20)] == [0x12, 0x12], "SLD stays"
 
@@ -255,7 +265,7 @@ async def test_instructions(dut):
 
     # SSTCS and SLDCS, the Control and Status Space (DS Table 15-11).
     await p.css_write(TPIPCR, 5)
-    assert await p.css(TPIPCR) == 5 and p.idle_bits == 4 + IDLE_EXTRA
+    assert await p.css(TPIPCR) == 5 and p.idle_bits == idle(4)
     for a in (0x01, 0x03, 0x04, 0x08, 0x0E):
         assert await p.css(a) == 0, "reserved reads 0"
         await p.css_write(a, 0xFF)
@@ -682,7 +692,18 @@ async def test_exit_and_abort(dut):
         await FallingEdge(dut.clk)
     assert 0 < sum(w == 0xFFFF_FFFF for w in words(dut)) < WORDS
     assert dut.session.value == 1 and dut.run_n.value == 0
+    cycles = []  # (GWEN, address) of the loader's memory cycles
+
+    async def record():
+        while True:
+            await RisingEdge(dut.sram_clk)
+            if dut.loader.value == 1 and dut.sram_cen.value == 0:
+                cycles.append((int(dut.sram_gwen.value), int(dut.sram_addr.value)))
+
+    recorder = cocotb.start_soon(record())
     await p.clock(WORDS)
+    recorder.cancel()
+    assert cycles[-2:] == [(0, 0), (1, 0)], "the enable is held over a read after the last write"
     assert words(dut) == [0xFFFF_FFFF] * WORDS, "the erase finished"
     assert dut.session.value == 0, "and the session ended with it"
     for _ in range(8):
