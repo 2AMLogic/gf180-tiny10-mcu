@@ -91,8 +91,8 @@ Run 3's figures were printed again by its script on this host before any change.
   | Fetch, and a hold delay cell | `instr_valid` D | 66.57 ns | 9.74 ns |
 
   With run 3's `rtl/` the ten worst paths at ss, 125 °C all began at `irq[1]`
-  to `irq[3]`: with 7-track cells three ended at `instr_valid` (−1.80 to
-  −0.90 ns), six at `fetch_pc` (−1.05 to −0.25 ns) and one at `io_wmask[3]`
+  to `irq[3]`: with 7-track cells four ended at `instr_valid` (−1.80 to
+  −0.90 ns), five at `fetch_pc` (−1.05 to −0.52 ns) and one at `io_wmask[3]`
   (−0.53 ns); with 9-track cells all ten ended at `io_wmask` (−0.76 to
   −0.45 ns). With the new `rtl/` and run 3's 20 ns, the worst is
   `irq[3]` to `io_wmask[7]` (0.02 and 0.57 ns) and the worst register-to-register
@@ -108,9 +108,12 @@ Run 3's figures were printed again by its script on this host before any change.
 - **Limit violations.** The repair leaves 26 nets over the slew limit and one
   over the capacitance limit with 9-track cells (23 and one with 7-track cells),
   as run 3 did.
+- **The compiled programs** give the same result as on `main`:
+  `scripts/check.sh compat-core` passes 192 of its 196 checks, with the same
+  three open differences and the one incomplete check
+  ([`verification/`](../../verification/README.md#the-programs-on-the-core)).
 - **Left out**, as in run 3: the timer, port logic and programming port,
-  detailed routing and a power grid. `scripts/check.sh compat-core` was not run
-  for this record: the host has no `avr-gcc`. CI runs it on the pull request.
+  detailed routing and a power grid.
 
 ## Run 3: the core of `rtl/`, with a clock tree and global routing
 
