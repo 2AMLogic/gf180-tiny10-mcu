@@ -7,12 +7,14 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-24T05:50:19Z (snapshot; compare against live labels)_
+_Generated: 2026-12-24T10:30:51Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
 - **#37**: feat: draw the whole-chip floorplan, with and without the OTP *(held: champion ratification hold)*
+- **#63**: docs: record five timer readings as known differences K24 to K28 *(held: champion ratification hold)*
+- **#65**: feat(adc, acomp): the ADC and comparator control logic *(held: champion ratification hold)*
 
 ## Very Important
 
@@ -34,9 +36,6 @@ _None._
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
 - **#32**: Build the programming port and settle the SRAM clock handover
-- **#33**: Build clock control, reset, sleep and the watchdog logic
-- **#34**: Build the ADC and comparator control logic
-- **#55**: Record the timer's data-sheet readings that a user would notice in the known-differences table
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -51,19 +50,23 @@ Issues currently being built (`loom:building`).
 - **#23**: Plan the OTP into the part: antifuse program memory with an on-chip charge pump
 - **#24**: Close core timing at 15 MHz: the built core misses by 1.8 ns
 - **#30**: Draw the whole-chip floorplan, with and without the OTP
-- **#43**: A successor area record: rtl/ now has eight files and includes the port logic
+- **#33**: Build clock control, reset, sleep and the watchdog logic
+- **#34**: Build the ADC and comparator control logic
+- **#55**: Record the timer's data-sheet readings that a user would notice in the known-differences table
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#38**: perf: shorten the core's late timing paths toward 15 MHz
+_None._
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
 - **#37**: feat: draw the whole-chip floorplan, with and without the OTP — closes #30 *(held: champion ratification hold)*
+- **#63**: docs: record five timer readings as known differences K24 to K28 — closes #55 *(held: champion ratification hold)*
+- **#65**: feat(adc, acomp): the ADC and comparator control logic — closes #34 *(held: champion ratification hold)*
 
 ## Proposed
 
@@ -76,14 +79,13 @@ Issues carrying `loom:curated`.
 - **#32**: Build the programming port and settle the SRAM clock handover *(curated)*
 - **#33**: Build clock control, reset, sleep and the watchdog logic *(curated)*
 - **#34**: Build the ADC and comparator control logic *(curated)*
-- **#43**: A successor area record: rtl/ now has eight files and includes the port logic *(curated)*
 - **#50**: Floorplan PNGs: the scale bar's µ renders as a missing-glyph box *(curated)* *(held)*
 - **#55**: Record the timer's data-sheet readings that a user would notice in the known-differences table *(curated)*
 - **#59**: Re-run the core_sram layout with carry_add.v: flow/par.py cannot synthesize the core *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
 
-- **#58**: Share one peripheral-bus driver between the port and timer benches *(hermit)*
+_None._
 
 ## Epics
 
@@ -93,15 +95,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 3 |
 | Very important | 0 |
 | Important | 4 |
-| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 4 |
-| In Progress (`loom:building`) | 4 |
+| Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
+| In Progress (`loom:building`) | 6 |
 | Held, no other bucket | 2 |
-| PRs awaiting review | 1 |
-| Approved PRs awaiting merge | 1 |
-| Curated | 11 |
-| Architect / Hermit proposals | 1 |
+| PRs awaiting review | 0 |
+| Approved PRs awaiting merge | 3 |
+| Curated | 10 |
+| Architect / Hermit proposals | 0 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->

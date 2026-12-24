@@ -12,6 +12,8 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-24
 
+- **PR #64**: refactor: share one peripheral-bus driver between the benches
+- **Issue #58** (closed): Share one peripheral-bus driver between the port and timer benches
 - **PR #61**: docs(flow): successor area record; request names what core uses
 - **PR #56**: test: fail the bench when a call, return or entry outruns its clocks
 - **Issue #43** (closed): A successor area record: rtl/ now has eight files and includes the port logic
