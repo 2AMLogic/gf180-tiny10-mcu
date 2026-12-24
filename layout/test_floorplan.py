@@ -153,6 +153,28 @@ class FloorplanTests(unittest.TestCase):
     def test_block_fill_is_on_dr0005s_basis(self):
         self.assertAlmostEqual(fp.block_fill(fp.build(BASE)), 0.773, places=3)
 
+    def test_the_die_with_the_routed_core_and_sram(self):
+        base_width = fp.build(BASE).die[2]
+        for variant, column, die in (("no-otp", 2.096, 2.249), ("otp", 4.925, 5.006)):
+            for hold, expected in (("column", column), ("die", die)):
+                plan = fp.build(variant, routed=hold)
+                self.assertEqual(fp.check(plan.rects(), plan.die), [])
+                self.assertNotIn("sram", plan.placed)
+                block = plan.placed["core_sram"]
+                self.assertEqual((block.width, block.height), fp.ROUTED_CORE_SRAM)
+                self.assertAlmostEqual(plan.die_area_mm2(), expected, places=3)
+            self.assertEqual(fp.build(variant, routed="die").die[2], base_width)
+            self.assertEqual(fp.build(variant, routed="column").placed["por"].width,
+                             fp.build(variant).placed["por"].width)
+
+    def test_the_strap_pair_resistances(self):
+        plan = fp.build(OTP)
+        self.assertAlmostEqual(fp.strap_pair_ohm(plan, "osc"), 30.0, places=1)
+        self.assertAlmostEqual(fp.strap_pair_ohm(plan, "pump"), 48.3, places=1)
+        report = "\n".join(fp.report(plan))
+        self.assertIn("15 mA DC", report)
+        self.assertNotIn("pump pair", "\n".join(fp.report(fp.build(BASE))))
+
     def test_the_die_with_a_seal_ring_outside_it(self):
         self.assertAlmostEqual(fp.area_with_ring(fp.build(BASE)), 2.160, places=3)
         self.assertAlmostEqual(fp.area_with_ring(fp.build(OTP)), 5.067, places=3)

@@ -53,7 +53,7 @@ allows it. Record of 2026-12-24. A later record replaces this one and says why.
 
 | Variant | Die | Area | Digital at 0.19 to 0.36 mm² | DR-0005's estimate | Row A14, 2.0 mm² (open, O5) |
 |---|---|---|---|---|---|
-| Without OTP | 1102.63 × 1797.49 µm | **1.982 mm²** | 1.982 to 2.128 mm² | 1.91 mm² | not settled: see below |
+| Without OTP | 1102.63 × 1797.49 µm | **1.982 mm²** | 1.982 to 2.128 mm² | 1.91 mm² | not settled; outside with the routed core: see below |
 | With OTP | 1102.63 × 4298.05 µm | **4.739 mm²** | 4.739 to 4.885 mm² | 4.13 mm² (pull request #27) | outside by 2.739 mm² |
 
 The die is drawn with the digital block at its 0.250 mm² allowance. DR-0005's estimates for that
@@ -65,6 +65,17 @@ At 0.36 it is 1929.90 µm high and outside row A14.
 2.0 mm², which is 10.0 µm of die width or 16.4 µm of die height. That is smaller than the
 uncertainty of what was assumed:
 
+- **Digital footprint.** The die is drawn with the digital block as wide as the SRAM, 676.53 µm,
+  and a 30 µm channel between them. The one routed layout of the two,
+  [`core_sram`](../verification/records/core-sram-layout-antenna.md), is 740 × 860 µm: it is 40 µm
+  wider than the SRAM on each side. Drawn in their place, with the reset column's width held, the
+  die is 1166.10 µm wide and 2.096 mm²; with the die's width held, the column narrows to 272.63 µm
+  and the die is 2.249 mm². Both are outside A14 (with OTP 4.925 and 5.006 mm²). The narrower band
+  drawn above is not shown to be routable: the
+  [first layout record](../verification/records/core-sram-layout.md) reports that two floorplans
+  without the row pieces beside the SRAM, one of them as wide as it, did not legalize.
+  `core_sram` is not the whole digital block: it lacks the RTL added after it, starting with the
+  ports.
 - **Channels and margin.** The column that sets the height holds three channels and the north
   die margin, 30 µm each, all *est.* With all four at 20 or 40 µm, and every width as drawn, the
   die is 1.938 or 2.026 mm² (with OTP 4.695 or 4.783). Those figures move the height only. With
@@ -102,7 +113,7 @@ python3 -m unittest discover -s layout -p 'test_*.py'
 The script needs only the standard library. It fails if two outlines overlap, if one falls
 outside the die, or if a drawn area differs from the figure in DR-0005 without a reason written
 into the script. `--measure` needs `git` and, for GDS outlines, `klt cells`; it reads
-`DIR/<sibling>` at the recorded commit and compares the sha256 of each file and its measured
+`DIR/<sibling>` (with the `klt` that `toolchain.json` pins) at the recorded commit and compares the sha256 of each file and its measured
 outline with the record in the script. CI has no sibling checkouts, so `scripts/check.sh lint`
 runs the check and the tests only. `--measure` was run here on 2026-12-24 with
 `klt 0.10.11.dev996`, and all thirteen outlines matched their files. The pictures are written as
@@ -231,10 +242,12 @@ pads: three branches, each a pair of straps, joined nowhere else.
   that way it passes analog blocks only: the three small blocks east of the pads, then the reset
   block and the comparator. Each analog block takes its own tap from it; none is fed through
   another block. Strap width 10 µm on Metal5, *est.*: twice the digital strap, chosen against
-  coupling rather than resistance.
+  coupling rather than resistance. Its resistance and current limit are under "Strap resistance
+  and current" below.
 - **Pump branch**, with the OTP only: a third pair beside the analog pair in the east margin,
   10 µm from it (*est.*), continuing past the array to the pump's supply pins, which are at its
   south-east corner. The pump's switching current stays out of both other branches' straps; it shares the pads as above.
+  **At 10 µm this pair does not serve the pump**: see below.
 
 The east margin, x 1072.6 to 1102.6, is this corridor and nothing else. It is not also room for a
 seal ring: a ring is a wall of metal and vias on every layer, so no strap can share its area. It has
@@ -242,6 +255,25 @@ to lie outside the corridor, which adds to the die (see the area figures above).
 corridor is also too narrow: two pairs of 10 µm straps (the pump's taken as wide as the analog ones)
 with 10 µm between the pairs need more than 50 µm, not 30. That extra width is not in the 4.739 mm²
 die: at least 20 µm more makes it at least 4.825 mm².
+
+**Strap resistance and current.** Estimates from the strap lengths, at 10 µm on Metal5, 0.060 Ω
+per square and 1.5 mA of DC per µm of width (gf180mcuD 9-track technology LEF, open_pdks
+`f6eeac7`). Vias, taps and pad-cell metal are left out, so the resistances are low.
+
+| Pair, supply and ground together | Resistance | What it means |
+|---|---|---|
+| Analog, pads to the oscillator | 30 Ω | 30 mV per mA. The analog blocks' supply currents are not collected here, so no drop is claimed |
+| Pump, pads to its supply pins | 48 Ω | 0.76 V at 15.8 mA, 1.16 V at 24.0 mA |
+
+The pump's currents are its input current at zero load, nominal and at its worst corner, from
+`gf180-charge-pump` `spec/hv-variant.md` section 5 at `581d6ea`, measured there with its earlier
+output divider. The drop comes off a 3.3 V supply. The pump's thinnest output margin, 93 mV, was
+simulated at 2.97 V with ideal conductors (its `layout/hv/README.md`), so a supply lowered this
+far is outside what that record covers. Both currents also exceed the 15 mA DC that one 10 µm
+strap may carry. Holding the pair to 0.1 V at 15.8 mA would take straps about 75 µm wide, which
+the 30 µm corridor cannot hold. The pump branch as planned does not work; a wider one is not drawn
+and its area is in no OTP figure here. The digital branch's IR drop, every branch's
+electromigration beyond this strap limit, and transient current are not analysed.
 
 How the oscillator, ADC and comparator are kept away from the digital supply:
 
@@ -338,5 +370,6 @@ figure beyond "about 9.5 V".
 - **The pump's five test pads**, a 20.6 µm strip, are still inside its outline.
 - **With check bits** the array would be 1.872 mm² (pull request #27), 0.51 mm² more.
 - **Row A14 is open.** 1.982 mm² is 1 % under 2.0 mm², less than the channel estimates or a seal
-  ring move it, and 2.128 mm² with the higher digital estimate is outside. It is a floorplan's figure, not a measured one: "measured on the
+  ring move it; 2.128 mm² with the higher digital estimate is outside, and so are 2.096 and
+  2.249 mm² with the routed `core_sram` outline. It is a floorplan's figure, not a measured one: "measured on the
   final layout" is what the row asks for.

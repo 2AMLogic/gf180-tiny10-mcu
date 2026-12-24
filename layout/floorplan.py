@@ -32,6 +32,9 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import toolchain_pin  # noqa: E402
+
 OUT = HERE / "floorplan"
 VARIANTS = ("no-otp", "otp")
 
@@ -176,6 +179,18 @@ SEAL_RING = 30.0
 # With the OTP the east die margin must carry two strap pairs, which need more than 50 um,
 # not EDGE (README.md, power routing plan). The least extra die width that takes, um.
 OTP_CORRIDOR_SHORTFALL = 20.0
+# The routed core beside its SRAM (#29), die outline in um:
+# verification/records/core-sram-layout-antenna.md. report() draws it in place of the digital
+# allowance and the SRAM.
+ROUTED_CORE_SRAM = (740.0, 860.0)
+# Supply straps. Sheet resistance and DC current limit of Metal5 from gf180mcuD's 9-track
+# technology LEF at open_pdks f6eeac7; the width is the plan's (README.md, est.).
+STRAP_WIDTH = 10.0
+METAL5_OHM_SQ = 0.060
+METAL5_MA_PER_UM = 1.5
+# Input current of the pump at zero load, mA, nominal and worst corner: gf180-charge-pump
+# spec/hv-variant.md section 5 at 581d6ea, measured with its earlier output divider.
+PUMP_INPUT_MA = (15.8, 24.0)
 
 
 # ---- reading the pinned files -----------------------------------------------------------
@@ -340,10 +355,12 @@ def check(rects, die):
     return failures
 
 
-def build(variant, digital_mm2=None, column_gap=None):
+def build(variant, digital_mm2=None, column_gap=None, routed=None):
     """Place one variant. `digital_mm2` replaces the digital block's allowance. `column_gap`
     replaces the three channels and the north die margin of the column that sets the height;
-    every width stays as drawn."""
+    every width stays as drawn. `routed` draws the routed core and SRAM outline in place of
+    the digital block and the SRAM: "column" widens the die to keep the reset column's width,
+    "die" keeps the die's width and narrows that column."""
     gap = CH if column_gap is None else column_gap
     north = EDGE if column_gap is None else column_gap
     o = OUTLINES
@@ -358,6 +375,8 @@ def build(variant, digital_mm2=None, column_gap=None):
     sram_w = o["sram"].width
     width = max(o["osc"].width + 2 * EDGE,
                 o["adc"].width + o["cmp"].width + 2 * EDGE + CH)
+    if routed == "column":
+        width += ROUTED_CORE_SRAM[0] - sram_w
     inner = width - 2 * EDGE
     pad_h = o["pad_vdd"].height
 
@@ -369,16 +388,24 @@ def build(variant, digital_mm2=None, column_gap=None):
 
     # Digital block under the SRAM, as wide as it, so that all 107 SRAM pins face it.
     dig_x, dig_y = EDGE, pad_h + gap
-    put("dig", dig_x, dig_y, sram_w, o["dig"].area_mm2 * 1e6 / sram_w)
-    sram_y = dig_y + placed["dig"].height + CH
-    put("sram", dig_x, sram_y)
+    if routed is None:
+        stack_w, stack_top = sram_w, "sram"
+        put("dig", dig_x, dig_y, sram_w, o["dig"].area_mm2 * 1e6 / sram_w)
+        sram_y = dig_y + placed["dig"].height + CH
+        put("sram", dig_x, sram_y)
+    else:
+        stack_w, stack_top = ROUTED_CORE_SRAM[0], "core_sram"
+        block = _placeholder("core_sram", "Routed core and SRAM", stack_w * ROUTED_CORE_SRAM[1] / 1e6,
+                             o["dig"].dr0005 + o["sram"].dr0005, "")
+        placed["core_sram"] = _block(block, dig_x, dig_y, *ROUTED_CORE_SRAM)
 
     # Reset fills the column east of both, up to the ADC.
-    por_x = dig_x + sram_w + CH
-    put("por", por_x, dig_y, inner - sram_w - CH, o["por"].area_mm2 * 1e6 / (inner - sram_w - CH))
+    por_x = dig_x + stack_w + CH
+    por_w = inner - stack_w - CH
+    put("por", por_x, dig_y, por_w, o["por"].area_mm2 * 1e6 / por_w)
 
     # ADC above the SRAM, comparator east of it.
-    adc_y = max(placed["sram"].rect()[3], placed["por"].rect()[3]) + gap
+    adc_y = max(placed[stack_top].rect()[3], placed["por"].rect()[3]) + gap
     put("adc", EDGE, adc_y)
     pocket_x = EDGE + o["adc"].width + CH
     put("cmp", pocket_x, adc_y, orient="R180")
@@ -464,6 +491,21 @@ def block_fill(plan):
     return blocks / (plan.die_area_mm2() - pads)
 
 
+def strap_pair_ohm(plan, block):
+    """Resistance of a supply and ground strap pair from pins 5 and 2 along the south edge and
+    up the east margin to `block` (the oscillator's middle, or the pump's supply pins on its
+    south edge). Straight Metal5 only: no vias, taps or pad-cell metal."""
+    corridor_x = plan.die[2] - EDGE / 2
+    south_y = EDGE * 1.5
+    far = plan.placed[block]
+    end_y = far.y if block == "pump" else far.y + far.height / 2
+    length = 0.0
+    for name in ("pad_vdd", "pad_gnd"):
+        pad = plan.placed[name]
+        length += corridor_x - (pad.x + pad.width / 2) + end_y - south_y
+    return length / STRAP_WIDTH * METAL5_OHM_SQ
+
+
 def report(plan):
     pads = sum(p.area_mm2() for p in plan.placed.values() if p.outline.kind == "pad")
     lines = [f"# Floorplan, variant {plan.variant}",
@@ -498,7 +540,20 @@ def report(plan):
         lines.append(f"note with {gap:.0f} um channels and north margin in the height column the die is"
                      f" {build(plan.variant, column_gap=gap).die_area_mm2():.3f} mm2,"
                      f" {area_with_side_margins(plan.variant, gap):.3f} mm2 with the side margins too")
+    for hold, what in (("column", "the reset column's width held"), ("die", "the die's width held")):
+        routed = build(plan.variant, routed=hold)
+        failures = check(routed.rects(), routed.die)
+        lines += [f"FAIL routed core and SRAM: {failure}" for failure in failures]
+        lines.append(f"note with the routed core and SRAM ({ROUTED_CORE_SRAM[0]:.0f} x {ROUTED_CORE_SRAM[1]:.0f} um)"
+                     f" and {what} the die is {routed.die_area_mm2():.3f} mm2")
+    ohm = strap_pair_ohm(plan, "osc")
+    lines.append(f"note analog strap pair to the oscillator: {ohm:.0f} ohm, {ohm:.0f} mV per mA;"
+                 f" one {STRAP_WIDTH:.0f} um Metal5 strap carries {STRAP_WIDTH * METAL5_MA_PER_UM:.0f} mA DC")
     if plan.variant == "otp":
+        ohm = strap_pair_ohm(plan, "pump")
+        low, high = PUMP_INPUT_MA
+        lines.append(f"note pump pair: {ohm:.0f} ohm; at the pump's {low} to {high} mA input current that drops"
+                     f" {ohm * low / 1000:.2f} to {ohm * high / 1000:.2f} V: the planned straps do not serve it")
         wider = plan.die_area_mm2() + OTP_CORRIDOR_SHORTFALL * plan.die[3] / 1e6
         lines.append(f"note the two strap pairs need at least {OTP_CORRIDOR_SHORTFALL:.0f} um more die width:"
                      f" {wider:.3f} mm2")
@@ -509,7 +564,7 @@ def report(plan):
     if room >= 0:
         lines.append(f"note that margin is {room * 1e6 / plan.die[3]:.1f} um of die width or"
                      f" {room * 1e6 / plan.die[2]:.1f} um of die height")
-    lines.append(f"note die {plan.die_area_mm2():.3f} mm2 is {where} the {AREA_BOUND} mm2 of row A14,"
+    lines.append(f"note as drawn, die {plan.die_area_mm2():.3f} mm2 is {where} the {AREA_BOUND} mm2 of row A14,"
                  f" an open row (O5), by {abs(room):.3f} mm2")
     return lines
 
@@ -697,6 +752,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     failed = False
     if args.measure:
+        toolchain_pin.check(needed=["cells"])
         lines = verify([o for o in OUTLINES.values() if o.kind != "placeholder"], git_reader(args.siblings),
                        klt_cells)
         print("\n".join(lines))

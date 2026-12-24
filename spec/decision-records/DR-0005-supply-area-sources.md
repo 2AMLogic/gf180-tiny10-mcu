@@ -78,14 +78,21 @@ subsection is evidence only: no figure above is changed.
 
 | Variant | Die | Area, mm² | Digital at 0.19 to 0.36 mm² | Estimate above, mm² | Row A14, 2.0 mm² (open, O5) |
 |---|---|---|---|---|---|
-| Without OTP | 1102.63 × 1797.49 µm | 1.982 | 1.982 to 2.128 | 1.91 | not settled: see below |
+| Without OTP | 1102.63 × 1797.49 µm | 1.982 | 1.982 to 2.128 | 1.91 | not settled; outside with the routed core: see below |
 | With OTP | 1102.63 × 4298.05 µm | 4.739 | 4.739 to 4.885 | 4.13, pull request #27 | outside by 2.739 |
 
 - The digital allowance governs the area conclusion. At the 0.36 mm² estimate the die is
   1929.90 µm high, 2.128 mm², outside A14 and 0.08 mm² over the 2.05 mm² above. At 0.19 and
   0.24 mm² it stays 1.982 mm², because the reset column then sets the height.
 - Whether the die without OTP fits A14 is not settled. It is 0.018 mm² under the bound as
-  drawn, 16.4 µm of die height, and three assumptions each move it by more:
+  drawn, 16.4 µm of die height, and four assumptions each move it by more:
+  - the digital footprint. The die is drawn with the digital block as wide as the SRAM,
+    676.53 µm. The routed `core_sram`
+    ([record](../../verification/records/core-sram-layout-antenna.md)) holds core and SRAM in
+    740 × 860 µm. Drawn in place of the two, it makes the die 2.096 mm² with the reset column's
+    width held, or 2.249 mm² with the die's width held, both outside A14 (with OTP 4.925 or
+    5.006 mm²). It lacks the RTL added after it, and a band as narrow as the SRAM is not shown to
+    be routable;
   - the three channels and the north margin in the column that sets the height, 30 µm *est.*
     each: at 20 or 40 µm the die is 1.938 or 2.026 mm² (with OTP 4.695 or 4.783). That moves
     the height only. With the east and west die margins at 20 or 40 µm too, it is 1.903 or
@@ -100,6 +107,14 @@ subsection is evidence only: no figure above is changed.
   strap pairs need more than 50 µm: at least 20 µm more width makes the die at least
   4.825 mm², and no other OTP figure here includes it. With check bits the array would be
   1.872 mm² (pull request #27), 0.51 mm² more; that is not drawn.
+- The power plan of the OTP die does not yet work. The pump's 10 µm strap pair is about 48 Ω
+  (*est.*), 0.76 V at the pump's 15.8 mA zero-load input current and 1.16 V at 24.0 mA
+  (`gf180-charge-pump` `spec/hv-variant.md` section 5 at `581d6ea`, earlier output divider),
+  and both currents exceed the strap's 15 mA DC limit. Straps wide enough do not fit the drawn
+  corridor, and their area is in no figure here. The analog pair is about 30 Ω (*est.*); its
+  drop is not estimated for want of collected currents. The digital branch's IR drop and
+  electromigration are not analysed
+  ([power routing plan](../../layout/README.md#power-routing-plan)).
 - The OTP die is 2.37 times A14. The OTP is a stretch goal
   ([DR-0004](DR-0004-program-storage.md) decision 5, not ratified, O9) and does not fit under
   A14 as written; neither record says which gives, and this evidence does not choose. Its
