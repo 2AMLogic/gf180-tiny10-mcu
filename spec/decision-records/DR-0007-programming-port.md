@@ -49,8 +49,9 @@
      an override from the other domain, which it does not have. A library
      clock-gating cell has none either: gf180-riscv-soc put an `icgtp` in place
      of its core's clock gate, which never has to close with its clock high.
-     That record's reason for a substitution does apply here: an inferred latch
-     stays unmapped. So synthesis replaces `gate_latch` with
+     That record's reason for a substitution does apply here: these latches have
+     a reset, and `klt synthesize` maps inferred latches without one only
+     (klayout-tools#11072). So synthesis replaces `gate_latch` with
      `flow/gate_latch_latrnq.v`, one `gf180mcu_fd_sc_mcu9t5v0__latrnq_1`: `E` is
      the inverted clock and `RN` the inverted forced close. The mapping is in
      `verification/records/core-area-3.md`. The constraints have to name these

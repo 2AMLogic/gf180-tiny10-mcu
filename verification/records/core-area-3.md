@@ -24,7 +24,9 @@ figures for the port logic and the timer were not measured again.
 of the handover. They are instances, from [`flow/gate_latch_latrnq.v`](../../flow/gate_latch_latrnq.v),
 which stands in for [`rtl/gate_latch.v`](../../rtl/gate_latch.v) at synthesis. So they are
 not counted as inferred latches. Mapped from the behavioural `rtl/gate_latch.v` instead, the
-two stay as `$_DLATCH_NP0_`, which is no cell of the library.
+two stay as `$_DLATCH_NP0_`, which is no cell of the library: measured with the pinned `klt`.
+Its `latch_map` takes plain latches only
+([klayout-tools#11072](https://github.com/2AMLogic/klayout-tools/issues/11072)).
 
 ## The switch with the library cells, at zero delay
 
