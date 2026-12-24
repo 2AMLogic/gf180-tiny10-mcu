@@ -80,14 +80,15 @@ pump into the part. The siblings' layouts as they stand, scaled by bit count
 |---|---|---|
 | Antifuse array, 8,192 bits | 1.362 | `array_32x32`, compact, 0.170 mm² for 1,024 bits: 166 µm² per bit |
 | The same with six check bits per word, 11,264 bits | 1.872 | same basis |
-| Pump on 10 V devices | 0.860 | routed macro with its five pads, 831 × 1034 µm; 53 % open |
+| Pump on 10 V devices | 0.860 | routed macro with its five pads, 831 × 1034 µm; its 0.815 mm² device rectangle is 53 % open |
 | **Die, array and pump** | **4.13** | the die without OTP plus the two outlines |
 | **Die, with check bits** | **4.64** | |
-| Die with both blocks packed to their device areas, no check bits | 3.35 | the array's device rectangle, 148 µm² per bit; the pump's MIM capacitors, 0.231 mm² |
+| Die with both blocks cut to their device rectangles, no check bits | 3.93 | the array's, 148 µm² per bit; the pump's, 0.815 mm² |
+| Die with only the functional polygons of both, no check bits | 3.39 | array 1.096, pump 0.380 mm²; a floor, not a layout |
 
 - The array and the pump are routed macros that already hold their own open area
   (the array 9.4 % of its device rectangle and 19.5 % of the whole macro outline
-  added here, the pump 53 % of its outline), so the placement factor of 0.8 is
+  added here, the pump 53 % of its device rectangle), so the placement factor of 0.8 is
   not applied to them again.
   No routing or keep-out between them and the rest of the die is counted.
 - Over the bound by 2.1 mm² without check bits and 2.6 mm² with them.

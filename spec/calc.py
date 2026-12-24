@@ -142,9 +142,11 @@ print("# OTP (DR-0004)")
 check("eFuse macro scaled to 8192 bits", 0.962244 * 8192 / 256, "mm2")
 A32 = 0.170215      # array_32x32: 1,024 cells and 128 selector pairs, compact macro
 A32_DEV = 0.151162  # its device bounding rectangle, 9.36 % open
+A32_OPEN = 0.014156  # open area inside that rectangle (compact/evidence.json)
 MACRO = 896.0 * 1274.0 / 1e6  # antifuse_macro on Run 3: a fixed test outline
 PUMP = 831.31 * 1034.25 / 1e6  # 10 V-device pump, routed, with its five pads
-PUMP_MIM = 0.231392  # its MIM capacitors alone
+PUMP_DEV = 0.815357  # its device rectangle (layout/hv/record.json)
+PUMP_OPEN = 0.435278  # open area inside that rectangle, 53.38 % (same file)
 WORDS, WORD = 512, 16
 BITS = WORDS * WORD
 ECC_BITS = WORDS * (WORD + 6)
@@ -166,9 +168,17 @@ check("room left in a body-sized die, with check bits", room - array_ecc - PUMP,
 check("die with two cells per bit", BASE + A32 * 2 * BITS / 1024 + PUMP, "mm2")
 check("die with OTP minus the 2.0 mm2 bound (A14)", otp_die - 2.0, "mm2")
 check("die with OTP as a share of the body footprint", otp_die / BODY, "x")
-packed = BASE + A32_DEV * BITS / 1024 + PUMP_MIM
-check("die with the array and pump packed to their device areas", packed, "mm2")
-check("share of the pump outline that is open", 0.5338, "x")
+# Both blocks on one basis: first their device rectangles, then only the
+# functional polygons inside those rectangles. The second is a floor, not a layout.
+rects = BASE + A32_DEV * BITS / 1024 + PUMP_DEV
+check("die with both blocks cut to their device rectangles", rects, "mm2")
+func_array = (A32_DEV - A32_OPEN) * BITS / 1024
+func_pump = PUMP_DEV - PUMP_OPEN
+check("array functional polygons, 8192 bits", func_array, "mm2")
+check("pump functional polygons", func_pump, "mm2")
+check("functional polygons of both blocks", func_array + func_pump, "mm2")
+check("die with functional polygons only", BASE + func_array + func_pump, "mm2")
+check("share of the pump device rectangle that is open", PUMP_OPEN / PUMP_DEV, "x")
 
 print("# OTP programming (DR-0004): oxide model, constants assumed")
 # gf180-antifuse docs/breakdown-oxide-model.md, thin NMOS cap, 1 um2 cell, V_off 0:
@@ -245,6 +255,31 @@ check("variant B, median cell, at 8.53 V", pulse(E0_B, 8.53, 0.5), "s")
 check("99.99 % point above the median, intrinsic", v_bd(10, 1e-6, 0.9999) - v_bd(10, 1e-6, 0.5), "V")
 check("99.99 % point above the median, extrinsic", v_bd(10, 1e-6, 0.9999, 1.5) - v_bd(10, 1e-6, 0.5, 1.5), "V")
 check("0.1 % point below the median, extrinsic", v_bd(10, 1e-6, 0.5, 1.5) - v_bd(10, 1e-6, 0.001, 1.5), "V")
+
+# Fourth reading: oxide thickness. The model (section 3) gives an electrical tox
+# of 6.39 to 10.2 nm from the Cox limits, E0 held fixed. beta stays at 3.2.
+for tox_nm in (6.39, 10.2):
+    TOX_CM = tox_nm * 1e-7
+    for t in (1e-6, 1e-3, 1e-2, 0.1, 1.0, 10.0):
+        DECADE = TOX_CM * 1e6 / GAMMA
+        check(f"tox {tox_nm} nm: V for {t:g} s, nominal, median", v_bd(E0_NOMINAL, t, 0.5), "V")
+        check(f"tox {tox_nm} nm: V for {t:g} s, nominal, 99.99 %", v_bd(E0_NOMINAL, t, 0.9999), "V")
+    for gamma in (3.0, 3.27, 4.0):
+        DECADE = TOX_CM * 1e6 / gamma
+        for case, e0 in (("nominal", E0_NOMINAL), ("E0 + 2", E0_HIGH), ("variant B", e0_variant_b(gamma))):
+            for v in (V_LOW, V_NOM, V_HIGH):
+                t = pulse(e0, v)
+                check(f"tox {tox_nm} nm, gamma {gamma}: {case}, {v} V, pulse", t, "s")
+                check(f"tox {tox_nm} nm, gamma {gamma}: {case}, {v} V, array", t * ECC_BITS / 3600, "h")
+TOX_CM = 8e-7
+DECADE = TOX_CM * 1e6 / GAMMA
+
+print("# OTP pump load (DR-0004)")
+# gf180-charge-pump layout/hv README: lowest whole-hold output at low_line.
+for gamma in (3.0, 4.0):
+    for load, v in (("0.5 mA", 7.82), ("1.0 mA", 7.21)):
+        check(f"gamma {gamma}: pulse time factor, {load} load instead of 250 uA", 10 ** ((V_LOW - v) * gamma / (TOX_CM * 1e6)), "x")
+check("250 uA shared by every cell of the array", 250e-6 / ECC_BITS * 1e9, "nA")
 
 print("# OTP error correction (DR-0004)")
 # Bad bits independent, same rate in both directions. A 22-bit word fails on two.
