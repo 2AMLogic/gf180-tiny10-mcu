@@ -90,7 +90,8 @@ module tb_tpi (
         .io_addr(io_addr), .io_read(io_read), .io_rdata(io_rdata),
         .io_wmask(io_wmask), .io_wdata(io_wdata),
         .irq({10{1'b0}}), .irq_ack(),
-        .trace_valid(trace_valid), .trace_pc(trace_pc)
+        .trace_valid(trace_valid), .trace_pc(trace_pc),
+        .stall(1'b0), .sleep(), .wdr()
     );
 
     // The port logic: it gives PB0 to the programming port during a session
@@ -100,7 +101,7 @@ module tb_tpi (
         .clk(clk), .rst_n(run_n),
         .io_addr(io_addr), .io_wmask(to_port ? io_wmask : 8'h00), .io_wdata(io_wdata),
         .io_rdata(port_rdata),
-        .irq(port_irq), .irq_ack(2'b00),
+        .irq(port_irq), .irq_ack(2'b00), .sleep(1'b0),
         .pvoe(4'd0), .pvov(4'd0),
         .tpi_session(session), .tpi_tx_oe(data_oe), .tpi_tx_data(data_out),
         .pb_out(pb_out), .pb_oe(pb_oe), .pb_pue(pb_pue), .pb_in(pin)

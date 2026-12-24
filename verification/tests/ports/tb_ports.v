@@ -10,6 +10,7 @@ module tb_ports (
     output wire [7:0] io_rdata,
     output wire [2:1] irq,
     input  wire [2:1] irq_ack,
+    input  wire       sleep,        // the I/O clock is stopped: find pin changes without it
     input  wire [3:0] ext,         // what the outside drives onto the pins
     input  wire [3:0] ext_oe,
     input  wire [3:0] pvoe,        // an alternate function that overrides PORTB on a pin
@@ -25,7 +26,7 @@ module tb_ports (
     port_b u_port_b (
         .clk(clk), .rst_n(rst_n),
         .io_addr(io_addr), .io_wmask(io_wmask), .io_wdata(io_wdata), .io_rdata(io_rdata),
-        .irq(irq), .irq_ack(irq_ack),
+        .irq(irq), .irq_ack(irq_ack), .sleep(sleep),
         .pvoe(pvoe), .pvov(pvov),
         .tpi_session(tpi_session), .tpi_tx_oe(tpi_tx_oe), .tpi_tx_data(tpi_tx_data),
         .pb_out(pb_out), .pb_oe(pb_oe), .pb_pue(pb_pue), .pb_in(pin)

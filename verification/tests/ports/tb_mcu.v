@@ -43,7 +43,8 @@ module tb_mcu (
         .io_addr(io_addr), .io_read(io_read), .io_rdata(io_rdata),
         .io_wmask(io_wmask), .io_wdata(io_wdata),
         .irq(request), .irq_ack(irq_ack),
-        .trace_valid(trace_valid), .trace_pc(trace_pc)
+        .trace_valid(trace_valid), .trace_pc(trace_pc),
+        .stall(1'b0), .sleep(), .wdr()
     );
 
     // No programming port here: the lock, configuration, calibration and
@@ -76,7 +77,7 @@ module tb_mcu (
         .clk(clk), .rst_n(rst_n),
         .io_addr(io_addr), .io_wmask(to_port ? io_wmask : 8'h00), .io_wdata(io_wdata),
         .io_rdata(port_rdata),
-        .irq(port_irq), .irq_ack(irq_ack[2:1]),
+        .irq(port_irq), .irq_ack(irq_ack[2:1]), .sleep(1'b0),
         // OC0A is on PB0 and OC0B on PB1 (DS p. 8)
         .pvoe({2'b00, oc0b_over, oc0a_over}), .pvov({2'b00, oc0b, oc0a}),
         .tpi_session(1'b0), .tpi_tx_oe(1'b0), .tpi_tx_data(1'b0),

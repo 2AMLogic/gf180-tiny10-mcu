@@ -27,7 +27,7 @@ module tb_fetch (
         .clk(clk), .rst_n(rst_n),
         .mem_cen(mem_cen), .mem_addr(mem_addr), .mem_q(mem_q),
         .instr_valid(instr_valid), .instr_pc(instr_pc), .instr(instr),
-        .hold(hold), .waited(waited),
+        .hold(hold), .stall(1'b0), .waited(waited),
         .fetch_pc(fetch_pc), .jump(jump), .target(target),
         .byte_req(byte_req), .byte_nvm(byte_nvm), .byte_addr(byte_addr),
         .nvm_rdata(nvm_rdata),

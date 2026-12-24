@@ -20,6 +20,11 @@ module port_b (
     output wire [2:1]  irq,          // 1 is INT0 and 2 is the pin change interrupt
     input  wire [2:1]  irq_ack,      // for one clock: this one is served
 
+    // From clock control (#33): the I/O clock is stopped in every sleep mode but idle.
+    // A change on a pin of PCMSK is then found without a clock, so that it can wake the
+    // core (DS pp. 46, 54).
+    input  wire        sleep,
+
     // An alternate function that overrides PORTB on a pin: pvoe says it does, and pvov
     // is the value (DS p. 56). DDRB keeps the direction (DS p. 70).
     input  wire [3:0]  pvoe,
@@ -135,16 +140,21 @@ module port_b (
     // INTF0 is constantly zero in the level mode (DS p. 48). An edge that comes in the
     // clock of a clear is a new request, so it wins over both clears.
     always @(posedge clk)
-        if (!rst_n) begin
-            intf <= 1'b0;
-            pcif <= 1'b0;
-        end else begin
-            if (!edge_mode)                    intf <= 1'b0;
-            else if (int0_set)                 intf <= 1'b1;
-            else if (irq_ack[1] || clear_int0) intf <= 1'b0;
-            if (pcint_set)                     pcif <= 1'b1;
-            else if (irq_ack[2] || clear_pcif) pcif <= 1'b0;
-        end
+        if (!rst_n)                                     intf <= 1'b0;
+        else if (!edge_mode)                            intf <= 1'b0;
+        else if (int0_set)                              intf <= 1'b1;
+        else if (irq_ack[1] || clear_int0)              intf <= 1'b0;
+
+    // While the I/O clock is stopped, pin is the last level the clock saw. A masked pin
+    // that differs from it now sets PCIF0 at once: the clocked detector above is stopped,
+    // and the flag wakes the core. The set wins over every clear, as a new request does.
+    wire pin_wake = sleep & |((pb_in ^ pin) & pcmsk);
+
+    always @(posedge clk or posedge pin_wake)
+        if (pin_wake)                                   pcif <= 1'b1;
+        else if (!rst_n)                                pcif <= 1'b0;
+        else if (pcint_set)                             pcif <= 1'b1;
+        else if (irq_ack[2] || clear_pcif)              pcif <= 1'b0;
 
     // The level is detected without a clock (DS p. 46); the enables let a request
     // through and do not gate the flags.
