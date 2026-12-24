@@ -3,6 +3,115 @@
 Estimates before layout, not timing closure. Results are not edited: a later run
 replaces an earlier one and says why.
 
+## Run 4: the same core, after the late paths were shortened
+
+**The core meets 15 MHz at all five corner pairs, with 9-track cells and with
+7-track cells**, in setup and in hold. This replaces run 3.
+
+`run-core.sh` is run 3's script with three changes: the delays allowed outside
+the core are set per interface (below), timing is repaired once more after
+global routing, and that repair keeps 2 ns of setup slack and 0.5 ns of hold
+slack, for detailed routing.
+
+| Corner (cells / SRAM) | 7-track setup / register to register / hold | 9-track setup / register to register / hold |
+|---|---|---|
+| ss, 125 °C, 3.00 V / 2.97 V | **2.10** / 2.10 / 1.30 ns | **1.99** / 1.99 / 1.40 ns |
+| ss, −40 °C, 3.00 V / 2.97 V | 21.60 / 21.60 / 0.97 ns | 22.06 / 22.06 / 0.97 ns |
+| tt, 25 °C, 3.30 V / 3.30 V | 34.07 / 34.15 / 0.83 ns | 33.16 / 33.16 / 0.86 ns |
+| ff, −40 °C, 3.60 V / 3.63 V | 42.97 / 47.41 / 0.50 ns | 42.92 / 46.68 / 0.50 ns |
+| ff, 125 °C, 3.60 V / 3.63 V | 38.85 / 39.07 / 0.71 ns | 37.79 / 37.79 / 0.78 ns |
+
+Run on 2026-12-24 with `rtl/` at `d1a60084ffc090a74b385b2ca533099fa81e1356`
+(the later commits of this change do not touch `rtl/`), Yosys 0.67+post
+(`b8e7da6f`), OpenROAD 26Q3-1510-g6cb3f2b704 (image `openroad/orfs`,
+`sha256:bb7f3169…`), and the same open_pdks and `gf180-sram` commits as run 3.
+Run 3's figures were printed again by its script on this host before any change.
+
+- **Where the slack comes from.** Three things changed. Each was measured with
+  the others as they were:
+
+  | State of `rtl/`, script | 7-track setup / register to register | 9-track setup / register to register |
+  |---|---|---|
+  | Run 3 | −1.80 / −1.22 ns | −0.76 / 3.86 ns |
+  | Run 3 `rtl/`, repair after global routing | 0.00 / 0.38 ns | 0.42 / 3.62 ns |
+  | New `rtl/`, repair after global routing | 0.02 / 5.19 ns | 0.57 / 10.40 ns |
+  | New `rtl/`, this script | 2.10 / 2.10 ns | 1.99 / 1.99 ns |
+
+  The first two rows and the third keep run 3's 20 ns on every input and
+  output, and have no hold clause or repair margin. So the repair after routing
+  is worth 1.8 ns of setup slack with 7-track cells, the change to `rtl/` a
+  further 4.8 ns on the register-to-register path. The last row is lower than
+  the third because the last repair stops at its margin, and because the hold
+  repair puts delay cells at the inputs of `instr_valid`.
+- **What changed in `rtl/`.** No clock count changed: `scripts/check.sh cocotb`
+  passes 548 of 548 tests on the core and 146 timing paths. The instruction
+  arrives from the SRAM 6 to 9 ns after the clock edge, and a request from a
+  peripheral later still, so both now go through fewer gates:
+  - `data_access.v` finds the data space of each address source on its own (X,
+    Y, Z and SP from the registers, an address in the instruction from its bits)
+    and the decoder only selects. Before, the bit test of `SBIC` and `SBIS`
+    waited for the address to be decoded, which was the worst register-to-register
+    path with 7-track cells.
+  - `control.v` compares `waited` with each kind's own count instead of
+    subtracting, and the request path has a prefix tree for the lowest request
+    and no priority chain to the vector.
+  - `carry_add.v` replaces the ripple carries of the three adders (jump target,
+    pointer update, ALU) with parallel ones.
+- **Delays allowed outside the core.** Run 3 assumed 20 ns on every input and
+  output. These are what is there, at ss, 125 °C in 9-track cells, from the
+  library tables of `dffq_1`, `and2_1` and `mux2_1` (a clock-to-Q of 1.98 ns, a
+  gate of 1.18 ns, a multiplexer of 1.59 ns, a set-up of 0.66 ns) with 0.5 ns
+  for any wire of a die under 1.5 mm on a side (A14). Each is a bound on the
+  peripheral, not on the core:
+
+  | Interface | Allowance | What is outside the core |
+  |---|---|---|
+  | `irq` in | 4 ns after the edge | a flag flip-flop, an enable flip-flop and one gate |
+  | `rst_n` in | 3 ns after the edge | a flip-flop of this clock |
+  | `io_rdata` in | 12 ns after the edge | a flip-flop and a read multiplexer of 64 to 1 |
+  | `io_addr`, `io_read` out | 10 ns before the next edge | a read multiplexer of 64 to 1 |
+  | `io_wmask`, `io_wdata` out | 4 ns before the next edge | two gates and a flip-flop |
+  | `irq_ack` out | 4 ns before the next edge | a gate and the flag flip-flop |
+  | every input, for hold | not before 1 ns after the edge | a flip-flop of this clock |
+
+  The outputs get less time than in run 3 and `io_rdata` comes earlier; `irq`
+  comes much earlier. Row T1 and O13 of the target spec carry this table.
+- **The worst path by stage**, 9-track cells, ss, 125 °C: from the SRAM to the
+  `instr_valid` flip-flop, through the bit test of `SBIC` and `SBIS`.
+
+  | Stage | Ends at | Time | Delay |
+  |---|---|---|---|
+  | Clock tree to the SRAM | `CLK` of the SRAM | 2.90 ns | 2.90 ns |
+  | SRAM access | `Q[15]` | 9.15 ns | 6.25 ns |
+  | Instruction select | `instr` | 11.16 ns | 2.01 ns |
+  | Decode | class of `instr` | 21.34 ns | 10.18 ns |
+  | Address source and read select | `rdata` | 39.24 ns | 17.90 ns |
+  | Bit test | `taken` | 50.45 ns | 11.21 ns |
+  | Jump | `jump` | 56.83 ns | 6.38 ns |
+  | Fetch, and a hold delay cell | `instr_valid` D | 66.57 ns | 9.74 ns |
+
+  With run 3's `rtl/` the ten worst paths at ss, 125 °C all began at `irq[1]`
+  to `irq[3]`: with 7-track cells three ended at `instr_valid` (−1.80 to
+  −0.90 ns), six at `fetch_pc` (−1.05 to −0.25 ns) and one at `io_wmask[3]`
+  (−0.53 ns); with 9-track cells all ten ended at `io_wmask` (−0.76 to
+  −0.45 ns). With the new `rtl/` and run 3's 20 ns, the worst is
+  `irq[3]` to `io_wmask[7]` (0.02 and 0.57 ns) and the worst register-to-register
+  path ends at a pointer register with 7-track cells (5.19 ns) and at
+  `instr_valid` with 9-track cells (10.40 ns).
+- **Cells.** 9-track cells stay: `flow/` names them already, their
+  register-to-register margin is the larger when no margin is forced on the
+  repair (10.40 against 5.19 ns above), and both libraries meet the bound here.
+  The placed cells take 523,069 µm² with 9-track cells and 499,655 µm² with
+  7-track cells, 4.7 % more. Both are under 0.11 mm², against the 0.250 mm²
+  that [DR-0005](../decision-records/DR-0005-supply-area-sources.md) allows for
+  all digital logic before placement.
+- **Limit violations.** The repair leaves 26 nets over the slew limit and one
+  over the capacitance limit with 9-track cells (23 and one with 7-track cells),
+  as run 3 did.
+- **Left out**, as in run 3: the timer, port logic and programming port,
+  detailed routing and a power grid. `scripts/check.sh compat-core` was not run
+  for this record: the host has no `avr-gcc`. CI runs it on the pull request.
+
 ## Run 3: the core of `rtl/`, with a clock tree and global routing
 
 **The core does not meet 15 MHz at ss, 125 °C.** This replaces runs 1 and 2,

@@ -10,6 +10,7 @@ Verilog sources for synthesis. Simulation models are in `verification/models/`.
 | `control.v` | Decode, clocks and targets of the 16 jump, branch, skip, call, return and MCU control encodings, and interrupt entry |
 | `data_ram.v` | The 32 bytes of data memory |
 | `regfile.v` | The registers R16 to R31, of which the last six are also the pointers X, Y and Z |
+| `carry_add.v` | The adder of the jump target, of the pointer update and of the ALU, with carries found in parallel |
 | `core_fetch.v` | Instruction fetch, jumps to a new address, and byte reads of the program image |
 
 "DS" is Microchip data sheet DS40002060A. "ISM" is the AVR Instruction Set

@@ -4,11 +4,23 @@
 # PDK_LIBS_REF is .../gf180mcuD/libs.ref. Needs yosys and openroad on PATH.
 # One netlist and one layout for each cell library, mapped at the slowest corner
 # and timed at all five corner pairs, with a clock tree and global routing.
+# Timing is repaired once more after global routing, on the parasitics of that
+# route. README.md gives the delays allowed outside the core.
 set -euo pipefail
 period=66.7     # ns, 15 MHz
 load=0.200      # pF, assumed on every SRAM input; the views declare no pin capacitance
-io_delay=20     # ns, assumed outside the core, on every input and output
 uncertainty=0.5 # ns, assumed clock jitter and margin
+# ns after the clock edge at which an input is valid
+in_irq=4        # irq: a flag flip-flop, an enable flip-flop and one gate
+in_early=1      # for hold: an input changes no earlier than a flip-flop of this clock
+in_rst=3        # rst_n: a flip-flop of the clock
+in_rdata=12     # io_rdata: a flip-flop and a read multiplexer of 64 to 1
+# ns before the next clock edge by which an output is valid
+out_bus=10      # io_addr, io_read: a read multiplexer of 64 to 1
+out_write=4     # io_wmask, io_wdata: two gates and a flip-flop
+out_ack=4       # irq_ack: a gate and the flag flip-flop
+margin=2        # ns of setup slack that the last repair keeps for detailed routing
+hold_margin=0.5 # ns of hold slack that it keeps
 here=$(cd "$(dirname "$0")" && pwd)
 rtl=$here/../../rtl
 ref=$1 sram=$(cd "$2" && pwd) work=$3
@@ -52,8 +64,14 @@ read_verilog $short.v
 link_design core_sram
 create_clock -name clk -period $period [get_ports clk]
 set_clock_uncertainty $uncertainty [get_clocks clk]
-set_input_delay $io_delay -clock clk [get_ports {rst_n io_rdata[*] irq[*]}]
-set_output_delay $io_delay -clock clk [all_outputs]
+set_input_delay $in_irq   -clock clk [get_ports {irq[*]}]
+set_input_delay $in_rst   -clock clk [get_ports rst_n]
+set_input_delay $in_rdata -clock clk [get_ports {io_rdata[*]}]
+# For hold: each input is driven by a flip-flop of this clock
+set_input_delay $in_early -min -clock clk [get_ports {rst_n io_rdata[*] irq[*]}]
+set_output_delay $out_bus   -clock clk [get_ports {io_addr[*] io_read}]
+set_output_delay $out_write -clock clk [get_ports {io_wmask[*] io_wdata[*]}]
+set_output_delay $out_ack   -clock clk [get_ports {irq_ack[*]}]
 # trace_valid and trace_pc are for testbenches; the chip does not have them.
 set_false_path -to [get_ports {trace_valid trace_pc[*]}]
 initialize_floorplan -die_area "0 0 1300 1000" -core_area "10 10 1290 990" -site $site
@@ -76,6 +94,9 @@ repair_timing -hold
 detailed_placement
 set_routing_layers -signal Metal2-Metal5 -clock Metal2-Metal5
 global_route
+estimate_parasitics -global_routing
+repair_timing -setup -setup_margin $margin
+repair_timing -hold -hold_margin $hold_margin
 estimate_parasitics -global_routing
 report_check_types -max_capacitance -max_slew -violators
 report_clock_skew
