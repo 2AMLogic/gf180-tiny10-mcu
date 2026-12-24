@@ -10,7 +10,6 @@ with the clocks it took.
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, RisingEdge, Timer
-from cocotb.utils import get_sim_time
 from isa import asm
 from prog_image import WORDS, load
 

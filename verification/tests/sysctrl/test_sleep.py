@@ -26,10 +26,6 @@ WAKES = {IDLE: [1, 2, 3, 7, 10], ADC_NR: [1, 2, 10], STANDBY: [1, 2], POWER_DOWN
 STAYS_ASLEEP = {IDLE: [], ADC_NR: [3, 7], STANDBY: [3, 7, 10], POWER_DOWN: [3, 7, 10]}
 
 
-def edges_between(signal, times, start, end):
-    return len([t for t in times if start < t <= end])
-
-
 async def run(dut, clocks, cycles):
     """`cycles` rising edges of clk_sys, with the mean number of edges of each other clock."""
     counts = {name: [0] for name in clocks}
