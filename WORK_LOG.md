@@ -12,6 +12,8 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-23
 
+- **PR #26**: chore: run spec/calc.py from the lint group
+- **Issue #16** (closed): Run spec/calc.py in CI: the spec's arithmetic gate is not wired into any check
 - **PR #11**: docs: propose the target spec and decision records
 - **PR #22**: fix: fail the interrupts check unless every raised request is served
 - **PR #20**: feat: run compatibility programs on the core and record area
