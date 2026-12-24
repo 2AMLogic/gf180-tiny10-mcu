@@ -20,6 +20,11 @@ module port_b (
     output wire [2:1]  irq,          // 1 is INT0 and 2 is the pin change interrupt
     input  wire [2:1]  irq_ack,      // for one clock: this one is served
 
+    // An alternate function that overrides PORTB on a pin: pvoe says it does, and pvov
+    // is the value (DS p. 56). DDRB keeps the direction (DS p. 70).
+    input  wire [3:0]  pvoe,
+    input  wire [3:0]  pvov,
+
     // The pads. No pad cell is chosen yet; these are what one needs.
     output wire [3:0]  pb_out,       // the value to drive
     output wire [3:0]  pb_oe,        // drive it; low is tri-state
@@ -64,7 +69,7 @@ module port_b (
         if (!rst_n) ddr_then <= 4'd0;
         else        ddr_then <= ddr;
 
-    assign pb_out = port;
+    assign pb_out = pvoe ? pvov : port;
     assign pb_pue = pue;
     assign pb_oe  = ddr & ~({4{bbmb}} & ~ddr_then);
 

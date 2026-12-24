@@ -12,6 +12,7 @@ Verilog sources for synthesis. Simulation models are in `verification/models/`.
 | `regfile.v` | The registers R16 to R31, of which the last six are also the pointers X, Y and Z |
 | `core_fetch.v` | Instruction fetch, jumps to a new address, and byte reads of the program image |
 | `port_b.v` | Port B: the four pins with their registers, and the pin interrupts INT0 and PCINT0 |
+| `timer.v` | The 16-bit timer: the counter with its prescaler and external clock, two compare outputs, and the input capture unit |
 
 "DS" is Microchip data sheet DS40002060A. "ISM" is the AVR Instruction Set
 Manual, DS40002198B.
@@ -166,7 +167,8 @@ in the last clock of the first one and still is in the next clock. So:
 - A request that stays up is served again after the return, such as the low level of
   INT0 (DS p. 46). It needs no flag, so its peripheral can ignore `irq_ack`.
 
-The requests of INT0 and of the pin change interrupt come from `port_b.v`.
+The requests of INT0 and of the pin change interrupt come from `port_b.v`, and those of
+the timer from `timer.v`.
 
 After an instruction that writes 1 to I, one more instruction runs first. DS pp. 20
 and 21 say so for `SEI` and `RETI`.
@@ -220,11 +222,13 @@ No pad cell is chosen (O6). The port logic gives a pad what it needs:
 | `pb_oe` | out | drive it; low is tri-state |
 | `pb_pue` | out | enable the pull-up |
 | `pb_in` | in | the level on the pin |
+| `pvoe` | in | an alternate function overrides `PORTB` on this pin |
+| `pvov` | in | and puts this level there |
 
-The alternate functions are not built. They override these signals, and `DDRB` keeps
-the direction: the compare outputs of the timer on PB0 and PB1 (#31); the clock input,
-the clock output, the reset and the programming port on PB1 to PB3 (#32, #33); and the
-digital input disable (#34).
+The compare outputs of the timer override `PORTB` on PB0 and PB1 through `pvoe` and
+`pvov`, and `DDRB` keeps the direction: see [The 16-bit timer](#the-16-bit-timer). The
+other alternate functions are not built: the clock input, the clock output, the reset
+and the programming port on PB1 to PB3 (#32, #33), and the digital input disable (#34).
 
 ### The interrupts
 
@@ -241,6 +245,136 @@ digital input disable (#34).
   edge of the clock sees is not seen (DS pp. 47-48).
 
 `verification/tests/ports/` has a test per pin and per interrupt mode.
+
+## The 16-bit timer
+
+`timer.v` is the timer of DS pp. 62-88: a 16-bit counter with a prescaler and an external
+clock, two compare units whose outputs go to the port, an input capture unit with its
+noise canceler, and four interrupt flags. It sits on the peripheral bus and answers these
+addresses (DS p. 157):
+
+| Address | Register | Bits | Reset |
+|---|---|---|---|
+| 0x22, 0x23 | `ICR0L`, `ICR0H` | the input capture register, 16 bits | 0 |
+| 0x24, 0x25 | `OCR0BL`, `OCR0BH` | the compare register of channel B, 16 bits | 0 |
+| 0x26, 0x27 | `OCR0AL`, `OCR0AH` | the compare register of channel A, 16 bits | 0 |
+| 0x28, 0x29 | `TCNT0L`, `TCNT0H` | the counter, 16 bits | 0 |
+| 0x2A | `TIFR0` | 5 `ICF0`, 2 `OCF0B`, 1 `OCF0A`, 0 `TOV0` | 0 |
+| 0x2B | `TIMSK0` | 5 `ICIE0`, 2 `OCIE0B`, 1 `OCIE0A`, 0 `TOIE0` | 0 |
+| 0x2C | `TCCR0C` | 7 `FOC0A`, 6 `FOC0B` | 0 |
+| 0x2D | `TCCR0B` | 7 `ICNC0`, 6 `ICES0`, 4:3 `WGM03:2`, 2:0 `CS02:0` | 0 |
+| 0x2E | `TCCR0A` | 7:6 `COM0A1:0`, 5:4 `COM0B1:0`, 1:0 `WGM01:0` | 0 |
+| 0x2F | `GTCCR` | 7 `TSM`, 0 `PSR` | 0 |
+
+The other bits read 0, and writing them changes nothing. Nor does a write to any other
+address. `FOC0A` and `FOC0B` are strobes: a 1 written to them acts at once and reads 0 (DS
+p. 84).
+
+### The counter and its clock
+
+- `CS02:0` selects the clock (DS p. 84): none, `clkI/O` divided by 1, 8, 64, 256 or 1024, or
+  the edges of T0, falling at 6 and rising at 7. The prescaler is free running: it does not
+  restart with the clock select (DS p. 64). A prescaler reset makes the first count come half
+  a divisor later.
+- `WGM03:0` selects the mode (DS p. 83):
+
+  | Modes | The counter | TOP | OCR0x is taken from its buffer | TOV0 is set | ICF0 or OCF0A is set |
+  |---|---|---|---|---|---|
+  | 0 | 0xFFFF is followed by 0 | | never | at 0xFFFF | |
+  | 4, 12 | cleared at TOP | OCR0A, or ICR0 | never | at 0xFFFF | OCF0A, or ICF0, at TOP |
+  | 5, 6, 7, 14, 15 | BOTTOM to TOP, then BOTTOM at the next clock | 0xFF, 0x1FF, 0x3FF, ICR0, or OCR0A | at TOP | at TOP | OCF0A, or ICF0, at TOP |
+  | 1, 2, 3, 10, 11 | BOTTOM to TOP and back, TOP and BOTTOM held for one clock | 0xFF, 0x1FF, 0x3FF, ICR0, or OCR0A | at TOP | at BOTTOM | OCF0A, or ICF0, at TOP |
+  | 8, 9 | as 10 and 11 | ICR0, or OCR0A | at BOTTOM | at BOTTOM | OCF0A, or ICF0, at TOP |
+
+- With a fixed TOP, the bits of an OCR0x above TOP read 0 after a write (DS p. 73). In the
+  PWM modes, 1 to 11 and 14 to 15, the CPU reads and writes the OCR0x buffer, and the compare
+  register takes it at the clock of the table. Elsewhere the CPU reaches the compare register
+  itself (DS p. 69). So an OCR0x written in a PWM mode waits for that clock, also while the
+  timer is stopped, and a TOP for mode 9, 11 or 15 is written before the mode.
+- A write to `TCNT0L` puts the new 16 bits into the counter before any count or clear (DS
+  p. 66), and blocks the compare matches of the next timer clock: no flag, no output change
+  and no clear (DS pp. 69-70). The block ends with the first timer clock after the write,
+  also when the timer was stopped in between.
+- A flag, an output or the buffer copy of a compare changes at the end of the cycle of its
+  event, which is the clock edge that changes the counter. So a flag set by a compare match
+  reads 1 in the cycle after the match (DS p. 68), TOV0 reads 1 in the cycle after the one
+  the table names, and so on.
+- `TSM` keeps `PSR` set, which holds the prescaler reset. Clearing `TSM` clears `PSR`. A timer
+  on an external clock or on undivided `clkI/O` is not held (DS pp. 87-88).
+
+### The 16-bit registers
+
+One temporary byte, TEMP, serves `TCNT0`, `OCR0A`, `OCR0B` and `ICR0` (DS pp. 66, 79-81).
+
+- A write to a high byte goes to TEMP. A write to a low byte writes the 16-bit register from
+  TEMP and the byte, in that clock. So the high byte is written first, and one high byte
+  serves several registers.
+- A read of `TCNT0L` or `ICR0L`, made with `io_read`, copies the high byte into TEMP in that
+  clock. `TCNT0H` and `ICR0H` read TEMP. So the low byte is read first.
+- The OCR0x are not read through TEMP: their high bytes read the register.
+- `ICR0` takes a write only in the modes where it is TOP (DS p. 67). A capture writes it in
+  any other mode.
+
+### The compare outputs
+
+`COM0x1:0` says what a match does with OC0x (DS p. 82). 00 does nothing and leaves the pin to
+the port.
+
+| `COM0x1:0` | Non-PWM modes | Fast PWM | Phase correct and phase and frequency correct |
+|---|---|---|---|
+| 01 | toggle at the match | WGM03 = 0: nothing; WGM03 = 1: toggle at the match | the same |
+| 10 | clear at the match | clear at the match, set at BOTTOM | up: clear at the match; down: set at the match |
+| 11 | set at the match | set at the match, clear at BOTTOM | up: set at the match; down: clear at the match |
+
+- In the fast PWM modes a match with OCR0x = TOP is left out in the 10 and 11 rows, so the
+  level of BOTTOM stays (DS p. 82). In mode 15, OCR0A is the TOP, so OC0A is constant there.
+- In the dual-slope modes the cycle at TOP counts as one made while down, and the cycle at
+  BOTTOM as one made while up. So OCR0x = TOP gives a constant level and OCR0x = BOTTOM the
+  other one (DS pp. 76, 78).
+- A change of `COM0x1:0` acts at the next match. The level of OC0x is kept from mode to mode,
+  and is 0 after a reset (DS pp. 70-71).
+- `FOC0x` acts in the non-PWM modes only: OC0x changes as at a match, at once, with no flag
+  and no clear of the counter (DS p. 84).
+
+### The input capture
+
+- A change of ICP0 to the level `ICES0` selects, 0 for falling and 1 for rising, copies the
+  counter into `ICR0` and sets `ICF0` (DS pp. 66-67, 83). It works with the timer stopped.
+- ICP0 and T0 are sampled like T0 in Figure 12-3: a latch that is open while the clock is
+  high, two flip-flops, then the edge detector (DS p. 65). An edge on a pin acts at the third
+  rising clock edge after it: 2.5 to 3.5 clocks.
+- With `ICNC0` set, the level at the edge detector changes only after four samples of the pin
+  that are equal. So a pulse of up to three clocks captures nothing, and the capture comes
+  four clocks later than without the canceler, on `clkI/O` whatever the prescaler says (DS
+  pp. 67-68).
+- ICP0 is disconnected in the modes where ICR0 is TOP (DS p. 83). There `ICF0` is set at TOP.
+
+### The interrupts
+
+| Request | Vector | Raised by | Ended by |
+|---|---|---|---|
+| `irq[3]` | 3 | `ICF0`: a capture, or TOP where ICR0 is TOP | The flag is cleared when the request is served, or by writing 1 to `ICF0` |
+| `irq[4]` | 4 | `TOV0` | The same for `TOV0` |
+| `irq[5]` | 5 | `OCF0A`: a match on OCR0A | The same for `OCF0A` |
+| `irq[6]` | 6 | `OCF0B`: a match on OCR0B | The same for `OCF0B` |
+
+`TIMSK0` lets the requests through. It does not gate the flags (DS p. 86).
+
+### The signals to the port, the pins and the ADC
+
+| Signal | Way | Meaning |
+|---|---|---|
+| `oc0a`, `oc0b` | out | the level of OC0A and OC0B, which are on PB0 and PB1 (DS p. 8) |
+| `oc0a_over`, `oc0b_over` | out | the output overrides the port: `COM0x1:0` is not 00, save 01 in a PWM mode with WGM03 clear |
+| `t0`, `icp0` | in | the levels on PB2 and PB1, as the pads give them |
+| `events[2:0]` | out | for the ADC (#34): one clock after the edge that set `ICF0`, `TOV0` or `OCF0A` |
+
+`port_b.v` takes `oc0a_over` and `oc0b_over` as `pvoe` on PB0 and PB1, and the levels as
+`pvov`. `DDRB` still decides whether the pin is driven (DS p. 70). A pin that is an output
+still clocks the counter through T0 when it changes (DS p. 84). The comparator as a capture
+source, with its select bit in ACSR, is not built: it comes with #34.
+
+`verification/tests/timer/` has a test per mode and per unit.
 
 ## Peripheral bus
 
@@ -264,6 +398,8 @@ I/O addresses 0x00 to 0x3C go to the peripherals. A read or a write takes one cl
 - SPL, SPH and SREG never appear on the bus.
 - `port_b.v` answers 0x00 to 0x03, 0x0C and 0x10 to 0x15. Its reads have no side
   effect, and its `io_rdata` is the byte at `io_addr` whether or not `io_read` is high.
+- `timer.v` answers 0x22 to 0x2F in the same way, save that a read of `TCNT0L` or
+  `ICR0L` copies the high byte into its temporary byte, and only when `io_read` is high.
 
 ## Byte reads share the port
 
@@ -388,3 +524,40 @@ Here `byte_req` is raised while the instruction at address *p* executes:
   one. With the latch, a pulse is seen exactly when it covers a falling edge.
 - **Counting starts when `rst_n` rises.** The start-up delay of DS p. 30 belongs
   to the reset block.
+- **Mode 13 is built as mode 14.** Table 12-5 calls it reserved and gives nothing for it (DS
+  p. 83). Its bits are those of mode 14 with one changed, so that is what it does.
+- **"At TOP" and "at BOTTOM" are the ends of those cycles.** In the dual-slope modes a flag
+  set at TOP or at BOTTOM, and the copy from an OCR0x buffer, happen at the clock edge that
+  ends the TOP or the BOTTOM cycle, where the counter turns. The note under Figure 12-14 (DS
+  p. 79) says that the one timing diagram serves every mode, and in the single-slope modes
+  that edge is the one that clears the counter. So TOV0 reads 1 from the first clock after
+  BOTTOM, and ICF0 and OCF0A from the first clock after TOP. The data sheet does not give
+  the edge itself.
+- **A match at TOP or at BOTTOM counts as made in the direction the counter takes next.**
+  The data sheet leaves the match with OCR0x = TOP out (DS p. 82) and gives constant levels
+  for the extremes (DS pp. 74, 76, 78). Reading the cycle at TOP as one made while down, and
+  the cycle at BOTTOM as one made while up, gives both with no special case.
+- **The block after a write to TCNT0 covers the OCR0x compares.** In modes 9, 11 and 15 the
+  TOP is the compare on OCR0A, so there a blocked match also misses the TOP, as DS p. 70
+  says of a write onto TOP. Where ICR0 or a fixed value is TOP, the counter still turns or
+  clears, and only the flags and the outputs of a match are blocked. The data sheet does not
+  say.
+- **`COM0B1:0 = 01` with WGM03 set toggles OC0B.** The table calls it reserved (DS p. 82).
+  The two channels are built alike.
+- **The synchronisers of T0 and ICP0 always run,** whatever the clock select and the mode.
+  DS p. 65 warns of a false clock pulse when the clock input is enabled while T0 is moving.
+  With a synchroniser that always runs, an edge that is over before the select is written
+  cannot count. The data sheet does not say.
+- **A change of ICNC0 is not a capture.** The edge detector starts from the level it sees
+  after the change. DS p. 67 says that a change of trigger source can capture. For the
+  canceler the data sheet does not say.
+- **A pin that is high when the reset ends is one rising edge,** seen three clocks later,
+  because every synchroniser starts from 0. So ICP0 high at the end of the reset captures
+  once for a program that selects rising edges in its first clock, and T0 high then counts
+  once for one that selects rising edges just as early. DS pp. 67-68 tell a program to clear
+  ICF0 after a change, which covers the capture. The data sheet does not say.
+- **TSM holds the prescaler, not the counter.** DS p. 87 says that TSM halts the timer. What
+  it keeps is the prescaler reset (DS p. 88), so a timer on undivided `clkI/O` or on T0 goes
+  on counting. The data sheet does not say for those.
+- **A capture on a timer clock copies the counter before its own update.** The data sheet
+  does not say.

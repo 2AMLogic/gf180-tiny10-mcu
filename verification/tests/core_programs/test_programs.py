@@ -10,9 +10,12 @@ build/<program>.core.json, with what the data sheet says:
     states    R16 to R31, SREG and the stack pointer after it
     entries   for each interrupt, the number of its first instruction and its vector
     stopped   whether the program ended in a jump to itself
+    waveform  for pwm: the level on PB0 after the program has ended, as runs of equal
+              levels [[level, clocks], ...]. The timer keeps running there.
 
-A stored byte is read back from the RAM, the test register or, on tb_mcu, the port
-register, after the clock edge, at the address where the core raised its write strobe.
+A stored byte is read back from the RAM, the test register or, on tb_mcu, the register
+of the port logic or of the timer that the address belongs to, after the clock edge, at
+the address where the core raised its write strobe.
 """
 
 import json
@@ -23,9 +26,20 @@ from cocotb.triggers import ClockCycles, FallingEdge
 from core_bench import start
 from isa import decode
 from prog_image import WORDS
-from run_compat import BUILD, EIMSK, FLASH_MAPPING, INT0_GAPS, SRAM_BASE, flash_image
+from run_compat import (
+    BUILD,
+    EIMSK,
+    FLASH_MAPPING,
+    INT0_GAPS,
+    PWM_PERIOD,
+    SRAM_BASE,
+    TIMER_REGISTERS,
+    flash_image,
+)
 
 LIMIT = 20000  # clocks; the longest program, blink, takes about a quarter of them
+PWM_PIN = 0  # OC0A is on PB0 (DS40002060A p. 8)
+PWM_CLOCKS = 5 * PWM_PERIOD  # the rest of a low time, then four whole periods
 
 # The registers of rtl/port_b.v on tb_mcu, by I/O address: the register, how far its
 # bit 0 sits up in the byte, and the bits of the byte that exist (DS40002060A p. 157).
@@ -45,17 +59,42 @@ PORT_REGISTERS = {
 INT0_PIN = 0b0100  # PB2 is INT0 (DS p. 59)
 
 
+def timer_byte(timer, address):
+    """What a read of an I/O address of rtl/timer.v gives, as its io_rdata gives it (DS p. 157)."""
+    byte = lambda signal, shift=0: int(signal.value) >> shift & 0xFF
+    # In the PWM modes the CPU reads the OCR0x buffers (DS p. 69).
+    ocr = lambda buf, compare, shift=0: byte(buf if int(timer.pwm.value) else compare, shift)
+    return {
+        0x22: lambda: byte(timer.icr),
+        0x23: lambda: byte(timer.temp),
+        0x24: lambda: ocr(timer.ocr_b_buf, timer.ocr_b),
+        0x25: lambda: ocr(timer.ocr_b_buf, timer.ocr_b, 8),
+        0x26: lambda: ocr(timer.ocr_a_buf, timer.ocr_a),
+        0x27: lambda: ocr(timer.ocr_a_buf, timer.ocr_a, 8),
+        0x28: lambda: byte(timer.tcnt),
+        0x29: lambda: byte(timer.temp),
+        0x2A: lambda: byte(timer.tifr),
+        0x2B: lambda: byte(timer.timsk),
+        0x2C: lambda: 0,
+        0x2D: lambda: byte(timer.tccrb),
+        0x2E: lambda: byte(timer.tccra),
+        0x2F: lambda: int(timer.tsm.value) << 7 | int(timer.psr.value),
+    }[address]()
+
+
 def contents(dut, address):
     """What a read of this data address gives, after the clock edge.
 
-    On tb_mcu the port logic owns its addresses, so a byte stored there is read back
-    from one of its registers and not from the test register behind it.
+    On tb_mcu the port logic and the timer own their addresses, so a byte stored there
+    is read back from one of their registers and not from the test register behind it.
     """
     if address >= SRAM_BASE:
         return int(dut.u_core.u_data.u_ram.mem[address - SRAM_BASE].value)
     if address in PORT_REGISTERS and hasattr(dut, "u_port_b"):
         name, shift, mask = PORT_REGISTERS[address]
         return int(getattr(dut.u_port_b, name).value) << shift & mask
+    if address in TIMER_REGISTERS and hasattr(dut, "u_timer"):
+        return timer_byte(dut.u_timer, address)
     return int(dut.u_port.mem[address].value)
 
 
@@ -115,6 +154,20 @@ async def follow(dut, words, source=None):
     return record
 
 
+async def waveform(dut, pin, clocks):
+    """The level on a pin for the next `clocks` clocks, read at each falling edge: the runs of
+    equal levels, in order, as [[level, clocks], ...]."""
+    runs = []
+    for _ in range(clocks):
+        await FallingEdge(dut.clk)
+        level = int(dut.pin.value) >> pin & 1
+        if runs and runs[-1][0] == level:
+            runs[-1][1] += 1
+        else:
+            runs.append([level, 1])
+    return runs
+
+
 @cocotb.test()
 @cocotb.parametrize(program=os.environ["COMPAT_PROGRAMS"].split())
 async def test_record(dut, program):
@@ -130,4 +183,7 @@ async def test_record(dut, program):
         dut.u_core.u_regs.regs[n].value = 0x11 * n ^ 0x5A
     source = cocotb.start_soon(int0(dut)) if program == "interrupts" else None
     record = await follow(dut, words, source)
+    if program == "pwm" and record["stopped"]:
+        # The timer runs on after the program has ended. OC0A reaches PB0 through the port logic.
+        record["waveform"] = await waveform(dut, PWM_PIN, PWM_CLOCKS)
     (BUILD / f"{program}.core.json").write_text(json.dumps(record, indent=0) + "\n")

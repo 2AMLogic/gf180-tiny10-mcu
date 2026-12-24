@@ -22,12 +22,13 @@ is pinned in [`scripts/setup-env.sh`](../scripts/setup-env.sh).
 They are checked against what we build and reported apart from S1's result.
 
 **Where this stands** (2026-12-24). The programs run on the core in `rtl/`
-as well as on the reference simulator. `scripts/check.sh compat-core` passes 192
+as well as on the reference simulator. `scripts/check.sh compat-core` passes 193
 of its 196 checks
-([`verification/`](../verification/README.md#the-programs-on-the-core)). Three
-are open differences, `LD` with post-increment from program memory (O10), and one
-is incomplete. S1 to S3 give the stated results on the core, with the open counts
-apart; for S2 the port writes land in DDRB and PORTB of the port logic, which
-drives PB0 with them. S4 passes with the request coming from the INT0 logic: the
-testbench puts falling edges on PB2. S5 has not passed: there is no timer, and
-nothing checks a waveform. So D3 is not met.
+([`verification/`](../verification/README.md#the-programs-on-the-core)); the other
+three are open differences, `LD` with post-increment from program memory (O10). S1
+to S4 give the stated results on the core, with the open counts apart; for S2 the
+port writes land in DDRB and PORTB of the port logic, which drives PB0 with them.
+S4 passes with the request coming from the INT0 logic: the testbench puts falling
+edges on PB2. S5 passes with the timer in `rtl/timer.v`: its output OC0A reaches
+PB0 through the port logic, and the pin shows a period of 256 clocks, 129 high and
+127 low. Every item of the set passes on the core, so D3 is met as the set stands.
