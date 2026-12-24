@@ -12,6 +12,11 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-24
 
+- **PR #49**: feat: add the 16-bit timer with its compare outputs and input capture
+- **PR #52**: fix: find a pin change before PCMSK so a mask write sets no flag
+- **Issue #31** (closed): Build the 16-bit timer
+- **Issue #54** (closed): flow/par.py stops at its request check since rtl/port_b.v landed
+- **Issue #41** (closed): Record and test the PCMSK clear direction: clearing a mask bit on a high pin sets PCIF0
 - **PR #48**: fix(layout): route the core layout antenna-clean, gate on the count
 - **Issue #45** (closed): Layout: one net of core_sram still violates the antenna rule after repair
 - **PR #39**: feat(layout): first layout of the core beside the program SRAM

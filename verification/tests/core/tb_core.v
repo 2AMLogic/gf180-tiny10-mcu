@@ -48,6 +48,36 @@ module tb_core (
             assign io[8*i +: 8] = u_port.mem[i];
         end
     endgenerate
+
+    // Calls, returns and interrupt entry move a return address one byte in each
+    // clock, by comparing `waited` with their own clock count (control.v). That
+    // is right only while nothing but the instruction itself holds it: a stall in
+    // the jump clock takes `waited` past its count, and a return address is then
+    // stored, read or left on the stack wrongly. No other source of `hold` is
+    // active during them, so `waited` reaches 1 in a call of 3 clocks and 2 in a
+    // return or an entry of 4. `call` and `ret` are decoder outputs, so they
+    // count only while the instruction executes. An entry drops at its jump clock
+    // whatever holds it, so a stall in that clock shows in the clock after, with
+    // only entry_before high.
+    reg  entry_before;   // an entry was in progress in the clock before
+
+    wire       call_exec = u_core.u_control.execute && u_core.u_control.call;
+    wire       ret_exec  = u_core.u_control.execute && u_core.u_control.ret;
+    wire       in_entry  = u_core.u_control.entry || entry_before;
+    wire [2:0] waited    = u_core.u_control.waited;
+
+    always @(posedge clk)
+        if (!rst_n) entry_before <= 1'b0;
+        else        entry_before <= u_core.u_control.entry;
+
+    always @(posedge clk)
+        if (rst_n) begin
+            if (call_exec && waited > 3'd1)
+                $fatal(1, "a call is held beyond its own clocks: waited = %0d", waited);
+            if ((ret_exec || in_entry) && waited > 3'd2)
+                $fatal(1, "a return or an entry is held beyond its own clocks: waited = %0d",
+                       waited);
+        end
 endmodule
 
 // A byte at each I/O address from 0x00 to 0x3C. The one at FLAGS holds flags that
