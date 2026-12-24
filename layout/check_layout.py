@@ -52,7 +52,7 @@ def toolchain():
     check(pin["klt_install"].endswith("@" + PIN), "klt_install does not name klt_last_verified_commit")
     check(not any("FILL" in str(value) for value in pin.values()), "layout/toolchain.json still has a placeholder")
     runners = (ROOT / "flow" / "par.py").read_text() + (ROOT / "layout" / "checks.py").read_text()
-    called = set(re.findall(r'\["klt", "([a-z-]+)"', runners)) | set(re.findall(r'klt\("([a-z-]+)"', runners))
+    called = set(re.findall(r'\["klt", "([a-z-]+)"', runners)) | set(re.findall(r'klt\(\[?"([a-z-]+)"', runners))
     check(called <= set(pin["klt_required_commands"]),
           "klt_required_commands lacks a command a runner calls: " + ", ".join(sorted(called - set(pin["klt_required_commands"]))))
 
@@ -87,6 +87,8 @@ def requests():
           "request-sta.json is not the five corner pairs")
     check(sta["constraints"]["clock_period_ns"] == 66.7 and sta["constraints"]["propagated_clock"] is True,
           "request-sta.json does not time the routed tree at 66.7 ns")
+    check(not [port for port in sta["constraints"]["output_delays"] if port.startswith("trace_")],
+          "request-sta.json times a trace output, which the record says is not timed")
 
 
 def evidence():
@@ -98,8 +100,11 @@ def evidence():
     check((OUT / "core_sram.gds.sha256").read_text().split() == [digest, gds.name], "core_sram.gds.sha256 does not match the GDS")
     route = {name: sha256(OUT / "route" / name) for name in ("core_sram_synth.v", "core_sram.v", "core_sram.def", "core_sram.spef")}
     par = load("layout/out/place_and_route.response.json")
-    problem = pinned(par["provenance"])
-    check(not problem, f"the place-and-route response {problem}")
+    # Every JSON file under out/ is held to the pin, except render.json: klt render records no klt_version.
+    for path in sorted(OUT.rglob("*.json")):
+        if path != OUT / "render" / "render.json":
+            problem = pinned(json.loads(path.read_text()).get("provenance", {}))
+            check(not problem, f"{path.relative_to(ROOT)} {problem}")
     check(par["status"] == "ok" and par["stage_reached"] == "route" and par["hdl_toplevel"] == "core_sram",
           "the place-and-route response is not a completed route of core_sram")
     check(par["power"]["pdn"] is True and par["power"]["tapcell_master"], "the place-and-route response built no power grid")

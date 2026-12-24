@@ -50,7 +50,7 @@ testbenches, as in the [timing estimate](../../spec/timing-estimate/README.md).
 |---|---|---|---|---|
 | ss, 125 °C, 3.00 V / 2.97 V | **+4.56** | +1.73 | 0.78 ns | 0 / 0 |
 | ss, −40 °C, 3.00 V / 2.97 V | +11.58 | +1.04 | 0.70 ns | 0 / 0 |
-| tt, 25 °C, 3.30 V / 3.30 V | +15.33 | +0.64 | 0.63 ns | 0 / 0 |
+| tt, 25 °C, 3.30 V / 3.30 V | +15.33 | +0.63 | 0.63 ns | 0 / 0 |
 | ff, −40 °C, 3.60 V / 3.63 V | +19.87 | +0.16 | 0.57 ns | 0 / 0 |
 | ff, 125 °C, 3.60 V / 3.63 V | +16.85 | +0.45 | 0.57 ns | 0 / 0 |
 
@@ -94,7 +94,7 @@ order, `VDD` and `VSS` included, is the top `.subckt` of its netlist at the pinn
 | | |
 |---|---|
 | Result | `status: match`, 0 errors; 3,223 matched nets, 603 matched pins |
-| Warnings | 11, all `topology`: 6 join the output ports to the nets OpenROAD's resizer renamed, 3 pair ambiguous nets, 1 prunes the 6,440 power-only cells, 1 anchors the top-level pins |
+| Warnings | 11, all `topology`: 6 join the output ports to the nets OpenROAD's resizer renamed, 3 note a device class (`bjt`, `nfet`, `pfet`) with no devices on either side, 1 prunes the 6,440 power-only cells, 1 anchors the top-level pins |
 | Pins | 65 on the layout, 63 on the reference: the layout declares `VDD` and `VSS` as pins, which the Verilog does not |
 
 ## DRC: 123 violations, all one cause
@@ -153,9 +153,9 @@ klt erc --check layout/out/erc/core_sram.erc-supply.report.json
 ```
 
 CI has no PDK, so `scripts/check.sh lint` runs `python3 layout/check_layout.py` instead: with
-no EDA tool it checks that the committed reports were made by the pinned `klt` from the
-committed GDS, netlists, DEF and SPEF, and that each says what this record says, the DRC
-excepted.
+no EDA tool it checks that the committed reports (all but `render.json`, which names no `klt`
+version) were made by the pinned `klt` from the committed GDS, netlists, DEF and SPEF, and
+that each says what this record says, the DRC excepted.
 
 ## What this does not cover
 

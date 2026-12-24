@@ -21,7 +21,7 @@ through `klt` and checked here. The measured figures, and what they do not cover
 | `place_and_route.response.json`, `synthesize.response.json` | the `klt` responses of the run that made it |
 | `route/core_sram_synth.v`, `route/core_sram.v` | the netlist the route read and the as-built one it wrote (clock tree, buffers and diodes included) |
 | `route/core_sram.def`, `route/core_sram.spef` | the routed DEF, which names the nets and pins, and the parasitics of its routing |
-| `drc/`, `lvs/`, `sta/`, `erc/` | the reports, as `klt` wrote them |
+| `drc/`, `lvs/`, `sta/`, `erc/` | the reports, as `klt` wrote them (STA paths rewritten, see below) |
 | `lvs/sram_256x32.pinorder.spice` | the SRAM's pin order for LVS: the top `.subckt` of its netlist at the pinned commit, with the hash of that file |
 | `render/overview.png` | the image the README shows |
 
