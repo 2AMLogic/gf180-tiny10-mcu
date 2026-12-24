@@ -212,7 +212,7 @@ which we match at its anchor. Time for 99.99 % of cells at 8 nm, for `gamma`
 |---|---|---|---|
 | 8.09 V, `E0` + 2 | 1.0, 3.3, 80 s | 1.6 h, 11 h, 92 days | 12 s, 47 s, 34 min |
 | 8.09 V, variant B | 11 min, 21 min, 1.9 h | the same | 27 min, 55 min, 6.2 h |
-| 9.5 V, `E0` + 2 | under 1 µs | 30 ms, 70 ms, 0.71 s | under 10 µs |
+| 9.5 V, `E0` + 2 | under 10 µs | 30 ms, 70 ms, 0.71 s | under 10 µs |
 | 9.5 V, variant B | 3.5, 2.2, 0.6 ms | the same | 4.4, 2.8, 0.8 ms |
 
 All *model*. At `V_off` -1 V programming gets easy (under 1 ms in the `E0` + 2
