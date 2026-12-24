@@ -4,8 +4,9 @@
 // can also be the copy of the OTP at start-up (#23).
 //
 // The handover is DR-0007. Each clock reaches the memory through its own gate.
-// A gate closes only while its clock is low and opens only at a falling edge of
-// it, and only when the other is closed, so no pulse is cut or started part way.
+// A gate closes only while its clock is low and opens only after two falling
+// edges of it have found the other closed (one flop to resolve, one to arm), so
+// no pulse is cut or started part way.
 // A clock that is stopped high is cut off by the other domain after it has been
 // high for a whole cycle of that domain. The chip enable is high at every change.
 // DR-0007 lists what timing has to show.
@@ -58,19 +59,21 @@ module sram_port (
     // high all that time, so the pulse it cuts is a long one.
     wire sys_force = late & session;                        // two TPICLK edges
     wire ld_force  = (quiet[1] | quiet[2]) & ~session;      // two system edges
-    // A gate opens only after a falling edge of its own clock has found the other
-    // gate closed, so the memory sees a whole low time before the first pulse.
-    // A power-on reset closes both gates, whatever the registers woke up with and
-    // whether or not either clock is running. ld_arm and ld_open get it through
-    // turn and directly.
-    reg  sys_open, ld_open, sys_arm, ld_arm;
+    // A gate opens only after two falling edges of its own clock have found the
+    // other gate closed, so the memory sees a whole low time before the first
+    // pulse. The first flop samples a level of the other domain and may go
+    // metastable; it has a whole cycle to resolve before the second, which alone
+    // drives the gate, takes it. A power-on reset closes both gates, whatever the
+    // registers woke up with and whether or not either clock is running.
+    reg  sys_open, ld_open, sys_meta, sys_arm, ld_meta, ld_arm;
     always @(negedge clk or posedge turn or negedge por_n)
-        if (!por_n)     sys_arm <= 1'b0;
-        else if (turn)  sys_arm <= 1'b0;
-        else            sys_arm <= ~ld_open;
-    always @(negedge ld_clk or negedge turn)
-        if (!turn) ld_arm <= 1'b0;
-        else       ld_arm <= ~sys_open;
+        if (!por_n)     {sys_arm, sys_meta} <= 2'b00;
+        else if (turn)  {sys_arm, sys_meta} <= 2'b00;
+        else            {sys_arm, sys_meta} <= {sys_meta, ~ld_open};
+    always @(negedge ld_clk or negedge turn or negedge por_n)
+        if (!por_n)     {ld_arm, ld_meta} <= 2'b00;
+        else if (!turn) {ld_arm, ld_meta} <= 2'b00;
+        else            {ld_arm, ld_meta} <= {ld_meta, ~sys_open};
     always @*
         if (sys_force | ~por_n) sys_open = 1'b0;
         else if (!clk) sys_open = sys_arm & ~turn;

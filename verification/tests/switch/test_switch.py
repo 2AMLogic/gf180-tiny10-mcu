@@ -165,7 +165,8 @@ async def test_power_up(dut, sys_level, ld_level):
     dut.clk.value = sys_level
     dut.ld_clk.value = ld_level
     await Timer(10, "ns")
-    for name, value in (("turn", 1), ("late", 1), ("sys_arm", 1), ("ld_arm", 1),
+    for name, value in (("turn", 1), ("late", 1), ("sys_meta", 1), ("sys_arm", 1),
+                        ("ld_meta", 1), ("ld_arm", 1),
                         ("sys_open", 1), ("ld_open", 1), ("quiet", 7)):
         getattr(dut, name).value = value
     await Timer(10, "ns")
@@ -174,7 +175,8 @@ async def test_power_up(dut, sys_level, ld_level):
     await Timer(10, "ns")
     await ReadWrite()
     assert str(dut.sram_clk.value) == "0", "a memory clock under power-on reset"
-    for name in ("turn", "late", "sys_arm", "ld_arm", "sys_open", "ld_open", "quiet"):
+    for name in ("turn", "late", "sys_meta", "sys_arm", "ld_meta", "ld_arm",
+                 "sys_open", "ld_open", "quiet"):
         assert int(getattr(dut, name).value) == 0, f"{name} not cleared"
     dut.por_n.value = 1
     await Timer(10, "ns")
@@ -189,3 +191,34 @@ async def test_power_up(dut, sys_level, ld_level):
         dut.ld_clk.value = 1 - int(dut.ld_clk.value)
     assert len([e for e in log["edges"] if e[1] == CORE_ADDR]) >= 18, "no core clock"
     assert not log["errors"], log["errors"][:4]
+
+
+@cocotb.test()
+async def test_two_flops_before_a_gate(dut):
+    """Each gate opens after the second falling edge of its clock, not the first."""
+    idle_inputs(dut)
+    dut.clk.value = 0
+    dut.ld_clk.value = 0
+    dut.por_n.value = 0
+    await Timer(10, "ns")
+    dut.por_n.value = 1
+
+    async def cycle(clock):
+        await Timer(10, "ns")
+        clock.value = 1
+        await Timer(10, "ns")
+        clock.value = 0
+        await Timer(10, "ns")
+
+    await cycle(dut.clk)
+    assert int(dut.sys_open.value) == 0, "the system gate opened after one edge"
+    await cycle(dut.clk)
+    assert int(dut.sys_open.value) == 1
+
+    # The system clock stays stopped low: its gate closes by itself.
+    dut.session.value = 1
+    await cycle(dut.ld_clk)
+    assert int(dut.sys_open.value) == 0
+    assert int(dut.ld_open.value) == 0, "the loader gate opened after one edge"
+    await cycle(dut.ld_clk)
+    assert int(dut.ld_open.value) == 1
