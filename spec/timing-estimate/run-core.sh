@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # Timing of the core in rtl/ with the program SRAM, behind row T1. Usage:
 #   spec/timing-estimate/run-core.sh PDK_LIBS_REF GF180_SRAM_CHECKOUT WORK_DIR
-# PDK_LIBS_REF is .../gf180mcuD/libs.ref. Needs yosys and openroad on PATH.
+# PDK_LIBS_REF is .../gf180mcuD/libs.ref. Needs yosys, openroad and klt on PATH.
 # One netlist and one layout for each cell library, mapped at the slowest corner
 # and timed at all five corner pairs, with a clock tree and global routing.
 # Timing is repaired once more after global routing, on the parasitics of that
-# route. README.md gives the delays allowed outside the core. The digests of the
-# sources it read are written to WORK_DIR/sources.sha256.
+# route. README.md gives the delays allowed outside the core. The digests of every
+# file it reads (sources, PDK and SRAM views) and the tool versions are written to
+# WORK_DIR, and the script stops if they differ from run-core.sources.sha256 and
+# run-core.tools.txt. For a run with new inputs, set RECORD_INPUTS=1 and commit the
+# two files it rewrites. Each layout is also timed by `klt sta`; the reports are
+# WORK_DIR/<library>.sta.json.
 set -euo pipefail
 period=66.7     # ns, 15 MHz
 load=0.200      # pF, assumed on every SRAM input; the views declare no pin capacitance
@@ -28,10 +32,35 @@ margin=2        # ns of setup slack that the last repair keeps for detailed rout
 hold_margin=0.5 # ns of hold slack that it keeps
 here=$(cd "$(dirname "$0")" && pwd)
 rtl=$here/../../rtl
-ref=$1 sram=$(cd "$2" && pwd) work=$3
+ref=$(cd "$1" && pwd) sram=$(cd "$2" && pwd) work=$3
 mkdir -p "$work"
 cd "$work"
-(cd "$here" && sha256sum core_sram.v ../../rtl/*.v) > sources.sha256
+corners="ss_125C_3v00 ss_n40C_3v00 tt_025C_3v30 ff_n40C_3v60 ff_125C_3v60"
+mems="ss_125C_2v97 ss_n40C_2v97 tt_025C_3v30 ff_n40C_3v63 ff_125C_3v63"
+{
+  (cd "$here" && sha256sum core_sram.v ../../rtl/*.v)
+  for short in mcu7t5v0 mcu9t5v0; do
+    lib=gf180mcu_fd_sc_$short
+    files=("$lib/techlef/${lib}__nom.tlef" "$lib/lef/$lib.lef")
+    for c in $corners; do files+=("$lib/lib/${lib}__$c.lib"); done
+    (cd "$ref" && sha256sum "${files[@]}")
+  done
+  files=(views/sram_256x32.lef)
+  for m in $mems; do files+=("views/liberty/sram_256x32__$m.lib"); done
+  (cd "$sram" && sha256sum "${files[@]}")
+} > sources.sha256
+{
+  yosys -V
+  echo "OpenROAD $(openroad -version)"
+  klt --version
+} | sed 's/ *$//' > tools.txt
+if [ "${RECORD_INPUTS:-0}" = 1 ]; then
+  cp sources.sha256 "$here/run-core.sources.sha256"
+  cp tools.txt "$here/run-core.tools.txt"
+else
+  diff "$here/run-core.sources.sha256" sources.sha256 || { echo "run-core: inputs differ from the recorded run" >&2; exit 1; }
+  diff "$here/run-core.tools.txt" tools.txt || { echo "run-core: tools differ from the recorded run" >&2; exit 1; }
+fi
 cp "$sram/views/sram_256x32.lef" .
 echo 'module sram_256x32(input CLK, input CEN, input GWEN, input [7:0] A, input [31:0] WEN, input [31:0] D, output [31:0] Q); endmodule' > macro.v
 # The five corner pairs of DR-0001, as cell view:SRAM view. The first is used for mapping.
@@ -109,7 +138,8 @@ repair_timing -hold -hold_margin $hold_margin
 detailed_placement
 check_placement
 global_route
-estimate_parasitics -global_routing
+estimate_parasitics -global_routing -spef_file $short.spef
+write_def $short.def
 report_check_types -max_capacitance -max_slew -violators
 report_clock_skew
 TCL
@@ -136,6 +166,52 @@ TCL
     echo exit
   } > "$short.tcl"
   openroad -exit -no_splash "$short.tcl" > "$short.log" 2>&1
+  # With named corners, openroad writes one SPEF for each. They hold one set of
+  # parasitics (the wire RC is the same at every corner); check that, keep one.
+  for c in "${names[@]}"; do
+    cmp "${short}_${names[0]}.spef" "${short}_$c.spef"
+  done
+  cp "${short}_${names[0]}.spef" "$short.spef"
+  # The same layout and constraints as a `klt sta` request, so that the setup and
+  # hold figures can be read from a report and re-derived from the DEF and SPEF.
+  # The read loop and the register-to-register figures are only in the log.
+  python3 -I - "$short" "$lib" "$period" "$uncertainty" "$in_irq" "$in_early" "$in_rst" \
+    "$in_rdata" "$out_bus" "$out_write" "$out_ack" <<'PY'
+import json, re, sys
+short, lib = sys.argv[1:3]
+period, unc, irq, early, rst, rdata, bus, write, ack = map(float, sys.argv[3:])
+late_in = {"irq": irq, "rst_n": rst, "io_rdata": rdata}
+late_out = {"io_addr": bus, "io_read": bus, "io_wmask": write, "io_wdata": write, "irq_ack": ack}
+pattern = re.compile(r"^\s*(input|output)\s+(?:\[(\d+):(\d+)\]\s+)?(\w+)\s*;", re.M)
+inputs, outputs = {}, {}
+netlist = open(short + ".v").read()
+top = netlist[netlist.index("module core_sram"):].split("endmodule")[0]
+for way, msb, lsb, name in pattern.findall(top):
+    for port in [f"{name}[{i}]" for i in range(int(lsb), int(msb) + 1)] if msb else [name]:
+        if way == "input" and name in late_in:
+            inputs[port] = {"min_ns": early, "max_ns": late_in[name]}
+        elif way == "output" and name in late_out:
+            outputs[port] = {"min_ns": 0, "max_ns": late_out[name]}
+corners = ["ss_125C_3v00", "ss_n40C_3v00", "tt_025C_3v30", "ff_n40C_3v60", "ff_125C_3v60"]
+mems = ["ss_125C_2v97", "ss_n40C_2v97", "tt_025C_3v30", "ff_n40C_3v63", "ff_125C_3v63"]
+request = {
+    "schema": "klt.sta.request/1", "def": short + ".def", "spef": short + ".spef",
+    "hdl_toplevel": "core_sram", "pdk": {"cell_library": lib, "corners": corners},
+    "macros": [{"lef": "sram_256x32.lef",
+                "lib": {c: f"sram_256x32__{m}.lib" for c, m in zip(corners, mems)}}],
+    "constraints": {"clock_port": "clk", "clock_period_ns": period,
+                    "clock_uncertainty_ns": unc, "propagated_clock": True,
+                    "input_delays": inputs, "output_delays": outputs},
+}
+with open(short + ".sta.request.json", "w") as f:
+    json.dump(request, f, indent=1)
+    f.write("\n")
+PY
+  pdk_dir=$(dirname "$ref")
+  klt sta "$short.sta.request.json" --pdk "$(basename "$pdk_dir")" --pdk-root "$(dirname "$pdk_dir")" \
+    --format json > "$short.sta.json"
+  # Paths in the report are relative to the work directory.
+  sed -i "s|$PWD/||g" "$short.sta.json"
   awk -v r="$short" -v p="$period" '
     /^CORNER/ { c = $2; k = $3; next }
     /^LOOP/ { l = $2; a = $4; next }

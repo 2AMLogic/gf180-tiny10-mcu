@@ -5,7 +5,9 @@ replaces an earlier one and says why.
 
 ## Run 5: run 4 with its EE review's corrections
 
-**The core is not shown to meet 15 MHz at ss, 125 °C.** This replaces run 4,
+**The core is not shown to meet 15 MHz at ss, 125 °C.** The read through a
+peripheral fails in the estimate. Between registers the setup slack is at zero
+within the error of the estimate: neither met nor missed. This replaces run 4,
 whose slacks left out the path through a peripheral and back, allowed an input
 to stay later than a flip-flop guarantees, and timed cells that were not at
 legal sites. `rtl/` is the same.
@@ -28,14 +30,17 @@ as one path at each corner: `io_rdata` is valid 10.04 ns (six levels of
 "Setup" uses the per-interface allowances of run 4, and "read loop" replaces the
 one at `io_rdata`. "Register to register" counts the SRAM as a register. Run on
 2026-12-24 with the tools, PDK and SRAM views of run 4. The sources read are
-`core_sram.v` and `rtl/*.v`, with the digests in
-[`run-core.sources.sha256`](run-core.sources.sha256). `port_b.v` is among them,
-but it is not under `core_sram`, so synthesis drops it.
+`core_sram.v` and `rtl/*.v`. `port_b.v` is among them, but it is not under `core_sram`, so synthesis drops it.
 
-- **The core alone does not meet 15 MHz with 7-track cells.** At ss, 125 °C the
-  worst setup path is between registers, with both libraries: −0.18 ns (7-track)
-  and 0.16 ns (9-track). No assumed delay is in that path. The assumptions still
-  shape the layout it is measured on, through sizing and hold repair.
+- **No verdict between registers.** At ss, 125 °C the worst setup path in the
+  flow's log is between registers, with both libraries: −0.18 ns (7-track) and
+  0.16 ns (9-track). `klt sta`, on the DEF and the written SPEF of the same
+  layouts with the same clock and port constraints, gives 1.07 and 0.87 ns. For
+  7-track cells the worst path ends at the same flip-flop and the sign differs.
+  We have not found the cause of the difference. The estimate also applies no
+  `set_timing_derate`, and its 0.5 ns of clock uncertainty is assumed and not
+  derived. Each of these is larger than the 0.34 ns between the two libraries,
+  so the figures give no verdict for either one and do not rank them.
 - **The read loop fails.** `io_addr` is combinational from the instruction and is
   valid 39.2 to 40.4 ns after the edge at ss, 125 °C. The core uses `io_rdata`
   in the same clock. So the 12 ns at `io_rdata` and the 10 ns at `io_addr` of
@@ -45,13 +50,24 @@ but it is not under `core_sram`, so synthesis drops it.
   and where it counts the clock insertion delay (about 3 ns) in `io_addr` and
   takes `io_rdata` from the ideal edge. It is too high because the 10.04 ns
   leaves out the select tree of the multiplexer.
-- **The allowances are not derived.** Run 4 says they come from the library
-  tables. Read them instead as requirements on peripherals that are not built,
-  which nothing shows can be met. By run 4's own cell figures a 64-to-1
+- **The set of allowances is already shown unmeetable.** Run 4 says they come
+  from the library tables. They are requirements on peripherals that are not
+  built, and two of them cannot be met with these cells. By run 4's own cell figures a 64-to-1
   multiplexer behind a flip-flop takes 12.02 ns at `io_rdata`, over the 12
   allowed, and 10.04 ns from `io_addr`, over the 10 allowed. Neither figure has
   the select tree or its buffers: the first level alone loads its select with 32
   `mux2_1` inputs.
+- **Cells.** 9-track cells are kept because `flow/` names them. Run 5 does not
+  separate the libraries, and replaces run 4's reasons.
+- **Evidence.** [`run-5/`](run-5/) has, for each library, the flow's log, the
+  `klt sta` request and its report (setup and hold at the five corner pairs).
+  The read loop and register-to-register figures are only in the log: `klt sta`
+  cannot express them
+  ([klayout-tools#10952](https://github.com/2AMLogic/klayout-tools/issues/10952)).
+  `run-core.sh` stops unless the sources, the liberty and
+  LEF files it reads, the SRAM views and the versions of Yosys, OpenROAD and
+  `klt` match [`run-core.sources.sha256`](run-core.sources.sha256) and
+  [`run-core.tools.txt`](run-core.tools.txt).
 - **What each correction does.** With the new legalisation and route alone
   (1 ns at the inputs, no hold clause at the outputs), ss, 125 °C gives a setup
   slack of 1.88 ns (7-track) and 1.97 ns (9-track), and a loop slack of −9.32 and
