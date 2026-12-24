@@ -31,6 +31,17 @@
      session, TPICLK's at the second system clock edge after one. The pulse that is
      cut has been high for at least one period of the other clock. A clock stopped
      low closes, or has closed, its own gate.
+   - A power-on reset closes both gates and clears the handover state, with or
+     without a clock. After it the system clock's gate opens at the first falling
+     edge of the system clock. Without this the state is undefined until a session
+     has ended, and the core's clock may never reach the memory.
+   - The two gates are latches in `sram_port.v`, not instances of
+     `rtl/clk_gate.v`, where every other gated clock of this design is made. That
+     cell can only change while its own clock is low; a clock stopped high needs
+     an override from the other domain, which it does not have. So the constraints
+     have to name these two clocks as well, and the "no latches" of
+     `verification/records/core-area-2.md`, a synthesis of the core without this
+     port, does not cover them.
 3. **The core is held** until a session has written or erased the program memory
    and ended, as DR-0004 decision 1 says. A power-on reset alone clears that state
    and the configuration and calibration bytes. A session that ends with NVM
@@ -101,7 +112,17 @@ ATtiny10 for a programmer that expects a write there to fail.
 - **Nothing without the key** can be written, through the command register or the
   data space. Reads are not gated (DS p. 112).
 
-## The cases
+## Known differences this record proposes
+
+These join the list in section 6 of the target specification when this record is
+ratified, and not before.
+
+| # | ATtiny10 | This part | Affects |
+|---|---|---|---|
+| K29 | An erase finishes by itself | An erase runs on the programming clock, and stops part done if that clock stops, or if programming is disabled and RESET released, before `NVMBSY` reads 0 | Loader authors and programmers that do not poll `NVMBSY` |
+| K30 | The port's reply starts two bit times after the guard time (DS p. 108) | Five bit times after it, and seven for a byte of the program memory | Programmers that expect the reply at an exact bit |
+| K31 | A change of RESET has no stated effect on a word outside the one being written | A change of RESET at a clock edge of the memory, during an erase or a write, may corrupt a word (constraint 3 below) | Loaders: poll `NVMBSY` to 0 and stop TPICLK before changing RESET |
+
 
 | Case | What happens |
 |---|---|
@@ -140,11 +161,11 @@ ratified before there is one.
    clock have to be met at the asynchronous resets of the port registers.
 6. **The asynchronous clears of the handover.** `sys_arm` is cleared by `turn`,
    which rises on TPICLK and falls with `session`; `quiet` is cleared by
-   `session` and `por_n`. `session` follows the RESET pin, unsynchronised to
-   either clock, so the recovery and removal of these clears against the system
-   clock have to be checked, as have those of `turn`, `late` and `ld_arm` against
-   TPICLK. `sys_arm` and `sys_open` have no power-on reset. A metastable
-   `sys_arm` drives the gate of the memory clock itself.
+   `session`. `session` follows the RESET pin, unsynchronised to either clock, so
+   the recovery and removal of these clears against the system clock have to be
+   checked, as have those of `turn`, `late` and `ld_arm` against TPICLK. The same
+   holds for the release of `por_n` against both clocks. A metastable `sys_arm`
+   drives the gate of the memory clock itself.
 
 None of this is timed yet: there is no static timing run, and the gates are not
 in a synthesis request.
@@ -165,7 +186,10 @@ It releases the session with the loader's enable left low, at many phases of
 running clocks and with either clock stopped high or low. At every edge of the
 memory clock it checks the pulse width, that the address source moves only with
 the enable high, and that no cycle is taken outside a session. It is a zero-delay
-simulation: it shows the order of events, not constraint 3 or 4.
+simulation: it shows the order of events, not constraint 3 or 4. Its power-up case
+keeps the session low, fills the handover state with ones, and checks that a
+power-on reset alone clears it and that the core's clock then reaches the memory,
+with either clock starting high or low.
 
 ## Consequences
 

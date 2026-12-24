@@ -42,9 +42,10 @@ module sram_port (
 );
     // turn: the loader has clocked once in this session. late: twice.
     reg turn, late;
-    always @(posedge ld_clk or negedge session)
-        if (!session) {late, turn} <= 2'b00;
-        else          {late, turn} <= {turn, 1'b1};
+    always @(posedge ld_clk or negedge session or negedge por_n)
+        if (!por_n)        {late, turn} <= 2'b00;
+        else if (!session) {late, turn} <= 2'b00;
+        else               {late, turn} <= {turn, 1'b1};
 
     reg [2:0] quiet;                    // system clocks since the session ended
     always @(posedge clk or posedge session or negedge por_n)
@@ -59,15 +60,19 @@ module sram_port (
     wire ld_force  = (quiet[1] | quiet[2]) & ~session;      // two system edges
     // A gate opens only after a falling edge of its own clock has found the other
     // gate closed, so the memory sees a whole low time before the first pulse.
+    // A power-on reset closes both gates, whatever the registers woke up with and
+    // whether or not either clock is running. ld_arm and ld_open get it through
+    // turn and directly.
     reg  sys_open, ld_open, sys_arm, ld_arm;
-    always @(negedge clk or posedge turn)
-        if (turn)  sys_arm <= 1'b0;
-        else       sys_arm <= ~ld_open;
+    always @(negedge clk or posedge turn or negedge por_n)
+        if (!por_n)     sys_arm <= 1'b0;
+        else if (turn)  sys_arm <= 1'b0;
+        else            sys_arm <= ~ld_open;
     always @(negedge ld_clk or negedge turn)
         if (!turn) ld_arm <= 1'b0;
         else       ld_arm <= ~sys_open;
     always @*
-        if (sys_force) sys_open = 1'b0;
+        if (sys_force | ~por_n) sys_open = 1'b0;
         else if (!clk) sys_open = sys_arm & ~turn;
     always @*
         if (ld_force | ~por_n) ld_open = 1'b0;

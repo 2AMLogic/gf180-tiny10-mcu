@@ -2,12 +2,14 @@
 
 The loader side is driven directly, with its enable left low across the end of
 the session, as in an erase that RESET cuts short. A monitor on the memory's pins
-checks every edge of the memory clock. Zero-delay simulation: it shows the order
-of events, not setup and hold. The session never changes on a clock edge here;
+checks every edge of the memory clock. The power-up case fills the handover state
+with ones, as silicon might wake, and lets a power-on reset alone clear it: the
+session stays low, so no edge of it can do the clearing. Zero-delay simulation:
+it shows the order of events, not setup and hold. The session never changes on a clock edge here;
 that case is left to the timing constraints of DR-0007.
 """
 import cocotb
-from cocotb.triggers import Edge, ReadOnly, Timer
+from cocotb.triggers import Edge, ReadOnly, ReadWrite, Timer
 from cocotb.utils import get_sim_time
 
 CORE_ADDR, LD_ADDR = 0x11, 0x22
@@ -58,11 +60,15 @@ async def monitor(dut, shortest, log):
     cocotb.start_soon(changes())
 
 
-async def start(dut, sys_half, ld_half, phase):
+def idle_inputs(dut):
     for name, value in (("session", 0), ("core_cen", 1), ("core_addr", CORE_ADDR),
                         ("ld_cen", 1), ("ld_gwen", 1), ("ld_wen", 0), ("ld_addr", LD_ADDR),
                         ("ld_data", 0), ("sram_q", 0), ("ld_loaded", 1)):
         getattr(dut, name).value = value
+
+
+async def start(dut, sys_half, ld_half, phase):
+    idle_inputs(dut)
     dut.por_n.value = 0
     sys_clock = Clock(dut.clk, sys_half, 0)
     ld_clock = Clock(dut.ld_clk, ld_half, phase)
@@ -147,4 +153,39 @@ async def test_stopped_loader_clock(dut, level):
     ended = get_sim_time("ns")
     await Timer(1000, "ns")
     core_is_back(dut, log, ended)
+    assert not log["errors"], log["errors"][:4]
+
+
+@cocotb.test()
+@cocotb.parametrize(sys_level=[0, 1], ld_level=[0, 1])
+async def test_power_up(dut, sys_level, ld_level):
+    """No session ever: the core's clock must reach the memory after power-on."""
+    idle_inputs(dut)
+    dut.por_n.value = 1
+    dut.clk.value = sys_level
+    dut.ld_clk.value = ld_level
+    await Timer(10, "ns")
+    for name, value in (("turn", 1), ("late", 1), ("sys_arm", 1), ("ld_arm", 1),
+                        ("sys_open", 1), ("ld_open", 1), ("quiet", 7)):
+        getattr(dut, name).value = value
+    await Timer(10, "ns")
+
+    dut.por_n.value = 0
+    await Timer(10, "ns")
+    await ReadWrite()
+    assert str(dut.sram_clk.value) == "0", "a memory clock under power-on reset"
+    for name in ("turn", "late", "sys_arm", "ld_arm", "sys_open", "ld_open", "quiet"):
+        assert int(getattr(dut, name).value) == 0, f"{name} not cleared"
+    dut.por_n.value = 1
+    await Timer(10, "ns")
+    assert str(dut.sram_clk.value) == "0", "a pulse part way through at the release"
+
+    log = {"errors": [], "edges": []}
+    await monitor(dut, 34, log)
+    # both clocks start now, from the levels they were stopped at
+    for _ in range(40):
+        await Timer(34, "ns")
+        dut.clk.value = 1 - int(dut.clk.value)
+        dut.ld_clk.value = 1 - int(dut.ld_clk.value)
+    assert len([e for e in log["edges"] if e[1] == CORE_ADDR]) >= 18, "no core clock"
     assert not log["errors"], log["errors"][:4]
