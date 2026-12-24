@@ -68,48 +68,64 @@ module control (
     reg         entering;            // the clocks of an entry after the first
     reg  [3:0]  vector;
 
-    wire [10:1] ready = irq & irq_before;
-    wire        serve = instr_valid && waited == 3'd0 && sreg[7] && !one_more && |ready;
+    // Whether an instruction can be replaced is known from registers alone
+    wire        can_serve = instr_valid && waited == 3'd0 && sreg[7] && !one_more;
+    wire [10:1] ready     = irq & irq_before;
+
+    // The lowest request that is set (DS p. 20). up9[n] is set when any request
+    // from 1 to n is up: found by a tree in four steps, so that no request
+    // waits on a chain across all ten. A request comes from a peripheral late
+    // in the clock, and irq_ack clears its flag at the end of this one.
+    wire [10:1] up1 = ready | {ready[9:1], 1'b0},
+                 up3 = up1   | {up1[8:1], 2'b00},
+                 up7 = up3   | {up3[6:1], 4'b0000},
+                 up9 = up7   | {up7[2:1], 8'b0};
+    wire [10:1] lowest = ready & ~{up9[9:1], 1'b0};
+    reg  [3:0]  number;              // the vector address of that request
+    integer     n;
+
+    always @* begin
+        number = 4'd0;
+        for (n = 1; n <= 10; n = n + 1)
+            if (lowest[n]) number = number | n[3:0];
+    end
+
+    wire        serve = can_serve && |ready;
     wire        entry = serve || entering;
 
     assign execute = instr_valid && !entry;
-    assign irq_ack = serve ? ready & (~ready + 10'd1) : 10'd0;  // the lowest that is set
+    assign irq_ack = {10{can_serve}} & lowest;
     assign i_clear = serve;
 
     // ---- clocks ----
-    wire       active = entry || (execute && known && taken);
-    wire [2:0] waits  = (entry ? ENTRY_CLOCKS : ret ? RET_CLOCKS :
-                         call  ? CALL_CLOCKS  : 3'd2) - 3'd2;
-    wire [2:0] left   = waits - waited;  // clocks before the jump
+    // An entry or a taken instruction jumps in the clock in which waited equals
+    // its count, and holds in the clocks before it. waited is a register, so
+    // each kind compares it with its own count and nothing is subtracted.
+    wire       taken_exec = execute && known && taken;
+    wire [2:0] exec_waits = ret ? RET_CLOCKS - 3'd2 : call ? CALL_CLOCKS - 3'd2 : 3'd0;
     reg        jumped;                   // the last clock: the target is fetched
 
-    assign jump = active && left == 3'd0;
-    assign hold = active && left != 3'd0;
+    assign jump = (entry      && waited == ENTRY_CLOCKS - 3'd2) ||
+                  (taken_exec && waited == exec_waits);
+    assign hold = (entry || taken_exec) && !jump;
     assign done = (execute && known && !taken) || jumped;
 
     // ---- the return address ----
     // Low byte first, so that it is at the higher address. An interrupt returns
-    // to the instruction whose place it takes.
-    wire       pushes = entry || (execute && call);
-    wire       pulls  = execute && ret;
-    wire [8:0] back   = entry ? instr_pc : fetch_pc;
+    // to the instruction whose place it takes. The bytes go in the last two
+    // clocks before the jump, so the high one is in the clock next to it.
+    wire [8:0] back      = entry ? instr_pc : fetch_pc;
+    wire       call_exec = execute && call;
+    wire       ret_exec  = execute && ret;
     reg        pc8;                  // the top bit of a return address
 
-    assign push      = pushes && left <= 3'd1;
-    assign push_data = left[0] ? back[7:0] : {7'd0, back[8]};
-    assign pull      = pulls && left <= 3'd1;
-    assign sp_up     = pulls && (left == 3'd1 || left == 3'd2);
-    assign i_set     = jump && pulls && instr[4];  // RETI
+    assign push      = (entry && waited != 3'd0) || call_exec;
+    assign push_data = waited == (entry ? ENTRY_CLOCKS : CALL_CLOCKS) - 3'd2 ?
+                       {7'd0, back[8]} : back[7:0];
+    assign pull      = ret_exec && waited != 3'd0;
+    assign sp_up     = ret_exec && waited != RET_CLOCKS - 3'd2;
+    assign i_set     = jump && ret_exec && instr[4];  // RETI
 
-    always @* begin
-        if (entry)    target = {5'd0, vector};
-        else if (ret) target = {pc8, data};
-        else if (instr[15:12] == 4'h9 && instr[10])
-                      target = z;    // IJMP, ICALL; SBIC and SBIS have a 0 there
-        else          target = fetch_pc + offset;
-    end
-
-    integer n;
     always @(posedge clk)
         if (!rst_n) begin
             irq_before <= 10'd0;
@@ -122,11 +138,26 @@ module control (
             jumped     <= jump && !entry;
             if (i_written || i_set || (execute && instr == SEI)) one_more <= 1'b1;
             else if (execute)                                    one_more <= 1'b0;
-            if (serve)
-                for (n = 10; n > 0; n = n - 1)
-                    if (ready[n]) vector <= n[3:0];
-            if (pull && left == 3'd1) pc8 <= data[0];
+            if (serve) vector <= number;
+            if (ret_exec && waited == RET_CLOCKS - 3'd3) pc8 <= data[0];
         end
+
+    // ---- the target ----
+    // A relative target is fetch_pc + offset. offset comes from the instruction,
+    // which arrives from the memory late in the clock, so the sum is made by the
+    // adder with parallel carries.
+    wire [8:0] relative;
+    carry_add #(.WIDTH(9)) u_target (
+        .a(fetch_pc), .b(offset), .cin(1'b0), .sum(relative)
+    );
+
+    always @* begin
+        if (entry)    target = {5'd0, vector};
+        else if (ret) target = {pc8, data};
+        else if (instr[15:12] == 4'h9 && instr[10])
+                      target = z;    // IJMP, ICALL; SBIC and SBIS have a 0 there
+        else          target = relative;
+    end
 
     wire bit_rd = rd[instr[2:0]];
     wire bit_io = data[instr[2:0]];
