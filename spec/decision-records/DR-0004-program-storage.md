@@ -315,7 +315,6 @@ market review and the operator. The array is requested in
 [antifuse #922](https://github.com/2AMLogic/gf180-antifuse/issues/922) and the
 pump's load case in [charge-pump #366](https://github.com/2AMLogic/gf180-charge-pump/issues/366),
 each with the interface it must meet. Neither is accepted by its repository yet.
-The array request still says pulses of up to 1 s and needs updating to 100 s.
 
 ## Consequences
 

@@ -86,7 +86,9 @@ pump into the part. The siblings' layouts as they stand, scaled by bit count
 | Die with both blocks packed to their device areas, no check bits | 3.35 | the array's device rectangle, 148 µm² per bit; the pump's MIM capacitors, 0.231 mm² |
 
 - The array and the pump are routed macros that already hold their own open area
-  (9.4 % and 53 %), so the placement factor of 0.8 is not applied to them again.
+  (the array 9.4 % of its device rectangle and 19.5 % of the whole macro outline
+  added here, the pump 53 % of its outline), so the placement factor of 0.8 is
+  not applied to them again.
   No routing or keep-out between them and the rest of the die is counted.
 - Over the bound by 2.1 mm² without check bits and 2.6 mm² with them.
 - The array's per-bit figure is that of a mixed test array, not of the thin NMOS
