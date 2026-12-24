@@ -69,6 +69,8 @@ async def start(dut):
     """From reset, with nothing on the pins. Ends just after an edge, with rst_n high."""
     dut.ext.value = 0
     dut.ext_oe.value = 0
+    dut.pvoe.value = 0
+    dut.pvov.value = 0
     dut.irq_ack.value = 0
     idle(dut)
     dut.rst_n.value = 0
@@ -126,6 +128,48 @@ async def test_output(dut, pin):
     assert await read(dut, PINB) == 0
     await store(dut, DDRB, 0)  # an input again: tri-state at once, with nothing outside
     assert pads(dut) == (0, 0, 0, 0)
+
+
+@cocotb.test()
+@cocotb.parametrize(pin=list(PINS))
+async def test_override(dut, pin):
+    """An alternate function with pvoe set on a pin replaces what PORTB puts there, at once and
+    without a clock. DDRB still decides whether the pin is driven (DS pp. 56, 70).
+    """
+    b = bit(pin)
+    await start(dut)
+    await store(dut, DDRB, b)
+    await store(dut, PORTB, b)
+    assert pads(dut) == (b, b, 0, b)
+
+    dut.pvov.value = 0
+    dut.pvoe.value = b
+    await settled(dut)
+    assert pads(dut) == (0, b, 0, 0), "the alternate function drives the pin, not PORTB"
+    assert await read(dut, PORTB) == b, "PORTB itself is not touched"
+    dut.pvov.value = b
+    await settled(dut)
+    assert await read(dut, PINB) == b, "PINB shows the pin, whatever drives it"
+    dut.pvoe.value = 0
+    await settled(dut)
+    assert pads(dut) == (b, b, 0, b), "with pvoe clear, PORTB is back at once"
+    await store(dut, DDRB, 0)
+    dut.pvov.value = 0
+    dut.pvoe.value = b
+    await settled(dut)
+    assert pads(dut) == (0, 0, 0, 0), "DDBn clear: nothing is driven"
+    # The other pins keep following their own PORTB bits.
+    others = 0b1111 & ~b
+    await store(dut, DDRB, 0b1111)
+    await store(dut, PORTB, others)
+    for level in (0, b):
+        dut.pvov.value = level
+        await settled(dut)
+        assert int(dut.pb_out.value) == others | level, "only the overridden pin takes pvov"
+    await store(dut, PORTB, b)
+    dut.pvov.value = 0
+    await settled(dut)
+    assert int(dut.pb_out.value) == 0, "PORTB does not reach the overridden pin"
 
 
 @cocotb.test()

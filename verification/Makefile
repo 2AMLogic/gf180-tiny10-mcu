@@ -11,6 +11,7 @@
 #   make -C verification fetch         reset, instruction fetch and byte reads
 #   make -C verification core          instructions on the core
 #   make -C verification ports          port B and the pin interrupts of rtl/port_b.v
+#   make -C verification timer          the 16-bit timer of rtl/timer.v
 #   make -C verification coverage    every row of the instruction summary has a test that ran in core
 #   make -C verification clean       remove build/ and sim_build/
 #
@@ -19,7 +20,7 @@
 # skipped.
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-TESTS := prog_sram fetch core ports
+TESTS := prog_sram fetch core ports timer
 
 .PHONY: all programs compat compat-core core_programs mcu_programs controls cocotb coverage clean $(TESTS)
 all: compat compat-core cocotb
@@ -93,6 +94,9 @@ core: SOURCES := $(RTL) $(STORE) $(HERE)/tests/core/tb_core.v
 ports: DIR := ports
 ports: TOP := tb_ports
 ports: SOURCES := $(RTL) $(PINS) $(HERE)/tests/ports/tb_ports.v
+timer: DIR := timer
+timer: TOP := timer
+timer: SOURCES := $(RTL)
 # Not tests: run_compat.py --core calls these to run the programs in build/, and judges
 # the records. The instruction chunks want a test register at every I/O address, which
 # tb_core.v has. The C programs run with the port logic, which answers its own addresses.
