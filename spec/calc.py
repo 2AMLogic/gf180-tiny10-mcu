@@ -380,6 +380,9 @@ for rate in (1e-3, 1e-4, 1e-5):
     word = 1 - (1 - rate) ** (WORD + 6) - (WORD + 6) * rate * (1 - rate) ** (WORD + 5)
     check(f"parts with a bad bit, 1 bad bit in {1 / rate:.0e}, no check bits", 1 - (1 - rate) ** BITS, "x")
     check(f"parts with an uncorrectable word, 1 bad bit in {1 / rate:.0e}, six check bits", 1 - (1 - word) ** WORDS, "x")
+# The valid flag has no check bits. It counts only if all its cells read blown.
+for cells in (1, 2):
+    check(f"parts with the flag set unasked, 1 bad bit in 1e+03, {cells} independent cell(s)", 1e-3 ** cells, "x")
 
 if failures:
     sys.exit("bound does not cover: " + ", ".join(failures))

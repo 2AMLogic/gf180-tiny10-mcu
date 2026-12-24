@@ -31,7 +31,8 @@
    supplies its programming voltage. No pin sees that voltage. At start-up the
    array is copied into SRAM, and the CPU runs from SRAM as in decision 1. A
    blank or failed array leaves the part as decisions 1 to 4 describe, so the
-   first chip does not wait for this. It also needs the array sibling to
+   first chip does not wait for this. The exception is an array whose two
+   valid-flag cells both break down unasked (see Error correction). It also needs the array sibling to
    change its ratified decision that the supply stays off the die. Three things
    are proposed with it, and each waits for a result that does not exist yet: six check bits per word,
    pulses of up to 100 s per bit at the pump's voltage, and an area that fits a
@@ -241,7 +242,9 @@ resistance is not verified, and the longest simulation lasts 24 µs. We take 8.0
 V, the lowest figure recorded, as the lowest voltage a cell can see. It holds
 only up to a 250 µA load. The array's total off-state leakage on the pump is not
 bounded anywhere, so the load of 11,264 cells is not known; 250 µA shared by all
-of them is 22 nA a cell. At 0.5 mA the lowest hold falls to 7.82 V, which makes
+of them is 22 nA a cell. That is for leakage alone: the current the selected
+cell draws as it breaks down and afterwards comes out of the same 250 µA, is not
+bounded either, and leaves less for leakage. At 0.5 mA the lowest hold falls to 7.82 V, which makes
 the pulse 10 to 22 times longer for `gamma` 3 to 4 (*model*), and at 1.0 mA it
 falls to 7.21 V. Before a
 cell breaks down, the drop through the selector and the current limiter is their
@@ -312,8 +315,21 @@ All *model*.
 words of 22 bits, 11,264 bits, in a single-error-correcting, double-error-detecting
 code. The chip forms the check bits when the programmer writes a word, and
 corrects during the copy into SRAM, so a program never sees them. An all-zero
-array is a valid word, so one more bit, blown after the image is written and
-verified, says that the array holds a program.
+word is a valid code word, so the code cannot tell a blank array from a
+programmed one. Two flag cells, outside the 11,264 bits, do that (proposed).
+Both are blown after the image is written and verified, and the array counts as
+holding a program only if both read blown.
+
+The flag is not covered by the check bits, so it is replicated. A cell that
+breaks down unasked, as made or by disturb, does not set it alone. A flag cell
+that fails to program leaves the flag unset, and the part waits for the pin
+loader. At 1 bad bit in 1,000, one flag cell would be blown unasked in 0.1 % of
+parts and two in 1 part in a million (*est.*: independent cells). Cells on a
+shared line are not independent under disturb, so the two should share neither
+line. The failure that remains: if both break down unasked, the part copies
+whatever the array holds and runs it instead of waiting for a load. On a blank
+array that is all zeros, which is `NOP`. No area is counted for the two cells,
+and the array request does not ask for them yet.
 
 | | Bits | Array area | What it covers |
 |---|---|---|---|
@@ -431,10 +447,10 @@ out of the plan. The range is open.
 
 *The start-up copy.* The copy writes 256 words into SRAM through the same path
 the pin loader uses, before the CPU leaves reset, so it needs no second SRAM port
-and does not touch O14. With a valid flag and correctable words the copy runs and
+and does not touch O14. With both flag cells blown and correctable words the copy runs and
 the CPU starts from SRAM. Without them the part waits for a load over the pins, as
 today. If power fails during programming the array is partly written and the flag
-is clear, so the part still loads over the pins and the programmer can run again.
+is not set, unless both of its cells broke down unasked, so the part still loads over the pins and the programmer can run again.
 
 **The array sibling has ruled the other way on the supply.** Its ratified
 [program-voltage decision](https://github.com/2AMLogic/gf180-antifuse/blob/e7a8b4d24e084cdb6b8bff4fa92c750d17cb80a3/spec/program-voltage-decision.md)

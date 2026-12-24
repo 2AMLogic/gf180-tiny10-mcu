@@ -63,7 +63,8 @@ Known gaps, stated up front:
   waits for breakdown data from silicon. As laid out, the array and the pump
   take the die from 1.9 to 4.6 mm² (estimate), over the area bound and as
   large as the whole SOT-23-6 body ([DR-0005](spec/decision-records/DR-0005-supply-area-sources.md)).
-  A blank or failed OTP leaves the SRAM path as it is.
+  A blank or failed OTP leaves the SRAM path as it is, unless both cells of its
+  valid flag break down unasked.
 - **Narrower supply.** The ATtiny10 runs from 1.8 V to 5.5 V. The first version
   here targets 3.0 V to 3.6 V, the range its oscillator block is specified for.
   [DR-0005](spec/decision-records/DR-0005-supply-area-sources.md) says what would
