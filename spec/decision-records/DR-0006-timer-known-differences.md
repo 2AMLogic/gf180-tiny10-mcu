@@ -155,9 +155,9 @@ The row cites Tables 12-3 and 12-4.
 
 ## Evidence
 
-The tests are in `verification/tests/timer/test_timer.py`. The whole file, 68
+The tests are in `verification/tests/timer/test_timer.py`. The whole file, 69
 cases, passed on `make -C verification timer` with Icarus Verilog 13.0 and
-cocotb 2.0.1 at commit `ee86ae2`. Line numbers are those of `rtl/timer.v` at
+cocotb 2.0.1 at commit `6b47f5b`. Line numbers are those of `rtl/timer.v` at
 that commit.
 
 | Row | `rtl/timer.v` | Held by |
