@@ -42,7 +42,8 @@ Design stage: spec
 
 **Early digital design.** The CPU core is written in [`rtl/`](rtl/) and runs the
 [compatibility programs](verification/README.md) in logic simulation. Its mapped
-cell area is [estimated before layout](verification/records/core-area.md).
+cell area, with that of the port logic and the timer, is
+[estimated before layout](verification/records/core-area-2.md).
 Nothing has been taped out, and nothing has been measured on silicon.
 
 **The first layout exists**: the core beside the program SRAM, placed and routed

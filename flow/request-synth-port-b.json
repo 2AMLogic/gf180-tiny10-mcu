@@ -1,0 +1,10 @@
+{
+  "schema": "klt.synthesize.request/1",
+  "engine": "yosys",
+  "sources": ["../rtl/port_b.v"],
+  "hdl_toplevel": "port_b",
+  "pdk": { "cell_library": "gf180mcu_fd_sc_mcu9t5v0", "corner": "ss_125C_3v00" },
+  "constraints": { "clock_period_ns": 125 },
+  "structural": { "expected_latches": 0 },
+  "outputs": { "dir": "build/port_b" }
+}
