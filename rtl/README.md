@@ -550,8 +550,8 @@ Here `byte_req` is raised while the instruction at address *p* executes:
   say.
   *Superseded in part by
   [DR-0006](../spec/decision-records/DR-0006-timer-known-differences.md) (K26):* the sentence
-  at p. 70 covers every PWM mode with a variable TOP by its wording, so where ICR0 is TOP the
-  data sheet does say, and this part differs from it. What this part does is as above.
+  at p. 70 covers every PWM mode with a variable TOP by its wording, so in a PWM mode where ICR0
+  is TOP the data sheet does say, and this part differs from it. What this part does is as above.
 - **`COM0B1:0 = 01` with WGM03 set toggles OC0B.** The table calls it reserved (DS p. 82).
   The two channels are built alike.
 - **The synchronisers of T0 and ICP0 always run,** whatever the clock select and the mode.

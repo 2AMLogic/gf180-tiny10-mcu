@@ -17,8 +17,9 @@
    not from a test that failed. This record names what is already built, so
    that a user is told before a program meets it.
 5. The data sheet states what the ATtiny10 does for two of the five, K24 and
-   K26. K26 differs from that statement where ICR0 is TOP, and its row says it
-   may differ from a real part. K24 is listed conservatively (below). For the
+   K26. K26 differs from that statement where ICR0 is TOP in a PWM mode, and
+   its row says it may differ from a real part. The statement does not reach
+   CTC with ICR0 as TOP (mode 12), which K26 covers too. K24 is listed conservatively (below). For the
    other three a real part's behaviour is unknown, and the row says it may
    differ, as K20 does.
 
@@ -92,10 +93,17 @@ With ICR0 as the TOP, in modes 8, 10 and 14, and in mode 13, which runs as 14
 the flags of the TOP are still set. Only the matches on OCR0x in that clock are
 lost.
 
+Mode 12, CTC with ICR0 as TOP, does the same here: a write of TOP into `TCNT0`
+keeps the TOP, the counter clears and `ICF0` is set. In mode 4, CTC with OCR0A
+as TOP, the same write loses the TOP and the counter runs on. The sentence at
+p. 70 is about PWM modes, so it does not prepare a program for mode 12, and the
+row names it.
+
 The reading in `rtl/README.md` says that the data sheet does not say what
 happens where ICR0 is TOP. This record supersedes that statement: the sentence
 at p. 70 covers every PWM mode with a variable TOP by its wording, ICR0
-included. What the reading says this part does is unchanged.
+included. In mode 12, which is not a PWM mode, the reading's statement stands.
+What the reading says this part does is unchanged.
 
 ### K27: mode 13
 
@@ -156,7 +164,7 @@ that commit.
 |---|---|---|
 | K24 | lines 90-102: `tick` and the prescaler reset | undivided `clkI/O`: `test_timer_synchronization_mode`; T0: `test_tsm_does_not_hold_the_external_clock` |
 | K25 | lines 80-88 and 145-162: both synchronisers reset to 0 | ICP0: `test_pin_high_at_the_end_of_reset`; T0: `test_t0_high_at_the_end_of_reset` |
-| K26 | lines 105-107 and 130-133: `top_here` and the block | CTC with OCR0A as TOP: `test_compare_match_blocked`; the PWM modes, with OCR0A or ICR0 as TOP, mode 13 among them: `test_top_written_into_tcnt0` |
+| K26 | lines 105-107 and 130-133: `top_here` and the block | CTC with OCR0A as TOP: `test_compare_match_blocked`; mode 12 and the PWM modes, with OCR0A or ICR0 as TOP, mode 13 among them: `test_top_written_into_tcnt0` |
 | K27 | lines 62-71: the mode decode | `test_reserved_mode_13_runs_as_mode_14` |
 | K28 | lines 247-257 and 288: `match_action` and `oc0b_over` | modes 14 and 15: `test_fast_pwm_toggle_and_disconnected`; modes 8 to 11: `test_dual_slope_toggle_on_oc0b` |
 

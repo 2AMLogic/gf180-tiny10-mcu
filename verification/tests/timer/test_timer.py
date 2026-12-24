@@ -677,6 +677,7 @@ async def test_reserved_mode_13_runs_as_mode_14(dut):
         (FP_ICR, [9, 0, 1], ICF0 | TOV0),
         (FP_OCRA, [9, 10, 11], 0),
         (RESERVED, [9, 0, 1], ICF0 | TOV0),
+        (CTC_ICR, [9, 0, 1], ICF0),
     ]
 )
 async def test_top_written_into_tcnt0(dut, mode_after):
