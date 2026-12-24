@@ -155,10 +155,17 @@ klt erc --check layout/out/erc/core_sram.erc-supply.report.json
 CI has no PDK, so `scripts/check.sh lint` runs `python3 layout/check_layout.py` instead: with
 no EDA tool it checks that the committed reports (all but `render.json`, which names no `klt`
 version) were made by the pinned `klt` from the committed GDS, netlists, DEF and SPEF, and
-that each says what this record says, the DRC excepted.
+that each says what this record says, the DRC excepted. It also checks that
+`request-synth-par.json` names the sources the committed synthesis read
+([`synthesize.sources.sha256`](../../layout/out/synthesize.sources.sha256)). Where `rtl/` has
+changed or grown since, it prints a `NOTE` and does not fail: this record stays one of the RTL
+it names.
 
 ## What this does not cover
 
+- **RTL added after `c4bb1ac`** is not in this layout: `rtl/port_b.v` (#40) is the first.
+- **Equivalence of the routed netlist to the synthesized one** is not checked: LVS compares the
+  GDS with the netlist of its own route.
 - **Pads, analog blocks and the OTP** are out of scope (#29); the die is a block, not the chip.
 - **The programming port does not exist**, so the SRAM's write inputs are tied off and nothing
   is routed to `D`, `WEN` or `GWEN` but constants.

@@ -34,7 +34,8 @@ python3 flow/par.py
 This synthesizes `core_sram.v`, next to this file, on `request-synth-par.json`: the core of
 `rtl/` beside one `sram_256x32`, the program SRAM, as a hard macro. It then places and routes
 the netlist on `request-par.json` and prints what the route came to. It fails if the netlist
-has a latch, a loop or a net with two drivers, if a stage stops, if a routing, legalization or
+has a latch, a loop or a net with two drivers, if the synthesis request does not name exactly
+the files of `rtl/` and `core_sram.v`, if a stage stops, if a routing, legalization or
 unrouted-net problem remains, or if no power grid was built. It needs what synthesis needs and
 `openroad`, and takes about 27 minutes with two threads (`PAR_THREADS`, the default, on a
 shared host). The output goes to `build/` and `.klt/` here, which Git ignores;

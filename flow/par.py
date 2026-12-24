@@ -45,11 +45,15 @@ def main():
     if not shutil.which("openroad") or not shutil.which("yosys"):
         print("FAIL   openroad or yosys is not on PATH")
         return 1
+    synth_request = FLOW / "request-synth-par.json"
+    request = json.loads(synth_request.read_text())
+    named = {(FLOW / source).resolve() for source in request["sources"]}
+    if named != set((ROOT / "rtl").glob("*.v")) | {FLOW / "core_sram.v"}:
+        print("FAIL   request-synth-par.json does not name exactly the files of rtl/ and core_sram.v")
+        return 1
     subprocess.run([str(ROOT / "layout" / "fetch-sram-views.sh")], check=True)
     BUILD.mkdir(exist_ok=True)
 
-    synth_request = FLOW / "request-synth-par.json"
-    request = json.loads(synth_request.read_text())
     shutil.rmtree(FLOW / request["outputs"]["dir"], ignore_errors=True)  # klt refuses a directory with old output
     code, synth = klt("synthesize", synth_request, BUILD / "core-sram.json")
     if code not in (0, 3):  # 3 is a mapped netlist with a structural fault

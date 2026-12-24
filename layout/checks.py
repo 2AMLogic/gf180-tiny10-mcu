@@ -86,6 +86,9 @@ def collect():
         shutil.copyfile(sources[name], OUT / "route" / dest)
     shutil.copyfile(response, OUT / "place_and_route.response.json")
     shutil.copyfile(ROOT / "flow" / "build" / "core-sram.json", OUT / "synthesize.response.json")
+    # One digest per synthesized source, by the name the request gives it; check_layout.py reads it.
+    named = json.loads((ROOT / "flow" / "request-synth-par.json").read_text())["sources"]
+    (OUT / "synthesize.sources.sha256").write_text("".join(f"{sha256(ROOT / 'flow' / name)}  {name}\n" for name in named))
     print(f"{'published':<30} {gds.relative_to(ROOT)}, {gds.stat().st_size:,} bytes, sha256 {sha256(gds)[:16]}")
     return pin_order(OUT / "lvs" / "sram_256x32.pinorder.spice")
 

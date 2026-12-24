@@ -7,7 +7,8 @@ Checks what can be checked without the PDK or klt, so CI can run it: the pin and
 the SRAM lock are complete, the place-and-route request is the one the record
 describes, and every committed report under layout/out/ says what
 verification/records/core-sram-layout.md records, names the pinned klt, and was
-made from the published GDS, netlist, DEF and SPEF by content hash.
+made from the published GDS, netlist, DEF and SPEF by content hash, and that the
+synthesis request names the sources the committed synthesis read.
 """
 
 import hashlib
@@ -19,6 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "layout" / "out"
 fails = []
+notes = []
 
 
 def check(cond, msg):
@@ -79,9 +81,6 @@ def requests():
     check("split_cuts" not in json.dumps(power), "split_cuts draws DRC-dirty vias on this deck")
     check(par["constraints"]["clock_period_ns"] == 66.7, "the clock period is not 66.7 ns")
     check(par["portable_paths"] is True and par["seed"] == 1, "the route is not made committable and reproducible")
-    synth = load("flow/request-synth-par.json")
-    rtl = sorted("../rtl/" + path.name for path in (ROOT / "rtl").glob("*.v"))
-    check(synth["sources"] == rtl + ["core_sram.v"], "request-synth-par.json does not read all of rtl/ and the layout top")
     sta = load("layout/request-sta.json")
     check(sta["pdk"]["corners"] == CORNERS and set(sta["macros"][0]["lib"]) == set(CORNERS),
           "request-sta.json is not the five corner pairs")
@@ -89,6 +88,31 @@ def requests():
           "request-sta.json does not time the routed tree at 66.7 ns")
     check(not [port for port in sta["constraints"]["output_delays"] if port.startswith("trace_")],
           "request-sta.json times a trace output, which the record says is not timed")
+
+
+def sources():
+    """Tie the synthesis request to the committed synthesis, and say where the tree has moved on.
+
+    klt records one hash over the sources: the sha256 of their sorted sha256 digests. The manifest
+    holds those digests by name, so the request, the manifest and the response must agree. rtl/ may
+    grow or change after a layout was made: that is a NOTE, not a failure.
+    """
+    manifest = {}
+    for line in (OUT / "synthesize.sources.sha256").read_text().splitlines():
+        digest, name = line.split()
+        manifest[name] = digest
+    check(load("flow/request-synth-par.json")["sources"] == list(manifest),
+          "request-synth-par.json does not name the sources of the committed synthesis: run the flow again")
+    combined = hashlib.sha256("".join(sorted(manifest.values())).encode()).hexdigest()
+    check(load("layout/out/synthesize.response.json")["provenance"]["input"]["content_hash"] == "sha256:" + combined,
+          "synthesize.sources.sha256 is not what the committed synthesis read")
+    for name, digest in manifest.items():
+        path = ROOT / "flow" / name
+        if not path.is_file() or sha256(path) != digest:
+            notes.append(f"{path.resolve().relative_to(ROOT)} has changed since the layout was made")
+    for path in sorted((ROOT / "rtl").glob("*.v")):
+        if "../rtl/" + path.name not in manifest:
+            notes.append(f"rtl/{path.name} is not in the layout")
 
 
 def evidence():
@@ -161,7 +185,10 @@ def evidence():
 
 toolchain()
 requests()
+sources()
 evidence()
+for note in notes:
+    print("check_layout: NOTE:", note)
 if fails:
     print("check_layout: FAIL")
     for fail in fails:

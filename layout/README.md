@@ -23,6 +23,7 @@ through `klt` and checked here. The measured figures, and what they do not cover
 | `route/core_sram.def`, `route/core_sram.spef` | the routed DEF, which names the nets and pins, and the parasitics of its routing |
 | `drc/`, `lvs/`, `sta/`, `erc/` | the reports, as `klt` wrote them (STA paths rewritten, see below) |
 | `lvs/sram_256x32.pinorder.spice` | the SRAM's pin order for LVS: the top `.subckt` of its netlist at the pinned commit, with the hash of that file |
+| `synthesize.sources.sha256` | the sha256 of each source the synthesis read; `check_layout.py` ties the request and `synthesize.response.json` to it |
 | `render/overview.png` | the image the README shows |
 
 ## Repeat a check
