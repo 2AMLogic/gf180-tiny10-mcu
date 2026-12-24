@@ -25,6 +25,7 @@ Verilog sources for synthesis. Simulation models are in `verification/models/`.
 | `tpi_phy.v` | The physical layer of the programming port, on the programmer's clock ([DR-0007](../spec/decision-records/DR-0007-programming-port.md)) |
 | `tpi.v` | The access layer of the port and the memory controller, on the programmer's clock |
 | `sram_port.v` | The one port of the program memory between the core and the loader, and the hold that keeps the core off it ([DR-0007](../spec/decision-records/DR-0007-programming-port.md)). The handover has its own test, and the port's tests load and run a program through it |
+| `gate_latch.v` | The latch of one gate of that handover. Synthesis takes `flow/gate_latch_latrnq.v`, a library latch, in its place |
 
 "DS" is Microchip data sheet DS40002060A. "ISM" is the AVR Instruction Set
 Manual, DS40002198B.

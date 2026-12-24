@@ -28,8 +28,9 @@
    - The system clock's gate closes after the first rising edge of TPICLK in the
      session, and TPICLK's opens two falling edges of TPICLK after it has found
      that one closed.
-   - An erase holds the session on until its last word, whatever RESET and the
-     NVM enable do. So RESET never cuts a write of the memory.
+   - An erase holds the session on until one read cycle after its last word,
+     whatever RESET and the NVM enable do. So RESET never cuts a write of the
+     memory, and the chip enable is held for a TPICLK period after the last one.
    - A session's end raises the chip enable at once. TPICLK's gate then closes,
      the system clock's opens, and the core is released four system clocks after
      the session ended, by a register on the system clock.
@@ -42,13 +43,18 @@
      without a clock. After it the system clock's gate opens at the second falling
      edge of the system clock. Without this the state is undefined until a session
      has ended, and the core's clock may never reach the memory.
-   - The two gates are latches in `sram_port.v`, not instances of
+   - The two gates are latches, `rtl/gate_latch.v`, not instances of
      `rtl/clk_gate.v`, where every other gated clock of this design is made. That
      cell can only change while its own clock is low; a clock stopped high needs
-     an override from the other domain, which it does not have. So the constraints
-     have to name these two clocks as well, and the "no latches" of
-     `verification/records/core-area-2.md`, a synthesis of the core without this
-     port, does not cover them.
+     an override from the other domain, which it does not have. A library
+     clock-gating cell has none either: gf180-riscv-soc put an `icgtp` in place
+     of its core's clock gate, which never has to close with its clock high.
+     That record's reason for a substitution does apply here: an inferred latch
+     stays unmapped. So synthesis replaces `gate_latch` with
+     `flow/gate_latch_latrnq.v`, one `gf180mcu_fd_sc_mcu9t5v0__latrnq_1`: `E` is
+     the inverted clock and `RN` the inverted forced close. The mapping is in
+     `verification/records/core-area-3.md`. The constraints have to name these
+     two clocks as well.
 3. **The core is held** until a session has written or erased the program memory
    and ended, as DR-0004 decision 1 says. A power-on reset alone clears that state
    and the configuration and calibration bytes. A session that ends with NVM
@@ -69,7 +75,7 @@
 |---|---|
 | A byte read at 0x4000 to 0x43FF | A read of the program memory |
 | `WORD_WRITE`: the low byte, then the high byte | A write of one 16-bit half of a memory word. The low byte alone waits in a register. |
-| `CHIP_ERASE`, and `SECTION_ERASE` in the code section | The whole memory to 0xFF, one word a clock of TPICLK, while `NVMBSY` reads 1 |
+| `CHIP_ERASE`, and `SECTION_ERASE` in the code section | The whole memory to 0xFF, one word a clock of TPICLK, while `NVMBSY` reads 1; then one read cycle |
 | `WORD_WRITE` at 0x3F40 and 0x3F41 | The configuration byte, in a register |
 | `SECTION_ERASE` at 0x3F40 or 0x3F41 | The configuration byte to 0xFF |
 | `WORD_WRITE` at 0x3F80 and 0x3F81 | The calibration byte, in a register |
@@ -99,11 +105,18 @@ ATtiny10 for a programmer that expects a write there to fail.
   collision, the port answers nothing until a BREAK (DS p. 109). The enable bit,
   the pointer and the guard time are kept; a message that was under way is dropped.
   An instruction the port does not have puts it in the error state too.
-- **The reply** starts later than the two bit times after the guard time that the
-  data sheet asks for (DS p. 108), counted from the last stop bit of the
-  instruction: five bit times after it for a reply from a register or I/O space,
-  and seven for a byte of the program memory, which is read through the memory
-  port first.
+- **The reply** starts two bit times after the guard time, as the data sheet asks
+  (DS p. 108), counted from the last stop bit of the instruction, where the port
+  can. It cannot go below three idle bit times for a reply from a register or I/O
+  space: the received byte, the request to send and the load of the sender are
+  three registers in a row. A byte of the program memory takes two more: the
+  memory takes the read at one edge and the port takes the data two edges after
+  the request. So the reply is late only at guard times of 0 bits (one bit, or
+  three for the program memory) and 2 bits (one bit, program memory). Removing
+  the rest needs a path without a register from the receiver to the sender, and
+  to the memory's address. That was not chosen: it lengthens the path from the
+  PB0 pin, for guard times a programmer has to select. The reset value is 128
+  bits.
 - **A code-section read during an erase** (`SLD` while `NVMBSY` reads 1) is
   answered with 0x00. The erase has the memory port, so there is no content to
   give. It is not an error state, and the byte says nothing about the memory: a
@@ -118,7 +131,8 @@ ATtiny10 for a programmer that expects a write there to fail.
 - **The erase runs on TPICLK.** The programmer polls `NVMBSY`, which takes clocks.
   A programmer that stops clocking leaves the erase waiting. If it has also
   disabled programming and released RESET, the session stays on and the core held
-  until TPICLK has clocked the erase to its end, or power is cycled. On the
+  until TPICLK has clocked the erase and its read cycle to the end, or power is
+  cycled. On the
   ATtiny10 an erase finishes by itself. Holding the session was chosen over
   ending it with RESET: that would cut the memory's write at a moment unrelated
   to TPICLK, and could corrupt a word, and it would let the core run a half
@@ -142,7 +156,7 @@ ratified, and not before.
 | # | ATtiny10 | This part | Affects |
 |---|---|---|---|
 | K29 | An erase finishes by itself | An erase runs on the programming clock. If that clock stops, the erase waits, and the session and the hold of the core last until it is done, also with programming disabled and RESET released | Loaders must poll `NVMBSY` to 0 before reading, stopping TPICLK or releasing RESET |
-| K30 | The port's reply starts two bit times after the guard time (DS p. 108) | Five bit times after it, and seven for a byte of the program memory | Programmers that expect the reply at an exact bit |
+| K30 | The port's reply starts two bit times after the guard time (DS p. 108) | The same, but no sooner than three bit times after the instruction, five for a byte of the program memory: one to three bits late at a guard time of 0, one bit late for the program memory at 2 | Programmers that set such a guard time and expect the reply at an exact bit |
 
 
 | Case | What happens |
@@ -153,7 +167,7 @@ ratified, and not before.
 | A session ended by RESET in the middle of a frame, or between the two bytes of a word | No write. The half message is dropped with the rest of the session state, so the low byte of one session never meets the high byte of the next. With programming still enabled the session does not end (below), and a low byte goes on waiting. |
 | A RESET pulse with no message | A reset of the core: the program survives and runs again from 0x000 (row D11). A pulse shorter than tRST is not promised to reset (DS p. 39); here any low level is a session. |
 | RESET released with programming enabled | The port stays on and the core stays held, until power is cycled. |
-| RESET released in the middle of an erase, programming disabled | The session stays on and the erase goes on as TPICLK clocks. It ends the session with its last word, and the core is then released. With TPICLK stopped the core stays held. |
+| RESET released in the middle of an erase, programming disabled | The session stays on and the erase goes on as TPICLK clocks. It ends the session one clock after its last word, and the core is then released. With TPICLK stopped the core stays held. |
 | CLKI and TPICLK on PB1 | The system clock may be the programmer's clock, may run at any other rate, or may stop. Each is allowed: the crossings are those of decision 2 and of the constraints below. |
 
 ## Timing constraints to check later
@@ -172,12 +186,17 @@ ratified before there is one.
 3. **RESET against either clock.** RESET raises the chip enable without regard to
    a clock. A change of RESET within the memory's setup and hold window of a
    rising edge of the open clock is not covered by the gates: the memory cycle of
-   that edge is then undefined. Those cycles are reads. An erase holds the session,
-   and a write is taken one TPICLK after its frame, with programming enabled, which
+   that edge is then undefined. Those cycles are reads. An erase holds the session
+   until the read cycle after its last word, and a write is taken one TPICLK after its frame, with programming enabled, which
    takes further frames to disable; so RESET does not end a session under either.
    A session that ends because the erase is done, or because programming was
    disabled with RESET high, ends just after a rising edge of TPICLK: the hold of
-   the chip enable at that edge has to be met.
+   the chip enable at that edge has to be met. That edge takes a read, after an
+   erase too. The last write of an erase is one TPICLK earlier: the enable,
+   address, data and masks are held over that whole period, and the write enable
+   rises just after the edge, as after any other write. Those inputs' hold is
+   the ordinary hold of the memory's inputs, from registers on TPICLK through
+   the gated clock.
 4. **The gates.** Each arm is two flops at falling edges. The first samples a
    level from the other domain (the other gate) and has a whole period of its own
    clock to resolve; the second drives the gate and has half a period. No mean
@@ -189,8 +208,7 @@ ratified before there is one.
    edge that closes the latch can leave it undecided for part of a pulse, and
    these flops do not remove that. A close through flops of the gate's own clock
    would never come if that clock were stopped, or too late for the forced
-   close. The gates are latches: the flow has to time them as clock gates, and
-   they are not yet in any synthesis request.
+   close. The gates are latch cells: the flow has to time them as clock gates.
 5. **`run_n`** is a register output. Its recovery and removal against the system
    clock have to be met at the asynchronous resets of the port registers.
 6. **The asynchronous clears of the handover.** `sys_meta` and `sys_arm` are
@@ -210,8 +228,7 @@ ratified before there is one.
    must take them only after that release, not while `run_n` is held low by a
    session.
 
-None of this is timed yet: there is no static timing run, and the gates are not
-in a synthesis request.
+None of this is timed yet: there is no static timing run.
 
 ## Evidence
 
@@ -233,6 +250,10 @@ simulation: it shows the order of events, not constraint 3 or 4. Its power-up ca
 keeps the session low, fills the handover state with ones, and checks that a
 power-on reset alone clears it and that the core's clock then reaches the memory,
 with either clock starting high or low.
+
+`flow/request-synth-sram-port.json` maps the switch with no inferred latch and two
+`latrnq_1`, and `tests/switch/` was run once with those cells at zero delay
+(`verification/records/core-area-3.md`, which says what that run left out).
 
 ## Consequences
 
