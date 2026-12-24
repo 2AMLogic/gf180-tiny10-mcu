@@ -210,8 +210,34 @@ ratified before there is one.
    these flops do not remove that. A close through flops of the gate's own clock
    would never come if that clock were stopped, or too late for the forced
    close. The gates are latch cells: the flow has to time them as clock gates.
-5. **`run_n`** is a register output. Its recovery and removal against the system
-   clock have to be met at the asynchronous resets of the port registers.
+   The `latrnq_1` has checks of its own that have to be in that run. `E` is the
+   inverted clock, so its minimum high pulse (1.246 ns at ss, 125 C, 3.0 V) is a
+   minimum low time of each gate's clock. `RN` is the inverted forced close: it
+   has a minimum low pulse (0.731 ns at the same corner), and recovery and
+   removal arcs against the falling edge of `E`, a rising edge of the clock.
+   Those arcs check the release of the forced close, not its assertion, which
+   the library does not time against `E`. Both gates, both arcs and both pulse
+   widths are to be reported. In the RTL the latch's `D` is low whenever `shut`
+   is released (the arm flops are held cleared), so no release is meant to
+   change `Q`; that is an argument from the source, not a timing result.
+5. **`run_n`** is combinational: `por_n & ld_loaded & ~session & quiet[2]`. It
+   is not a register output. All four terms have to be constrained to the
+   asynchronous resets it drives, through the reset block (#33):
+   - `quiet[2]`, a register on the system clock, is the term meant to raise it.
+     Recovery and removal against the system clock are timed from it.
+   - `session` is an asynchronous level. It lowers `run_n` at once. It also
+     clears `quiet`, so `~session` rising at a session's end is masked until
+     `quiet[2]` sets again.
+   - `ld_loaded` is a register on TPICLK. It is set only in a session, while the
+     other terms hold `run_n` low.
+   - `por_n` is asynchronous. It lowers `run_n` at once, and it clears the
+     register behind `ld_loaded`, so its release does not raise `run_n`.
+
+   A timing exception for `session`, `ld_loaded` or `por_n` may rest only on
+   this masking, and each has to be written as such. A very short pulse on
+   RESET can give a pulse on `session`, and so on `run_n`, too short to reset
+   every flop: the minimum reset pulse of the flops it drives has to be met or
+   the reset block has to stretch it.
 6. **The asynchronous clears of the handover.** `sys_meta` and `sys_arm` are
    cleared by `turn`, which rises on TPICLK and falls with `session`; `quiet` is
    cleared by
@@ -219,7 +245,10 @@ ratified before there is one.
    TPICLK when `nvmen` or `busy` was the last to hold it), so
    the recovery and removal of these clears against the system clock have to be
    checked, as have those of `turn`, `late`, `ld_meta` and `ld_arm` against TPICLK. The same
-   holds for the release of `por_n` against both clocks.
+   holds for the release of `por_n` against both clocks. `session` is also the
+   asynchronous reset of the port's registers in `rtl/tpi.v` and
+   `rtl/tpi_phy.v`, so its release at the start of a session has a recovery and
+   removal against TPICLK there too.
 7. **Quasi-static levels.** `cfg_byte`, `calibration` and `cal_valid` are
    registers on TPICLK in `rtl/nvm_regs.v` that the reset block (#33) reads on the
    system clock; `core_byte` is read from them by the core, and `loaded` goes into
@@ -228,6 +257,18 @@ ratified before there is one.
    released four system clocks after it. Logic on the system clock that reads them
    must take them only after that release, not while `run_n` is held low by a
    session.
+8. **Both edges of TPICLK.** The port uses both, so these paths have half a
+   period, and each has to fit the shorter phase of the programmer's clock
+   (200 ns, constraint 1):
+   - rising to falling: `tx_state` and `tx_shift` to `data_out`, `data_oe` and
+     `prev_bit` in `rtl/tpi_phy.v`;
+   - falling to rising: `data_oe` back to `collision`, `tx_state` and `tx_bit`;
+   - falling to rising in the handover: from `ld_arm` through the TPICLK gate's
+     latch to the gated clock, and from the latch's output through the enable,
+     write enable, mask, address and data selects to the memory's inputs, which
+     it samples at the next rising edge.
+
+   The output delay from a falling edge to the pin is in constraint 2.
 
 None of this is timed yet: there is no static timing run.
 
