@@ -12,6 +12,10 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-24
 
+- **PR #63**: docs: record five timer readings as known differences K24 to K28
+- **PR #67**: feat(sysctrl): clock control, reset, sleep, the watchdog and the supply monitor
+- **Issue #55** (closed): Record the timer's data-sheet readings that a user would notice in the known-differences table
+- **Issue #33** (closed): Build clock control, reset, sleep and the watchdog logic
 - **PR #64**: refactor: share one peripheral-bus driver between the benches
 - **Issue #58** (closed): Share one peripheral-bus driver between the port and timer benches
 - **PR #61**: docs(flow): successor area record; request names what core uses
