@@ -15,7 +15,7 @@ WDTCSR, VLMCSR, PRR, CLKPSR, CLKMSR, SMCR, RSTFLR, CCP = 0x31, 0x34, 0x35, 0x36,
 SIGNATURE = 0xD8
 NOWHERE = 0x3F  # a reserved address: the bus rests here
 
-IDLE, ADC_NR, STANDBY, POWER_DOWN = 0, 1, 2, 3
+IDLE, ADC_NR, STANDBY, POWER_DOWN = 0b000, 0b001, 0b100, 0b010  # SM2:0, DS p. 35
 MODES = {"idle": IDLE, "ADC noise reduction": ADC_NR, "standby": STANDBY, "power-down": POWER_DOWN}
 
 RESPONSE_CLOCKS = 4  # of the core after a wake (DS p. 21)
@@ -63,7 +63,7 @@ async def reset(dut, clocks=3):
     return clocks_started
 
 
-async def bring_up(dut, wdt_phase=0.0):
+async def bring_up(dut, wdt_phase=0.0, wdton=0):
     """Out of power-on reset: the time-out and the wake-up clocks of Table 7-1 have passed.
 
     Ends at a falling edge of clk_sys, with rst_n high.
@@ -71,7 +71,7 @@ async def bring_up(dut, wdt_phase=0.0):
     dut.por_n.value = 0
     dut.reset_pin_n.value = 1
     dut.rst_disbl.value = 0
-    dut.wdton.value = 0
+    dut.wdton.value = wdton
     dut.vlm_trip.value = 0
     dut.sleep_instr.value = 0
     dut.wdr.value = 0
@@ -191,17 +191,17 @@ class Edges:
         return len(self.times)
 
 
-async def wake_response(dut):
+async def wake_response(dut, limit=100):
     """After a request has been raised: how many clocks of clk_cpu the core was held.
 
     Waits for sleeping to fall, then counts the clocks of the core in which stall is high,
     which start right after the first clock in which it was low. A core that does not
     wake raises.
     """
-    for _ in range(100):
+    for _ in range(limit):
         await RisingEdge(dut.clk_sys)
         await Timer(1, unit="ns")
-        if dut.sleeping.value == 0:
+        if dut.u_sysctrl.sleeping.value == 0:
             break
     else:
         raise AssertionError("the core did not wake")

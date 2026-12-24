@@ -408,8 +408,8 @@ address.
 
 - **Divide by 6.** The main oscillator is `gf180-rcosc` at 48 MHz (DR-0001, decision 1,
   not ratified). Three, then two, give the 8 MHz clock of DS p. 28.
-- **Select** (DS p. 28). `CLKMS` is 0 for that clock, 1 for CLKI on PB1, and 2 or 3 for
-  the 128 kHz clock. Each source is let through by its own enable, which is taken at a
+- **Select** (DS p. 28). `CLKMS` (DS p. 31) is 0 for that clock, 1 for the 128 kHz clock and
+  2 for CLKI on PB1. 3 is reserved, and a write of it is ignored. Each source is let through by its own enable, which is taken at a
   falling edge of that source, and only when no other source is let through. So one clock
   is stopped at a falling edge and the next starts at its own rising edge: no pulse is
   shorter than half a period of the fastest source. Only power-on puts the select back to
@@ -455,7 +455,7 @@ start-up time of p. 30.
 | Power-on | `por_n`, from the analog block, asynchronous | `PORF`, bit 0; it also clears the other two |
 | The RESET pin, PB3 | `reset_pin_n`, unless `rst_disbl` is set | `EXTRF`, bit 1 |
 | The watchdog | a time-out with its reset enabled | `WDRF`, bit 3 |
-| The supply monitor at level 1 | `vlm_trip[0]` with the monitor on | none of its own: we set `PORF` |
+| The supply monitor at level 1 | `vlm_trip[0]` with `VLM2:0` 1 or 2 | `PORF`; it clears `WDRF`, and `EXTRF` unless the pin is low |
 
 A flag is cleared by writing 0 to it; a 1 written sets nothing. A source that is active
 sets its flag whatever is written (DS p. 44).
@@ -471,7 +471,7 @@ sets its flag whatever is written (DS p. 44).
   cycle. A source that comes back inside the time starts it again.
 - **The pin with the clock stopped.** In power-down `osc_enable` is low. A reset on the
   pin raises it at once, without a clock, and `rst_n` falls at the first rising edge of
-  `clk_sys` after that. The reset also ends the sleep: the gates open, the core is in
+  `clk_sys` after that. The reset also ends the sleep, one clock later: the gates open, the core is in
   reset and nothing is held.
 
 `rst_n` is the reset of the core and of every peripheral, and of the registers of these
@@ -495,26 +495,28 @@ of the byte is not the signature.
 
 ## Sleep
 
-`sleep_ctrl.v` holds `SMCR` at 0x3A: bit 0 `SE`, bits 2:1 `SM`. `SLEEP` asks for sleep
+`sleep_ctrl.v` holds `SMCR` at 0x3A: bit 0 `SE`, bits 3:1 `SM2:0` (DS p. 35). `SLEEP` asks for sleep
 through the core's `sleep` output, and nothing happens unless `SE` is set (DS p. 35).
 `SE` stays set after a wake: a program clears it.
 
-| `SM` | Mode | `clk_cpu`, `clk_flash` | `clk_io` | `clk_adc` | `osc_enable` |
+| `SM2:0` | Mode | `clk_cpu`, `clk_flash` | `clk_io` | `clk_adc` | `osc_enable` |
 |---|---|---|---|---|---|
 | 0 | Idle | stopped | runs | runs | 1 |
 | 1 | ADC noise reduction | stopped | stopped | runs | 1 |
-| 2 | Standby | stopped | stopped | stopped | 1 |
-| 3 | Power-down | stopped | stopped | stopped | 0 |
+| 4 | Standby | stopped | stopped | stopped | 1 |
+| 2 | Power-down | stopped | stopped | stopped | 0 |
 
 `osc_enable` is the request to stop the main oscillator in power-down (O11: `gf180-rcosc`
 has no enable, so no current is saved by it yet). A reset source raises it again.
 
-**Waking** (Table 8-2, DS p. 34). A request that is up wakes the core:
+With any other `SM2:0`, which DS p. 35 reserves, `SLEEP` does nothing.
+
+**Waking** (Table 8-1, DS p. 33). A request that is up wakes the core:
 
 | Mode | Requests that wake |
 |---|---|
 | Idle | every one: every clock an interrupt needs runs |
-| ADC noise reduction | every one: the watchdog (8), the monitor (9), the ADC (10), the level of INT0 (1) and the pin change (2) can come up, and any other is pending from before |
+| ADC noise reduction | INT0 (1), the pin change (2), the watchdog (8), the monitor (9) and the ADC (10) |
 | Standby, power-down | the watchdog (8), the low level of INT0 (1) and the pin change (2) |
 
 - A request is caught without a clock while the core sleeps, so that none is missed
@@ -540,18 +542,20 @@ oscillator's start-up, which is not modelled here.
 
 `watchdog.v` is the watchdog of DS pp. 40-43. Its counter runs on the 128 kHz clock, which
 comes from outside this logic (O2) and is not stopped by any sleep mode. `WDTCSR` is at
-0x31 (DS p. 157): bit 7 `WDCE`, 6 `WDE`, 5 `WDP3`, 4 `WDIE`, 3 `WDIF`, 3:0 `WDP`.
+0x31 (DS p. 157): bit 7 `WDIF`, 6 `WDIE`, 5 `WDP3`, 3 `WDE`, 2:0 `WDP2:0` (DS p. 42).
 
 | `WDP3:0` | Clocks of 128 kHz | At the nominal rate |
 |---|---|---|
 | 0 to 9 | 2K to 1024K, doubling | 16 ms to 8 s |
 | 10 to 15 | reserved: 1024K | |
 
-- **The change sequence** (DS p. 41). Every write to `WDTCSR` needs the CCP signature.
-  `WDIE` is written by any write that is taken. `WDE` and `WDP` only by the sequence: a
-  write with `WDCE` and `WDE` both 1, then within four clocks one with the new `WDE` and
-  `WDP`, which needs no signature. `WDCE` reads 1 in those four clocks.
-- **Reset mode.** With `WDE` set a time-out resets the part. `WDTON`, a configuration bit
+- **Protection** (DS p. 41). `WDIE` and `WDIF` are written without the signature, and `WDE`
+  is set without it. At safety level 1 (`WDTON` clear) clearing `WDE` takes the CCP
+  signature and `WDP` is free. At level 2 (`WDTON` set) `WDE` always reads 1 and a new
+  `WDP` takes the signature.
+- **Disabled,** with `WDE` and `WDIE` both clear, the counter is held at 0 (DS p. 40).
+- **Reset mode.** With `WDTON` set every time-out resets, whatever `WDIE` says (DS p. 42).
+  Otherwise, with `WDE` set a time-out resets the part. `WDTON`, a configuration bit
   of #32, forces it, and so does `WDRF`: `WDE` reads 1 while `WDRF` is set, and the
   program has to clear `WDRF` before it can turn the watchdog off.
 - **Interrupt mode.** With `WDE` clear and `WDIE` set, a time-out sets `WDIF` and gives
@@ -572,15 +576,23 @@ comes from outside this logic (O2) and is not stopped by any sleep mode. `WDTCSR
 
 ## The supply monitor
 
-`vlm.v` is `VLMCSR` at 0x34 (DS pp. 43-44): bit 7 `VLM`, bits 6:5 `VLM`, bit 3 `VLMIE`,
-bit 2 `VLMF`. The thresholds are analog and come from outside (O5): `vlm_trip[n]` is high
-when the supply is below level *n* + 1.
+`vlm.v` is `VLMCSR` at 0x34 (DS pp. 43-44): bit 7 `VLMF`, 6 `VLMIE`, 2:0 `VLM2:0`. The
+thresholds are analog and come from outside (O5): `vlm_trip[n]` is high when the supply is
+below level *n* + 1.
 
-- With the monitor on, `VLMF` follows the output of the selected level one clock behind.
-  A 0 written to it clears it; with the supply low it is set again in the next clock
-  ([Readings](#readings-of-the-data-sheet)). With the monitor off it reads 0.
+| `VLM2:0` | Level | When its output is high |
+|---|---|---|
+| 0 | off | nothing |
+| 1, 2 | the two settings of level 1, both on `vlm_trip[0]` | a power-on reset; `VLMF` is not set |
+| 3 | 2 (`vlm_trip[1]`) | `VLMF` |
+| 4 | 3 (`vlm_trip[2]`) | `VLMF` |
+| 5 to 7 | not allowed | nothing |
+
+- `VLMF` follows the output of level 2 or 3 one clock behind. A 0 written to it clears it;
+  with the supply low it is set again in the next clock
+  ([Readings](#readings-of-the-data-sheet)).
 - `irq[9]` is `VLMIE` and `VLMF` both set.
-- Level 1 is a reset, made from the input alone: it works with the clock stopped.
+- The reset of level 1 is made from the input alone: it works with the clock stopped.
 - K13 at our supply: level 1 never trips before the reset does, and level 3 always reads
   low. The logic shows what the analog block gives it; `vlm_trip` is three inputs so
   that the levels can be three fixed thresholds.
@@ -603,6 +615,9 @@ when the supply is below level *n* + 1.
 | `rst_n` | out | the reset of the core and the peripherals |
 | `osc_enable` | out | to the main oscillator |
 | `io_stopped` | out | clkI/O is stopped: `port_b.v` takes it as `sleep` |
+
+While `rst_disbl` is clear the chip top has to pull PB3 up, or the floating pin holds the
+part in reset. `port_b.v` does not do it.
 
 The program store is clocked by `clk_flash`, the core by `clk_cpu`, `port_b.v` by
 `clk_io` and `timer.v` by `clk_timer`. `tests/sleep/tb_sleep.v` wires them so.
@@ -779,13 +794,13 @@ Here `byte_req` is raised while the instruction at address *p* executes:
   window.** DS p. 21 gives four cycles from sleep and four for the response. A request
   that is up in the clock of `SLEEP` does not stop the clock, and the four clocks are
   added anyway. The data sheet does not say.
-- **The monitor's level 1 sets `PORF`.** DS p. 38 says it resets; RSTFLR has no flag for
-  it (p. 44). We take it as a brown-out, which on this part has no flag of its own.
+- **The monitor's level 1 is a power-on reset** (DS p. 44): `PORF` is set and the other
+  flags are cleared.
 - **`VLMF` can be written.** p. 38 says a 0 clears it and p. 43 calls it read-only. We
   build p. 38: the flag follows the monitor, and a 0 clears it for the clock.
 - **`WDTCSR` resets to 0: the shortest period, and no watchdog unless `WDTON` is set.**
-  The register description (p. 42) gives no reset value for `WDP`; we take 0. After a
-  watchdog reset `WDRF` keeps the reset mode on, so the period in use does not change.
+  The register description (p. 42) leaves `WDE` to the reset source; here it reads 1
+  through `WDTON` or `WDRF`. After a watchdog reset the period is the shortest one.
 - **Serving the vector clears `WDIE` only in interrupt-and-reset mode.** That is the
   paragraph of p. 41 that says so. In interrupt mode alone `WDIE` stays, as a program
   that uses the watchdog as a timer needs.

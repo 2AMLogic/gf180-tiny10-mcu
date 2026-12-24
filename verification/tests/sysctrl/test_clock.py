@@ -10,7 +10,7 @@ from cocotb.utils import get_sim_time
 from sysctrl_bench import CLKI, CLKMSR, CLKPSR, OSC, PRR, SYS, WDT, bring_up, close, edges, read, signature, store
 
 FASTEST_HALF = min(OSC * 6, CLKI, WDT) / 2   # ns: half a period of the fastest source
-PERIODS = {0: SYS, 1: CLKI * 8, 2: WDT * 8, 3: WDT * 8}   # of clk_sys after reset, by CLKMSR
+PERIODS = {0: SYS, 1: WDT * 8, 2: CLKI * 8}   # of clk_sys after reset, by CLKMSR
 
 
 async def period(signal, n=4):
@@ -63,7 +63,7 @@ async def test_a_protected_write_needs_the_signature(dut, clocks):
 
 
 @cocotb.test()
-@cocotb.parametrize(source=[0, 1, 2, 3])
+@cocotb.parametrize(source=[0, 1, 2])
 async def test_the_select_switches_without_a_short_pulse(dut, source):
     """From the oscillator to CLKMSR = source, and back: the new rate, and no pulse shorter
     than half a period of the fastest source (DS pp. 28-29)."""
@@ -76,6 +76,15 @@ async def test_the_select_switches_without_a_short_pulse(dut, source):
         assert await read(dut, CLKMSR) == target
         assert close(await period(dut.clk_sys), PERIODS[target])
     assert min(widths) >= FASTEST_HALF * 0.9, f"a pulse of {min(widths)} ns"
+
+
+@cocotb.test()
+async def test_the_reserved_source_is_not_taken(dut):
+    """CLKMS 11 is reserved (DS p. 31): the write leaves the register as it was."""
+    await bring_up(dut)
+    await signature(dut)
+    await store(dut, CLKMSR, 3)
+    assert await read(dut, CLKMSR) == 0
 
 
 @cocotb.test()

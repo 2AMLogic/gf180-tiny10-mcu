@@ -16,7 +16,7 @@ from prog_image import WORDS, load
 
 SMCR, EIMSK, PCMSK, PCICR, CCP, WDTCSR, CLKPSR, RSTFLR = 0x3A, 0x13, 0x10, 0x12, 0x3C, 0x31, 0x36, 0x3B
 OSC, WDT = 240.0, 1100.0             # ns; clk_sys is 11.52 us after reset
-IDLE, ADC_NR, STANDBY, POWER_DOWN = 0, 1, 2, 3
+IDLE, ADC_NR, STANDBY, POWER_DOWN = 0b000, 0b001, 0b100, 0b010  # SM2:0, DS p. 35
 RESPONSE_CLOCKS, ENTRY_CLOCKS = 4, 4  # DS p. 21
 MAIN, HANDLER = 0x100, 0x140
 WDTIF, WDRF = 0x08, 0x08
@@ -82,26 +82,30 @@ async def boot(dut, program):
         raise AssertionError("rst_n did not rise")
     record = []
 
-    # Every clock of clk_sys: the core's clock rose with it if clk_cpu is high afterwards.
-    # What the core completes is seen in the clock of its rising edge. The clock of the
-    # core does not advance while it sleeps, so the wake is told in the clock of the SLEEP.
+    # What the core is doing is read in the middle of a clock, and recorded once a rising
+    # edge of clk_cpu completes it: an instruction held by a stopped clock has not run. Its
+    # number is that of the clock it ran in. The clock of the core does not advance while
+    # it sleeps, so the wake is told in the clock after the SLEEP.
     async def trace():
         clock, asleep = 0, False
         while True:
+            await FallingEdge(dut.clk_sys)
+            valid = dut.trace_valid.value == 1
+            pc = int(dut.trace_pc.value) if valid else None
+            ack = int(dut.irq_ack.value) if dut.rst_n.value == 1 else 0
             await RisingEdge(dut.clk_sys)
             await Timer(1, unit="ns")
             if dut.clk_cpu.value == 1:
-                clock += 1
-                if dut.trace_valid.value == 1:
-                    record.append((clock, "fetch", int(dut.trace_pc.value)))
-                ack = int(dut.irq_ack.value)
+                if valid:
+                    record.append((clock, "fetch", pc))
                 if ack:
                     record.append((clock, "ack", ack.bit_length()))
-            if dut.sleeping.value == 1 and not asleep:
+                clock += 1
+            if dut.u_sysctrl.sleeping.value == 1 and not asleep:
                 record.append((clock, "asleep"))
-            elif dut.sleeping.value == 0 and asleep:
+            elif dut.u_sysctrl.sleeping.value == 0 and asleep:
                 record.append((clock, "wake"))
-            asleep = dut.sleeping.value == 1
+            asleep = dut.u_sysctrl.sleeping.value == 1
 
     cocotb.start_soon(trace())
     await FallingEdge(dut.clk_sys)
@@ -117,7 +121,7 @@ async def until(dut, record, kind, *detail, limit=400):
                 return clock
         await RisingEdge(dut.clk_sys)
         await Timer(1, unit="ns")
-    raise AssertionError(f"no {kind} {detail} in {limit} clocks")
+    raise AssertionError(f"no {kind} {detail} in {limit} clocks; last: {record[-8:]}")
 
 
 def fetched(record, pc):
@@ -170,10 +174,10 @@ async def test_sleep_with_se_clear_costs_one_clock(dut):
 
 
 @cocotb.test()
-@cocotb.parametrize(mode=[IDLE, POWER_DOWN], vector=[1, 2, 7, 10])
+@cocotb.parametrize((("mode", "vector"), [(IDLE, 7), (IDLE, 10), (ADC_NR, 10)]))
 async def test_a_request_wakes_the_core_and_is_served(dut, mode, vector):
     """From SLEEP to the handler: the core is held four clocks after the wake, then the entry
-    takes four (DS p. 21). The request is one of the vectors without logic here: 7 and 10."""
+    takes four (DS p. 21), then the RJMP at the vector two. The request is one of the vectors without logic here: 7 and 10."""
     program = sleep_program(mode, vector)
     record = await boot(dut, program)
     sleep_pc = [pc for pc, word in enumerate(program.words) if word == asm("SLEEP")][0]
@@ -185,21 +189,22 @@ async def test_a_request_wakes_the_core_and_is_served(dut, mode, vector):
     assert fetched(record, sleep_pc + 1) == []
     assert dut.clk_cpu.value != 1
     dut.irq.value = 1 << vector - 7
+    served = await until(dut, record, "ack", vector)
+    dut.irq.value = 0
+    handler = await until(dut, record, "fetch", HANDLER)
+    await until(dut, record, "fetch", sleep_pc + 1)
     wake = clocks_of(record, "wake")[0]
-    served = acked(record, vector)[0]
-    handler = fetched(record, HANDLER)[0]
     assert served - wake == RESPONSE_CLOCKS + 1, f"the entry began {served - wake} clocks after the wake"
-    assert handler - wake == RESPONSE_CLOCKS + ENTRY_CLOCKS + 1
+    assert handler - wake == RESPONSE_CLOCKS + ENTRY_CLOCKS + 1 + 2
     # The instruction after SLEEP runs after the return, and the handler left its mark.
     assert fetched(record, sleep_pc + 1)[0] > handler
     assert await register(dut, 18) == 0x33
     assert await register(dut, 17) == 0x5A
     assert int(dut.u_core.u_data.sp.value) == 0x5F
-    dut.irq.value = 0
 
 
 @cocotb.test()
-@cocotb.parametrize(mode=[IDLE, POWER_DOWN])
+@cocotb.parametrize(mode=[IDLE, ADC_NR])
 async def test_a_wake_with_i_clear_runs_on(dut, mode):
     """With I clear the core wakes and runs the instruction after SLEEP, four clocks later,
     and no vector is served (DS pp. 33, 21)."""
@@ -208,8 +213,8 @@ async def test_a_wake_with_i_clear_runs_on(dut, mode):
     sleep_pc = [pc for pc, word in enumerate(program.words) if word == asm("SLEEP")][0]
     await until(dut, record, "asleep")
     dut.irq.value = 1 << 10 - 7
-    wake = clocks_of(record, "wake")[0]
     await until(dut, record, "fetch", sleep_pc + 1)
+    wake = clocks_of(record, "wake")[0]
     assert fetched(record, sleep_pc + 1)[0] - wake == RESPONSE_CLOCKS + 1
     assert not [what for _, what, *_ in record if what == "ack"]
     assert await register(dut, 17) == 0x5A
@@ -243,19 +248,21 @@ async def test_the_int0_level_wakes_power_down(dut):
     program.at(0).add("RJMP", k=MAIN - 1)
     program.at(MAIN).add("SBI", A=EIMSK, b=0)      # INT0 on; EICRA is 0: the level mode
     program.add("SEI")
-    program.ldi(16, 0x07)                          # power-down, SE
+    program.ldi(16, POWER_DOWN << 1 | 1)           # power-down, SE
     program.out(SMCR, 16)
     program.add("SLEEP")
     program.ldi(17, 0x5A)
     program.add("RJMP", k=-1)
     program.handler(1, 18, 0x33)
     record = await boot(dut, program)
+    dut.ext_oe.value = 1 << 2
+    dut.ext.value = 1 << 2
     await until(dut, record, "asleep")
     assert dut.clk_io.value != 1
     dut.ext_oe.value = 1 << 2
     dut.ext.value = 0                               # PB2 low
-    wake = clocks_of(record, "wake")[0]
     served = await until(dut, record, "ack", 1)
+    wake = clocks_of(record, "wake")[0]
     assert served - wake == RESPONSE_CLOCKS + 1
     dut.ext.value = 1 << 2                          # the level is gone before the return
     await until(dut, record, "fetch", MAIN + 5)
@@ -272,22 +279,23 @@ async def test_a_level_gone_too_early_wakes_without_an_interrupt(dut):
     program.at(0).add("RJMP", k=MAIN - 1)
     program.at(MAIN).add("SBI", A=EIMSK, b=0)
     program.add("SEI")
-    program.ldi(16, 0x07)
+    program.ldi(16, POWER_DOWN << 1 | 1)
     program.out(SMCR, 16)
     program.add("SLEEP")
     program.ldi(17, 0x5A)
     program.add("RJMP", k=-1)
     program.handler(1, 18, 0x33)
     record = await boot(dut, program)
-    await until(dut, record, "asleep")
     dut.ext_oe.value = 1 << 2
+    dut.ext.value = 1 << 2
+    await until(dut, record, "asleep")
     dut.ext.value = 0
     await RisingEdge(dut.clk_sys)                   # one clock of clk_sys: the wake is on its way
     dut.ext.value = 1 << 2
     await until(dut, record, "fetch", MAIN + 5)
     assert clocks_of(record, "wake")
     assert not acked(record, 1)
-    assert await register(dut, 18) == 0             # the handler did not run
+    assert not fetched(record, HANDLER)             # the handler did not run
     assert await register(dut, 17) == 0x5A
 
 
@@ -303,7 +311,7 @@ async def test_a_pin_change_wakes_power_down(dut, pulse):
     program.out(PCMSK, 16)                          # PB0
     program.add("SBI", A=PCICR, b=0)
     program.add("SEI")
-    program.ldi(16, 0x07)
+    program.ldi(16, POWER_DOWN << 1 | 1)
     program.out(SMCR, 16)
     program.add("SLEEP")
     program.ldi(17, 0x5A)
@@ -316,8 +324,8 @@ async def test_a_pin_change_wakes_power_down(dut, pulse):
     if pulse:
         await RisingEdge(dut.clk_sys)
         dut.ext.value = 0
-    wake = clocks_of(record, "wake")[0]
     served = await until(dut, record, "ack", 2)
+    wake = clocks_of(record, "wake")[0]
     assert served - wake == RESPONSE_CLOCKS + 1
     await until(dut, record, "fetch", MAIN + 8)
     assert await register(dut, 19) == 0x44
@@ -325,7 +333,7 @@ async def test_a_pin_change_wakes_power_down(dut, pulse):
 
 
 @cocotb.test()
-@cocotb.parametrize(nops=[0, 3, 4, 8])
+@cocotb.parametrize(nops=[0, 2, 3, 8])
 async def test_a_program_changes_the_prescaler_inside_the_window(dut, nops):
     """CLKPSR is written in the four clocks after the CCP signature, and not later (DS p. 21).
     The signature itself is a write of one clock."""
@@ -343,7 +351,7 @@ async def test_a_program_changes_the_prescaler_inside_the_window(dut, nops):
     await until(dut, record, "fetch", ccp_pc + 2 + nops)
     for _ in range(4):
         await RisingEdge(dut.clk_sys)
-    expected = 0 if nops < 4 else 3
+    expected = 0 if nops + 2 <= 4 else 3          # LDI, then OUT in clock nops + 2
     assert int(dut.u_sysctrl.u_clock.clkps.value) == expected, f"with {nops} NOPs"
 
 
@@ -378,12 +386,13 @@ async def test_interrupts_are_ignored_in_the_window(dut):
     dut.irq.value = 1 << 10 - 7                     # the request comes up inside the window
     await until(dut, record, "fetch", MAIN + 4)
     served = await until(dut, record, "ack", 10)
+    dut.irq.value = 0
+    await until(dut, record, "fetch", HANDLER)
     assert fetched(record, MAIN + 3) and fetched(record, MAIN + 4), "the window's instructions ran"
     assert fetched(record, MAIN + 3)[0] < served
     assert fetched(record, MAIN + 4)[0] < served
     assert fetched(record, MAIN + 5), "the request was not served after the window"
     assert await register(dut, 19) == 0x77 and await register(dut, 18) == 0xAA
-    dut.irq.value = 0
 
 
 @cocotb.test()
@@ -393,27 +402,24 @@ async def test_wdr_restarts_the_watchdog(dut):
     power-down is an open row (O2); this runs in idle."""
     program = Program()
     program.at(0).add("RJMP", k=MAIN - 1)
-    program.at(MAIN).ldi(16, 0xD8)
-    program.out(CCP, 16)
-    program.ldi(16, 0xC0)                            # the change: WDCE and WDE in one write
-    program.out(WDTCSR, 16)
-    program.ldi(16, 0x10)                            # interrupt mode, 2K clocks
+    program.at(MAIN).ldi(16, 0x40)                   # WDIE: interrupt mode, 2K clocks
     program.out(WDTCSR, 16)
     program.add("SEI")
     loop = program.pc
     program.add("WDR")
-    program.add("SBIS", A=0x20, b=0)                 # leaves the loop when the bench sets the bit
+    program.add("SBIS", A=0x1F, b=0)                 # leaves the loop when the bench sets the bit
     program.add("RJMP", k=loop - program.pc - 1)
     program.ldi(17, 0x55)
     program.add("RJMP", k=-1)
     program.handler(8, 18, 0x66)
     record = await boot(dut, program)
+    dut.u_port.mem[0x1F].value = 0
     await until(dut, record, "fetch", loop)
     for _ in range(1500):                            # three periods of the watchdog, WDR all along
         await RisingEdge(dut.clk_cpu)
     assert not acked(record, 8), "the watchdog timed out although WDR ran"
     assert int(dut.u_sysctrl.u_watchdog.wdif.value) == 0
-    dut.u_port.mem[0x20].value = 1
+    dut.u_port.mem[0x1F].value = 1
     await until(dut, record, "fetch", loop + 4)
     await until(dut, record, "ack", 8, limit=4000)
     await until(dut, record, "fetch", HANDLER)

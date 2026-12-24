@@ -75,6 +75,11 @@ module reset_ctrl #(
             porf   <= 1'b1;
             extrf  <= 1'b0;
             wdrf_r <= 1'b0;
+        end else if (vlm_reset) begin
+            // The monitor's reset is a power-on reset (Table 9-4, DS p. 44).
+            porf   <= 1'b1;
+            extrf  <= ~pin_n;
+            wdrf_r <= 1'b0;
         end else begin
             if (~pin_n)                     extrf  <= 1'b1;
             else if (write && zeros[EXTRF]) extrf  <= 1'b0;

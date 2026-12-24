@@ -53,6 +53,9 @@ async def test_power_on_releases_after_8192_watchdog_clocks_and_21_more(dut):
     dut.reset_pin_n.value = 0
     await edges(dut, 2)
     assert dut.rst_n.value == 0
+    await Timer(4 * WDT, unit="ns")     # the last time-out's flag clears while the pin is low
+    assert dut.u_sysctrl.u_reset.tdone.value == 0
+    await FallingEdge(dut.clk_sys)
     wdt.clear()
     after_done.clear()
     timed_out.clear()
@@ -77,6 +80,8 @@ async def test_reset_pin_with_the_clock_stopped(dut):
     # Power-down asks the oscillator to stop, and here it does: no clock runs.
     await sleep_now(dut, POWER_DOWN)
     assert dut.osc_enable.value == 0
+    await edges(dut, 2)                 # the gates close before the clock stops
+    await FallingEdge(dut.clk_sys)
     osc_clock.stop()
     await Timer(20_000, unit="ns")
     assert dut.rst_n.value == 1
@@ -93,6 +98,7 @@ async def test_reset_pin_with_the_clock_stopped(dut):
     await RisingEdge(dut.clk_sys)
     await Timer(1, unit="ns")
     assert dut.rst_n.value == 0, "rst_n is not low after the first edge"
+    await edges(dut, 1)                 # the sleep controller sees rst_n at the next edge
     assert dut.u_sysctrl.sleeping.value == 0
     await edges(dut, 3)
     assert dut.stall.value == 0
@@ -158,11 +164,19 @@ async def test_flags_are_cleared_by_writing_zero_and_never_set(dut):
 
 
 @cocotb.test()
-async def test_the_monitor_at_level_1_is_a_reset(dut):
-    """With the monitor on at level 1, the analog input trips a reset: it works with the
-    clock stopped, so it is made from the input alone. The flag is PORF's, as a brown-out's."""
+@cocotb.parametrize(level=[1, 2])
+async def test_the_monitor_at_level_1_is_a_reset(dut, level):
+    """Both settings of level 1 (VLM 001 and 010) reset when the analog input trips, made
+    from the input alone. It is a power-on reset: PORF is set, the other flags are cleared,
+    and VLMF is not set (DS pp. 43-44)."""
     await bring_up(dut)
-    await store(dut, VLMCSR, 0x80)          # VLM on, level 1
+    dut.reset_pin_n.value = 0
+    await edges(dut, 2)
+    dut.reset_pin_n.value = 1
+    await released(dut)
+    await store(dut, RSTFLR, EXTRF)          # PORF cleared, EXTRF kept
+    assert await read(dut, RSTFLR) == EXTRF
+    await store(dut, VLMCSR, level)
     assert dut.u_sysctrl.vlm_reset.value == 0
     dut.vlm_trip.value = 0b001
     await edges(dut, 2)
@@ -170,3 +184,4 @@ async def test_the_monitor_at_level_1_is_a_reset(dut):
     dut.vlm_trip.value = 0
     await released(dut)
     assert await read(dut, RSTFLR) == PORF
+    assert await read(dut, VLMCSR) == 0

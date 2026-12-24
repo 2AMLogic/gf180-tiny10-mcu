@@ -36,7 +36,7 @@ module clock_gen (
     localparam [5:0] PRR = 6'h35, CLKPSR = 6'h36, CLKMSR = 6'h37;  // DS p. 157
     localparam [1:0] IDLE = 2'd0, ADC_NR = 2'd1;
 
-    reg [1:0] clkms;                 // CLKMS: 0 the oscillator, 1 CLKI, 2 and 3 the 128 kHz clock
+    reg [1:0] clkms;                 // CLKMS: 0 the oscillator, 1 the 128 kHz clock, 2 CLKI (DS p. 31)
     reg [3:0] clkps;                 // CLKPS: the system clock is divided by 2 ** CLKPS
     reg [1:0] prr;                   // bit 1 PRADC, bit 0 PRTIM0 (DS p. 36)
 
@@ -61,7 +61,7 @@ module clock_gen (
     // that source. A source is let through only when no other is: so one clock is stopped
     // at a falling edge, and the next starts at its own rising edge. No pulse is shorter
     // than half a period of the fastest source.
-    wire sel_osc = clkms == 2'd0, sel_clki = clkms == 2'd1, sel_wdt = clkms[1];
+    wire sel_osc = clkms == 2'd0, sel_clki = clkms == 2'd2, sel_wdt = clkms == 2'd1;
     reg  en_osc, en_clki, en_wdt;
 
     always @(negedge clk_8m or negedge por_n)
@@ -109,7 +109,7 @@ module clock_gen (
         end else begin
             if (write && io_addr == PRR)                       prr   <= io_wdata[1:0];
             if (write && io_addr == CLKPSR && ccp_ok)         clkps <= io_wdata[3:0];
-            if (write && io_addr == CLKMSR && ccp_ok)         clkms <= io_wdata[1:0];
+            if (write && io_addr == CLKMSR && ccp_ok && io_wdata[1:0] != 2'd3) clkms <= io_wdata[1:0];
         end
 
     assign io_rdata =

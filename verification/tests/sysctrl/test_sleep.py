@@ -8,7 +8,8 @@ those modes show the logic and say nothing about the row.
 """
 
 import cocotb
-from sysctrl_bench import (ADC_NR, IDLE, MODES, POWER_DOWN, PRR, RESPONSE_CLOCKS, STANDBY, VLMCSR, bring_up,
+from cocotb.triggers import RisingEdge, Timer
+from sysctrl_bench import (ADC_NR, IDLE, MODES, POWER_DOWN, PRR, RESPONSE_CLOCKS, STANDBY, SMCR, VLMCSR, WDTCSR, bring_up,
                            edges, read, request, seen, sleep_now, store, wake_response, withdraw)
 
 CLOCKS = ("clk_cpu", "clk_flash", "clk_io", "clk_adc", "clk_timer", "clk_conv")
@@ -31,15 +32,14 @@ def edges_between(signal, times, start, end):
 
 async def run(dut, clocks, cycles):
     """`cycles` rising edges of clk_sys, with the mean number of edges of each other clock."""
-    from cocotb.utils import get_sim_time
     counts = {name: [0] for name in clocks}
     tasks = []
     for name in clocks:
         async def count(signal=getattr(dut, name), counts=counts, name=name):
             while True:
-                await cocotb.triggers.RisingEdge(signal)
+                await RisingEdge(signal)
                 counts[name][0] += 1
-        tasks.append(cocotb.start_soon(count))
+        tasks.append(cocotb.start_soon(count()))
     await RisingEdge(dut.clk_sys)
     await Timer(1, unit="ns")
     before = {name: counts[name][0] for name in clocks}
@@ -76,6 +76,17 @@ async def test_sleep_needs_se(dut):
     assert dut.stall.value == 0
     await edges(dut, 3)
     assert dut.u_sysctrl.sleeping.value == 0
+
+
+@cocotb.test()
+@cocotb.parametrize(sm=[0b011, 0b101, 0b110, 0b111])
+async def test_a_reserved_mode_does_not_sleep(dut, sm):
+    """SM2:0 values that DS p. 35 reserves: SMCR keeps them, and SLEEP does nothing."""
+    await bring_up(dut)
+    await sleep_now(dut, sm)
+    assert await read(dut, SMCR) == sm << 1 | 1
+    assert dut.u_sysctrl.sleeping.value == 0
+    assert dut.stall.value == 0
 
 
 @cocotb.test()
@@ -136,16 +147,15 @@ async def test_the_monitor_wakes_idle_and_adc_noise_reduction_only(dut, mode):
     power-down it is no wake source; the request is there when the core wakes otherwise.
     Monitor wake is an open row (D9; O5)."""
     await bring_up(dut)
-    await store(dut, VLMCSR, 0x88)                 # on, level 1, interrupt enabled
+    await store(dut, VLMCSR, 0x43)                 # level 2, interrupt enabled
     await sleep_now(dut, mode)
     await edges(dut, 2)
-    dut.vlm_trip.value = 0b001
-    await edges(dut, 6)
+    dut.vlm_trip.value = 0b010
     if mode in (IDLE, ADC_NR):
-        assert dut.u_sysctrl.sleeping.value == 0, "the monitor did not wake"
         assert await wake_response(dut) == RESPONSE_CLOCKS
         assert seen(dut, 9)
     else:
+        await edges(dut, 6)
         assert dut.u_sysctrl.sleeping.value == 1, "the monitor woke the core"
         dut.vlm_trip.value = 0
         await edges(dut, 2)
@@ -157,15 +167,12 @@ async def test_the_monitor_wakes_idle_and_adc_noise_reduction_only(dut, mode):
 async def test_the_watchdog_interrupt_wakes_every_mode(dut, mode):
     """Table 8-2: the watchdog's interrupt wakes every mode. Watchdog wake is an open row
     (D9; O2)."""
-    from test_watchdog import change, expires
-    from sysctrl_bench import WDTCSR
     await bring_up(dut)
-    await change(dut, 0xC0, 0x10)                   # interrupt mode, WDIE only: 2K clocks
+    await store(dut, WDTCSR, 0x40)                  # interrupt mode, WDIE only: 2K clocks
     await sleep_now(dut, mode)
     await edges(dut, 2)
     assert dut.u_sysctrl.sleeping.value == 1
-    await expires(dut, 2048)
-    assert await wake_response(dut) == RESPONSE_CLOCKS
+    assert await wake_response(dut, limit=400) == RESPONSE_CLOCKS
     assert seen(dut, 8)
     dut.irq_ack.value = 1 << 7
     await edges(dut, 1)

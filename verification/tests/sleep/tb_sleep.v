@@ -81,7 +81,7 @@ module tb_sleep #(
         .prog_cen(prog_cen), .prog_addr(prog_addr), .prog_q(prog_q),
         .io_addr(io_addr), .io_read(io_read), .io_rdata(io_rdata),
         .io_wmask(io_wmask), .io_wdata(io_wdata),
-        .irq(irq), .irq_ack(irq_ack),
+        .irq(requests), .irq_ack(irq_ack),
         .trace_valid(trace_valid), .trace_pc(trace_pc),
         .stall(stall), .sleep(sleep_instr), .wdr(wdr)
     );
@@ -112,7 +112,8 @@ module tb_sleep #(
     );
 
     pin_model u_pins (
-        .out(pb_out), .oe(pb_oe), .pue(pb_pue),
+        // PB3 is the RESET pin here: the pad pulls it up, whatever PUEB says.
+        .out(pb_out), .oe(pb_oe), .pue(pb_pue | 4'b1000),
         .ext(ext), .ext_oe(ext_oe), .pin(pin)
     );
 
