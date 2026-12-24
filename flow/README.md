@@ -34,14 +34,21 @@ python3 flow/par.py
 This synthesizes `core_sram.v`, next to this file, on `request-synth-par.json`: the core of
 `rtl/` beside one `sram_256x32`, the program SRAM, as a hard macro. It then places and routes
 the netlist on `request-par.json` and prints what the route came to. It fails if the netlist
-has a latch, a loop or a net with two drivers, if the synthesis request does not name exactly
-the files of `rtl/` and `core_sram.v`, if a stage stops, if a routing, legalization or
-unrouted-net problem remains, or if no power grid was built. It needs what synthesis needs and
-`openroad`, and takes about 27 minutes with two threads (`PAR_THREADS`, the default, on a
-shared host). The output goes to `build/` and `.klt/` here, which Git ignores;
+has a latch, a loop or a net with two drivers, if the synthesis request names a file outside
+`rtl/` and `core_sram.v` or a missing one, if a stage stops, if a routing, legalization,
+antenna or unrouted-net problem remains, or if no power grid was built. It needs what synthesis
+needs and `openroad`, and takes about 15 minutes with two threads (`PAR_THREADS`, the default,
+on a shared host). The output goes to `build/` and `.klt/` here, which Git ignores;
 `layout/checks.py collect` publishes the GDS and the route into `layout/out/`.
-[`verification/records/core-sram-layout.md`](../verification/records/core-sram-layout.md)
+[`verification/records/core-sram-layout-antenna.md`](../verification/records/core-sram-layout-antenna.md)
 has the recorded result.
+
+- **Sources:** the request names the RTL the layout holds. A file of `rtl/` that it does not
+  name is not in the layout: the flow prints a NOTE and goes on, so the layout can be routed
+  again as it is. Adding new RTL to the layout is an edit of the request, not a side effect of
+  a re-run, because adding even an unused file to `sources` changes the mapped netlist (measured
+  for `rtl/port_b.v`, which nothing instantiates: 2,587 cells became 2,622 and the place stage
+  then did not legalize).
 
 - **SRAM views:** `layout/fetch-sram-views.sh` fetches the SRAM's LEF, GDS and timing views
   at the commit in `layout/macro-views.lock.json` and hash-checks them. The timing views it
@@ -54,6 +61,10 @@ has the recorded result.
   (15 MHz, the bound of DR-0001). `library.dont_use` names the eight masters wider than the
   gap between two tap cells, which the legalizer cannot place ([klayout-tools#10883](https://github.com/2AMLogic/klayout-tools/issues/10883)).
   None is in the synthesized netlist.
+- **Antenna:** `max_antenna_repair_iterations: 4`. Without it the pinned `klt` makes one pass
+  of OpenROAD's `repair_antennas` and a re-route, which left one net of the first layout
+  violating. Two passes clear this route; the record has the count at each pass. `flow/par.py`
+  fails if a net still violates.
 - **Timing views:** the SRAM's are keyed one per cell corner, in the five pairs of DR-0001,
   and `pdk.sweep_corners` is those five. The response's `corners[]` time every output as a
   20 ns output, the trace outputs included; the record's table is `klt sta` on the routed

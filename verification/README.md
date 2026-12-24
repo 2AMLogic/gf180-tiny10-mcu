@@ -52,7 +52,7 @@ every push to `main`, after installing exactly the pinned tools.
 | `blink` | `programs/blink.c` | run with the instruction log | run | the unmodified binary, linked with the default start-up code, runs from the reset vector to `exit`, and DDRB and PORTB receive `01 01 00 01 00 01 00` in that order |
 | `constants` | `programs/constants.c` | run with the instruction log | run | eight bytes loaded through data address `0x4000` equal the eight bytes at those flash addresses of the built program, and land in SRAM |
 | `interrupts` | `programs/interrupts.c` | not run. Reported NOT MODELLED, never a pass: the reference simulates neither interrupts nor I/O | run, with falling edges on PB2 from the testbench | the INT0 logic makes each edge a request; the handler writes PORTB and returns, and the main loop goes on |
-| `pwm` | `programs/pwm.c` | not run. NOT MODELLED: the reference simulates no timer | run. Reported INCOMPLETE, never a pass: there is no timer yet | nothing passes yet |
+| `pwm` | `programs/pwm.c` | not run. NOT MODELLED: the reference simulates no timer | run. The testbench records PB0 for five periods after the program has ended | the writes to DDRB and the four timer registers, and on PB0 a period of 256 clocks with 129 high and 127 low |
 
 `verification/run_compat.py` builds with `make programs` (`avr-gcc -mmcu=
 attiny10 -Os -Wall -Wextra`), runs each program and exits non-zero on any
@@ -160,8 +160,8 @@ column, and #1 settles the readings above.
 `scripts/check.sh compat-core` runs the binaries of `compat` on `rtl/`, and compares them
 with the same expected values, through the same checks. The instruction chunks run from
 reset on `tests/core/tb_core.v`, with a test register at every address of the peripheral
-bus. The C programs run on `tests/ports/tb_mcu.v`, where `rtl/port_b.v` answers its own
-addresses and a test register sits at every other. Registers, RAM and the test registers
+bus. The C programs run on `tests/ports/tb_mcu.v`, where `rtl/port_b.v` and `rtl/timer.v`
+answer their own addresses and a test register sits at every other. Registers, RAM and the test registers
 start with arbitrary bytes, so a program that relies on them fails. The port registers
 start at their reset values, because that is what the part does.
 
@@ -169,14 +169,20 @@ start at their reset values, because that is what the part does.
 `run_compat.py` compares the records:
 
 - **A result** counts when the program has stored it. A stored byte is read back from the
-  memory at the address where the core raised its write strobe: RAM, a test register, or a
-  port register.
+  memory at the address where the core raised its write strobe: RAM, a test register, or
+  a register of the port logic or of the timer.
 - **The clocks of an instruction** are those from the end of the one before it to its own
   end.
 - **An interrupt** has to go to its vector and then to the handler. Entry and return take 4
   clocks each. I is clear in the handler, and the program goes on where it was, with the
   same R16 to R31, SREG and stack pointer. The testbench puts six falling edges on PB2,
   the INT0 logic makes each one a request, and a pass needs every one of them served.
+- **The waveform of `pwm`** is read on PB0. The program starts the timer in 8-bit fast
+  PWM with no prescaling and `OCR0A = 0x80`, and ends in a loop. The testbench then clocks
+  the core on and reads the pin at each falling edge for five periods. `OC0A` reaches the
+  pin through the port logic, so the override is in the path. A pass needs a period of 256
+  clocks and 129 clocks high in at least three whole periods (DS pp. 72-74); the first run
+  is what is left of the low time before the first BOTTOM.
 
 ### Open differences
 
@@ -195,12 +201,14 @@ one that no longer shows.
 |---|---|---|
 | `blink` | the writes to DDRB and PORTB, which the port logic keeps; PB0 follows them | this run reads the registers and not the level on PB0; `tests/ports` checks that |
 | `interrupts` | the writes to DDRB, EICRA, EIMSK and PORTB, and six interrupts, each asked for by a falling edge on PB2 | nothing for S4. Waking from sleep on the pins is not built (#33) |
-| `pwm` | the writes to DDRB and the four timer registers, and the final loop | the 16-bit timer and its output OC0A. Nothing checks a waveform, so the program is INCOMPLETE |
+| `pwm` | the writes to DDRB and the four timer registers, and on PB0 the waveform of OC0A | nothing for S5. The clock stops with sleep and power reduction in #33, and the comparator as a capture source comes with #34 |
 
 `test_core_compat.py` has the negative controls. It plants errors in the expected values
 and in the records of the last run: a wrong flag or clock count in each of the 192
-instruction cases, a wrong register or stored byte wherever a case expects one, and a
-fault in each step of the other programs. `compat-core` runs it after the comparison.
+instruction cases, a wrong register or stored byte wherever a case expects one, a
+fault in each step of the other programs, and a waveform of `pwm` whose high time or
+period is one clock off, that does not move, or that is missing. `compat-core` runs it
+after the comparison.
 
 ## The port logic
 
@@ -320,3 +328,22 @@ tests/                the cocotb tests, one directory per target; lib/ is shared
 models/               prog_sram.v, the program store
 build/, sim_build/    generated, git-ignored
 ```
+
+## The timer
+
+`make -C verification timer` runs `tests/timer/test_timer.py` on `rtl/timer.v` itself,
+with its bus driven as the core drives it. A read that the core makes has `io_read`
+high for one clock; only then does a read of a low byte copy the high byte into the
+temporary register.
+
+The tests follow DS40002060A chapter 12. The counter: every clock select, the prescaler
+reset and its hold, and both edges of the external clock at two places in the clock.
+One test per waveform mode of Table 12-5 on its counter and its compare outputs, the
+period and the high time of each family over whole periods, the extremes of OCR0x, the
+toggle row, the masking with a fixed TOP, where the OCR0x buffer is taken, and the
+flags at TOP and BOTTOM. The compare outputs in the non-PWM modes, force compare, the
+override, and the block after a write to the counter. The 16-bit access and the shared
+temporary byte. Input capture on both edges, with the timer stopped and running, and the
+noise canceler on pulses of one to four clocks. Each interrupt, its enable, its two
+clears, and a set in the clock of a clear. `rtl/README.md` has the behaviour and the
+readings.

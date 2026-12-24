@@ -10,7 +10,7 @@
     python3 layout/checks.py all        collect, then every check in that order
 
 Every step ends with status 1 unless klt ran and its report says what
-verification/records/core-sram-layout.md records: a completed clean route with
+verification/records/core-sram-layout-antenna.md records: a completed clean route with
 a power grid; timing read at every corner; no DRC violation; LVS `match` for
 the signals and for the power connectivity; one island per supply and no
 missing tie in the supply ERC. It needs the pinned klt (layout/toolchain_pin.py)
