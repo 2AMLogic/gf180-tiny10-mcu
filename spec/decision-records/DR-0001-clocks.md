@@ -80,9 +80,10 @@
   stand-in runs showed margin; run 3 replaces them.
 - **Can the logic do 15 MHz now?** Not shown, so decision 2 and row T1 are
   still not ready. Estimate run 5 of 2026-12-24, before detailed routing, has
-  −0.18 ns (7-track) and 0.16 ns (9-track) of setup slack at ss, 125 °C against
-  delays assumed for the peripherals, and bounds the read loop through
-  `io_addr` and `io_rdata` at −11.44 and −10.68 ns. It replaces run 4, which did
+  −0.18 ns (7-track) and 0.16 ns (9-track) of setup slack at ss, 125 °C, on a
+  path between registers, and estimates the read loop through `io_addr` and
+  `io_rdata` at −11.44 and −10.68 ns. The delays it assumes for the peripherals
+  are unverified requirements. It replaces run 4, which did
   not time that loop. 9-track cells are kept.
 - **The 8 MHz rating and the logic bound.** 8 MHz is the compatibility part's
   own maximum in its 2.7 to 5.5 V band (DS p. 12), the band that covers C1. It is

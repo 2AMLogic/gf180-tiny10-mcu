@@ -5,11 +5,15 @@
 # One netlist and one layout for each cell library, mapped at the slowest corner
 # and timed at all five corner pairs, with a clock tree and global routing.
 # Timing is repaired once more after global routing, on the parasitics of that
-# route. README.md gives the delays allowed outside the core.
+# route. README.md gives the delays allowed outside the core. The digests of the
+# sources it read are written to WORK_DIR/sources.sha256.
 set -euo pipefail
 period=66.7     # ns, 15 MHz
 load=0.200      # pF, assumed on every SRAM input; the views declare no pin capacitance
 uncertainty=0.5 # ns, assumed clock jitter and margin
+# The delays outside the core are assumed, and are requirements on peripherals that
+# are not built. rd_mux and the two bus figures leave out the select tree of the
+# read multiplexer (README.md, run 5).
 # ns after the clock edge at which an input is valid
 in_irq=4        # irq: a flag flip-flop, an enable flip-flop and one gate
 in_early=0.4    # for hold: dffq_1's least clock-to-Q at ff, -40 C, 0.40 ns (9-track)
@@ -27,6 +31,7 @@ rtl=$here/../../rtl
 ref=$1 sram=$(cd "$2" && pwd) work=$3
 mkdir -p "$work"
 cd "$work"
+(cd "$here" && sha256sum core_sram.v ../../rtl/*.v) > sources.sha256
 cp "$sram/views/sram_256x32.lef" .
 echo 'module sram_256x32(input CLK, input CEN, input GWEN, input [7:0] A, input [31:0] WEN, input [31:0] D, output [31:0] Q); endmodule' > macro.v
 # The five corner pairs of DR-0001, as cell view:SRAM view. The first is used for mapping.

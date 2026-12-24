@@ -1,0 +1,10 @@
+be1dbc31e4cab8c3a188001ce814273a0a1a163c9e7cafdcdee8b83f6f256f61  core_sram.v
+195b3b43086b3e5707764e32807223b2f9d1de1bf8a7b0def35d2ff4f763a62a  ../../rtl/alu.v
+3fcdbf4b8c1a8befe66b37febe4f504cf18535e594dc907389588b395c2058fa  ../../rtl/carry_add.v
+c84f04b2f22484c2f47f3a37ffc7bc5104f186a477e473694261db5072ae93a3  ../../rtl/control.v
+0d17bda30c439cde8ddfbba4ce7717ba85abdfce11e70f11fa8368e1cf44d1bf  ../../rtl/core.v
+18b33e7a74c3f16fe9b211329472c6a6019897bcad4df857c76813e36a5026b2  ../../rtl/core_fetch.v
+45a2a22cc90f204af6a4725d7f5c81f8126e7855268501f3f62b691f8c1681a1  ../../rtl/data_access.v
+e5493d03ca5e6e76c5154ae0340832ebb6cce753258b2e29cfc5e7c752171dab  ../../rtl/data_ram.v
+6ae5dd5386de38e00172c572c6abfc34dda9a2faaca06a90491b5d0822e432be  ../../rtl/port_b.v
+ddc3743b75cc3df9194cb51d398c4a3b0bf3c907c6146d8d70491a25f139b0ac  ../../rtl/regfile.v
