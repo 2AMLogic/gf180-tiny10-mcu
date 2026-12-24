@@ -1,10 +1,8 @@
 """Port B and its pin interrupts, over the peripheral bus. "DS" is DS40002060A.
 
 tb_ports.v wraps rtl/port_b.v in models/pin_model.v. The bus is driven as the core
-drives it: a write is io_addr, io_wmask and io_wdata for one clock, and store() is
-that clock. A whole byte is what OUT writes, one bit of ones is SBI and one bit of
-zeros is CBI (rtl/data_access.v). The outside drives the pins through ext and
-ext_oe.
+drives it, by lib/io_bus.py, and rests on NOWHERE between accesses. The outside
+drives the pins through ext and ext_oe.
 
 Clocks run from rising edge to rising edge. settled() returns just after one, when
 the registers hold what it changed. The synchroniser of the pins is a latch that is
@@ -13,9 +11,13 @@ after a rising edge is in PINB at the next rising edge, and the interrupt logic,
 which compares PINB with its last value, sees it in the clock after that.
 """
 
+from functools import partial
+
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
+from cocotb.triggers import ClockCycles, Timer
+import io_bus
+from io_bus import read, settled
 
 PINB, DDRB, PORTB, PUEB, PORTCR = 0x00, 0x01, 0x02, 0x03, 0x0C
 PCMSK, PCIFR, PCICR, EIMSK, EIFR, EICRA = 0x10, 0x11, 0x12, 0x13, 0x14, 0x15
@@ -37,16 +39,8 @@ def pads(dut):
     return tuple(int(signal.value) for signal in (dut.pb_out, dut.pb_oe, dut.pb_pue, dut.pin))
 
 
-def idle(dut):
-    dut.io_addr.value = NOWHERE
-    dut.io_wdata.value = 0xFF
-    dut.io_wmask.value = 0
-
-
-async def settled(dut):
-    """Just after the next rising edge, when everything it changed can be read."""
-    await RisingEdge(dut.clk)
-    await Timer(1, unit="ns")
+idle = partial(io_bus.idle, nowhere=NOWHERE)
+store = partial(io_bus.store, nowhere=NOWHERE)
 
 
 async def seen(dut):
@@ -75,23 +69,6 @@ async def start(dut):
     idle(dut)
     dut.rst_n.value = 0
     return await release(dut)
-
-
-async def store(dut, address, byte, mask=0xFF):
-    """A write of these bits of this byte, in the clock that follows. Ends just after its edge."""
-    await FallingEdge(dut.clk)
-    dut.io_addr.value = address
-    dut.io_wdata.value = byte
-    dut.io_wmask.value = mask
-    await settled(dut)
-    idle(dut)
-
-
-async def read(dut, address):
-    """What a read of this I/O address gives."""
-    dut.io_addr.value = address
-    await Timer(1, unit="ns")
-    return int(dut.io_rdata.value)
 
 
 async def outside(dut, value):
