@@ -1,0 +1,15 @@
+{
+  "schema": "klt.sta.request/1",
+  "verilog": "build/adc_ctrl/adc_ctrl_synth.v",
+  "hdl_toplevel": "adc_ctrl",
+  "pdk": {
+    "cell_library": "gf180mcu_fd_sc_mcu9t5v0",
+    "corners": ["ss_125C_3v00", "ss_n40C_3v00", "tt_025C_3v30", "ff_n40C_3v60", "ff_125C_3v60"]
+  },
+  "constraints": {
+    "clock_port": "clk",
+    "clock_period_ns": 66.7,
+    "clock_uncertainty_ns": 0.5,
+    "report_instances": ["u_sar_gate/_4_"]
+  }
+}

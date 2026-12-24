@@ -519,8 +519,11 @@ Bit 6 and the other bits read 0; `ACO` cannot be written.
 Every gated clock of the design is made by `clk_gate.v`, and each instance is named, so
 that the timing constraints can find the clock it makes (#33). The gate takes its enable
 while the clock is low, so the gated clock passes the rising edges of `clk` for which the
-enable was high at the falling edge before, and no other: it cannot glitch. The enable must
-come from flip-flops on `clk`, which change just after a rising edge.
+enable was high at the falling edge before, and no other. It cannot glitch on one condition:
+the enable comes from flip-flops on `clk`, which change just after a rising edge, through
+logic that settles within half a period, before the falling edge takes it. Static timing
+has to show that for each instance. For `u_sar_gate` there is a
+[netlist estimate](../verification/records/adc-gate-timing.md); the routed check is #33's.
 
 | Instance | Clock it makes | For |
 |---|---|---|

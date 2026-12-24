@@ -47,6 +47,18 @@ otherwise. For a first mapping, without a report to check against, run
 `klt synthesize <request> --format json`. It writes to `flow/build/<module>/`, which must
 not exist: `klt` refuses a directory with old output.
 
+## Timing of the ADC's clock gate
+
+```
+klt synthesize flow/request-synth-adc.json
+klt sta flow/request-sta-adc.json --format json
+```
+
+The first maps `rtl/adc_ctrl.v` with `rtl/clk_gate.v`, without the sequencer, into
+`flow/build/adc_ctrl/`, which must not exist. The second times that netlist at 66.7 ns at
+the five corners of DR-0001. It is an estimate, with no wires and an ideal clock.
+[`adc-gate-timing.md`](../verification/records/adc-gate-timing.md) has the recorded result.
+
 ## Place and route of the core beside the program SRAM
 
 ```

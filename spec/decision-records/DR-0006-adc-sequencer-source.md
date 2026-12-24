@@ -18,6 +18,24 @@
    phases and no clock enable, and row A2 gives a conversion 13 ADC clocks. So the
    wrapper makes the sequencer's clock from the clocks it needs, through the
    glitch-free gate of `rtl/clk_gate.v`, and starts the ring at each conversion.
+   The gate is free of glitches on one condition: its enable, which comes from
+   logic on flip-flops of clkI/O's rising edge, must reach the gate's falling-edge
+   flip-flop within half a clkI/O period (33.35 ns at the 15 MHz of T1).
+
+   **This departs from the wording of the sibling's
+   [DR-0008](https://github.com/2AMLogic/gf180-sar-adc/blob/7a03c75e8bce3952aa057e756a40f12f5ac3b6f0/spec/decision-records/DR-0008-sar-logic-synchronous.md)**,
+   which the copied file's header gives as one clock, rising edges only, no gated
+   or inverted clock anywhere. The wrapper gives the sequencer a gated clock and
+   the comparator an inverted one (`cmp_clk`). We read it as within that record's
+   intent, which chose synchronous logic over self-timed and handshaked control: an
+   external clock steps the 16-phase ring, and nothing depends on how long the
+   comparator takes. That still holds. Inside `sar_ctrl_a` there is one clock and
+   only its rising edge is used, and every edge at its port is an edge of clkI/O.
+   What differs is that the edges are not evenly spaced (half an ADC clock to one
+   and a half), so no phase may be assumed to have the sibling's 62.5 ns. The
+   inverted strobe is what the sibling's own decks give the comparator, the same
+   clock shifted half a cycle (`design/adc-top/gen_adc_top.py`, `CMP_STROBE_NS`).
+   The sequencer has no such split inside it (timing budget memo, section 3.0).
 3. **The analog blocks are models of their pinned interfaces.**
    `verification/models/adc_block.v` has the pin names of `ADC_BLOCK`
    (`layout/adc-top/adc_block.spice`, same commit) and
@@ -32,8 +50,30 @@
 - **16 phases in 13 clocks.** The ring is sampled at 1, 2, 3.5, 4, 5, ..., 10,
   10.5, 11, ..., 12.5 ADC clocks after the start. The top-plate switch closes at
   the start and opens at 3.5, where Table 14-1 of the data sheet puts the
-  sample-and-hold. Six phases are half a clock; each is at least one clkI/O
-  cycle, twice the 62.5 ns the sibling was designed for.
+  sample-and-hold. Seven phases of an ordinary conversion are half a clock (3 and
+  10 to 15); six of the initialisation pass are, and nine of the conversion that
+  follows it.
+- **The time the analog block gets.** A phase is at least one clkI/O cycle. In it
+  the CDAC settles until `cmp_clk` rises, half a clkI/O period before the next
+  sequencer edge, and the comparator has that half period. The shortest of each,
+  at prescale 2:
+
+  | clkI/O | Shortest phase | CDAC settling | Comparator |
+  |---|---|---|---|
+  | 8 MHz (rating) | 125 ns | 62.5 ns | 62.5 ns |
+  | 15 MHz (T1) | 66.7 ns | 33.3 ns | 33.3 ns |
+
+  The sibling allocates 31.25 ns to each, so the margin is 2x at 8 MHz and only
+  1.07x at 15 MHz; nothing is claimed above 15 MHz. A larger prescale lengthens
+  the settling time, not the comparator's half period. The sibling's timing budget
+  memo at the same commit has a worst CDAC settling of 9.59 ns (derived) and a
+  worst comparator regeneration of 863 ps (measured there).
+- **The gate's enable path.** A netlist estimate of `adc_ctrl.v` with the gate, at
+  a 66.7 ns clock, has 21.6 ns of setup slack on the half-cycle path at the worst
+  of the five corners (ss, 125 C):
+  [`adc-gate-timing.md`](../../verification/records/adc-gate-timing.md). It has no
+  wires and no clock tree. The condition is to be met again on the routed layout
+  (#33).
 - **The first conversion.** Its 13 extra clocks run the ring once through before
   the conversion, which is the initialisation the data sheet describes and also
   leaves the sequencer's registers, which have no reset, defined. The conversion
