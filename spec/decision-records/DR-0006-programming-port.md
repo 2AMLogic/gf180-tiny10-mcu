@@ -14,16 +14,23 @@
    drives, TPICLK. The port never samples the system clock and the core never
    samples TPICLK, so no ratio between them is needed, as DR-0004 says.
 2. **The handover** (`rtl/sram_port.v`):
-   - A session starts when RESET goes low. That cuts the core off from the memory
-     at once, without any clock: the memory's chip enable goes high through a gate,
-     not a register. The core's reset asserts at the same moment.
-   - The memory clock changes to TPICLK at the first rising edge of TPICLK in the
-     session, which the data sheet puts at least tRST after RESET falls (DS p. 105).
-   - It changes back when the session ends, whether or not TPICLK runs.
-   - The chip enable is high across every change of the clock: the memory does
-     nothing on a clock edge while it is high.
-   - The core is released four system clocks after the session ends, by a register
-     on the system clock. With that clock stopped it waits, as the core does.
+   - Each clock reaches the memory through its own gate. A gate closes only while
+     its clock is low, and opens only after a falling edge of that clock has found
+     the other gate closed. No pulse is cut or started part way, and the two are
+     never open together.
+   - A session starts when RESET goes low. That raises the memory's chip enable at
+     once, through a gate, not a register. The core's reset does not act at once:
+     the core takes it at its next system clock edge.
+   - The system clock's gate closes after the first rising edge of TPICLK in the
+     session, and TPICLK's opens at a later falling edge.
+   - A session's end raises the chip enable at once. TPICLK's gate then closes,
+     the system clock's opens, and the core is released four system clocks after
+     the session ended, by a register on the system clock.
+   - A clock stopped high would hold its gate open for ever. The other domain
+     closes it then: the system clock's gate at the second TPICLK edge of a
+     session, TPICLK's at the second system clock edge after one. The pulse that is
+     cut has been high for at least one period of the other clock. A clock stopped
+     low closes, or has closed, its own gate.
 3. **The core is held** until a session has written or erased the program memory
    and ended, as DR-0004 decision 1 says. A power-on reset alone clears that state
    and the configuration and calibration bytes. A session that ends with NVM
@@ -91,32 +98,38 @@ ATtiny10 for a programmer that expects a write there to fail.
 
 | Case | What happens |
 |---|---|
-| No system clock | Nothing on the system side is asked for. The core is cut off by the gate, the memory clock changes at a TPICLK edge, and the core waits for its clock after the session. |
-| Entry while the CPU runs, at any phase of either clock | The cut-off is a gate on RESET, so the core's address and enable stop at the memory at once. Its clock may run on: it is held in reset. A read that the cut-off interrupts changes nothing in the memory. |
+| No system clock | The core's enable is cut by the gate on RESET. If the clock stopped high, its gate is closed by the second TPICLK edge. The core waits for its clock after the session. |
+| Entry while the CPU runs, at any phase of either clock | The enable is raised by a gate on RESET, and the clock pulse under way ends as usual. A read that this interrupts changes nothing in the memory. |
 | First access after power-up | The memory needs one clock edge with the enable high (gf180-sram interface record). Before the first access of a session there are the 16 clocks of the enable sequence, two BREAKs and the key; after a session there are four system clocks. |
 | RESET released in the middle of a frame, or between the two bytes of a word | No write. The half message is dropped with the rest of the session state, so the low byte of one session never meets the high byte of the next. |
 | A RESET pulse with no message | A reset of the core: the program survives and runs again from 0x000 (row D11). A pulse shorter than tRST is not promised to reset (DS p. 39); here any low level is a session. |
 | RESET released with programming enabled | The port stays on and the core stays held, until power is cycled. |
-| RESET released in the middle of an erase | The erase stops. The core is released, since the session did write the memory. |
-| CLKI and TPICLK on PB1 | The system clock may be the programmer's clock, may run at any other rate, or may stop. Each is allowed: the only crossings are the gate, a request taken at an edge of the clock it is given to, and a release counted on the system clock. |
+| RESET released in the middle of an erase | The erase stops: the enable is raised by the session's end, and the clock pulse under way ends as usual. The core is released, since the session did write the memory. |
+| CLKI and TPICLK on PB1 | The system clock may be the programmer's clock, may run at any other rate, or may stop. Each is allowed: the crossings are those of decision 2 and of the constraints below. |
 
 ## Timing constraints to check later
 
-The switch adds no clock of its own. What static timing has to show:
+What static timing has to show. The memory macro's side of these has no bound yet:
+[gf180-sram#1006](https://github.com/2AMLogic/gf180-sram/issues/1006) asks for the
+minimum clock pulse and the input setup and hold, and this record is not to be
+ratified before there is one.
 
-1. **Pulse widths.** The switch never shortens a pulse of either clock while the
-   enable is low. A pulse can be cut only at a change of the clock, when the enable
-   is high. So the memory has to work with the programmer's pulses (200 ns low and
-   high, DS Table 17-9) and with the system clock's (row T1). The gf180-sram
-   interface record ratifies no minimum pulse: that is the constraint to add there.
+1. **Pulse widths.** The memory sees whole pulses of the two clocks, and the long
+   ones of a forced close. So it has to work with the programmer's pulses (200 ns
+   low and high, DS Table 17-9) and with the system clock's (row T1).
 2. **The TPICLK domain:** a 500 ns period; the pin changes at falling edges and is
    sampled at rising ones (DS p. 107); 50 ns of setup and 100 ns of hold at the
    pin (DS Table 17-9); the reply valid 200 ns after the falling edge.
-3. **The change of clock** is a mux output. Its select changes just after a rising
-   edge of the clock it hands over to, or when the session ends. The first edge
-   after the change can be early or late by the delay of that path: the memory's
-   setup and hold have to be met against it, with the enable high at that edge.
-4. **`run_n`** is a register output. Its recovery and removal against the system
+3. **RESET against either clock.** RESET raises the chip enable without regard to
+   a clock. A change of RESET within the memory's setup and hold window of a
+   rising edge of the open clock is not covered by the gates: the memory cycle of
+   that edge is then undefined. While an erase or a write is under way, releasing
+   RESET at such a moment may corrupt a word. Nothing in this design prevents it.
+4. **The gates.** Each arm register samples, at a falling edge, a level from the
+   other domain (the other gate, or the request). It has half a period of its own
+   clock to settle. The gates are latches: the flow has to time them as clock
+   gates, and they are not yet in any synthesis request.
+5. **`run_n`** is a register output. Its recovery and removal against the system
    clock have to be met at the asynchronous resets of the port registers.
 
 ## Evidence
@@ -125,10 +138,16 @@ The switch adds no clock of its own. What static timing has to show:
 core on a system clock that the tests stop, run at 66.6 ns to 1 µs, and run at the
 programmer's own rate. Its tests cover the instructions, the guard time, parity,
 frame and collision errors with recovery by BREAK, every erase and write command,
-the reset sources of row D11, the cases above, and the load-and-run of row D10. A
-monitor in the tests checks the two promises of decision 2 on every edge of the
+the reset sources of row D11, the cases above, and the load-and-run of row D10. A monitor in the tests checks the chip enable and the pulse widths of the
 memory clock. **At the time of writing these tests do not all pass**: see the pull
 request that adds them. The record stays proposed until they do.
+
+`verification/tests/switch/` drives `sram_port.v` alone and is in `make cocotb`.
+It releases the session with the loader's enable left low, at many phases of
+running clocks and with either clock stopped high or low. At every edge of the
+memory clock it checks the pulse width, that the address source moves only with
+the enable high, and that no cycle is taken outside a session. It is a zero-delay
+simulation: it shows the order of events, not constraint 3 or 4.
 
 ## Consequences
 

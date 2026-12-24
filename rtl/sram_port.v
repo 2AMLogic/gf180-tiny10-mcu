@@ -3,10 +3,12 @@
 // is the programming port (tpi.v) on the clock the programmer drives. Later it
 // can also be the copy of the OTP at start-up (#23).
 //
-// The handover is DR-0006. In one line: the session cuts the core off at once,
-// without a clock; the memory clock changes only at a rising edge of the clock
-// it changes to, or when the session ends; and the chip enable is high at every
-// change of the clock. README.md has the timing.
+// The handover is DR-0006. Each clock reaches the memory through its own gate.
+// A gate closes only while its clock is low and opens only at a falling edge of
+// it, and only when the other is closed, so no pulse is cut or started part way.
+// A clock that is stopped high is cut off by the other domain after it has been
+// high for a whole cycle of that domain. The chip enable is high at every change.
+// DR-0006 lists what timing has to show.
 `default_nettype none
 
 module sram_port (
@@ -38,35 +40,49 @@ module sram_port (
     // high only just after a rising edge of clk.
     output wire        run_n
 );
-    // System clocks from the end of a session to the core. The memory then has
-    // seen its enable high for as many edges before the first fetch.
-    localparam [2:0] RELEASE_CLOCKS = 3'd4;
-
-    // The loader has the memory from the first edge of its clock in the session
-    // until the session ends. With that clock stopped, the core's clock stays on
-    // the memory, and nothing happens until one of them runs.
-    reg turn;
+    // turn: the loader has clocked once in this session. late: twice.
+    reg turn, late;
     always @(posedge ld_clk or negedge session)
-        if (!session) turn <= 1'b0;
-        else          turn <= 1'b1;
-
-    wire loader = session & turn;
-
-    assign sram_clk  = loader ? ld_clk : clk;
-    // The core's enable is cut by the session itself, so it never matters whether
-    // the core's clock is running. The loader's is cut when the session ends.
-    assign sram_cen  = loader ? ld_cen     : (core_cen | session);
-    assign sram_gwen = loader ? ld_gwen    : 1'b1;
-    assign sram_wen  = loader ? ld_wen     : 32'hFFFF_FFFF;
-    assign sram_addr = loader ? ld_addr    : core_addr;
-    assign sram_data = loader ? ld_data    : 32'd0;
-    assign core_q    = sram_q;
-    assign ld_q      = sram_q;
+        if (!session) {late, turn} <= 2'b00;
+        else          {late, turn} <= {turn, 1'b1};
 
     reg [2:0] quiet;                    // system clocks since the session ended
-    always @(posedge clk or posedge session)
-        if (session) quiet <= 3'd0;
+    always @(posedge clk or posedge session or negedge por_n)
+        if (session)        quiet <= 3'd0;
+        else if (!por_n)    quiet <= 3'd0;
         else if (!quiet[2]) quiet <= quiet + 3'd1;
+
+    // The two gates are latches, open to change only while their own clock is
+    // low. A gate still open when the other domain forces it has had its clock
+    // high all that time, so the pulse it cuts is a long one.
+    wire sys_force = late & session;                        // two TPICLK edges
+    wire ld_force  = (quiet[1] | quiet[2]) & ~session;      // two system edges
+    // A gate opens only after a falling edge of its own clock has found the other
+    // gate closed, so the memory sees a whole low time before the first pulse.
+    reg  sys_open, ld_open, sys_arm, ld_arm;
+    always @(negedge clk or posedge turn)
+        if (turn)  sys_arm <= 1'b0;
+        else       sys_arm <= ~ld_open;
+    always @(negedge ld_clk or negedge turn)
+        if (!turn) ld_arm <= 1'b0;
+        else       ld_arm <= ~sys_open;
+    always @*
+        if (sys_force) sys_open = 1'b0;
+        else if (!clk) sys_open = sys_arm & ~turn;
+    always @*
+        if (ld_force | ~por_n) ld_open = 1'b0;
+        else if (!ld_clk)      ld_open = ld_arm & turn;
+
+    assign sram_clk  = (clk & sys_open) | (ld_clk & ld_open);
+    // The session itself cuts both enables, so it never matters whether a clock
+    // is running: the core's when it starts, the loader's when it ends.
+    assign sram_cen  = ld_open ? (ld_cen | ~session)  : (core_cen | session);
+    assign sram_gwen = ld_open ? (ld_gwen | ~session) : 1'b1;
+    assign sram_wen  = ld_open ? ld_wen     : 32'hFFFF_FFFF;
+    assign sram_addr = ld_open ? ld_addr    : core_addr;
+    assign sram_data = ld_open ? ld_data    : 32'd0;
+    assign core_q    = sram_q;
+    assign ld_q      = sram_q;
 
     assign run_n = por_n & ld_loaded & ~session & quiet[2];
 endmodule

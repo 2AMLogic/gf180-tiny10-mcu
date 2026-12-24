@@ -12,6 +12,7 @@
 #   make -C verification core          instructions on the core
 #   make -C verification ports          port B and the pin interrupts of rtl/port_b.v
 #   make -C verification timer          the 16-bit timer of rtl/timer.v
+#   make -C verification switch        the handover of the memory clock, rtl/sram_port.v alone
 #   make -C verification tpi            the programming port, the memory switch and a load through the
 #                                        pins. Not in cocotb: the tests are still being made to pass (#32)
 #   make -C verification coverage    every row of the instruction summary has a test that ran in core
@@ -22,7 +23,7 @@
 # skipped.
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-TESTS := prog_sram fetch core ports timer
+TESTS := prog_sram fetch core ports timer switch
 # Targets that run like a test but are not yet in cocotb (#32: not all of them pass).
 WIP_TESTS := tpi
 
@@ -101,6 +102,9 @@ ports: SOURCES := $(RTL) $(PINS) $(HERE)/tests/ports/tb_ports.v
 timer: DIR := timer
 timer: TOP := timer
 timer: SOURCES := $(RTL)
+switch: DIR := switch
+switch: TOP := sram_port
+switch: SOURCES := $(HERE)/../rtl/sram_port.v
 tpi: DIR := tpi
 tpi: TOP := tb_tpi
 tpi: SOURCES := $(RTL) $(STORE) $(PINS) $(HERE)/tests/tpi/tb_tpi.v

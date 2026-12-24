@@ -16,7 +16,7 @@ Verilog sources for synthesis. Simulation models are in `verification/models/`.
 | `nvm_regs.v` | The configuration and calibration bytes, as registers that only a power-on reset clears, the lock bits and the signature, for a program at 0x3F00 to 0x3FC3 and for the programming port |
 | `tpi_phy.v` | The physical layer of the programming port, on the programmer's clock. In progress (#32) |
 | `tpi.v` | The access layer of the port and the memory controller, on the programmer's clock. In progress (#32) |
-| `sram_port.v` | The one port of the program memory between the core and the loader, and the hold that keeps the core off it ([DR-0006](../spec/decision-records/DR-0006-programming-port.md)). In progress (#32) |
+| `sram_port.v` | The one port of the program memory between the core and the loader, and the hold that keeps the core off it ([DR-0006](../spec/decision-records/DR-0006-programming-port.md)). The handover has its own test; the port that uses it is in progress (#32) |
 
 "DS" is Microchip data sheet DS40002060A. "ISM" is the AVR Instruction Set
 Manual, DS40002198B.

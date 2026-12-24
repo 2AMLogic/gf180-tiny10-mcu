@@ -70,7 +70,7 @@ module tb_tpi (
         .sram_wen(sram_wen), .sram_addr(sram_addr), .sram_data(sram_data), .sram_q(sram_q),
         .run_n(run_n)
     );
-    assign loader = session & u_port.turn;
+    assign loader = u_port.ld_open;
 
     // The program store, with the pins of the macro
     prog_sram u_prog (

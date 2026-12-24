@@ -146,3 +146,5 @@ come from an open row are proposals too.
 | K21 | Also sold in a −40 to 125 °C grade, at 10 MHz (DS p. 12) | Rated to 85 °C | Hot environments, such as engine bays |
 | K22 | Two die revisions are listed at 1,000 V, human body model (DS p. 166) | No ESD rating yet (O6) | Anyone who handles or assembles the part |
 | K23 | The calibration byte is set at the factory and is read-only (DS p. 115) | The loader writes it | Loader authors |
+| K24 | An erase finishes by itself | An erase runs on the programming clock, and stops part done if RESET is released before `NVMBSY` reads 0 ([DR-0006](decision-records/DR-0006-programming-port.md)) | Loader authors and programmers that do not poll `NVMBSY` |
+| K25 | The port's reply starts two bit times after the guard time (DS p. 108) | Five bit times after it ([DR-0006](decision-records/DR-0006-programming-port.md)) | Programmers that expect the reply at an exact bit |
