@@ -68,6 +68,44 @@ First floorplan. All areas in mm².
   sit without a closed ring, which `gf180-io-ring` does not yet support (O6).
 - Routing around the 1.04 mm long oscillator is not modelled.
 
+### Floorplan evidence (#30)
+
+Drawn on 2026-12-24 with [`layout/floorplan.py`](../../layout/floorplan.py). It places the
+outline of every block, taken from the sibling's pinned LEF or GDS, or a labelled placeholder
+with the area allowed above. The record, the pictures, the power routing plan and the
+high-voltage plan are in [`layout/README.md`](../../layout/README.md#floorplan). This
+subsection is evidence only: no figure above is changed.
+
+| Variant | Die | Area, mm² | Estimate above, mm² | Row A14, 2.0 mm² (open, O5) |
+|---|---|---|---|---|
+| Without OTP | 1102.63 × 1797.49 µm | 1.982 | 1.91 | inside by 0.018 |
+| With OTP | 1102.63 × 4298.05 µm | 4.739 | 4.13, pull request #27 | outside by 2.739 |
+
+- Every drawn outline matches the area in the table to three decimals, but one. The
+  comparator's GDS cell is 326.1 × 88.2 µm, 0.0288 mm². The 0.021 mm² above is the sibling's
+  placement envelope, 325.68 × 63.24 µm; the cell draws pin stubs 12 µm below it and 13 µm
+  above ([gf180-comparator#559](https://github.com/2AMLogic/gf180-comparator/issues/559)). With
+  that the blocks come to 1.410 mm², and the six pads are 0.1575 mm².
+- The die is the drawn one: 30 µm channels between blocks and 30 µm to the die edge, both
+  *est.*, and 0.414 mm² of channels, margin and two unused pockets. That is 0.07 mm² over the
+  80 % estimate, which models none of the three.
+- The ADC is `ADC_BLOCK` in `adc-top/adc_block.gds`: 671.7 × 174.8 µm, 0.1174 mm². `adc_top.gds`
+  at the same commit has no comparator in it and is 653.3 × 174.8 µm.
+- The pump is read at `581d6ea`, the commit pull request #27 reads: 831.31 × 1034.25 µm. At
+  `1a0d608`, the commit in Sources on `main`, its LEF says 831.31 × 1014.03 µm.
+- With the OTP the die is 0.61 mm² over the figure of pull request #27, which adds the two
+  outlines to the die without OTP and counts no channel or keep-out. Here the array is
+  1042.6 × 1306.3 µm, the gap between it and the 3.3 V blocks is 100 µm and the channel that
+  carries the programming voltage is 60 µm (both *est.*), and 0.219 mm² beside the pump is unused
+  because its pins are at one end.
+- The outlines were measured with `klt cells` (`klt 0.10.11.dev996`) on the files at the
+  commits in Sources, and the pump at `581d6ea`. `python3 layout/floorplan.py --measure
+  --siblings <dir>` repeats that from a directory of sibling checkouts and compares the sha256
+  of every file.
+- Not in either die: decoupling capacitance, a bias source for the `ibias` pins of the ADC and
+  the comparator, the ADC's sequencer (`sar_ctrl`, 0.008 mm², counted in the digital allowance),
+  and edge structures. Row A14 stays open.
+
 ## Sources
 
 DS is Microchip DS40002060A. Sibling repositories, all under

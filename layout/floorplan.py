@@ -110,7 +110,7 @@ OUTLINES = {
     "adc": _gds("adc", "ADC", (-9.46, -14.22, 662.245, 160.58), 0.117, *_ADC,
                 "b70635c8b3a7ced119222048716f297c289857d8435559f9bee5148d5c5fbf79", "ADC_BLOCK",
                 "GDS labels: sel_in, vref, vcm, vdd and vss 265 to 275 um from the west edge;"
-                " dout, doutb, cmpclk and ibias 489 to 563 um; all in the lower 45 um."
+                " dout, doutb, cmpclk and ibias 489 to 563 um; all in the lower 60 um."
                 " Placed as drawn"),
     "cmp": _gds("cmp", "Comparator", (-0.25, -12.33, 325.85, 75.87), 0.021, *_CMP,
                 "d668ccb543c4ec6482ee78fb00805a7472955944fce07022c505e78eeec6b8ed", "COMPARATOR",
