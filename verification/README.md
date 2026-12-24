@@ -332,7 +332,7 @@ build/, sim_build/    generated, git-ignored
 
 `make -C verification switch` runs `tests/switch/test_switch.py` on `rtl/sram_port.v`
 itself. It drives both clocks and the session, and watches the pins of the memory
-([DR-0006](../spec/decision-records/DR-0006-programming-port.md), Evidence).
+([DR-0007](../spec/decision-records/DR-0007-programming-port.md), Evidence).
 
 ## The timer
 

@@ -1,10 +1,10 @@
-"""The handover of the memory clock, sram_port.v alone (DR-0006 decision 2).
+"""The handover of the memory clock, sram_port.v alone (DR-0007 decision 2).
 
 The loader side is driven directly, with its enable left low across the end of
 the session, as in an erase that RESET cuts short. A monitor on the memory's pins
 checks every edge of the memory clock. Zero-delay simulation: it shows the order
 of events, not setup and hold. The session never changes on a clock edge here;
-that case is left to the timing constraints of DR-0006.
+that case is left to the timing constraints of DR-0007.
 """
 import cocotb
 from cocotb.triggers import Edge, ReadOnly, Timer

@@ -60,7 +60,7 @@ def words(dut):
 
 
 async def watch(dut, sys_half, tpi_half):
-    """What DR-0006 promises about the memory port, checked on every edge.
+    """What DR-0007 promises about the memory port, checked on every edge.
 
     The memory clock changes only while the enable is high; an edge with the enable
     low is a whole pulse of the clock that was selected; and nothing is written
@@ -289,7 +289,7 @@ async def expect_error_then_break(p, dut, then):
     """After an exception the port is in its error state: nothing is answered or written until a BREAK."""
     assert await then() is None, "no reply from the error state"
     await p.io_write(NVMCMD, WORD_WRITE)
-    assert await p.css(TPISR) == 2, "the key survives an error (DR-0006)"
+    assert await p.css(TPISR) == 2, "the key survives an error (DR-0007)"
     assert int(dut.u_tpi.nvmcmd.value) == NO_OPERATION, "nothing was written"
     await p.break_()
     assert await p.css(TPIIR) == 0x80, "one BREAK is the way back (DS p. 109)"
@@ -464,7 +464,7 @@ async def test_writes(dut):
     await p.point(0x3F41)
     await p.send(SST, 0xFF)
     assert await p.load(0x3F40, 1) == [0xFF] and dut.cfg_byte.value == 0xFF, "the configuration section erase"
-    await p.write_word(0x3F80, 0x6B, 0x00)  # the calibration word, written like a configuration word (DR-0006)
+    await p.write_word(0x3F80, 0x6B, 0x00)  # the calibration word, written like a configuration word (DR-0007)
     assert await p.load(0x3F80, 2) == [0x6B, 0x00] and dut.calibration.value == 0x6B and dut.cal_valid.value == 1
     await p.command(SECTION_ERASE)
     await p.point(0x3F41)
@@ -504,7 +504,7 @@ async def test_writes(dut):
     phase=[0, 1, 2],  # RESET goes low at 0, a quarter or half a period into the system clock
 )
 async def test_load_and_run(dut, period, phase):
-    """Load, read back and run a program through the pins (D10, D11; DR-0006).
+    """Load, read back and run a program through the pins (D10, D11; DR-0007).
 
     With the system clock stopped, at 2 MHz, and running at several rates and phases
     against the programmer's clock: RESET goes low at any point of the system clock,
@@ -591,7 +591,7 @@ async def test_reset_sources(dut):
 @cocotb.test()
 async def test_exit_and_abort(dut):
     """RESET released in the middle of a message, between the two bytes of a word, while
-    programming is still enabled, and in the middle of an erase (DR-0006)."""
+    programming is still enabled, and in the middle of an erase (DR-0007)."""
     p, _ = await power(dut)
     dut.u_prog.mem[3].value = 0x1111_2222
     await p.begin()

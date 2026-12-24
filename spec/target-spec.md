@@ -6,6 +6,9 @@
     digital core and its tests need.
   - **Not ratified**: `BREAK` (D1), the cycle counts marked *open* in D2 and the
     return from interrupt (D6). Microchip's documents disagree on them.
+  - **RATIFIED on merge of pull request #63**, after the operator ratifies it,
+    and proposed until then: the timer rows K24 to K28
+    ([DR-0006](decision-records/DR-0006-timer-known-differences.md)).
   - **Not ratified**: waking by the watchdog or the supply monitor and turning
     the main oscillator off (D9), pin voltages in D8 and D10, the signature's
     value (D12), a load over D10 while the system clock runs, T1 to T7, the ADC reference and input range in A1, A3 to A12
@@ -114,12 +117,14 @@ not support, or no bound yet. None of them blocks the digital core.
 | O11 | T7; main oscillator off in D9 | `gf180-rcosc` has no enable input, so power-down can stop the clock but not the oscillator's current, over 500 µA at worst. The 10 µs start-up is its target; the runs that met it used an older version of the design. | An enable input or a supply switch, and start-up simulated again on the final layout ([#635](https://github.com/2AMLogic/gf180-rcosc/issues/635)) |
 | O12 | Signature value in D12 | The first byte must not be zero, and no value has been chosen. | The operator picks one from the options in [DR-0004](decision-records/DR-0004-program-storage.md) |
 | O13 | T1 | The core in `rtl/` misses 15 MHz at ss, 125 °C in our [estimate](timing-estimate/): −1.80 ns with 7-track cells, −0.76 ns with 9-track cells. With 7-track cells a path from the SRAM to a flip-flop misses by 1.22 ns, whatever is assumed outside the core. The bound is unchanged. | Static timing that meets the bound, by a change to the logic, the cell library or the implementation |
-| O14 | Load while the system clock runs (D10) | The programming logic and the core share one SRAM port on two clocks. A switch is proposed in [DR-0006](decision-records/DR-0006-programming-port.md), not ratified and not yet shown by its tests; the D10 check stops the system clock. A real part's clock runs unless the chip gates it, so this must close before the port is built. | A specified clock switch, its timing constraints, and a load and start simulated with the system clock running at several rates and phases |
+| O14 | Load while the system clock runs (D10) | The programming logic and the core share one SRAM port on two clocks. A switch is proposed in [DR-0007](decision-records/DR-0007-programming-port.md), not ratified and not yet shown by its tests; the D10 check stops the system clock. A real part's clock runs unless the chip gates it, so this must close before the port is built. | A specified clock switch, its timing constraints, and a load and start simulated with the system clock running at several rates and phases |
 
 ## 6. Known differences from the ATtiny10
 
 This is the one list. Add to it when a test finds another. Figures here that
-come from an open row are proposals too.
+come from an open row are proposals too. K24 to K28 are decided in
+[DR-0006](decision-records/DR-0006-timer-known-differences.md), which also
+lists five timer readings that get no row, each with its reason.
 
 | # | ATtiny10 | This part | Who notices |
 |---|---|---|---|
@@ -146,5 +151,10 @@ come from an open row are proposals too.
 | K21 | Also sold in a −40 to 125 °C grade, at 10 MHz (DS p. 12) | Rated to 85 °C | Hot environments, such as engine bays |
 | K22 | Two die revisions are listed at 1,000 V, human body model (DS p. 166) | No ESD rating yet (O6) | Anyone who handles or assembles the part |
 | K23 | The calibration byte is set at the factory and is read-only (DS p. 115) | The loader writes it | Loader authors |
-| K24 | An erase finishes by itself | An erase runs on the programming clock, and stops part done if RESET is released before `NVMBSY` reads 0 ([DR-0006](decision-records/DR-0006-programming-port.md)) | Loader authors and programmers that do not poll `NVMBSY` |
-| K25 | The port's reply starts two bit times after the guard time (DS p. 108) | Five bit times after it ([DR-0006](decision-records/DR-0006-programming-port.md)) | Programmers that expect the reply at an exact bit |
+| K24 | States that `TSM` halts the timer while it is configured, by keeping the prescaler reset set (DS p. 87) | Holds the prescaler only, so a timer on undivided `clkI/O` or on T0 goes on counting under `TSM`. Listed conservatively: the timer is not halted as stated, but a held prescaler reset gives this same result, and the data sheet does not say what a real part does with such a timer | Programs that hold the timer with `TSM` while they set it up, clocked from undivided `clkI/O` or from T0 |
+| K25 | Not stated: the data sheet says nothing about an input that is high when a reset ends | Both inputs start from 0, so a high pin is one rising edge, three clocks later. A program that selects rising edges in its first clocks gets one capture from ICP0 or one count from T0. It may differ from a real part | Programs that capture or count edges from the first clock after a reset: one event too many |
+| K26 | A write of TOP into `TCNT0` in a PWM mode with a variable TOP loses the TOP: the counter runs on to 0xFFFF (DS p. 70) | The same when OCR0A is TOP (modes 9, 11 and 15). When ICR0 is TOP (modes 8, 10 and 14, and mode 13, which runs as 14: K27) the counter still turns or clears, so it may differ from a real part. So it does in CTC with ICR0 as TOP (mode 12), of which that statement says nothing | Programs that write TOP into `TCNT0` in one of those PWM modes, which the data sheet tells them not to do, or in mode 12 |
+| K27 | Mode 13 is reserved: no TOP, no update point and no overflow point are given (DS p. 83) | Runs as mode 14, fast PWM with ICR0 as TOP. It may differ from a real part | Programs that select mode 13 |
+| K28 | `COM0B1:0 = 01` in a PWM mode with WGM03 set is reserved for OC0B; only OC0A toggles (Tables 12-3 and 12-4, DS p. 82) | OC0B toggles at each match, as OC0A does. It may differ from a real part | Programs that set `COM0B1:0 = 01` in a PWM mode with WGM03 set |
+| K29 | An erase finishes by itself | An erase runs on the programming clock, and stops part done if RESET is released before `NVMBSY` reads 0 ([DR-0007](decision-records/DR-0007-programming-port.md)) | Loader authors and programmers that do not poll `NVMBSY` |
+| K30 | The port's reply starts two bit times after the guard time (DS p. 108) | Five bit times after it ([DR-0007](decision-records/DR-0007-programming-port.md)) | Programmers that expect the reply at an exact bit |

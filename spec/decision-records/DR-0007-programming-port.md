@@ -1,4 +1,4 @@
-# DR-0006: The programming port and the handover of the program memory
+# DR-0007: The programming port and the handover of the program memory
 
 - **Status**: proposed. Not ratified: it changes how row D10 is met and proposes the
   switch that open row O14 asks for. O14 stays open until this record is ratified

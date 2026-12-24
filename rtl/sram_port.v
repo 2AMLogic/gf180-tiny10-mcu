@@ -3,12 +3,12 @@
 // is the programming port (tpi.v) on the clock the programmer drives. Later it
 // can also be the copy of the OTP at start-up (#23).
 //
-// The handover is DR-0006. Each clock reaches the memory through its own gate.
+// The handover is DR-0007. Each clock reaches the memory through its own gate.
 // A gate closes only while its clock is low and opens only at a falling edge of
 // it, and only when the other is closed, so no pulse is cut or started part way.
 // A clock that is stopped high is cut off by the other domain after it has been
 // high for a whole cycle of that domain. The chip enable is high at every change.
-// DR-0006 lists what timing has to show.
+// DR-0007 lists what timing has to show.
 `default_nettype none
 
 module sram_port (

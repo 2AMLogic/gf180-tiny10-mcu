@@ -24,7 +24,7 @@ Verilog sources for synthesis. Simulation models are in `verification/models/`.
 | `nvm_regs.v` | The configuration and calibration bytes, as registers that only a power-on reset clears, the lock bits and the signature, for a program at 0x3F00 to 0x3FC3 and for the programming port |
 | `tpi_phy.v` | The physical layer of the programming port, on the programmer's clock. In progress (#32) |
 | `tpi.v` | The access layer of the port and the memory controller, on the programmer's clock. In progress (#32) |
-| `sram_port.v` | The one port of the program memory between the core and the loader, and the hold that keeps the core off it ([DR-0006](../spec/decision-records/DR-0006-programming-port.md)). The handover has its own test; the port that uses it is in progress (#32) |
+| `sram_port.v` | The one port of the program memory between the core and the loader, and the hold that keeps the core off it ([DR-0007](../spec/decision-records/DR-0007-programming-port.md)). The handover has its own test; the port that uses it is in progress (#32) |
 
 "DS" is Microchip data sheet DS40002060A. "ISM" is the AVR Instruction Set
 Manual, DS40002198B.
@@ -89,7 +89,7 @@ bytes between them read 0. What a program sees there follows DR-0004: the lock b
 read unlocked, the configuration and calibration bytes are whatever a session
 wrote, and the signature is a parameter of `nvm_regs.v` whose value waits for O12.
 I/O 0x32 and 0x33, the controller's status and command registers, read 0 for a
-program ([DR-0006](../spec/decision-records/DR-0006-programming-port.md)).
+program ([DR-0007](../spec/decision-records/DR-0007-programming-port.md)).
 
 RAM is made of flip-flops. It answers in the clock that gives the address, which a
 one-clock `LD` needs. Reset does not change it.
@@ -850,6 +850,10 @@ Here `byte_req` is raised while the instruction at address *p* executes:
   says of a write onto TOP. Where ICR0 or a fixed value is TOP, the counter still turns or
   clears, and only the flags and the outputs of a match are blocked. The data sheet does not
   say.
+  *Superseded in part by
+  [DR-0006](../spec/decision-records/DR-0006-timer-known-differences.md) (K26):* the sentence
+  at p. 70 covers every PWM mode with a variable TOP by its wording, so in a PWM mode where ICR0
+  is TOP the data sheet does say, and this part differs from it. What this part does is as above.
 - **`COM0B1:0 = 01` with WGM03 set toggles OC0B.** The table calls it reserved (DS p. 82).
   The two channels are built alike.
 - **The synchronisers of T0 and ICP0 always run,** whatever the clock select and the mode.

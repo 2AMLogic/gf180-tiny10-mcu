@@ -1,7 +1,7 @@
 // The bytes that a program and the programming port read at data addresses
 // 0x3F00 to 0x3FC3: the lock bits, the configuration byte, the calibration byte
 // and the signature (DS40002060A pp. 25, 116-118). How they are stored is
-// DR-0004 and DR-0006; README.md has the behaviour.
+// DR-0004 and DR-0007; README.md has the behaviour.
 //
 // The configuration and calibration bytes are registers. Only a power-on reset
 // clears them. The lock bits read as unlocked and the signature is fixed in

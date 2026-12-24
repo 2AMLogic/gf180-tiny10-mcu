@@ -5,7 +5,7 @@
 // byte. Read instructions are answered with a byte from the port (DS40002060A
 // pp. 108-112). The memory controller takes the commands of Table 16-10 and maps
 // them onto the program memory and the registers of nvm_regs.v, as DR-0004 and
-// DR-0006 say. README.md has the behaviour and the readings.
+// DR-0007 say. README.md has the behaviour and the readings.
 `default_nettype none
 
 module tpi (
