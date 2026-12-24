@@ -35,6 +35,7 @@ module tpi_phy (
     reg        in_frame;
     reg [3:0]  bit_cnt;          // the next sample is this one after the start bit
     reg [10:0] shreg;            // the start bit, then each sample, lowest first
+    reg        in_break;         // a BREAK was received and the line has not been high since
 
     always @(posedge clk or negedge session) begin
         if (!session) begin
@@ -44,7 +45,10 @@ module tpi_phy (
             rx_done     <= 1'b0;
             rx_break    <= 1'b0;
             rx_error    <= 1'b0;
+            in_break    <= 1'b0;
         end else begin
+            if (data_in)
+                in_break <= 1'b0;
             rx_done  <= 1'b0;
             rx_break <= 1'b0;
             rx_error <= 1'b0;
@@ -53,7 +57,9 @@ module tpi_phy (
             if (transmitting)
                 in_frame <= 1'b0;         // the receiver is off during a reply
             else if (!in_frame) begin
-                if (since_start[4] && !data_in) begin   // a start bit
+                // A BREAK may be longer than a frame (DS p. 109): its later zeros
+                // are not a start bit, so the line has to be high first.
+                if (since_start[4] && !in_break && !data_in) begin
                     in_frame <= 1'b1;
                     bit_cnt  <= 4'd1;
                     shreg    <= 11'd0;
@@ -68,6 +74,7 @@ module tpi_phy (
                     rx_done  <= 1'b1;
                     rx_data  <= shreg[8:1];
                     rx_break <= !(|{data_in, shreg});
+                    in_break <= !(|{data_in, shreg});
                     rx_error <= !(data_in && shreg[10]) || ((^shreg[8:1]) != shreg[9]);
                 end else begin
                     shreg   <= {data_in, shreg[10:1]};

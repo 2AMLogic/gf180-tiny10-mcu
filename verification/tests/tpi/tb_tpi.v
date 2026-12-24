@@ -41,6 +41,7 @@ module tb_tpi (
     wire [7:0]  mem_addr;
     wire [31:0] mem_data;
     wire [31:0] sram_q;
+    wire [31:0] core_q, ld_q;   // the two sides of the switch: they must not drive sram_q
     wire        loaded;
     wire        data_oe, data_out;
     wire [9:0]  nvm_addr;
@@ -54,7 +55,7 @@ module tb_tpi (
         .data_in(pin[0]), .data_oe(data_oe), .data_out(data_out),
         .session(session),
         .mem_cen(mem_cen), .mem_gwen(mem_gwen), .mem_wen(mem_wen),
-        .mem_addr(mem_addr), .mem_data(mem_data), .mem_q(sram_q),
+        .mem_addr(mem_addr), .mem_data(mem_data), .mem_q(ld_q),
         .core_addr(nvm_addr), .core_byte(nvm_rdata),
         .cfg_byte(cfg_byte), .calibration(calibration), .cal_valid(cal_valid),
         .loaded(loaded)
@@ -63,9 +64,9 @@ module tb_tpi (
     // The one memory port
     sram_port u_port (
         .clk(clk), .por_n(por_n), .session(session), .ld_loaded(loaded),
-        .core_cen(core_cen), .core_addr(core_addr), .core_q(sram_q),
+        .core_cen(core_cen), .core_addr(core_addr), .core_q(core_q),
         .ld_clk(pin[1]), .ld_cen(mem_cen), .ld_gwen(mem_gwen), .ld_wen(mem_wen),
-        .ld_addr(mem_addr), .ld_data(mem_data), .ld_q(sram_q),
+        .ld_addr(mem_addr), .ld_data(mem_data), .ld_q(ld_q),
         .sram_clk(sram_clk), .sram_cen(sram_cen), .sram_gwen(sram_gwen),
         .sram_wen(sram_wen), .sram_addr(sram_addr), .sram_data(sram_data), .sram_q(sram_q),
         .run_n(run_n)
@@ -85,7 +86,7 @@ module tb_tpi (
     // The core, held by the switch
     core u_core (
         .clk(clk), .rst_n(run_n),
-        .prog_cen(core_cen), .prog_addr(core_addr), .prog_q(sram_q),
+        .prog_cen(core_cen), .prog_addr(core_addr), .prog_q(core_q),
         .nvm_addr(nvm_addr), .nvm_rdata(nvm_rdata),
         .io_addr(io_addr), .io_read(io_read), .io_rdata(io_rdata),
         .io_wmask(io_wmask), .io_wdata(io_wdata),

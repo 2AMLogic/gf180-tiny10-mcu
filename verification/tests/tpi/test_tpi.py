@@ -11,7 +11,7 @@ from cocotb.triggers import FallingEdge, RisingEdge, Timer
 
 from isa import asm
 from programmer import (
-    CHIP_ERASE, CODE, KEY, NO_OPERATION, NVMCSR, NVMCMD, PERIOD, SECTION_ERASE, SIN, SLDCS, SLD,
+    CHIP_ERASE, CODE, KEY, NO_OPERATION, NVMCSR, NVMCMD, PERIOD, SECTION_ERASE, SIN, SKEY, SLDCS, SLD,
     SOUT, SST, SSTCS, SST_PI, TPIIR, TPIPCR, TPISR, WORDS, WORD_WRITE, Programmer, frame, sio,
 )
 
@@ -112,9 +112,9 @@ async def _guard(coroutine, state):
         state["error"] = str(error)
 
 
-BLINK = [  # PB0 as an output, then toggle it for ever
+BLINK = [  # PB0 as an output, then toggle it for ever: a one written to PINB toggles the pin
     asm("LDI", d=16, K=0x01), asm("OUT", A=0x01, r=16), asm("LDI", d=17, K=0x01),
-    asm("OUT", A=0x02, r=16), asm("EOR", d=16, r=17), asm("RJMP", k=-1),
+    asm("OUT", A=0x00, r=16), asm("RJMP", k=-2),
 ]
 
 
@@ -173,7 +173,7 @@ async def test_enable_and_key(dut):
     # A wrong key, wrong in its last byte, does not enable programming.
     await p.send(0xE0, *KEY[:7], 0x13)
     assert await p.css(TPISR) == 0
-    # A zero byte is a frame of all zeros, and is still a byte where one is expected.
+    # The byte 0x00 has its stop bits high: it is data, not a BREAK.
     await p.css_write(TPIPCR, 0)
     assert await p.css(TPIPCR) == 0, "the data byte 0x00 reaches the register"
     # The key, least significant byte first.
@@ -217,12 +217,14 @@ async def test_instructions(dut):
 
     # SSTPR, byte by byte, and SLD: a byte of the program memory, which is unknown until written.
     await p.point(0x4001)
-    assert await p.send_then_read(0x20) in range(256)  # SLD without post-increment
+    await p.send(SLD)  # without post-increment; the reply is unknown bits, so it is not decoded
+    await p.clock(160)
     await p.command(WORD_WRITE)
+    dut.u_prog.mem[1].value = 0
     # SST with and without post-increment; the high byte of a word starts the write (DS p. 120).
     await p.point(CODE + 4)
-    await p.send(SST, 0x34, SST, 0x12)  # the same byte twice: nothing has been written yet
-    assert words(dut)[1] & 0xFFFF == 0, "two low bytes write nothing"
+    await p.send(SST, 0x56, SST, 0x34)  # the low byte twice: nothing is written, the last one waits
+    assert words(dut)[1] == 0, "two low bytes write nothing"
     await p.point(CODE + 5)
     await p.send(SST, 0x12)
     assert words(dut)[1] & 0xFFFF == 0x1234, "the high byte writes the word"
@@ -231,8 +233,9 @@ async def test_instructions(dut):
     assert words(dut)[1] == 0x5678_1234
     # SLD and SLD+ read the low byte, then the high one.
     assert await p.load(CODE + 4, 4) == [0x34, 0x12, 0x78, 0x56]
+    assert p.idle_bits == GUARD[0] + IDLE_EXTRA + 2, "the program memory takes two more clocks (K30)"
     await p.point(CODE + 5)
-    assert [await p.send_then_read(0x20), await p.send_then_read(0x20)] == [0x12, 0x12], "SLD stays"
+    assert [await p.ask(0x20), await p.ask(0x20)] == [0x12, 0x12], "SLD stays"
 
     # The rest of the data space: the lock bits, the signature, I/O space, and nothing.
     assert await p.load(0x3F00, 2) == [0xFF, 0xFF], "lock bits read unlocked (DR-0004)"
@@ -266,11 +269,11 @@ async def test_the_reply_on_the_pin(dut):
     then it releases the pin to its pull-up (DS p. 108). So the line still shows the frame, and
     a one that follows a one can be pulled low by the programmer: that is the collision test."""
     p, _ = await power(dut)
-    await p.begin(key=False, guard=0)
+    await p.begin(guard=0)
     driven, released = 1, 0
 
     # TPIIR is 0x80: the start bit and seven zeros are driven, then the one, then nothing.
-    await p.send(SLDCS | TPIIR)
+    await p.send_frame(frame(SLDCS | TPIIR))
     assert await p.receive() == 0x80
     assert p.oe_samples[-12:] == [driven] * 9 + [released] * 3
 
@@ -331,6 +334,26 @@ async def test_parity_and_frame_errors(dut):
     await p.break_()
     assert int(dut.u_tpi.nvmcmd.value) == WORD_WRITE, "the operand was dropped, the instruction with it"
 
+    # A data byte for the program memory, with a wrong parity or stop bit, or a BREAK
+    # in its place: the operand never reaches the memory.
+    dut.u_prog.mem[0].value = 0x1111_2222
+    for bad in (frame(0x55, parity=wrong(0x55)), frame(0x55, stops=(1, 0)), [0] * 12):
+        await p.point(CODE)
+        await p.send(SST, 0x44)
+        await p.point(CODE + 1)
+        await p.send_frame(frame(SST))
+        await p.send_frame(bad)
+        await p.clock(2)
+        assert words(dut)[0] == 0x1111_2222, f"nothing is written for {bad}"
+        await p.break_()
+
+    # A key byte with a wrong parity bit does not enable programming.
+    await p.css_write(TPISR, 0)
+    await p.send(SKEY, *KEY[:7])
+    await p.send_frame(frame(KEY[7], parity=wrong(KEY[7])))
+    await p.break_()
+    assert await p.css(TPISR) == 0, "the key with a bad byte is not the key"
+
 
 @cocotb.test()
 async def test_break_resynchronises(dut):
@@ -372,7 +395,7 @@ async def test_collision(dut):
 
     # A reply of 0x80 (TPIIR): start, seven zeros, a one that follows a zero and is driven,
     # then a parity bit that is a one after a one: released.
-    await p.send(SLDCS | TPIIR)
+    await p.send_frame(frame(SLDCS | TPIIR))
     # Wait for the start bit, then drive the line low at the second data bit, which is a one.
     seen = []
     for _ in range(40):
@@ -501,7 +524,7 @@ async def test_writes(dut):
 @cocotb.test()
 @cocotb.parametrize(
     period=[None, 66.6, 125, 250, 500, 1000],  # None: the system clock is stopped; 500: the same rate
-    phase=[0, 1, 2],  # RESET goes low at 0, a quarter or half a period into the system clock
+    phase=[0, 1, 2],  # RESET goes low and high this many quarter periods into the system clock
 )
 async def test_load_and_run(dut, period, phase):
     """Load, read back and run a program through the pins (D10, D11; DR-0007).
@@ -510,8 +533,8 @@ async def test_load_and_run(dut, period, phase):
     against the programmer's clock: RESET goes low at any point of the system clock,
     and the part comes out of the session and runs the program from 0x000.
     """
-    sys_half = period / 2 if period else 248
-    p, clock = await power(dut, period, phase if period is None else 0)
+    sys_half = (period or 125) / 2  # a stopped clock is started at 125 ns for the run
+    p, clock = await power(dut, period, phase)
     state = await watch(dut, sys_half, PERIOD / 2)
 
     # A program of the old session is running when RESET goes low: it is cut off at once.
@@ -526,12 +549,16 @@ async def test_load_and_run(dut, period, phase):
     await p.program(BLINK)
     assert await p.load(CODE, 2 * len(BLINK)) == [b for w in BLINK for b in (w & 0xFF, w >> 8)]
     assert await p.load(CODE + 2 * len(BLINK), 2) == [0xFF, 0xFF]
-    await p.end()
-    assert dut.session.value == 0
+    await p.css_write(TPISR, 0)
+    if clock is not None:  # end the session at this phase of the system clock
+        await FallingEdge(dut.clk)
+        await Timer(phase * period / 4 + 2, unit="ns")
 
-    pcs, levels = await run_trace(dut, p, clock, period or 125, count=14)
-    assert pcs == [0, 1, 2, 3, 4, 3, 4, 3, 4, 3, 4, 3, 4, 3], "the program from the reset vector"
-    assert levels[-8:] == [0, 0, 1, 1, 0, 0, 1, 1], "PB0 toggles every other pass of the loop"
+    pcs, levels = await run_trace(dut, p, clock, period or 125, count=18)
+    assert pcs[:11] == [0, 1, 2, 3, 4, 3, 4, 3, 4, 3, 4], "the program from the reset vector"
+    # OUT takes one clock and RJMP two, so PB0 changes every third clock.
+    tail = levels[-9:]
+    assert set(tail) == {0, 1} and all(a != b for a, b in zip(tail, tail[3:])), f"PB0 toggles: {levels}"
     assert dut.loader.value == 0 and dut.session.value == 0
     assert state["error"] is None, state["error"]
     assert state["edges"] > 4, "the monitor saw the memory clock"
@@ -557,15 +584,15 @@ async def test_reset_sources(dut):
     await p.apply()
     await Timer(1000, unit="ns")
     assert dut.session.value == 1, "RESET low is a session, message or not"
-    await p.release()
     clock = Clock(dut.clk, 125, unit="ns")
     clock.start()
+    await FallingEdge(dut.clk)
     pcs, _ = await run_trace(dut, p, clock, 125, count=4)
     assert pcs[:2] == [0, 1], "the same program, from the start"
     await p.begin(key=False)
     assert await p.load(CODE, 2) == [BLINK[0] & 0xFF, BLINK[0] >> 8], "the memory survived the reset"
     assert await p.load(0x3F40, 1) == [0xF8] and await p.load(0x3F80, 1) == [0x6B]
-    await p.release()
+    await FallingEdge(dut.clk)
     pcs, _ = await run_trace(dut, p, clock, 125, count=4)
     assert pcs[:2] == [0, 1]
 
@@ -579,7 +606,8 @@ async def test_reset_sources(dut):
     await p.enable()
     await p.write_word(CODE, BLINK[0] & 0xFF, BLINK[0] >> 8)
     await p.write_word(CODE + 2, BLINK[1] & 0xFF, BLINK[1] >> 8)
-    await p.end()
+    await p.css_write(TPISR, 0)
+    await FallingEdge(dut.clk)
     pcs, _ = await run_trace(dut, p, clock, 125, count=4)
     assert pcs[:2] == [0, 1]
     clock.stop()
@@ -590,8 +618,8 @@ async def test_reset_sources(dut):
 
 @cocotb.test()
 async def test_exit_and_abort(dut):
-    """RESET released in the middle of a message, between the two bytes of a word, while
-    programming is still enabled, and in the middle of an erase (DR-0007)."""
+    """RESET released in the middle of a message, while programming is still enabled; a
+    session ended between the two bytes of a word, and in the middle of an erase (DR-0007)."""
     p, _ = await power(dut)
     dut.u_prog.mem[3].value = 0x1111_2222
     await p.begin()
@@ -608,10 +636,12 @@ async def test_exit_and_abort(dut):
     await p.point(CODE + 13)
     await p.send(SST, 0x55)  # the high byte alone: the low byte of the last session is gone
     assert words(dut)[3] == 0x1111_2222, "no low byte in this session, so no write"
-    # Between the low byte and the high byte.
+    # Between the low byte and the high byte, with the session ended. It ends only with
+    # NVM programming disabled: otherwise the port stays on and the low byte waits.
     await p.point(CODE + 12)
     await p.send(SST_PI, 0x77)
-    await p.release()
+    await p.end()
+    assert dut.session.value == 0
     assert words(dut)[3] == 0x1111_2222
     await p.begin()
     await p.command(WORD_WRITE)
@@ -620,7 +650,7 @@ async def test_exit_and_abort(dut):
     assert words(dut)[3] == 0x1111_2222, "the stale low byte did not cross the session"
     await p.point(CODE + 12)
     await p.send(SST_PI, 0x77, SST_PI, 0x66)
-    assert words(dut)[3] == 0x6677_2222
+    assert words(dut)[3] == 0x1111_6677, "CODE+12 is the low half of word 3"
 
     # RESET released with NVM programming still enabled: the session goes on (DS p. 106).
     await p.release()
@@ -632,7 +662,7 @@ async def test_exit_and_abort(dut):
         await FallingEdge(dut.clk)
     assert dut.run_n.value == 0, "and the core is still held"
     await p.write_word(CODE + 14, 0xAA, 0xBB)
-    assert words(dut)[3] == 0x66BB_AA77
+    assert words(dut)[3] == 0xBBAA_6677
     await power_cycle(dut, clock)
     await Timer(PERIOD, unit="ns")
     assert dut.session.value == 0, "only a power cycle ends that session"
@@ -642,9 +672,10 @@ async def test_exit_and_abort(dut):
     await p.begin()
     await p.command(CHIP_ERASE)
     await p.point(CODE | 1)
-    await p.send_frame(frame(SST)[:12])
-    await p.clock(10)
+    await p.send(SST, 0xFF)  # the erase starts
+    await p.css_write(TPISR, 0)  # without this the session would go on past the release
     await p.release()
+    assert dut.session.value == 0
     await Timer(PERIOD, unit="ns")
     partial = words(dut)
     assert 0 < sum(w == 0xFFFF_FFFF for w in partial) < WORDS
@@ -679,16 +710,16 @@ async def test_bytes_by_a_program(dut):
     await p.write_word(0x3F80, 0x6B, 0x00)
     assert await p.load(0x3F40, 2) == [0xF9, 0] and await p.load(0x3F80, 1) == [0x6B]
     assert await p.load(0x3FC0, 3) == list(SIGNATURE)
-    await p.end()
+    await p.css_write(TPISR, 0)
     clock = Clock(dut.clk, 125, unit="ns")
     clock.start()
-    await run_trace(dut, p, clock, 125, count=0)
-    port = []
-    for _ in range(40):
+    await FallingEdge(dut.clk)
+    await p.release()
+    written = []  # the whole byte of each write to PORTB, which keeps only four bits of it
+    for _ in range(60):
         await FallingEdge(dut.clk)
-        value = int(dut.u_port_b.port.value)
-        if not port or port[-1] != value:
-            port.append(value)
-    assert port[1:] == [*SIGNATURE, 0xF9, 0x6B, 0, 0, 0xFF], "what the program read of the non-volatile bytes"
+        if dut.io_addr.value == 0x02 and dut.io_wmask.value != 0:
+            written.append(int(dut.io_wdata.value))
+    assert written == [*SIGNATURE, 0xF9, 0x6B, 0, 0, 0xFF], "what the program read of the non-volatile bytes"
     assert dut.cfg_byte.value == 0xF9 and dut.calibration.value == 0x6B
     clock.stop()

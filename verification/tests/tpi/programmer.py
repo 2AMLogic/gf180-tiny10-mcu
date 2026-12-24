@@ -99,11 +99,17 @@ class Programmer:
         self.drive(DATA, False)  # released: the port may answer
 
     async def send(self, *bytes):
-        """Send a message. It ends one idle bit after its last frame, by which time the
-        port has taken the last byte: it does that in the clock after the frame."""
+        """Send a message, then two idle bits. The port takes the last byte in the first
+        clock after its frame, and the program memory a write in the second."""
         for byte in bytes:
             await self.send_frame(frame(byte))
-        await Timer(2 * self.half + 2, unit="ns")
+        await self.clock(2)
+
+    async def ask(self, instruction):
+        """Send an instruction that is answered, and receive the reply. No idle bits are
+        clocked in between, so that receive() counts all of them."""
+        await self.send_frame(frame(instruction))
+        return await self.receive()
 
     async def break_(self):
         """BREAK: twelve bits of zero, then one idle bit (DS pp. 106, 109)."""
@@ -168,15 +174,13 @@ class Programmer:
         await self.send(SKEY, *KEY)
 
     async def css(self, address):
-        await self.send(SLDCS | address)
-        return await self.receive()
+        return await self.ask(SLDCS | address)
 
     async def css_write(self, address, byte):
         await self.send(SSTCS | address, byte)
 
     async def io_read(self, address):
-        await self.send(SIN | sio(address))
-        return await self.receive()
+        return await self.ask(SIN | sio(address))
 
     async def io_write(self, address, byte):
         await self.send(SOUT | sio(address), byte)
@@ -187,11 +191,7 @@ class Programmer:
     async def load(self, address, count=1):
         """`count` bytes from the data space, through the Pointer Register."""
         await self.point(address)
-        return [await self.send_then_read(SLD_PI) for _ in range(count)]
-
-    async def send_then_read(self, instruction):
-        await self.send(instruction)
-        return await self.receive()
+        return [await self.ask(SLD_PI) for _ in range(count)]
 
     async def store(self, address, *bytes):
         """Write bytes to the data space through the Pointer Register."""

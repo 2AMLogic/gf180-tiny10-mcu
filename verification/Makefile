@@ -15,8 +15,7 @@
 #   make -C verification sysctrl        clock control, reset, sleep, the watchdog and the monitor of rtl/sysctrl.v, alone
 #   make -C verification sleep          the same with the core: SLEEP, WDR and the wake-up
 #   make -C verification switch        the handover of the memory clock, rtl/sram_port.v alone
-#   make -C verification tpi            the programming port, the memory switch and a load through the
-#                                        pins. Not in cocotb: the tests are still being made to pass (#32)
+#   make -C verification tpi            the programming port, the memory switch and a load through the pins
 #   make -C verification coverage    every row of the instruction summary has a test that ran in core
 #   make -C verification clean       remove build/ and sim_build/
 #
@@ -25,11 +24,8 @@
 # skipped.
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-TESTS := prog_sram fetch core ports timer switch sysctrl sleep
-# Targets that run like a test but are not yet in cocotb (#32: not all of them pass).
-WIP_TESTS := tpi
-
-.PHONY: all programs compat compat-core core_programs mcu_programs controls cocotb coverage clean $(TESTS) $(WIP_TESTS)
+TESTS := prog_sram fetch core ports timer switch tpi sysctrl sleep
+.PHONY: all programs compat compat-core core_programs mcu_programs controls cocotb coverage clean $(TESTS)
 all: compat compat-core cocotb
 
 # ---- compatibility programs ----
@@ -133,7 +129,7 @@ comma := ,
 empty :=
 modules = $(subst $(empty) $(empty),$(comma),$(basename $(notdir $(wildcard $(HERE)/tests/$(DIR)/test_*.py))))
 
-$(TESTS) $(WIP_TESTS) core_programs mcu_programs:
+$(TESTS) core_programs mcu_programs:
 	@command -v cocotb-config >/dev/null || { echo "cocotb is not on PATH; see verification/README.md" >&2; exit 1; }
 	$(MAKE) -f $(HERE)/cocotb.mk TESTDIR=$(HERE)/tests/$(DIR) SIM_BUILD=$(HERE)/sim_build/$@ \
 	    COCOTB_TOPLEVEL=$(TOP) COCOTB_TEST_MODULES=$(modules) VERILOG_SOURCES="$(SOURCES)"

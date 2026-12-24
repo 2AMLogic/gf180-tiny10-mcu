@@ -57,7 +57,6 @@ module tpi (
     // only a power cycle ends that session (DS p. 106). Everything else here is
     // reset when a session ends.
     reg  nvmen;
-    wire nvm_hold_n = por_n & session;
     assign session = ~rst_pin_n | nvmen;
 
     // ---- the physical layer ----
@@ -80,11 +79,12 @@ module tpi (
     reg [5:0]  nvmcmd;
     reg        busy;               // NVMBSY: an erase of the program memory is running
     reg [7:0]  erase_cnt;          // the word being erased, from the last one down
-    reg [7:0]  low_byte;                // the low byte of a word, until the high byte comes
+    reg [7:0]  low_byte;           // the low byte of a word, until the high byte comes
+    reg        have_low;           // low_byte holds one that no word write has used yet
     reg [2:0]  key_cnt;
     reg        key_ok;
     reg [7:0]  insn;               // the instruction whose operand is expected
-    reg        read_high;          // the byte being read is the high one of its word
+    reg [1:0]  read_lane;          // the byte lane of the word being read
     reg [1:0]  read_cnt;
     reg        touched;            // one clk: the program memory was written or is being erased
 
@@ -95,13 +95,11 @@ module tpi (
 
     // ---- decoding ----
     // An instruction is a byte; its bits are named as in Tables 15-2 to 15-9.
-    // A frame of all zeros is a BREAK, and a zero byte is one too (DS p. 106). While
-    // an operand or a key byte is expected it is that byte, which is how the documented
-    // exit, a zero to NVMEN, can be sent (DS p. 122). Anywhere else it is a BREAK:
-    // that is why two of them always put the port back (DS p. 109).
-    wire       as_data = rx_done && (state == OPERAND || state == KEY);
-    wire       take = rx_done && !collide && (as_data || (!rx_break && !rx_error));
-    wire [7:0] b = as_data && rx_break ? 8'd0 : rx_data;
+    // A frame of all zeros is a BREAK wherever it comes, an operand or a key byte
+    // included (DS pp. 106, 109). The byte 0x00 has its stop bits high, so it is not
+    // one. A frame with a wrong parity or stop bit gives no byte at all.
+    wire       take = rx_done && !collide && !rx_break && !rx_error;
+    wire [7:0] b = rx_data;
     wire       is_sld   = b[7:4] == 4'h2 && b[3] == 1'b0 && b[1:0] == 2'b00,  // 0010 0a00
                is_sst   = b[7:4] == 4'h6 && b[3] == 1'b0 && b[1:0] == 2'b00,  // 0110 0a00
                is_sstpr = b[7:3] == 5'b01101,                                 // 0110 100a
@@ -163,8 +161,10 @@ module tpi (
     assign mem_wen  = busy ? 32'd0 : mem_wmask;
 
     // ---- the two registers a session does not reset ----
-    always @(posedge clk or negedge nvm_hold_n)
-        if (!nvm_hold_n) nvmen <= 1'b0;
+    // A session cannot end while nvmen is set, so it needs no clear of its own;
+    // one from `session` would be a loop through nvmen.
+    always @(posedge clk or negedge por_n)
+        if (!por_n) nvmen <= 1'b0;
         else if (take && state == OPERAND && i[7:4] == 4'hC && i[3:0] == TPISR)
             nvmen <= nvmen & b[1];       // NVM programming is disabled by writing a zero
         else if (take && state == KEY && key_cnt == 3'd7 && key_ok && b == NVM_KEY[63:56])
@@ -179,8 +179,8 @@ module tpi (
     always @(posedge clk or negedge session) begin
         if (!session) begin
             state <= IDLE;  pr <= 16'd0;  nvmcmd <= NO_OPERATION;  busy <= 1'b0;
-            erase_cnt <= 8'd0;  low_byte <= 8'd0;  key_cnt <= 3'd0;  key_ok <= 1'b0;
-            insn <= 8'd0;  read_high <= 1'b0;  read_cnt <= 2'd0;  guard <= 3'd0;
+            erase_cnt <= 8'd0;  low_byte <= 8'd0;  have_low <= 1'b0;  key_cnt <= 3'd0;  key_ok <= 1'b0;
+            insn <= 8'd0;  read_lane <= 2'd0;  read_cnt <= 2'd0;  guard <= 3'd0;
             tx_start <= 1'b0;  tx_byte <= 8'd0;  touched <= 1'b0;
             mem_rd <= 1'b0;  mem_wr <= 1'b0;  mem_a <= 8'd0;  mem_d <= 32'd0;
             mem_wmask <= 32'hFFFF_FFFF;
@@ -198,9 +198,9 @@ module tpi (
             // Every exception aborts what is going on, and a BREAK is the way back.
             if (collide)
                 state <= ERROR;
-            else if (rx_done && !as_data && rx_break)
+            else if (rx_done && rx_break)
                 state <= IDLE;
-            else if (rx_done && !as_data && rx_error)
+            else if (rx_done && rx_error)
                 state <= ERROR;
             else if (take) begin
                     case (state)
@@ -210,7 +210,7 @@ module tpi (
                                 if (in_flash && !busy) begin
                                     mem_rd    <= 1'b1;            // the byte comes from the memory
                                     mem_a     <= pr[9:2];
-                                    read_high <= pr[0];
+                                    read_lane <= pr[1:0];
                                     read_cnt  <= 2'd2;
                                     state     <= READ;
                                 end else begin
@@ -262,7 +262,7 @@ module tpi (
             end else if (state == READ) begin
                 read_cnt <= read_cnt - 2'd1;
                 if (read_cnt == 2'd1) begin
-                    tx_byte  <= read_high ? mem_q[23:16] : mem_q[7:0];
+                    tx_byte  <= mem_q[{read_lane, 3'b000} +: 8];
                     tx_start <= 1'b1;
                     state    <= IDLE;
                 end
@@ -280,8 +280,11 @@ module tpi (
             if (nvmen && !busy) begin
                 if (a[15:10] == CODE) begin
                     if (nvmcmd == WORD_WRITE) begin
-                        if (!a[0]) low_byte <= d;                     // the low byte waits
-                        else begin
+                        if (!a[0]) begin
+                            low_byte <= d;                       // the low byte waits
+                            have_low <= 1'b1;
+                        end else if (have_low) begin
+                            have_low <= 1'b0;
                             mem_wr    <= 1'b1;                   // the high byte starts it
                             mem_a     <= a[9:2];
                             mem_d     <= a[1] ? {d, low_byte, 16'd0} : {16'd0, d, low_byte};
@@ -295,14 +298,24 @@ module tpi (
                     end
                 end else if (a == 16'h3F40 || a == 16'h3F41) begin
                     if (nvmcmd == WORD_WRITE) begin
-                        if (!a[0]) low_byte <= d;
-                        else       cfg_write <= 1'b1;
+                        if (!a[0]) begin
+                            low_byte <= d;
+                            have_low <= 1'b1;
+                        end else if (have_low) begin
+                            cfg_write <= 1'b1;
+                            have_low  <= 1'b0;
+                        end
                     end else if (nvmcmd == SECTION_ERASE)
                         cfg_erase <= 1'b1;
                 end else if (a == 16'h3F80 || a == 16'h3F81) begin
                     if (nvmcmd == WORD_WRITE) begin
-                        if (!a[0]) low_byte <= d;
-                        else       cal_write <= 1'b1;
+                        if (!a[0]) begin
+                            low_byte <= d;
+                            have_low <= 1'b1;
+                        end else if (have_low) begin
+                            cal_write <= 1'b1;
+                            have_low  <= 1'b0;
+                        end
                     end else if (nvmcmd == SECTION_ERASE)
                         cal_erase <= 1'b1;
                 end

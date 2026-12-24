@@ -66,23 +66,30 @@ ATtiny10 for a programmer that expects a write there to fail.
 
 ## Readings of the data sheet, and what was chosen
 
-- **A frame of all zeros.** A BREAK is twelve bit times of low level, and a zero
-  byte with its parity bit is the same twelve bits (DS pp. 106-107). The documented
-  way out of programming is a zero to the NVMEN bit (DS p. 122), so the port takes
-  an all-zero frame as a zero byte while it expects an operand, and as a BREAK at
-  every other time. That also explains why two BREAKs are said to always work
-  (DS p. 109): the first ends a message that was under way.
+- **A frame of all zeros** is a BREAK wherever it comes, also where an operand or
+  a key byte is expected: it drops the message (DS pp. 106, 109). The byte 0x00,
+  such as the zero to the NVMEN bit that leaves programming (DS p. 122), has its
+  stop bits high and is not a BREAK. A BREAK longer than a frame is one BREAK: its
+  later zeros are not a start bit until the line has been high.
+- **A damaged frame carries nothing.** An instruction, operand or key byte with a
+  wrong parity or stop bit is not taken.
+- **A high byte needs its low byte.** In a word write, a high byte with no low
+  byte since the session began, or since the last word write, writes nothing.
 - **The key** is sent least significant byte first: FF 88 D8 CD 45 AB 89 12. This
   was checked against a public programmer, not against a part.
 - **The error state keeps the key.** After a parity error, a frame error or a
   collision, the port answers nothing until a BREAK (DS p. 109). The enable bit,
   the pointer and the guard time are kept; a message that was under way is dropped.
   An instruction the port does not have puts it in the error state too.
-- **The reply** starts five bit times after the guard time, counted from the last
-  stop bit of the instruction. The data sheet asks for two (DS p. 108).
+- **The reply** starts later than the two bit times after the guard time that the
+  data sheet asks for (DS p. 108), counted from the last stop bit of the
+  instruction: five bit times after it for a reply from a register or I/O space,
+  and seven for a byte of the program memory, which is read through the memory
+  port first.
 - **The erase runs on TPICLK.** The programmer polls `NVMBSY`, which takes clocks.
-  A programmer that releases RESET without waiting leaves the erase half done, and
-  the core then runs what is there. On the ATtiny10 an erase finishes by itself.
+  A programmer that stops clocking, or that disables programming and releases
+  RESET without waiting, leaves the erase half done, and after a release the core
+  then runs what is there. On the ATtiny10 an erase finishes by itself.
 - **What a session sees outside the memory.** The two registers of the controller
   at I/O 0x32 and 0x33; 0 at every other I/O address, at the data RAM and at every
   reserved address. A write there has no effect. What a program sees at 0x32 and
@@ -101,10 +108,10 @@ ATtiny10 for a programmer that expects a write there to fail.
 | No system clock | The core's enable is cut by the gate on RESET. If the clock stopped high, its gate is closed by the second TPICLK edge. The core waits for its clock after the session. |
 | Entry while the CPU runs, at any phase of either clock | The enable is raised by a gate on RESET, and the clock pulse under way ends as usual. A read that this interrupts changes nothing in the memory. |
 | First access after power-up | The memory needs one clock edge with the enable high (gf180-sram interface record). Before the first access of a session there are the 16 clocks of the enable sequence, two BREAKs and the key; after a session there are four system clocks. |
-| RESET released in the middle of a frame, or between the two bytes of a word | No write. The half message is dropped with the rest of the session state, so the low byte of one session never meets the high byte of the next. |
+| A session ended by RESET in the middle of a frame, or between the two bytes of a word | No write. The half message is dropped with the rest of the session state, so the low byte of one session never meets the high byte of the next. With programming still enabled the session does not end (below), and a low byte goes on waiting. |
 | A RESET pulse with no message | A reset of the core: the program survives and runs again from 0x000 (row D11). A pulse shorter than tRST is not promised to reset (DS p. 39); here any low level is a session. |
 | RESET released with programming enabled | The port stays on and the core stays held, until power is cycled. |
-| RESET released in the middle of an erase | The erase stops: the enable is raised by the session's end, and the clock pulse under way ends as usual. The core is released, since the session did write the memory. |
+| RESET released in the middle of an erase, programming disabled | The erase stops: the enable is raised by the session's end, and the clock pulse under way ends as usual. The core is released, since the session did write the memory. |
 | CLKI and TPICLK on PB1 | The system clock may be the programmer's clock, may run at any other rate, or may stop. Each is allowed: the crossings are those of decision 2 and of the constraints below. |
 
 ## Timing constraints to check later
@@ -131,6 +138,16 @@ ratified before there is one.
    gates, and they are not yet in any synthesis request.
 5. **`run_n`** is a register output. Its recovery and removal against the system
    clock have to be met at the asynchronous resets of the port registers.
+6. **The asynchronous clears of the handover.** `sys_arm` is cleared by `turn`,
+   which rises on TPICLK and falls with `session`; `quiet` is cleared by
+   `session` and `por_n`. `session` follows the RESET pin, unsynchronised to
+   either clock, so the recovery and removal of these clears against the system
+   clock have to be checked, as have those of `turn`, `late` and `ld_arm` against
+   TPICLK. `sys_arm` and `sys_open` have no power-on reset. A metastable
+   `sys_arm` drives the gate of the memory clock itself.
+
+None of this is timed yet: there is no static timing run, and the gates are not
+in a synthesis request.
 
 ## Evidence
 
@@ -138,9 +155,10 @@ ratified before there is one.
 core on a system clock that the tests stop, run at 66.6 ns to 1 µs, and run at the
 programmer's own rate. Its tests cover the instructions, the guard time, parity,
 frame and collision errors with recovery by BREAK, every erase and write command,
-the reset sources of row D11, the cases above, and the load-and-run of row D10. A monitor in the tests checks the chip enable and the pulse widths of the
-memory clock. **At the time of writing these tests do not all pass**: see the pull
-request that adds them. The record stays proposed until they do.
+the reset sources of row D11, the cases above, and the load-and-run of row D10,
+with the session ended at three phases of each running system clock. A monitor in
+the tests checks the chip enable and the pulse widths of the memory clock. All 37
+tests pass, and they are in `make cocotb`. It is a zero-delay simulation.
 
 `verification/tests/switch/` drives `sram_port.v` alone and is in `make cocotb`.
 It releases the session with the loader's enable left low, at many phases of
@@ -151,8 +169,8 @@ simulation: it shows the order of events, not constraint 3 or 4.
 
 ## Consequences
 
-- O14 can close on this record once the load-and-start tests pass at several rates
-  and phases, and the constraints above are in the static timing of the built part.
+- O14 can close on this record once it is ratified and the constraints above are in
+  the static timing of the built part. The load-and-start tests pass.
 - The reset block (#33) gets `run_n` to AND with its resets, and must not filter
   RESET for longer than tRST (700 ns at 3 V, DS Table 17-4) before the port sees it.
 - During a session the port logic gives PB0 to the port and makes PB1 and PB3
