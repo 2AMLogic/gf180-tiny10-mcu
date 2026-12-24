@@ -11,15 +11,15 @@ build/<program>.core.json, with what the data sheet says:
     entries   for each interrupt, the number of its first instruction and its vector
     stopped   whether the program ended in a jump to itself
 
-A stored byte is read back from the RAM or the test register after the clock edge, at the
-address where the core raised its write strobe.
+A stored byte is read back from the RAM, the test register or, on tb_mcu, the port
+register, after the clock edge, at the address where the core raised its write strobe.
 """
 
 import json
 import os
 
 import cocotb
-from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge
+from cocotb.triggers import ClockCycles, FallingEdge
 from core_bench import start
 from isa import decode
 from prog_image import WORDS
@@ -27,10 +27,35 @@ from run_compat import BUILD, EIMSK, FLASH_MAPPING, INT0_GAPS, SRAM_BASE, flash_
 
 LIMIT = 20000  # clocks; the longest program, blink, takes about a quarter of them
 
+# The registers of rtl/port_b.v on tb_mcu, by I/O address: the register, how far its
+# bit 0 sits up in the byte, and the bits of the byte that exist (DS40002060A p. 157).
+PORT_REGISTERS = {
+    0x00: ("pin", 0, 0x0F),
+    0x01: ("ddr", 0, 0x0F),
+    0x02: ("port", 0, 0x0F),
+    0x03: ("pue", 0, 0x0F),
+    0x0C: ("bbmb", 1, 0x02),
+    0x10: ("pcmsk", 0, 0x0F),
+    0x11: ("pcif", 0, 0x01),
+    0x12: ("pcie", 0, 0x01),
+    0x13: ("int0", 0, 0x01),
+    0x14: ("intf", 0, 0x01),
+    0x15: ("isc", 0, 0x03),
+}
+INT0_PIN = 0b0100  # PB2 is INT0 (DS p. 59)
+
 
 def contents(dut, address):
+    """What a read of this data address gives, after the clock edge.
+
+    On tb_mcu the port logic owns its addresses, so a byte stored there is read back
+    from one of its registers and not from the test register behind it.
+    """
     if address >= SRAM_BASE:
         return int(dut.u_core.u_data.u_ram.mem[address - SRAM_BASE].value)
+    if address in PORT_REGISTERS and hasattr(dut, "u_port_b"):
+        name, shift, mask = PORT_REGISTERS[address]
+        return int(getattr(dut.u_port_b, name).value) << shift & mask
     return int(dut.u_port.mem[address].value)
 
 
@@ -40,16 +65,17 @@ def state(dut):
 
 
 async def int0(dut):
-    """Raise irq[1] as INT0 would, which is not built. Each request stays up until it is served."""
+    """Put falling edges on PB2, as the outside world would. The INT0 logic of rtl/port_b.v
+    makes each one a request, which stays until the core serves it."""
     while not (int(dut.io_wmask.value) and int(dut.io_addr.value) == EIMSK):
         await FallingEdge(dut.clk)
+    dut.ext.value = INT0_PIN  # the outside holds the pin high between the edges
+    dut.ext_oe.value = INT0_PIN
     for gap in INT0_GAPS:
         await ClockCycles(dut.clk, gap)
-        dut.irq.value = 1
-        while not int(dut.irq_ack.value):
-            await FallingEdge(dut.clk)
-        await RisingEdge(dut.clk)
-        dut.irq.value = 0
+        dut.ext.value = 0  # the falling edge
+        await ClockCycles(dut.clk, 2)  # longer than the synchroniser takes to pass it (DS p. 53)
+        dut.ext.value = INT0_PIN
     await ClockCycles(dut.clk, INT0_GAPS[-1])
 
 
@@ -92,9 +118,13 @@ async def follow(dut, words, source=None):
 @cocotb.test()
 @cocotb.parametrize(program=os.environ["COMPAT_PROGRAMS"].split())
 async def test_record(dut, program):
-    """From reset. Registers, RAM and I/O hold arbitrary bytes, so a program has to set its own."""
+    """From reset. Registers, RAM and the test registers hold arbitrary bytes, so a program
+    has to set its own."""
     image = flash_image(BUILD / f"{program}.elf").ljust(2 * WORDS, b"\xff")
     words = [low | high << 8 for low, high in zip(image[::2], image[1::2], strict=True)]
+    if hasattr(dut, "ext"):  # tb_mcu: nothing is on the pins until a test puts it there
+        dut.ext.value = 0
+        dut.ext_oe.value = 0
     await start(dut, words)
     for n in range(16):
         dut.u_core.u_regs.regs[n].value = 0x11 * n ^ 0x5A

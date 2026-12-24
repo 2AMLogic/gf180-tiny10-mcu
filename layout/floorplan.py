@@ -167,6 +167,12 @@ DR0005_DIE = {"no-otp": 1.91, "otp": 4.13}
 # DR-0005's other estimates of the digital block, mm2: 7-track cells, 9-track cells, scaled from
 # gf180-riscv-soc. The floorplan is drawn at the 0.250 mm2 allowance; report() redraws it at these.
 DIGITAL_ESTIMATES = (0.19, 0.24, 0.36)
+# The spacings between the rows of the column that sets the height (pads, reset, ADC,
+# oscillator, die edge) are estimates too. report() redraws the die with each at these, um.
+COLUMN_GAPS = (20.0, 40.0)
+# A seal ring is not drawn and EDGE reserves no room for one. Its width here is our estimate,
+# not a PDK figure; report() adds it on all four sides.
+SEAL_RING = 30.0
 
 
 # ---- reading the pinned files -----------------------------------------------------------
@@ -331,8 +337,12 @@ def check(rects, die):
     return failures
 
 
-def build(variant, digital_mm2=None):
-    """Place one variant. `digital_mm2` replaces the digital block's allowance."""
+def build(variant, digital_mm2=None, column_gap=None):
+    """Place one variant. `digital_mm2` replaces the digital block's allowance. `column_gap`
+    replaces the three channels and the north die margin of the column that sets the height;
+    every width stays as drawn."""
+    gap = CH if column_gap is None else column_gap
+    north = EDGE if column_gap is None else column_gap
     o = OUTLINES
     if digital_mm2 is not None:
         o = dict(o, dig=dataclasses.replace(o["dig"], area_mm2=digital_mm2))
@@ -355,7 +365,7 @@ def build(variant, digital_mm2=None):
     row_w = 6 * o["pad_vdd"].width
 
     # Digital block under the SRAM, as wide as it, so that all 107 SRAM pins face it.
-    dig_x, dig_y = EDGE, pad_h + CH
+    dig_x, dig_y = EDGE, pad_h + gap
     put("dig", dig_x, dig_y, sram_w, o["dig"].area_mm2 * 1e6 / sram_w)
     sram_y = dig_y + placed["dig"].height + CH
     put("sram", dig_x, sram_y)
@@ -365,7 +375,7 @@ def build(variant, digital_mm2=None):
     put("por", por_x, dig_y, inner - sram_w - CH, o["por"].area_mm2 * 1e6 / (inner - sram_w - CH))
 
     # ADC above the SRAM, comparator east of it.
-    adc_y = max(placed["sram"].rect()[3], placed["por"].rect()[3]) + CH
+    adc_y = max(placed["sram"].rect()[3], placed["por"].rect()[3]) + gap
     put("adc", EDGE, adc_y)
     pocket_x = EDGE + o["adc"].width + CH
     put("cmp", pocket_x, adc_y, orient="R180")
@@ -373,9 +383,9 @@ def build(variant, digital_mm2=None):
         raise OutlineError("the comparator does not fit east of the ADC")
 
     # Oscillator along the north edge.
-    osc_y = max(placed["adc"].rect()[3], placed["cmp"].rect()[3]) + CH
+    osc_y = max(placed["adc"].rect()[3], placed["cmp"].rect()[3]) + gap
     put("osc", width - EDGE - o["osc"].width, osc_y, orient="R180")
-    top = placed["osc"].rect()[3] + EDGE
+    top = placed["osc"].rect()[3] + north
 
     if variant == "otp":
         # Above the rest, clear of it: the array first, then the pump, its output facing the array.
@@ -383,7 +393,7 @@ def build(variant, digital_mm2=None):
         put("array", EDGE, array_y, inner, o["array"].area_mm2 * 1e6 / inner)
         pump_y = placed["array"].rect()[3] + HV_CH
         put("pump", width - EDGE - o["pump"].width, pump_y, orient="R180")
-        top = placed["pump"].rect()[3] + EDGE
+        top = placed["pump"].rect()[3] + north
 
     # East of the pads, between the analog supply's corridor and the digital block: three small
     # analog blocks. Their inputs come from the pads and none of them touches a digital block.
@@ -432,6 +442,11 @@ def unexplained(rows):
     return [row.outline.name for row in rows if row.difference and row.outline.name not in DR0005_DIFFERENCES]
 
 
+def area_with_ring(plan):
+    """The die area in mm2 with SEAL_RING added outside the drawn die on all four sides."""
+    return (plan.die[2] + 2 * SEAL_RING) * (plan.die[3] + 2 * SEAL_RING) / 1e6
+
+
 def report(plan):
     pads = sum(p.area_mm2() for p in plan.placed.values() if p.outline.kind == "pad")
     lines = [f"# Floorplan, variant {plan.variant}",
@@ -461,6 +476,11 @@ def report(plan):
     for area in DIGITAL_ESTIMATES:
         lines.append(f"note with the digital block at {area} mm2 the die is"
                      f" {build(plan.variant, digital_mm2=area).die_area_mm2():.3f} mm2")
+    for gap in COLUMN_GAPS:
+        lines.append(f"note with {gap:.0f} um channels and north margin in the height column the die is"
+                     f" {build(plan.variant, column_gap=gap).die_area_mm2():.3f} mm2")
+    lines.append(f"note with a {SEAL_RING:.0f} um seal ring outside the drawn die it is"
+                 f" {area_with_ring(plan):.3f} mm2")
     room = AREA_BOUND - plan.die_area_mm2()
     where = "inside" if room >= 0 else "outside"
     if room >= 0:

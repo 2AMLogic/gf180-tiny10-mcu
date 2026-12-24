@@ -133,6 +133,18 @@ class FloorplanTests(unittest.TestCase):
                 self.assertAlmostEqual(plan.placed["dig"].area_mm2(), area, places=4)
                 self.assertAlmostEqual(plan.die_area_mm2(), expected, places=3)
 
+    def test_the_die_with_other_spacings_in_the_height_column(self):
+        for variant, low, high in (("no-otp", 1.938, 2.026), ("otp", 4.695, 4.783)):
+            for gap, expected in zip(fp.COLUMN_GAPS, (low, high)):
+                plan = fp.build(variant, column_gap=gap)
+                self.assertEqual(fp.check(plan.rects(), plan.die), [])
+                self.assertEqual(plan.die[2], fp.build(variant).die[2])
+                self.assertAlmostEqual(plan.die_area_mm2(), expected, places=3)
+
+    def test_the_die_with_a_seal_ring_outside_it(self):
+        self.assertAlmostEqual(fp.area_with_ring(fp.build(BASE)), 2.160, places=3)
+        self.assertAlmostEqual(fp.area_with_ring(fp.build(OTP)), 5.067, places=3)
+
     def test_the_otp_variant_is_the_base_plus_two_blocks(self):
         base, otp = fp.build(BASE), fp.build(OTP)
         self.assertTrue(set(base.placed) <= set(otp.placed))

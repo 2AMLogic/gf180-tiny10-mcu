@@ -21,13 +21,13 @@ is pinned in [`scripts/setup-env.sh`](../scripts/setup-env.sh).
 **Open results.** `BREAK` and the cycle counts listed in O10 are not settled.
 They are checked against what we build and reported apart from S1's result.
 
-**Where this stands** (2026-12-23). The programs run on the core in `rtl/`
+**Where this stands** (2026-12-24). The programs run on the core in `rtl/`
 as well as on the reference simulator. `scripts/check.sh compat-core` passes 192
 of its 196 checks
 ([`verification/`](../verification/README.md#the-programs-on-the-core)). Three
 are open differences, `LD` with post-increment from program memory (O10), and one
 is incomplete. S1 to S3 give the stated results on the core, with the open counts
-apart; for S2 the port writes are seen on the peripheral bus, because the port
-logic is not built. S4 passes with the testbench raising the interrupt request in
-place of the INT0 pin logic, which is not built either. S5 has not passed: there
-is no timer, and nothing checks a waveform. So D3 is not met.
+apart; for S2 the port writes land in DDRB and PORTB of the port logic, which
+drives PB0 with them. S4 passes with the request coming from the INT0 logic: the
+testbench puts falling edges on PB2. S5 has not passed: there is no timer, and
+nothing checks a waveform. So D3 is not met.

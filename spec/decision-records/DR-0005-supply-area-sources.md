@@ -78,25 +78,32 @@ subsection is evidence only: no figure above is changed.
 
 | Variant | Die | Area, mm² | Digital at 0.19 to 0.36 mm² | Estimate above, mm² | Row A14, 2.0 mm² (open, O5) |
 |---|---|---|---|---|---|
-| Without OTP | 1102.63 × 1797.49 µm | 1.982 | 1.982 to 2.128 | 1.91 | inside by 0.018; outside by 0.128 at 0.36 |
+| Without OTP | 1102.63 × 1797.49 µm | 1.982 | 1.982 to 2.128 | 1.91 | not settled: see below |
 | With OTP | 1102.63 × 4298.05 µm | 4.739 | 4.739 to 4.885 | 4.13, pull request #27 | outside by 2.739 |
 
 - The digital allowance governs the area conclusion. At the 0.36 mm² estimate the die is
   1929.90 µm high, 2.128 mm², outside A14 and 0.08 mm² over the 2.05 mm² above. At 0.19 and
   0.24 mm² it stays 1.982 mm², because the reset column then sets the height.
-- The 0.018 mm² is provisional: 10.0 µm of die width or 16.4 µm of die height. The reset
-  column, 336.10 µm, is narrower than the sibling's three cells need
-  ([gf180-temp-por#836](https://github.com/2AMLogic/gf180-temp-por/issues/836)). Widening it by
-  10 µm without lowering the die uses the whole margin.
+- Whether the die without OTP fits A14 is not settled. It is 0.018 mm² under the bound as
+  drawn, 16.4 µm of die height, and three assumptions each move it by more:
+  - the three channels and the north margin in the column that sets the height, 30 µm *est.*
+    each: at 20 or 40 µm the die is 1.938 or 2.026 mm² (with OTP 4.695 or 4.783);
+  - a seal ring, which is not drawn and has no room reserved, because the analog straps use
+    the east margin: 30 µm *est.* outside the die makes it 2.160 mm² (with OTP 5.067);
+  - the reset column, 336.10 µm, which is narrower than the sibling's three cells need
+    ([gf180-temp-por#836](https://github.com/2AMLogic/gf180-temp-por/issues/836)): widening it
+    by 10 µm without lowering the die uses the whole 0.018 mm².
 - The OTP die is 2.37 times A14. The OTP is a stretch goal
   ([DR-0004](DR-0004-program-storage.md) decision 5, not ratified, O9) and does not fit under
   A14 as written; neither record says which gives, and this evidence does not choose. Its
   dominant block, the 1.362 mm² array, is a placeholder from the unmerged pull request #27.
-- For O8, the first drawn die outlines: 1.10 × 1.80 mm without the OTP and 1.10 × 4.30 mm with
-  it, beside a package body 1.60 mm wide (DS p. 161). Either long edge exceeds that width, so
-  it cannot lie across the body. O8 records no body length or assembler limit, so fit is not
-  decided here.
-
+- For O8, the first drawn die outlines, beside the SOT-23-6 body of 2.90 × 1.60 mm nominal
+  (DS p. 161):
+  - With the OTP, 1.10 × 4.30 mm: the die does not fit. Its long edge exceeds both body
+    dimensions. A version with the OTP as drawn cannot use this package.
+  - Without the OTP, 1.10 × 1.80 mm: not decided. The long edge exceeds the body width, so it
+    can only lie along the 2.90 mm length, with 0.25 mm of body on each side. That is before a
+    seal ring, and no assembler die-size limit is in hand.
 - Every drawn outline matches the area in the table to three decimals, but one. The
   comparator's GDS cell is 326.1 × 88.2 µm, 0.0288 mm². The 0.021 mm² above is the sibling's
   placement envelope, 325.68 × 63.24 µm; the cell draws pin stubs 12 µm below it and 13 µm

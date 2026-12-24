@@ -1,0 +1,3885 @@
+{
+  "schema_version": 2,
+  "file": {
+    "path": "layout/out/core_sram.gds",
+    "scope": "repo"
+  },
+  "top": "core_sram",
+  "spec": "layout/erc-supply-spec.json",
+  "pdk": null,
+  "findings_only": true,
+  "gate_role": "Poly2",
+  "gate_count": 24655,
+  "gate_population": {
+    "unit": "extracted_net",
+    "membership": "positive_gate_active_overlap_area",
+    "gate_layer": "30/0",
+    "active_layer": "22/0"
+  },
+  "antenna_tables_omitted": false,
+  "gates": [],
+  "nets": [
+    {
+      "name": "VDD",
+      "matched_islands": 1,
+      "expected_islands": 1,
+      "roles": [],
+      "unlabelled_islands": null,
+      "unlabelled_area_um2": null,
+      "unlabelled_bbox": null,
+      "unlabelled_allowed_islands": null
+    },
+    {
+      "name": "VSS",
+      "matched_islands": 1,
+      "expected_islands": 1,
+      "roles": [],
+      "unlabelled_islands": null,
+      "unlabelled_area_um2": null,
+      "unlabelled_bbox": null,
+      "unlabelled_allowed_islands": null
+    }
+  ],
+  "erc_findings": [],
+  "erc_finding_count": 0,
+  "erc_status": "clean",
+  "status": "not_checked",
+  "coverage": {
+    "scope": "antenna",
+    "schema_version": 1,
+    "known": true,
+    "checked": [],
+    "skipped": [
+      {
+        "id": "antenna:[\"levels\"]",
+        "reason": "findings_only",
+        "count": 123275
+      }
+    ],
+    "inapplicable": [
+      {
+        "id": "antenna:[\"gate_reference_levels\"]",
+        "reason": "gate_reference_level",
+        "count": 24655
+      }
+    ],
+    "unknown": [],
+    "nothing_checked": true,
+    "nothing_checked_reasons": [
+      "findings_only",
+      "gate_reference_level"
+    ]
+  },
+  "erc_coverage": {
+    "scope": "connectivity",
+    "schema_version": 1,
+    "known": true,
+    "checked": [
+      "erc.floating_gate:[]",
+      "erc.missing_tie:[\"nwell_tie\"]",
+      "erc.missing_tie:[\"substrate_tie\"]",
+      "erc.net_connectivity:[\"VDD\"]",
+      "erc.net_connectivity:[\"VSS\"]",
+      "erc.supply_short",
+      "erc.supply_short.substrate"
+    ],
+    "skipped": [],
+    "inapplicable": [],
+    "unknown": [],
+    "nothing_checked": false,
+    "nothing_checked_reasons": [],
+    "missing_tie_checked": true,
+    "checked_by_assertion": [],
+    "checked_by_well_assertion": [
+      "erc.missing_tie:[\"substrate_tie\"]"
+    ],
+    "layers_in_stream_without_declaration": [
+      "21/10",
+      "36/10",
+      "63/63",
+      "204/10"
+    ],
+    "well_assertion_coverage": [],
+    "well_selection_coverage": [],
+    "tap_class_coverage": []
+  },
+  "ties_disclosure": null,
+  "provenance": {
+    "klt_version": "0.10.11.dev996+gb83f9a0a2bd5",
+    "klt_git_commit": "b83f9a0a2bd558137907667a8c30c77c927b092c",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@b83f9a0a2bd558137907667a8c30c77c927b092c",
+    "klayout_version": "0.30.14",
+    "pdk": null,
+    "deck": {
+      "name": "gf180mcu",
+      "content_hash": "sha256:f2f37607d93950fb4b98b033042f09d9d0b7e2371b9beb9dd893e38a92c2b80e",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:0667fe2aa3682b6ace5efdbf100aa3aa3bad1d0647c0957dab1a862805359f54",
+      "role": "layout"
+    },
+    "spec": {
+      "content_hash": "sha256:1dd21fb8a28adc36634a74929f4338cbf3d7291c6f2caea744d6998b7e0f2552"
+    },
+    "devices": [],
+    "net_exclusions": [],
+    "label_layers": [
+      {
+        "name": "Metal1",
+        "label_layer": "34/10",
+        "label_text_count": 27729
+      },
+      {
+        "name": "Metal3",
+        "label_layer": "42/10",
+        "label_text_count": 2
+      },
+      {
+        "name": "Metal5",
+        "label_layer": "81/10",
+        "label_text_count": 2
+      }
+    ],
+    "substrate_bodies": [
+      {
+        "kind": "substrate",
+        "id": "vsubs",
+        "ties": [
+          "substrate_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1009380,452740,1013340,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1038500,448050,1042460,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "106660,448050,110620,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1067620,452740,1071580,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1096740,448050,1100700,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1125860,452740,1129820,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1154980,448050,1158940,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1184100,452740,1188060,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1213220,448050,1217180,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1242340,452740,1246300,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1271460,448050,1275420,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1300580,452740,1304540,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1329700,448050,1333660,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "135780,452740,139740,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1358820,452740,1362780,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1387940,448050,1391900,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1417060,452740,1421020,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1012530,1427740,1023630",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1032690,1427740,1043790",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1052850,1427740,1063950",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1073010,1427740,1084110",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1093170,1427740,1104270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1113330,1427740,1124430",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1133490,1427740,1144590",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1153650,1427740,1164750",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1173810,1427740,1184910",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1193970,1427740,1205070",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1214130,1427740,1225230",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1234290,1427740,1245390",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1254450,1427740,1265550",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1274610,1427740,1285710",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1294770,1427740,1305870",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1314930,1427740,1326030",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1335090,1427740,1346190",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1355250,1427740,1366350",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1375410,1427740,1386510",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1395570,1427740,1406670",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1415730,1427740,1426830",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1435890,1427740,1446990",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1456050,1427740,1467150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1476210,1427740,1487310",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1496370,1427740,1507470",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1516530,1427740,1527630",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1536690,1427740,1547790",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1556850,1427740,1567950",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1577010,1427740,1588110",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1597170,1427740,1608270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1617330,1427740,1628430",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1637490,1427740,1648590",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1657650,1427740,1668750",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,1677810,1427740,1688910",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,468210,1427740,479310",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,488370,1427740,499470",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,508530,1427740,519630",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,528690,1427740,539790",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,548850,1427740,559950",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,569010,1427740,580110",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,589170,1427740,600270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,609330,1427740,620430",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,629490,1427740,640590",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,649650,1427740,660750",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,669810,1427740,680910",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,689970,1427740,701070",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,710130,1427740,721230",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,730290,1427740,741390",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,750450,1427740,761550",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,770610,1427740,781710",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,790770,1427740,801870",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,810930,1427740,822030",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,831090,1427740,842190",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,851250,1427740,862350",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,871410,1427740,882510",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,891570,1427740,902670",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,911730,1427740,922830",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,931890,1427740,942990",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,952050,1427740,963150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,972210,1427740,983310",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1418780,992370,1427740,1003470",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1012530,43420,1023630",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1032690,43420,1043790",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1052850,43420,1063950",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,105330,1465220,116430",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1073010,43420,1084110",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1093170,43420,1104270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1113330,43420,1124430",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1133490,43420,1144590",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1153650,43420,1164750",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1173810,43420,1184910",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1193970,43420,1205070",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1214130,43420,1225230",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1234290,43420,1245390",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1254450,43420,1265550",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,125490,1465220,136590",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1274610,43420,1285710",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1294770,43420,1305870",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1314930,43420,1326030",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1335090,43420,1346190",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1355250,43420,1366350",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1375410,43420,1386510",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1395570,43420,1406670",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1415730,43420,1426830",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1435890,43420,1446990",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1456050,43420,1467150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,145650,1465220,156750",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1476210,43420,1487310",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1496370,43420,1507470",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1516530,43420,1527630",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1536690,43420,1547790",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1556850,43420,1567950",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1577010,43420,1588110",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1597170,43420,1608270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1617330,43420,1628430",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1637490,43420,1648590",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1657650,43420,1668750",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,165810,1465220,176910",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,1677810,43420,1688910",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,185970,1465220,197070",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,206130,1465220,217230",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,226290,1465220,237390",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,246450,1465220,257550",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,24690,1465220,35790",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,266610,1465220,277710",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,286770,1465220,297870",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,306930,1465220,318030",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,327090,1465220,338190",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,347250,1465220,358350",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,367410,1465220,378510",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,387570,1465220,398670",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,407730,1465220,418830",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,427890,1465220,438990",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,448050,43420,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,44850,1465220,55950",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,468210,43420,479310",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,488370,43420,499470",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,508530,43420,519630",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,528690,43420,539790",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,548850,43420,559950",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,569010,43420,580110",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,589170,43420,600270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,609330,43420,620430",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,629490,43420,640590",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,649650,43420,660750",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,65010,1465220,76110",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,669810,43420,680910",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,689970,43420,701070",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,710130,43420,721230",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,730290,43420,741390",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,750450,43420,761550",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,770610,43420,781710",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,790770,43420,801870",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,810930,43420,822030",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,831090,43420,842190",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,851250,43420,862350",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,85170,1465220,96270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,871410,43420,882510",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,891570,43420,902670",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,911730,43420,922830",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,931890,43420,942990",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,952050,43420,963150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,972210,43420,983310",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "14300,992370,43420,1003470",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1012530,1465220,1023630",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1032690,1465220,1043790",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1052850,1465220,1063950",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1073010,1465220,1084110",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1093170,1465220,1104270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1113330,1465220,1124430",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1133490,1465220,1144590",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1153650,1465220,1164750",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1173810,1465220,1184910",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1193970,1465220,1205070",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1214130,1465220,1225230",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1234290,1465220,1245390",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1254450,1465220,1265550",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1274610,1465220,1285710",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1294770,1465220,1305870",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1314930,1465220,1326030",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1335090,1465220,1346190",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1355250,1465220,1366350",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1375410,1465220,1386510",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1395570,1465220,1406670",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1415730,1465220,1426830",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1435890,1465220,1446990",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1456050,1465220,1467150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1476210,1465220,1487310",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1496370,1465220,1507470",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1516530,1465220,1527630",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1536690,1465220,1547790",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1556850,1465220,1567950",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1577010,1465220,1588110",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1597170,1465220,1608270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1617330,1465220,1628430",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1637490,1465220,1648590",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1657650,1465220,1668750",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,1677810,1465220,1688910",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,448050,1465220,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,468210,1465220,479310",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,488370,1465220,499470",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,508530,1465220,519630",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,528690,1465220,539790",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,548850,1465220,559950",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,569010,1465220,580110",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,589170,1465220,600270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,609330,1465220,620430",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,629490,1465220,640590",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,649650,1465220,660750",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,669810,1465220,680910",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,689970,1465220,701070",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,710130,1465220,721230",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,730290,1465220,741390",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,750450,1465220,761550",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,770610,1465220,781710",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,790770,1465220,801870",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,810930,1465220,822030",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,831090,1465220,842190",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,851250,1465220,862350",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,871410,1465220,882510",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,891570,1465220,902670",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,911730,1465220,922830",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,931890,1465220,942990",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,952050,1465220,963150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,972210,1465220,983310",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "1436100,992370,1465220,1003470",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "164900,448050,168860,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "194020,452740,197980,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "223140,448050,227100,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "252260,452740,256220,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "281380,448050,285340,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "310500,452740,314460,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "339620,448050,343580,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "368740,452740,372700,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "397860,448050,401820,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "426980,452740,430940,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "456100,448050,460060,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1012530,60740,1023630",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1032690,60740,1043790",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1052850,60740,1063950",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1073010,60740,1084110",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1093170,60740,1104270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1113330,60740,1124430",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1133490,60740,1144590",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1153650,60740,1164750",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1173810,60740,1184910",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1193970,60740,1205070",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1214130,60740,1225230",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1234290,60740,1245390",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1254450,60740,1265550",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1274610,60740,1285710",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1294770,60740,1305870",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1314930,60740,1326030",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1335090,60740,1346190",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1355250,60740,1366350",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1375410,60740,1386510",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1395570,60740,1406670",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1415730,60740,1426830",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1435890,60740,1446990",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1456050,60740,1467150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1476210,60740,1487310",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1496370,60740,1507470",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1516530,60740,1527630",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1536690,60740,1547790",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1556850,60740,1567950",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1577010,60740,1588110",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1597170,60740,1608270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1617330,60740,1628430",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1637490,60740,1648590",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1657650,60740,1668750",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,1677810,60740,1688910",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,448050,52380,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,468210,60740,479310",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,488370,60740,499470",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,508530,60740,519630",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,528690,60740,539790",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,548850,60740,559950",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,569010,60740,580110",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,589170,60740,600270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,609330,60740,620430",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,629490,60740,640590",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,649650,60740,660750",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,669810,60740,680910",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,689970,60740,701070",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,710130,60740,721230",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,730290,60740,741390",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,750450,60740,761550",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,770610,60740,781710",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,790770,60740,801870",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,810930,60740,822030",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,831090,60740,842190",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,851250,60740,862350",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,871410,60740,882510",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,891570,60740,902670",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,911730,60740,922830",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,931890,60740,942990",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,952050,60740,963150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,972210,60740,983310",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "48420,992370,60740,1003470",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "485220,452740,489180,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "514340,448050,518300,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "543460,452740,547420,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "572580,448050,576540,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "601700,452740,605660,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "630820,448050,634780,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "659940,452740,663900,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "670900,896620,752890,904520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "670900,921320,773690,929220",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "670900,944120,726890,950020",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "672200,517870,738590,523770",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "672200,537370,746390,543270",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "672200,556870,743790,562770",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "672200,593170,683990,629070",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "672200,652070,696990,671970",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "672200,690770,720390,696670",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "672200,715470,707390,721370",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "672200,738870,746390,744770",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "672200,762270,746390,768170",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "672200,785670,746390,791570",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "672200,809070,746390,814970",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "672200,832470,746390,838370",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "689060,448050,693020,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1006920,706090,1022820",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1039420,706090,1055320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1071920,706090,1087820",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1104420,706090,1120320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1136920,706090,1152820",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1169420,706090,1185320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1201920,706090,1217820",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1234420,706090,1250320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1266920,706090,1282820",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1299420,706090,1315320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1331920,706090,1347820",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1364420,706090,1380320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1396920,706090,1412820",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1428120,706090,1444020",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1460620,706090,1476520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1493120,706090,1509020",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1525620,706090,1541520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1558120,706090,1574020",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1590620,706090,1606520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1623120,706090,1639020",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,1655620,706090,1671520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "691700,975720,706090,991620",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1003160,641550,1007120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1013960,641550,1017920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1024760,641550,1028720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1035560,641550,1039520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1046360,641550,1050320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1057160,641550,1061120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1067960,641550,1071920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1078760,641550,1082720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1089560,641550,1093520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1100360,641550,1104320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1111160,641550,1115120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1121960,641550,1125920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1132760,641550,1136720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1143560,641550,1147520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1154360,641550,1158320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1165160,641550,1169120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1175960,641550,1179920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1186760,641550,1190720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1197560,641550,1201520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1208360,641550,1212320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1219160,641550,1223120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1229960,641550,1233920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1240760,641550,1244720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1251560,641550,1255520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1262360,641550,1266320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1273160,641550,1277120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1283960,641550,1287920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1294760,641550,1298720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1305560,641550,1309520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1316360,641550,1320320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1327160,641550,1331120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1337960,641550,1341920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1348760,641550,1352720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1359560,641550,1363520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1370360,641550,1374320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1381160,641550,1385120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1391960,641550,1395920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1402760,641550,1406720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1413560,641550,1417520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1424360,641550,1428320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1435160,641550,1439120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1445960,641550,1449920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1456760,641550,1460720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1467560,641550,1471520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1478360,641550,1482320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1489160,641550,1493120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1499960,641550,1503920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1510760,641550,1514720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1521560,641550,1525520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1532360,641550,1536320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1543160,641550,1547120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1553960,641550,1557920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1564760,641550,1568720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1575560,641550,1579520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1586360,641550,1590320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1597160,641550,1601120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1607960,641550,1611920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1618760,641550,1622720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1629560,641550,1633520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1640360,641550,1644320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1651160,641550,1655120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1661960,641550,1665920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,1673020,641550,1678920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,871320,641550,881560",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,904420,641550,916660",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,942820,641550,957060",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,981560,641550,985520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "70670,992360,641550,996320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "718180,452740,722140,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1018620,741190,1034520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1051120,741190,1067020",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1083620,741190,1099520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1116120,741190,1132020",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1147320,741190,1163220",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1179820,741190,1195720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1212320,741190,1228220",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1244820,741190,1260720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1277320,741190,1293220",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1309820,741190,1325720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1342320,741190,1358220",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1374820,741190,1390720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1407320,741190,1423220",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1439820,741190,1455720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1472320,741190,1488220",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1504820,741190,1520720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1537320,741190,1553220",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1568520,741190,1584420",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1601020,741190,1616920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,1633520,741190,1649420",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "726800,986120,741190,1002020",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "747300,448050,751260,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "755780,820260,801370,826160",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1029020,776290,1044920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1061520,776290,1077420",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1094020,776290,1109920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1126520,776290,1142420",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1159020,776290,1174920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1191520,776290,1207420",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1224020,776290,1239920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1256520,776290,1272420",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1287720,776290,1303620",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1320220,776290,1336120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1352720,776290,1368620",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1385220,776290,1401120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1417720,776290,1433620",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1450220,776290,1466120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1482720,776290,1498620",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1515220,776290,1531120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1547720,776290,1563620",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1580220,776290,1596120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1612720,776290,1628620",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,1645220,776290,1661120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "761900,996520,776290,1012420",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "766180,752660,801370,788560",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "77540,452740,81500,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "776420,452740,780380,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "805540,448050,809500,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "834660,452740,838620,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1003160,1409330,1007120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1013960,1409330,1017920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1024760,1409330,1028720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1035560,1409330,1039520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1046360,1409330,1050320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1057160,1409330,1061120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1067960,1409330,1071920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1078760,1409330,1082720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1089560,1409330,1093520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1100360,1409330,1104320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1111160,1409330,1115120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1121960,1409330,1125920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1132760,1409330,1136720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1143560,1409330,1147520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1154360,1409330,1158320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1165160,1409330,1169120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1175960,1409330,1179920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1186760,1409330,1190720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1197560,1409330,1201520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1208360,1409330,1212320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1219160,1409330,1223120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1229960,1409330,1233920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1240760,1409330,1244720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1251560,1409330,1255520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1262360,1409330,1266320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1273160,1409330,1277120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1283960,1409330,1287920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1294760,1409330,1298720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1305560,1409330,1309520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1316360,1409330,1320320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1327160,1409330,1331120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1337960,1409330,1341920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1348760,1409330,1352720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1359560,1409330,1363520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1370360,1409330,1374320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1381160,1409330,1385120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1391960,1409330,1395920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1402760,1409330,1406720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1413560,1409330,1417520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1424360,1409330,1428320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1435160,1409330,1439120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1445960,1409330,1449920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1456760,1409330,1460720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1467560,1409330,1471520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1478360,1409330,1482320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1489160,1409330,1493120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1499960,1409330,1503920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1510760,1409330,1514720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1521560,1409330,1525520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1532360,1409330,1536320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1543160,1409330,1547120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1553960,1409330,1557920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1564760,1409330,1568720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1575560,1409330,1579520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1586360,1409330,1590320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1597160,1409330,1601120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1607960,1409330,1611920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1618760,1409330,1622720",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1629560,1409330,1633520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1640360,1409330,1644320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1651160,1409330,1655120",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1661960,1409330,1665920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,1673020,1409330,1678920",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,871320,1409330,881560",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,904420,1409330,916660",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,942820,1409330,957060",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,981560,1409330,985520",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "838450,992360,1409330,996320",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "863780,448050,867740,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "892900,452740,896860,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "922020,448050,925980,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "951140,452740,955100,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      },
+      {
+        "kind": "well",
+        "id": "980260,448050,984220,459150",
+        "ties": [
+          "nwell_tie"
+        ]
+      }
+    ]
+  },
+  "compact": {
+    "gate_count": 24655,
+    "antenna_levels_skipped": 123275,
+    "antenna_reference_levels": 24655,
+    "floating_gate_checked": 24655,
+    "skipped_reason": "findings_only"
+  }
+}

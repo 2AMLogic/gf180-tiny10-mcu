@@ -25,7 +25,8 @@ the same way. The exit status is 0 only when nothing failed.
                    byte at that flash address of the built program.
     interrupts     on the reference, built only and reported NOT MODELLED: it
                    simulates neither interrupts nor I/O. Never a pass. On the
-                   core, the testbench raises the request that INT0 would.
+                   core, the testbench puts falling edges on PB2, and the INT0
+                   logic of rtl/ makes each one a request.
     pwm            on the reference, built only, NOT MODELLED: it simulates no
                    timer. On the core, INCOMPLETE: the CPU's part is checked,
                    and there is no timer yet. Never a pass.
@@ -72,7 +73,8 @@ INT0_VECTOR = 1  # p.45
 ENTRY_CYCLES = 4  # p.21
 RJMP_CYCLES = 2  # p.159, the jump at the vector
 RETI_CYCLES = 4  # p.21
-# Clocks before each request of INT0. The main loop takes 3, so these are out of step with it.
+# Clocks before each falling edge that the testbench puts on PB2 for INT0. The main loop
+# takes 3, so these are out of step with it.
 INT0_GAPS = range(60, 66)
 CONSTANTS_BYTES = 8
 FLASH_MAPPING = 0x4000
@@ -185,10 +187,17 @@ class Core:
         self.records = {}
 
     def simulate(self):
-        """Run every program in build/ and leave a record of each."""
+        """Run every program in build/ and leave a record of each.
+
+        The instruction chunks run on tests/core/tb_core.v and the C programs on
+        tests/ports/tb_mcu.v, which has the port logic; see the Makefile.
+        """
         for old in BUILD.glob("*.core.json"):
             old.unlink()
-        run_tool(["make", "-C", str(HERE), "core_programs"], "running the programs on the core")
+        run_tool(
+            ["make", "-C", str(HERE), "core_programs", "mcu_programs"],
+            "running the programs on the core",
+        )
 
     def record(self, elf):
         if elf not in self.records:
@@ -633,7 +642,7 @@ def entry_faults(record, entry, names, follows):
 
 
 def check_interrupts(core, report):
-    """The testbench raises irq[1] as INT0 would. See int0() in test_programs.py."""
+    """The testbench puts falling edges on PB2, and the INT0 logic makes the requests. See int0()."""
     report.checks += 1
     elf = BUILD / "interrupts.elf"
     record, names = core.record(elf), symbols(elf)
@@ -642,7 +651,8 @@ def check_interrupts(core, report):
         report.fail(
             "interrupts",
             "entry",
-            f"the core served {served} of the {len(INT0_GAPS)} requests the testbench raised",
+            f"the core served {served} of the {len(INT0_GAPS)} requests made by the "
+            f"falling edges the testbench put on PB2",
         )
         return
     # Before the first request, the main loop shows which instruction follows which.
@@ -667,9 +677,9 @@ def check_interrupts(core, report):
     if not faults:
         report.passed += 1
         report.ok(
-            f"interrupts: {len(record['entries'])} requests served. Each time the handler wrote "
-            f"PORTB and returned, and the main loop went on. The testbench raised irq[1]: the pin "
-            f"logic of INT0 (the edge detector, EICRA, EIMSK and the flag) is not built yet"
+            f"interrupts: {len(record['entries'])} falling edges on PB2, and as many interrupts "
+            f"served. Each time the handler wrote PORTB and returned, and the main loop went on. "
+            f"The requests came from the INT0 logic: the edge detector, EICRA, EIMSK and the flag"
         )
 
 

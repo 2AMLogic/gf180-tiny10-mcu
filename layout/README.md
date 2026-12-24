@@ -1,6 +1,47 @@
 # layout
 
-Physical verification (DRC/LVS) and its tooling. Where the artifacts land is decided by the flow this repo adopts.
+The first layout: the CPU core beside the program SRAM (`core_sram`), placed and routed
+through `klt` and checked here. The measured figures, and what they do not cover, are in
+[`verification/records/core-sram-layout.md`](../verification/records/core-sram-layout.md).
+
+| File | What |
+|---|---|
+| `toolchain.json`, `toolchain_pin.py` | the `klt` pin, and the one check of it that every runner makes before anything else |
+| `macro-views.lock.json`, `fetch-sram-views.sh` | the SRAM's LEF, GDS, timing views and pin order at the `gf180-sram` commit the lock names, each hash-checked into `build/sram/` |
+| `request-drc.json`, `request-lvs.json`, `request-sta.json`, `erc-supply-spec.json` | the checks on the published layout |
+| `checks.py` | the runner: `collect`, `sta`, `drc`, `lvs`, `erc`, `render` |
+| `check_layout.py` | the same without `klt` or the PDK, for CI: what the committed reports say |
+| `out/` | the published layout and its evidence |
+
+## What is in `out/`
+
+| File | What |
+|---|---|
+| `core_sram.gds`, `core_sram.gds.sha256` | the routed layout with the SRAM merged in, and `sha256sum core_sram.gds` from that directory |
+| `place_and_route.response.json`, `synthesize.response.json` | the `klt` responses of the run that made it |
+| `route/core_sram_synth.v`, `route/core_sram.v` | the netlist the route read and the as-built one it wrote (clock tree, buffers and diodes included) |
+| `route/core_sram.def`, `route/core_sram.spef` | the routed DEF, which names the nets and pins, and the parasitics of its routing |
+| `drc/`, `lvs/`, `sta/`, `erc/` | the reports, as `klt` wrote them (STA paths rewritten, see below) |
+| `lvs/sram_256x32.pinorder.spice` | the SRAM's pin order for LVS: the top `.subckt` of its netlist at the pinned commit, with the hash of that file |
+| `synthesize.sources.sha256` | the sha256 of each source the synthesis read; `check_layout.py` ties the request and `synthesize.response.json` to it |
+| `render/overview.png` | the image the README shows |
+
+## Repeat a check
+
+```
+python3 layout/checks.py all
+```
+
+needs the pinned `klt`, `openroad` and an installed `gf180mcuD`; see the record for each step
+and its time. `klt <command> --check <report>` re-hashes a committed report's inputs without
+rerunning it.
+
+## Paths in the reports
+
+`klt place-and-route`, `klt drc`, `klt lvs` and `klt erc` write repo-relative paths when asked
+(`portable_paths`) or by default. `klt sta` has no such option and wrote the SRAM's LEF and
+timing views under the worktree's absolute path; `checks.py sta` rewrites those five strings
+to `build/sram/...` before the report is committed. Nothing else in any report is edited.
 
 ## Floorplan
 
@@ -12,7 +53,7 @@ allows it. Record of 2026-12-24. A later record replaces this one and says why.
 
 | Variant | Die | Area | Digital at 0.19 to 0.36 mm² | DR-0005's estimate | Row A14, 2.0 mm² (open, O5) |
 |---|---|---|---|---|---|
-| Without OTP | 1102.63 × 1797.49 µm | **1.982 mm²** | 1.982 to 2.128 mm² | 1.91 mm² | inside by 0.018 mm²; outside by 0.128 at 0.36 |
+| Without OTP | 1102.63 × 1797.49 µm | **1.982 mm²** | 1.982 to 2.128 mm² | 1.91 mm² | not settled: see below |
 | With OTP | 1102.63 × 4298.05 µm | **4.739 mm²** | 4.739 to 4.885 mm² | 4.13 mm² (pull request #27) | outside by 2.739 mm² |
 
 The die is drawn with the digital block at its 0.250 mm² allowance. DR-0005's estimates for that
@@ -20,12 +61,21 @@ block are 0.19, 0.24 and 0.36 mm², and `floorplan.py` redraws the die at each. 
 the die does not shrink: the reset column, not the digital block and SRAM, then sets its height.
 At 0.36 it is 1929.90 µm high and outside row A14.
 
-**The 0.018 mm² is provisional, not headroom.** It is 10.0 µm of die width or 16.4 µm of die
-height. The reset column is 336.10 µm wide, narrower than the sibling's three cells need
-([gf180-temp-por#836](https://github.com/2AMLogic/gf180-temp-por/issues/836)). If it has to widen
-by 10 µm and the die height does not come down with it, the margin is gone. At a constant
-0.350 mm² a wider column would also be shorter, but no reset-only layout exists to say which.
-At the present width, 16.4 µm more height is 0.0055 mm² more reset block.
+**Whether the die without OTP fits row A14 is not settled.** As drawn it is 0.018 mm² under
+2.0 mm², which is 10.0 µm of die width or 16.4 µm of die height. That is smaller than the
+uncertainty of what was assumed:
+
+- **Channels and margin.** The column that sets the height holds three channels and the north
+  die margin, 30 µm each, all *est.* With all four at 20 or 40 µm, and every width as drawn, the
+  die is 1.938 or 2.026 mm² (with OTP 4.695 or 4.783). This covers the height only. A wider die
+  margin or channel elsewhere would also move the width or the reset column, which is not redrawn.
+- **Seal ring.** None is drawn, and the 30 µm die margin reserves no room for one: the analog
+  straps use it (see the power routing plan). A 30 µm ring (*est.*, not a PDK figure) outside
+  the drawn die makes it 1162.63 × 1857.49 µm, 2.160 mm², outside A14 (with OTP 5.067 mm²).
+- **Reset column.** It is 336.10 µm wide, narrower than the sibling's three cells need
+  ([gf180-temp-por#836](https://github.com/2AMLogic/gf180-temp-por/issues/836)). Widening it by
+  10 µm without lowering the die uses the whole 0.018 mm². At a constant 0.350 mm² a wider
+  column would also be shorter, but no reset-only layout exists to say which.
 
 ![Floorplan without the OTP](floorplan/no-otp.png)
 
@@ -178,14 +228,23 @@ pads: three branches, each a pair of straps, joined nowhere else.
   10 µm from it (*est.*), continuing past the array to the pump's supply pins, which are at its
   south-east corner. The pump's switching current stays out of both other branches' straps; it shares the pads as above.
 
+The east margin, x 1072.6 to 1102.6, is this corridor and nothing else. It is not also room for a
+seal ring: a ring is a wall of metal and vias on every layer, so no strap can share its area. It has
+to lie outside the corridor, which adds to the die (see the area figures above). With the OTP the
+corridor is also too narrow: two pairs of 10 µm straps (the pump's taken as wide as the analog ones)
+with 10 µm between the pairs need more than 50 µm, not 30. That extra width is not in the 4.739 mm²
+die.
+
 How the oscillator, ADC and comparator are kept away from the digital supply:
 
 - They are on the analog branch, so the digital current does not flow through their straps. This
   isolates the straps only, not the circuit. With one supply pad and one ground pad, both branches
   (and the pump's) share each bond wire, pad and whatever part of the supply cell's own metal lies
   before the taps. How much of the 16 to 44 Ω per cell that is has not been extracted. If all of it
-  were shared, each 1 mA of digital current would move each supply by 16 to 44 mV (*est.*). No
-  decoupling is placed on any branch.
+  were shared, each 1 mA of digital current would move each supply by 16 to 44 mV (*est.*). That
+  is a DC bound only. The faster disturbance is the core's peak di/dt in the bond-wire and pad
+  inductance, which every branch shares and which has not been estimated. No decoupling is placed
+  on any branch.
 - On the die they are at the north end and the digital block at the south, with the SRAM and the
   reset block between. The shortest distance from the digital block is 907 µm to the oscillator,
   702 µm to the ADC and 702 µm to the comparator.
@@ -235,6 +294,10 @@ figure beyond "about 9.5 V".
 
   The 100 µm gap is *est.*: eighteen times DN.2b, chosen for coupling, not because a rule asks
   for it.
+- **Substrate injection is not quantified.** The gap is empty silicon. No substrate guard ring is
+  drawn in it, and we have not established that the pump macro has one at its boundary. Distance
+  alone attenuates injection through the substrate weakly, so the 100 µm to the oscillator is
+  not shown to be enough.
 - **Spacing to low-voltage wires.** The PDK's metal rules do not depend on voltage (`M.2a`:
   0.28 µm between Metal2 and Metal5 wires; `MT.2a`: 0.38 or 0.46 µm on the top metal). No
   sibling record gives a figure for a 9.5 V wire. Our choice, *est.*: the high-voltage strap
@@ -266,6 +329,6 @@ figure beyond "about 9.5 V".
   sibling's ring; everything else keeps 30 µm (*est.*).
 - **The pump's five test pads**, a 20.6 µm strip, are still inside its outline.
 - **With check bits** the array would be 1.872 mm² (pull request #27), 0.51 mm² more.
-- **Row A14 is open.** 1.982 mm² is inside 2.0 mm² by 1 %, and 2.128 mm² with the higher
-  digital estimate is outside. It is a floorplan's figure, not a measured one: "measured on the
+- **Row A14 is open.** 1.982 mm² is 1 % under 2.0 mm², less than the channel estimates or a seal
+  ring move it, and 2.128 mm² with the higher digital estimate is outside. It is a floorplan's figure, not a measured one: "measured on the
   final layout" is what the row asks for.
