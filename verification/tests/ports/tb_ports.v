@@ -14,6 +14,9 @@ module tb_ports (
     input  wire [3:0] ext_oe,
     input  wire [3:0] pvoe,        // an alternate function that overrides PORTB on a pin
     input  wire [3:0] pvov,        // and the value it puts there
+    input  wire       tpi_session, // the programming port has PB0, and PB1 and PB3 are inputs
+    input  wire       tpi_tx_oe,
+    input  wire       tpi_tx_data,
     output wire [3:0] pin,         // the levels on the pins
     output wire [3:0] pb_out,
     output wire [3:0] pb_oe,
@@ -24,6 +27,7 @@ module tb_ports (
         .io_addr(io_addr), .io_wmask(io_wmask), .io_wdata(io_wdata), .io_rdata(io_rdata),
         .irq(irq), .irq_ack(irq_ack),
         .pvoe(pvoe), .pvov(pvov),
+        .tpi_session(tpi_session), .tpi_tx_oe(tpi_tx_oe), .tpi_tx_data(tpi_tx_data),
         .pb_out(pb_out), .pb_oe(pb_oe), .pb_pue(pb_pue), .pb_in(pin)
     );
 

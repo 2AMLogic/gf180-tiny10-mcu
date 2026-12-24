@@ -9,6 +9,8 @@ module tb_fetch (
     input  wire [8:0]  target,
     input  wire        byte_req,
     input  wire [9:0]  byte_addr,
+    input  wire        byte_nvm,     // the byte is in the lock, configuration, calibration or signature registers
+    input  wire [7:0]  nvm_rdata,
     output wire        byte_valid,
     output wire [7:0]  byte_data,
     output wire        instr_valid,
@@ -27,7 +29,8 @@ module tb_fetch (
         .instr_valid(instr_valid), .instr_pc(instr_pc), .instr(instr),
         .hold(hold), .waited(waited),
         .fetch_pc(fetch_pc), .jump(jump), .target(target),
-        .byte_req(byte_req), .byte_addr(byte_addr),
+        .byte_req(byte_req), .byte_nvm(byte_nvm), .byte_addr(byte_addr),
+        .nvm_rdata(nvm_rdata),
         .byte_valid(byte_valid), .byte_data(byte_data)
     );
 

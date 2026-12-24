@@ -13,6 +13,10 @@ Verilog sources for synthesis. Simulation models are in `verification/models/`.
 | `core_fetch.v` | Instruction fetch, jumps to a new address, and byte reads of the program image |
 | `port_b.v` | Port B: the four pins with their registers, and the pin interrupts INT0 and PCINT0 |
 | `timer.v` | The 16-bit timer: the counter with its prescaler and external clock, two compare outputs, and the input capture unit |
+| `nvm_regs.v` | The configuration and calibration bytes, as registers that only a power-on reset clears, the lock bits and the signature, for a program at 0x3F00 to 0x3FC3 and for the programming port |
+| `tpi_phy.v` | The physical layer of the programming port, on the programmer's clock. In progress (#32) |
+| `tpi.v` | The access layer of the port and the memory controller, on the programmer's clock. In progress (#32) |
+| `sram_port.v` | The one port of the program memory between the core and the loader, and the hold that keeps the core off it ([DR-0006](../spec/decision-records/DR-0006-programming-port.md)). In progress (#32) |
 
 "DS" is Microchip data sheet DS40002060A. "ISM" is the AVR Instruction Set
 Manual, DS40002198B.
@@ -70,8 +74,14 @@ changes nothing and is not reported on `trace_valid`.
 `LD` and `ST` reach all of it. `LDS` and `STS` reach 0x40 to 0xBF, `IN` and `OUT`
 reach 0x00 to 0x3F, and `SBI` and `CBI` reach 0x00 to 0x1F (DS pp. 24, 26).
 
-The lock, configuration, calibration and device ID bytes at 0x3F00 to 0x3FC3 are
-not built and read as reserved. Where they are stored is a question for issue #1.
+The bytes at 0x3F00 to 0x3FFF are read like the program, one clock more, although
+they are registers and not in the memory (DS p. 115): the core asks for them as it
+asks for a program byte, with `byte_nvm`, and the memory stays idle. The reserved
+bytes between them read 0. What a program sees there follows DR-0004: the lock bits
+read unlocked, the configuration and calibration bytes are whatever a session
+wrote, and the signature is a parameter of `nvm_regs.v` whose value waits for O12.
+I/O 0x32 and 0x33, the controller's status and command registers, read 0 for a
+program ([DR-0006](../spec/decision-records/DR-0006-programming-port.md)).
 
 RAM is made of flip-flops. It answers in the clock that gives the address, which a
 one-clock `LD` needs. Reset does not change it.
