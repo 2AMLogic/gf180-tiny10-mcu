@@ -176,8 +176,8 @@ class Programs(unittest.TestCase):
         self.assertEqual(
             report.failures,
             [
-                f"interrupts entry: the core served 1 of the {raised} requests "
-                "the testbench raised"
+                f"interrupts entry: the core served 1 of the {raised} requests made by the "
+                "falling edges the testbench put on PB2"
             ],
         )
 
