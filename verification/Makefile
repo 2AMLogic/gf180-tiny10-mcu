@@ -23,8 +23,10 @@
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 TESTS := prog_sram fetch core ports timer
+# Targets that run like a test but are not yet in cocotb (#32: not all of them pass).
+WIP_TESTS := tpi
 
-.PHONY: all programs compat compat-core core_programs mcu_programs controls cocotb coverage clean $(TESTS)
+.PHONY: all programs compat compat-core core_programs mcu_programs controls cocotb coverage clean $(TESTS) $(WIP_TESTS)
 all: compat compat-core cocotb
 
 # ---- compatibility programs ----
@@ -119,7 +121,7 @@ comma := ,
 empty :=
 modules = $(subst $(empty) $(empty),$(comma),$(basename $(notdir $(wildcard $(HERE)/tests/$(DIR)/test_*.py))))
 
-$(TESTS) core_programs mcu_programs:
+$(TESTS) $(WIP_TESTS) core_programs mcu_programs:
 	@command -v cocotb-config >/dev/null || { echo "cocotb is not on PATH; see verification/README.md" >&2; exit 1; }
 	$(MAKE) -f $(HERE)/cocotb.mk TESTDIR=$(HERE)/tests/$(DIR) SIM_BUILD=$(HERE)/sim_build/$@ \
 	    COCOTB_TOPLEVEL=$(TOP) COCOTB_TEST_MODULES=$(modules) VERILOG_SOURCES="$(SOURCES)"

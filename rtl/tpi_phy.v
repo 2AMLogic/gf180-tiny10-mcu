@@ -121,6 +121,8 @@ module tpi_phy (
                     end else
                         idle_cnt <= idle_cnt - 8'd1;
                 TX_SHIFT: begin
+                    // The falling edge before this one put tx_shift[0] on the pin.
+                    tx_shift <= {1'b1, tx_shift[11:1]};
                     // While a one is not driven, the pin should be high. Low means the
                     // programmer is driving too: stop and let the access layer recover.
                     if (!data_oe && !data_in) begin
@@ -150,7 +152,6 @@ module tpi_phy (
             data_out <= tx_shift[0];
             data_oe  <= ~tx_shift[0] | ~prev_bit;
             prev_bit <= tx_shift[0];
-            tx_shift <= {1'b1, tx_shift[11:1]};
         end else begin
             data_oe  <= 1'b0;
             data_out <= 1'b1;
