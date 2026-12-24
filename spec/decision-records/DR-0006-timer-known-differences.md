@@ -1,6 +1,6 @@
 # DR-0006: The timer's known differences
 
-- **Status**: proposed
+- **Status**: RATIFIED on merge of pull request #63, after the operator ratifies it. Until then: proposed.
 - **Date**: 2026-12-24 (issue #55)
 - **Rows**: K24 to K28
 
@@ -136,18 +136,18 @@ The row cites Tables 12-3 and 12-4.
 
 ## Evidence
 
-The tests are in `verification/tests/timer/test_timer.py`.
+The tests are in `verification/tests/timer/test_timer.py`. The whole file, 67
+cases, passed on `make -C verification timer` with Icarus Verilog 13.0 and
+cocotb 2.0.1 at commit `fec90ca`. Line numbers are those of `rtl/timer.v` at
+that commit.
 
-| Row | Held by | Not held by a test |
+| Row | `rtl/timer.v` | Held by |
 |---|---|---|
-| K24 | `test_timer_synchronization_mode`: undivided `clkI/O` | T0 |
-| K25 | `test_pin_high_at_the_end_of_reset`: ICP0 | T0 |
-| K26 | `test_compare_match_blocked`: a match that `TCNT0` is written onto, in CTC mode with OCR0A as TOP | the PWM modes, and ICR0 as TOP |
-| K27 | nothing | all of it |
-| K28 | `test_fast_pwm_toggle_and_disconnected`: modes 14 and 15 | the dual-slope modes |
-
-The gaps have been there since the readings were written (#49). This record
-does not fill them.
+| K24 | lines 90-102: `tick` and the prescaler reset | undivided `clkI/O`: `test_timer_synchronization_mode`; T0: `test_tsm_does_not_hold_the_external_clock` |
+| K25 | lines 80-88 and 145-162: both synchronisers reset to 0 | ICP0: `test_pin_high_at_the_end_of_reset`; T0: `test_t0_high_at_the_end_of_reset` |
+| K26 | lines 105-107 and 130-133: `top_here` and the block | CTC with OCR0A as TOP: `test_compare_match_blocked`; the PWM modes, with OCR0A or ICR0 as TOP: `test_top_written_into_tcnt0` |
+| K27 | lines 62-71: the mode decode | `test_reserved_mode_13_runs_as_mode_14` |
+| K28 | lines 247-257 and 288: `match_action` and `oc0b_over` | modes 14 and 15: `test_fast_pwm_toggle_and_disconnected`; modes 8 to 11: `test_dual_slope_toggle_on_oc0b` |
 
 The only timer item of the conformance set is S5: mode 5, with the output on
 OC0A and no write to `TCNT0`. It uses none of the five settings, so row D3 is

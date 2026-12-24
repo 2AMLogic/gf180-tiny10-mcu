@@ -6,7 +6,8 @@
     digital core and its tests need.
   - **Not ratified**: `BREAK` (D1), the cycle counts marked *open* in D2 and the
     return from interrupt (D6). Microchip's documents disagree on them.
-  - **Not ratified**: the timer rows K24 to K28
+  - **RATIFIED on merge of pull request #63**, after the operator ratifies it,
+    and proposed until then: the timer rows K24 to K28
     ([DR-0006](decision-records/DR-0006-timer-known-differences.md)).
   - **Not ratified**: waking by the watchdog or the supply monitor and turning
     the main oscillator off (D9), pin voltages in D8 and D10, the signature's
@@ -121,8 +122,8 @@ not support, or no bound yet. None of them blocks the digital core.
 ## 6. Known differences from the ATtiny10
 
 This is the one list. Add to it when a test finds another. Figures here that
-come from an open row are proposals too, and so are K24 to K28 until
-[DR-0006](decision-records/DR-0006-timer-known-differences.md) is ratified.
+come from an open row are proposals too. K24 to K28 are decided in
+[DR-0006](decision-records/DR-0006-timer-known-differences.md).
 
 | # | ATtiny10 | This part | Who notices |
 |---|---|---|---|
