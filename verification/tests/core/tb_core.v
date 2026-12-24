@@ -26,7 +26,8 @@ module tb_core (
         .io_addr(io_addr), .io_read(io_read), .io_rdata(io_rdata),
         .io_wmask(io_wmask), .io_wdata(io_wdata),
         .irq(irq), .irq_ack(irq_ack),
-        .trace_valid(trace_valid), .trace_pc(trace_pc)
+        .trace_valid(trace_valid), .trace_pc(trace_pc),
+        .stall(1'b0), .sleep(), .wdr()
     );
 
     prog_sram u_prog (
