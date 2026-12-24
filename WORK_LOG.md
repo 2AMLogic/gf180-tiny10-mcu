@@ -12,6 +12,10 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-24
 
+- **PR #61**: docs(flow): successor area record; request names what core uses
+- **PR #56**: test: fail the bench when a call, return or entry outruns its clocks
+- **Issue #43** (closed): A successor area record: rtl/ now has eight files and includes the port logic
+- **Issue #47** (closed): Pin the waited <= 2 invariant that control.v's clock comparisons rest on
 - **PR #49**: feat: add the 16-bit timer with its compare outputs and input capture
 - **PR #52**: fix: find a pin change before PCMSK so a mask write sets no flag
 - **Issue #31** (closed): Build the 16-bit timer
