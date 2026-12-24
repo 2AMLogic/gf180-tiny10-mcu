@@ -1,6 +1,6 @@
 # DR-0006: The ADC's sequencer, and the models of the two analog blocks
 
-- **Status**: proposed
+- **Status**: RATIFIED
 - **Date**: 2026-12-24
 - **Rows**: none. A process record: it changes no spec row or bound. It says how
   rows A1, A2 and A6 are built, which DR-0002 already decided.
@@ -20,7 +20,9 @@
    glitch-free gate of `rtl/clk_gate.v`, and starts the ring at each conversion.
    The gate is free of glitches on one condition: its enable, which comes from
    logic on flip-flops of clkI/O's rising edge, must reach the gate's falling-edge
-   flip-flop within half a clkI/O period (33.35 ns at the 15 MHz of T1).
+   flip-flop within half a clkI/O period (33.35 ns at the 15 MHz of T1). The
+   comparator strobe takes the enable as well as the latched one, or it would
+   have a short pulse after the last cycle that the gate passes.
 
    **This departs from the wording of the sibling's
    [DR-0008](https://github.com/2AMLogic/gf180-sar-adc/blob/7a03c75e8bce3952aa057e756a40f12f5ac3b6f0/spec/decision-records/DR-0008-sar-logic-synchronous.md)**,
@@ -69,11 +71,20 @@
   memo at the same commit has a worst CDAC settling of 9.59 ns (derived) and a
   worst comparator regeneration of 863 ps (measured there).
 - **The gate's enable path.** A netlist estimate of `adc_ctrl.v` with the gate, at
-  a 66.7 ns clock, has 20.0 ns of setup slack on the half-cycle path at the worst
+  a 66.7 ns clock, has 19.8 ns of setup slack on the half-cycle path at the worst
   of the five corners (ss, 125 C):
-  [`adc-gate-timing-2.md`](../../verification/records/adc-gate-timing-2.md). It has no
+  [`adc-gate-timing-3.md`](../../verification/records/adc-gate-timing-3.md). It has no
   wires and no clock tree. The condition is to be met again on the routed layout
   (#33).
+- **The held charge.** The sibling's block holds its sample on a floating top
+  plate, and a conversion here can hold it far longer than the sibling's own
+  1 us one: 76 us at prescale 64 and 152 us at prescale 128, from 8 MHz. At one
+  corner (ff, 125 C, 3.6 V) a plate between 0.3 and 3.3 V moves less than 0.1 mV
+  in 152 us. Near a rail it moves more: up to 34 mV in 152 us at 0 V with the
+  CDAC left still. **So the sample is not shown to hold for a plate within 0.3 V
+  of a rail, nor for a hold longer than 152 us.** Row O3 (ADC accuracy) is open
+  and has to settle both:
+  [`adc-hold-droop.md`](../../verification/records/adc-hold-droop.md).
 - **The first conversion.** Its 13 extra clocks run the ring once through before
   the conversion, which is the initialisation the data sheet describes and also
   leaves the sequencer's registers, which have no reset, defined. The conversion

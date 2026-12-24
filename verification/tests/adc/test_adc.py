@@ -21,6 +21,7 @@ from functools import partial
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
+from cocotb.utils import get_sim_time
 
 import io_bus
 from io_bus import read, settled
@@ -514,3 +515,26 @@ async def test_a_trigger_while_a_start_waits_is_ignored(dut):
     await until(dut, lambda: adif(dut))
     idle(dut)
     assert edges == start_edge + NORMAL * div
+
+
+@cocotb.test()
+async def test_the_comparator_strobe_has_no_runt(dut):
+    """Every pulse of the comparator strobe is the whole low half of a clkI/O cycle. A shorter
+    one, as after the last cycle that the gate passes, could fire the comparator."""
+    await start(dut, 3000)
+    widths = []
+
+    async def watch():
+        while True:
+            await RisingEdge(dut.cmpclk)
+            rose = get_sim_time("ns")
+            await FallingEdge(dut.cmpclk)
+            widths.append(get_sim_time("ns") - rose)
+
+    watching = cocotb.start_soon(watch())
+    await store(dut, ADCSRA, ADEN | ADSC | 1)  # prescale 2, where the gate switches most often
+    await until(dut, lambda: adif(dut))
+    await ClockCycles(dut.clk, 4)
+    watching.cancel()
+    # one strobe for each rising edge of the sequencer's clock: two passes of 16 phases
+    assert widths == [PERIOD / 2] * 32, widths

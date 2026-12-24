@@ -524,7 +524,7 @@ enable was high at the falling edge before, and no other. It cannot glitch on on
 the enable comes from flip-flops on `clk`, which change just after a rising edge, through
 logic that settles within half a period, before the falling edge takes it. Static timing
 has to show that for each instance. For `u_sar_gate` there is a
-[netlist estimate](../verification/records/adc-gate-timing-2.md); the routed check is #33's.
+[netlist estimate](../verification/records/adc-gate-timing-3.md); the routed check is #33's.
 
 | Instance | Clock it makes | For |
 |---|---|---|
