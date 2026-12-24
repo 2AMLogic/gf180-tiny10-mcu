@@ -46,7 +46,8 @@ module adc_ctrl (
                       ADCSRA = 6'h1D;  // DS p. 157
 
     reg       aden, adate, adif, adie;
-    reg [2:0] adps, adts, mux;
+    reg [2:0] adps, adts;
+    reg [1:0] mux;
     reg [1:0] channel_now;           // the channel the multiplexer has: ADMUX, or the one a running conversion keeps
     reg [3:0] didr_now;
     reg [7:0] adcl;
@@ -113,7 +114,10 @@ module adc_ctrl (
     wire [6:0] half_len = 7'd1 << half_shift;                     // clk cycles in half an ADC clock
     wire [6:0] full_len = {half_len[5:0], 1'b0};                  // clk cycles in an ADC clock
     wire       adc_edge = prescaler == full_len - 7'd1;           // the ADC clock rises at the end of this cycle
-    wire       trigger_now = trigger && aden && !converting;      // a trigger during a conversion is ignored
+    // ADSC: from the write or the trigger that asks for a conversion to the edge that ends
+    // it, so also while it waits for the ADC clock (DS p. 96).
+    wire       adsc = pending || converting;
+    wire       trigger_now = trigger && aden && !adsc;            // a trigger while ADSC is set is ignored
 
     always @(posedge clk)
         if (!rst_n)       prescaler <= 7'd0;
@@ -167,7 +171,8 @@ module adc_ctrl (
             pending <= 1'b0;  phase <= 4'd0;  units <= 5'd0;  count <= 6'd0;
         end else if (turning_off) begin
             // ADEN cleared ends a conversion in progress (DS p. 96)
-            converting <= 1'b0;  warming <= 1'b0;  pending <= 1'b0;  need_init <= 1'b1;
+            converting <= 1'b0;  warming <= 1'b0;  first_conv <= 1'b0;
+            pending <= 1'b0;  need_init <= 1'b1;
         end else begin
             if (start_write || trigger_now) pending <= 1'b1;
             if (begin_tick) begin
@@ -233,7 +238,7 @@ module adc_ctrl (
         io_addr == ADCL   ? adcl :
         io_addr == ADMUX  ? {6'd0, mux} :
         io_addr == ADCSRB ? {5'd0, adts} :
-        io_addr == ADCSRA ? {aden, converting, adate, adif, adie, adps} : 8'd0;
+        io_addr == ADCSRA ? {aden, adsc, adate, adif, adie, adps} : 8'd0;
 endmodule
 
 `default_nettype wire

@@ -464,7 +464,10 @@ takes its decision (as in the sibling's own decks).
   the data sheet describes. The sequencer's registers have no reset, so the ring is run once
   through before the conversion: 16 phases in 13 clocks. That leaves them defined, and the
   conversion that follows, 12 clocks, samples at 16.5 and ends at 25.
-- **`ADSC` reads 1 while a conversion runs**, however it was started.
+- **`ADSC` reads 1 from the write that starts a conversion to its end**, including the
+  wait for the ADC clock edge (DS p. 96), so a program may poll it straight after the
+  write. For a trigger it reads 1 from when the synchronised trigger is taken. A trigger
+  that comes while it reads 1 is ignored.
 - **The channel is locked during a conversion.** `channel` follows `MUX1:0` while the ADC
   is idle and keeps the channel a conversion started with until it ends, when it takes
   what `ADMUX` holds then (DS p. 94).

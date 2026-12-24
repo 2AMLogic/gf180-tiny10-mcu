@@ -97,6 +97,12 @@ def adif(dut):
     return int(dut.io_rdata.value) & ADIF
 
 
+def adsc(dut):
+    """ADSC, looked at now, as adif() looks at ADIF."""
+    dut.io_addr.value = ADCSRA
+    return int(dut.io_rdata.value) & ADSC
+
+
 async def opens(dut, not_before=0):
     """The top-plate switch opening: the sampling instant. The switch also moves in the
     initialisation pass, so the one at or after `not_before` is taken. Ends just after the
@@ -229,7 +235,7 @@ async def test_a_conversion_takes_13_clocks(dut):
             written = edges
             start_edge = adc_edge_after(enabled, div, written)
             opening = cocotb.start_soon(opens(dut))
-            assert await read(dut, ADCSRA) & ADSC == 0, "it starts at the next ADC clock edge"
+            assert await read(dut, ADCSRA) & ADSC == ADSC, "set by the write, before the start"
             await until(dut, lambda: adif(dut))
             idle(dut)
             assert edges == start_edge + NORMAL * div, f"{NORMAL} ADC clocks after the start"
@@ -336,6 +342,9 @@ async def triggered(dut, adts, signal, value, adps):
     fell = await pulse(dut, signal, value)
     opening = cocotb.start_soon(opens(dut))
     assert await read(dut, ADCSRA) & ADSC == 0  # the synchroniser has not passed it yet
+    await ClockCycles(dut.clk, SYNC)
+    await Timer(1, unit="ns")
+    assert await read(dut, ADCSRA) & ADSC == ADSC, "set when the trigger is accepted"
     await until(dut, lambda: adif(dut))
     idle(dut)
     assert await read(dut, ADCSRA) & ADSC == 0
@@ -435,3 +444,42 @@ async def test_free_running(dut):
     for _ in range(NORMAL * 2):
         await settled(dut)
     assert await read(dut, ADCSRA) == ADATE
+
+
+@cocotb.test()
+async def test_adsc_reads_1_from_the_write_to_the_end(dut):
+    """A program that starts a conversion and polls ADSC until it reads 0 gets that
+    conversion's result: ADSC is set by the write, also while the start waits for the ADC
+    clock, and clears as the result arrives (DS p. 96). Also for the first conversion."""
+    for adps in 0, 6, 7:
+        await start(dut)
+        await store(dut, ADCSRA, ADEN | adps)
+        for code in 3000, 700:
+            dut.vinp_code.value = code
+            await store(dut, ADCSRA, ADEN | ADIF | ADSC | adps)
+            written = edges
+            assert await read(dut, ADCSRA) & ADSC == ADSC
+            await until(dut, lambda: not adsc(dut))
+            idle(dut)
+            assert edges > written + DIVISION[adps]
+            assert await read(dut, ADCSRA) == ADEN | ADIF | adps
+            assert await read(dut, ADCL) == code // 16
+
+
+@cocotb.test()
+async def test_a_trigger_while_a_start_waits_is_ignored(dut):
+    """A trigger that comes after ADSC is written and before the ADC clock edge that starts
+    the conversion is ignored like one during it: the prescaler does not restart."""
+    adps = 7
+    div = DIVISION[adps]
+    await start(dut, 0)
+    enabled = (await convert(dut, adps, FIRST, 0))[0]
+    await store(dut, ADCSRB, INT0)
+    # Just after an ADC clock edge, so that the next one is far off.
+    await until(dut, lambda: (edges - enabled) % div == 0)
+    await store(dut, ADCSRA, ADEN | ADATE | ADIF | ADSC | adps)
+    start_edge = adc_edge_after(enabled, div, edges)
+    await pulse(dut, "port_events", 0b01)
+    await until(dut, lambda: adif(dut))
+    idle(dut)
+    assert edges == start_edge + NORMAL * div

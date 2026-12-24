@@ -45,6 +45,11 @@
   conversions at every prescaler, finds the sampling instant where the table puts
   it, and gets the result right for each channel. The comparator is in
   `verification/tests/acomp/`.
+- **Not checked here: the switch leg mapping.** The model takes the block's
+  `rel_n_*`, `sel_hi_n_*` and `sel_lo_n_*` legs as active high and drives them from
+  the sequencer's legs of the matching names. That reading is checked against the
+  sibling's own decks, not by these benches: the model holds the mapping it would
+  have to catch.
 
 ## Rejected
 
