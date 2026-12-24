@@ -99,6 +99,19 @@ whose constants are assumed. Figures marked *est.* are our arithmetic on the
 siblings' layouts and simulations. The commits read are in
 [DR-0005](DR-0005-supply-area-sources.md); [`calc.py`](../calc.py) has every figure.
 
+*Storage off the die is not planned either.* The sibling microcontroller
+[`sky130-tiny-mcu`](https://github.com/2AMLogic/sky130-tiny-mcu) plans to boot
+from an external SPI flash. This part has four I/O pins (A13), one of them shared
+with RESET. A SPI flash takes four signals, which is all of them, and a two-wire
+memory takes two, which is half. The memory would stay wired to those pins on
+every board, and the part would still not hold its own program.
+
+*Why the pump is on the die.* A packaged part has no way to take the programming
+voltage from outside. There is no spare pin on the six (A13), an I/O pad's clamps
+block 9.5 V, and raising the supply pin would overstress the 3.3 V logic. That is
+the case for carrying 0.86 mm² of pump, and for asking the array sibling to
+reopen its off-die ruling (below).
+
 *Cell.* The thin-oxide NMOS cell is the one the pump can reach, and the one the
 Run 3 contract is written for. The thick-oxide cell needs about twice the
 voltage (*model*), beyond a pump on 10 V devices. The thin PMOS cell has the same
@@ -119,7 +132,7 @@ Breakdown voltage falls as the pulse lengthens, and a program memory can afford
 much longer pulses. The model gives this for a 1 µm² cell. Each cell is the
 median and the 99.99 % point, in volts:
 
-| Pulse | Nominal | `E0` + 2 | Variant B | Thick oxide |
+| Pulse | Nominal | `E0` + 2 | Variant B | 10.2 nm film |
 |---|---|---|---|---|
 | 1 µs | 8.00, 8.09 | 9.60, 9.69 | 10.35, 10.44 | 10.20, 10.32 |
 | 1 ms | 7.20, 7.29 | 8.80, 8.89 | 9.55, 9.64 | 9.18, 9.30 |
@@ -137,7 +150,14 @@ foundry's capacitance limits, which moves the 1 µs voltage from 6.39 to 10.2 V,
 about as much as the `E0` range does. That thickness includes inversion and
 depletion effects, so it overstates the physical film, but we have no better
 bound. The thin end is easy to program and matters for unselected cells.
-Variant B is anchored on a measured voltage, so thickness moves it little near
+
+The nominal column is kept to show the model's spread, but the plan does not rest
+on it. Its `E0` does not reproduce the foundry's typical breakdown voltage at any
+laboratory ramp rate (model section 5.1, which leaves open that the foundry
+defines that figure another way), and with `gamma` 3 it also fails the rated
+voltage screen below (section 5.3). So its 1 µs pulses are not an end of the
+expected range.
+Variant B is anchored on the foundry's typical voltage, so thickness moves it little near
 the anchor. Among the `E0` readings at 8 nm, variant B is the
 pessimistic one for programming: its median cell needs 7 s to break down at
 8.53 V, which is 15 hours for 8,192 bits (*model*). The 99.99 % point uses the
@@ -165,11 +185,12 @@ All *model*, at 8 nm. At 10.2 nm the same figures for the nominal `E0` are:
 
 | Cell voltage and case | `gamma` 3 | 3.27 | 4 |
 |---|---|---|---|
-| 8.09 V, thick oxide | 3.6 s | 13 s | 420 s |
-| 8.49 V, thick oxide | 0.24 s | 0.68 s | 11 s |
-| 9.5 V, thick oxide | 0.26 ms | 0.39 ms | 1.2 ms |
+| 8.09 V, 10.2 nm | 3.6 s | 13 s | 420 s |
+| 8.49 V, 10.2 nm | 0.24 s | 0.68 s | 11 s |
+| 9.5 V, 10.2 nm | 0.26 ms | 0.39 ms | 1.2 ms |
 
-*Model*. A thick oxide together with the `E0` + 2 reading is far worse: 42 days
+*Model*. All of these are the thin cell, not the thick-oxide one. A 10.2 nm film
+together with the `E0` + 2 reading is far worse: 42 days
 or more per bit at 8.09 V, and at 9.5 V from 4 minutes to 35 hours. The plan has
 no answer to that case. The 1 µm² cell is a placeholder too. The sibling's decided minimum
 thin-oxide capacitor is 1.0 × 0.28 µm
@@ -177,6 +198,26 @@ thin-oxide capacitor is 1.0 × 0.28 µm
 A cell that size raises the median by 0.05 V with the intrinsic spread and 0.10 V
 with the defect bound, which makes every time above 1.5 to 2.3 times longer
 (*model*).
+
+*Two more things the model does not fix.* First, an offset voltage `V_off`,
+assumed 0 within ±1 V (model sections 2 and 6), shifts every breakdown voltage by
+the same amount. Variant B's anchor takes it up, so variant B does not move.
+Second, the model's lifetime law (the E-model) is used alone above. Its section 6
+brackets it with a 1/E law, which agrees at the matching point and needs longer
+pulses below that field. We match as the model does, at 1 µs, except variant B,
+which we match at its anchor. Time for 99.99 % of cells at 8 nm, for `gamma`
+3, 3.27 and 4:
+
+| Cell voltage and case | E-model, `V_off` 0 | E-model, `V_off` +1 V | 1/E law, `V_off` 0 |
+|---|---|---|---|
+| 8.09 V, `E0` + 2 | 1.0, 3.3, 80 s | 1.6 h, 11 h, 92 days | 12 s, 47 s, 34 min |
+| 8.09 V, variant B | 11 min, 21 min, 1.9 h | the same | 27 min, 55 min, 6.2 h |
+| 9.5 V, `E0` + 2 | under 1 µs | 30 ms, 70 ms, 0.71 s | under 10 µs |
+| 9.5 V, variant B | 3.5, 2.2, 0.6 ms | the same | 4.4, 2.8, 0.8 ms |
+
+All *model*. At `V_off` -1 V programming gets easy (under 1 ms in the `E0` + 2
+case) and disturb gets worse. The two effects are not combined with each other or
+with the 10.2 nm film.
 
 *What the pump delivers.* Two kinds of result exist. The nominal schematic with
 its output shunt removed settles at 8.53 to 8.68 V at 10 µA. The routed macro with
@@ -200,28 +241,30 @@ leakage current times their resistance, and that leakage is not recorded at
 - The pump stays at its set point. The pulse width is what the programming
   sequence sets, and the sibling's sequencer already has a pulse-width register.
 - The target is 99.99 % of cells programmed, for the reason under error
-  correction. With the cell at 8.09 V that takes about 1 µs in the nominal case,
-  1.0 to 80 s in the `E0` + 2 case and 11 minutes to 1.9 hours in variant B,
-  over `gamma` 3 to 4 (*model*). With a 10.2 nm oxide and the nominal `E0` it
-  takes 3.6 to 420 s (*model*).
+  correction. With the cell at 8.09 V that takes 1.0 to 80 s in the `E0` + 2
+  case and 11 minutes to 1.9 hours in variant B, over `gamma` 3 to 4 (*model*).
+  A 10.2 nm film (3.6 to 420 s with the nominal `E0`), a positive `V_off` or the
+  1/E law each make it longer (*model*).
 - The first, production pulse is at most 1 s. The programmer reads each word back
   and repeats the pulse, ten times longer, on bits that have not taken, at most
   twice. So we propose to design the pulse generator for up to 100 s. A part that
   still fails is rejected. The production width is chosen from the Run 3
   breakdown data, without a redesign.
-- The 100 s reach covers the nominal and `E0` + 2 cases at 8 nm at the lowest pump
-  output. With a 10.2 nm oxide it covers the nominal case up to `gamma` 3.27, not
-  `gamma` 4. Reach is not a usable programming time. With every bit pulsed, an 11,264-bit
-  array takes 12 ms in the nominal case, 3.2 h at 1.0 s per bit, 10 h at 3.3 s
-  and 10 days at 80 s (*est.*). The thick-oxide case is 11 h at 3.6 s and 55 days
-  at 420 s. No bound on the programming time per part is
+- At the lowest pump output the 100 s reach covers the `E0` + 2 case only at
+  8 nm with `V_off` at or below 0 under the E-model. Under the 1/E law it covers that case up
+  to `gamma` 3.27, and at `V_off` +1 V not at all. With a 10.2 nm film it covers
+  the nominal `E0` up to `gamma` 3.27. It covers variant B nowhere. Reach is not a
+  usable programming time. With every bit pulsed, an 11,264-bit array takes 3.2 h
+  at 1.0 s per bit, 10 h at 3.3 s and 10 days at 80 s (*est.*). The 10.2 nm case
+  is 11 h at 3.6 s and 55 days at 420 s. No bound on the programming time per part is
   committed. It is set with the Run 3 data.
-- The plan at the pump's present voltage is void if those data show variant B, or
-  a slope that puts the `E0` + 2 case near its `gamma` 4 figure. In variant B it
-  is 21 s to 1.9 hours per bit and about 3 days or more per array (*model*). The other
-  lever is the set point. At 9.5 V variant B at 8 nm needs at most 3.5 ms per bit
-  and 40 s per array, and the nominal `E0` at 10.2 nm at most 1.2 ms per bit
-  (*model*). It does not rescue a thick oxide with the `E0` + 2 reading. Whether the pump can hold 9.5 V within its device
+- The plan at the pump's present voltage is void if those data show variant B, a
+  slope that puts the `E0` + 2 case near its `gamma` 4 figure, or that case with
+  an offset near +1 V. In variant B at 8.09 V it is 11 minutes or more per bit
+  (*model*). The other lever is the set point. At 9.5 V variant B at 8 nm needs at
+  most 4.4 ms per bit and 50 s per array under either law, `E0` + 2 with `V_off`
+  +1 V at most 0.71 s per bit, and the nominal `E0` at 10.2 nm at most 1.2 ms per
+  bit (*model*). It does not rescue a 10.2 nm film with the `E0` + 2 reading. Whether the pump can hold 9.5 V within its device
   limits is unknown, so the pump request asks for both cases.
 - Programming happens once in a part's life. The pump runs for one session.
 
@@ -304,8 +347,8 @@ results that would confirm or change the plan:
   differ by about 0.4 to 0.5 V (*model*,
   `gamma` 4 to 3). Without that, the result cannot be turned into a pulse width
   except by assuming `gamma`. The request is
-  [antifuse #937](https://github.com/2AMLogic/gf180-antifuse/issues/937), not yet accepted. A high voltage may come from a high `E0` or from a
-  thick oxide.
+  [antifuse #937](https://github.com/2AMLogic/gf180-antifuse/issues/937), not yet accepted. A high voltage may come from a high `E0`, a thicker
+  film or a positive `V_off`.
 - **The spread within one cell type.** Four instances give a range, not a
   slope. A range wider than the model's 0.32 V moves the 99.99 % point up and
   lengthens the pulse.
@@ -332,8 +375,8 @@ should stay clear could break down. The code corrects single cases. A
 disturb that flips 1 bit in 1,000 leaves 11 % of parts with a word it cannot
 correct (*est.*). This needs a simulation at 8.5 V and 85 °C, and a soak
 measurement on a later die. With a 6.39 nm oxide an intact cell breaks down at
-5.1 V in 1 s (median, nominal `E0`, *model*), so the simulation must take the
-thin end too.
+5.1 V in 1 s (median, nominal `E0`, *model*), and at 4.1 V with `V_off` -1 V, so
+the simulation must take the thin end too.
 
 *Temperature.* The model has no temperature term, and breakdown comes sooner when
 hot. Programming at one temperature, on the programmer's bench, would take that

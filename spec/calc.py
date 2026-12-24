@@ -274,6 +274,52 @@ for tox_nm in (6.39, 10.2):
 TOX_CM = 8e-7
 DECADE = TOX_CM * 1e6 / GAMMA
 
+# Fifth reading: the oxide-voltage offset V_off, assumed 0 by the model within
+# +-1 V (its sections 2 and 6). E = (V - V_off) / tox, so it shifts every V_bd
+# rigidly. Variant B is anchored on a voltage, so its E0 takes V_off up entirely.
+for v_off in (-1.0, 1.0):
+    for gamma in (3.0, 3.27, 4.0):
+        DECADE = TOX_CM * 1e6 / gamma
+        for case, e0 in (("nominal", E0_NOMINAL), ("E0 + 2", E0_HIGH)):
+            for v in (V_LOW, V_NOM, V_HIGH):
+                t = pulse(e0, v - v_off)
+                check(f"V_off {v_off:+g} V, gamma {gamma}: {case}, {v} V, pulse", t, "s")
+                check(f"V_off {v_off:+g} V, gamma {gamma}: {case}, {v} V, array", t * ECC_BITS / 3600, "h")
+        anchored = e0_variant_b(gamma) - v_off / (TOX_CM * 1e6)
+        check(f"V_off {v_off:+g} V, gamma {gamma}: variant B re-anchored, 8.09 V, pulse",
+              pulse(anchored, V_LOW - v_off), "s")
+DECADE = TOX_CM * 1e6 / GAMMA
+
+# Sixth reading: the 1/E law (model section 6), which has the E-model's value and
+# slope at one matching point and predicts longer times below that field. Nominal
+# and E0 + 2 match at (TREF, E0) as the model does. Variant B matches at its
+# anchor (9.0 V, the ramp's effective time), so that it still meets the anchor.
+
+
+def pulse_1e(e_match, t_match, gamma, v_cell, q=0.9999, beta=BETA):
+    e = v_cell / (TOX_CM * 1e6)
+    g = gamma * math.log(10) * e_match**2
+    median = t_match * math.exp(g * (1 / e - 1 / e_match))
+    return median * (-math.log(1 - q) / math.log(2)) ** (1 / beta)
+
+
+check("model: 1/E nominal median pulse at 6.67 V (1 s)", pulse_1e(10, TREF, 3.0, 8 / 1.2, q=0.5), "s", low=0.99, high=1.01)
+for gamma in (3.0, 3.27, 4.0):
+    t_anchor = 1 / (gamma * math.log(10) / TOX_CM / 1e6)
+    points = (("nominal", E0_NOMINAL, TREF), ("E0 + 2", E0_HIGH, TREF),
+              ("variant B", 9.0 / (TOX_CM * 1e6), t_anchor))
+    for case, e_match, t_match in points:
+        for v in (V_LOW, V_NOM, V_HIGH):
+            t = pulse_1e(e_match, t_match, gamma, v)
+            check(f"1/E, gamma {gamma}: {case}, {v} V, pulse", t, "s")
+            check(f"1/E, gamma {gamma}: {case}, {v} V, array", t * ECC_BITS / 3600, "h")
+
+TOX_CM = 6.39e-7
+DECADE = TOX_CM * 1e6 / 3.0
+check("tox 6.39 nm, V_off -1 V: intact cell breaks down in 1 s, nominal, median", v_bd(E0_NOMINAL, 1.0, 0.5) - 1.0, "V")
+TOX_CM = 8e-7
+DECADE = TOX_CM * 1e6 / GAMMA
+
 print("# OTP pump load (DR-0004)")
 # gf180-charge-pump layout/hv README: lowest whole-hold output at low_line.
 for gamma in (3.0, 4.0):
