@@ -6,10 +6,8 @@ clk_sys from the clocks the testbench gives it. The real rates are in rtl/README
 tests use round ones, with the watchdog clock at no particular phase to clk_sys.
 """
 
-import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, RisingEdge, Timer
-from cocotb.utils import get_sim_time
 
 WDTCSR, VLMCSR, PRR, CLKPSR, CLKMSR, SMCR, RSTFLR, CCP = 0x31, 0x34, 0x35, 0x36, 0x37, 0x3A, 0x3B, 0x3C
 SIGNATURE = 0xD8
@@ -166,29 +164,6 @@ async def sleep_now(dut, mode, se=True):
     await RisingEdge(dut.clk_sys)
     await Timer(1, unit="ns")
     dut.sleep_instr.value = 0
-
-
-class Edges:
-    """The times of the rising edges of a signal, recorded as they come."""
-
-    def __init__(self, signal):
-        self.signal, self.times, self.task = signal, [], None
-
-    def start(self):
-        async def run():
-            while True:
-                await RisingEdge(self.signal)
-                self.times.append(get_sim_time(units="ns"))
-
-        self.task = cocotb.start_soon(run())
-        return self
-
-    def after(self, time):
-        """The edges later than `time`."""
-        return [t for t in self.times if t > time]
-
-    def __len__(self):
-        return len(self.times)
 
 
 async def wake_response(dut, limit=100):
