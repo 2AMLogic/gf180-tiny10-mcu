@@ -10,6 +10,13 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-24
+
+- **PR #39**: feat(layout): first layout of the core beside the program SRAM
+- **PR #40**: feat: add port B logic with the INT0 and pin change interrupts
+- **Issue #28** (closed): Build the port logic and pin interrupts
+- **Issue #42** (closed): Record the pin model's convention that an undriven pin with no pull-up reads 0
+
 ### 2026-12-23
 
 - **PR #26**: chore: run spec/calc.py from the lint group

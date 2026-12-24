@@ -25,6 +25,43 @@ does not run it. The output goes to `flow/build/`, which Git ignores.
 [`verification/records/core-area.md`](../verification/records/core-area.md) has the
 recorded result.
 
+## Place and route of the core beside the program SRAM
+
+```
+python3 flow/par.py
+```
+
+This synthesizes `core_sram.v`, next to this file, on `request-synth-par.json`: the core of
+`rtl/` beside one `sram_256x32`, the program SRAM, as a hard macro. It then places and routes
+the netlist on `request-par.json` and prints what the route came to. It fails if the netlist
+has a latch, a loop or a net with two drivers, if the synthesis request does not name exactly
+the files of `rtl/` and `core_sram.v`, if a stage stops, if a routing, legalization or
+unrouted-net problem remains, or if no power grid was built. It needs what synthesis needs and
+`openroad`, and takes about 27 minutes with two threads (`PAR_THREADS`, the default, on a
+shared host). The output goes to `build/` and `.klt/` here, which Git ignores;
+`layout/checks.py collect` publishes the GDS and the route into `layout/out/`.
+[`verification/records/core-sram-layout.md`](../verification/records/core-sram-layout.md)
+has the recorded result.
+
+- **SRAM views:** `layout/fetch-sram-views.sh` fetches the SRAM's LEF, GDS and timing views
+  at the commit in `layout/macro-views.lock.json` and hash-checks them. The timing views it
+  hands to the flow carry the loads the timing estimate assumes, 200 fF on every input and a
+  100 fF limit on every Q, because the macro's own views declare no pin capacitance.
+- **Floorplan:** explicit, 740 × 860 µm, with the SRAM at the top, its pins facing the logic,
+  a 2 µm halo for the power grid and a 10 µm placement keep-out. The row pieces beside the
+  SRAM are what OpenROAD's legalizer needs to converge here; the request's `_comment` says why.
+- **Cells:** the same library, repaired at `ss_125C_3v00`, the slowest corner, for 66.7 ns
+  (15 MHz, the bound of DR-0001). `library.dont_use` names the eight masters wider than the
+  gap between two tap cells, which the legalizer cannot place ([klayout-tools#10883](https://github.com/2AMLogic/klayout-tools/issues/10883)).
+  None is in the synthesized netlist.
+- **Timing views:** the SRAM's are keyed one per cell corner, in the five pairs of DR-0001,
+  and `pdk.sweep_corners` is those five. The response's `corners[]` time every output as a
+  20 ns output, the trace outputs included; the record's table is `klt sta` on the routed
+  layout (`layout/request-sta.json`), which does not.
+- **Outputs:** `trace_valid` and `trace_pc` stay ports of `core_sram`, so the layout holds all
+  of the core. They are single wires there, not a bus, as are the other outputs, because of
+  [klayout-tools#10885](https://github.com/2AMLogic/klayout-tools/issues/10885).
+
 ## Structural power delivery (T1 item 11)
 
 **Every `klt place-and-route` request in this directory carries a `power`
@@ -56,12 +93,18 @@ The three gates, and where each is read:
    `"kind": "supply"` over every strap layer, reporting one electrical
    island per supply and zero `missing_tie`.
 
-`request-par.json` in this directory is a starter request carrying this
-PDK's default PDN strap geometry in its `power` block (`power_net`/
-`ground_net` plus `straps[]`, layers listed bottom-to-top) — gate 1
-above. Fill in the `<!-- FILL: ... -->` markers (netlist path, top-level
-module, floorplan utilization, IO layers, clock constraints) once synthesis
-is wired up; the `power` block itself needs no per-block edits. Gates 2
-and 3 still need their own requests — a `klt lvs` request with
-`reference.form: "gate-level-verilog"` and `options.power_connectivity`,
-and a `klt erc` supply spec — once there is a routed layout to check.
+`request-par.json` in this directory carries the `power` block — gate 1
+above — as the preset `gf180mcu_9t_6M`: Metal1 rails, Metal4 and Metal5
+straps, the geometry of OpenROAD-flow-scripts' own 9-track grid. Gate 2
+is `layout/request-lvs.json`, a `klt lvs` request with
+`reference.form: "gate-level-verilog"`, and gate 3 is
+`layout/erc-supply-spec.json`, a `klt erc` supply spec; `layout/checks.py`
+runs both on the routed layout.
+
+**Correction of 2026-12-24 (issue #29).** The earlier starter's hand-written
+block ended its Metal1-to-Metal4 connect with `split_cuts: {Metal3: 0.128}`,
+copied from that grid's configuration file, and this README said the block
+needed no per-block edits. It did: that tuning draws vias whose cuts overlap
+and land off grid, and `klt drc --deck gf180mcu` reports them (thousands on
+a small block; klayout-tools#4301, #9239). The preset leaves it out for that
+reason, and the request now uses the preset.
