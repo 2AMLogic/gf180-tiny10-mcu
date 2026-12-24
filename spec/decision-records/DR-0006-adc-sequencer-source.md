@@ -69,9 +69,9 @@
   memo at the same commit has a worst CDAC settling of 9.59 ns (derived) and a
   worst comparator regeneration of 863 ps (measured there).
 - **The gate's enable path.** A netlist estimate of `adc_ctrl.v` with the gate, at
-  a 66.7 ns clock, has 21.6 ns of setup slack on the half-cycle path at the worst
+  a 66.7 ns clock, has 20.0 ns of setup slack on the half-cycle path at the worst
   of the five corners (ss, 125 C):
-  [`adc-gate-timing.md`](../../verification/records/adc-gate-timing.md). It has no
+  [`adc-gate-timing-2.md`](../../verification/records/adc-gate-timing-2.md). It has no
   wires and no clock tree. The condition is to be met again on the routed layout
   (#33).
 - **The first conversion.** Its 13 extra clocks run the ring once through before

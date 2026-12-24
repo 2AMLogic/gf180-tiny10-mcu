@@ -473,7 +473,8 @@ takes its decision (as in the sibling's own decks).
   what `ADMUX` holds then (DS p. 94).
 - **Free running mode** is `ADATE` with `ADTS2:0` of 0. The end of a conversion starts the
   next at the same edge, so they are 13 ADC clocks apart, and `ADSC` reads 1 throughout.
-  The first is started by `ADSC`.
+  The first is started by `ADSC`. `ADTS2:0` of 0 selects no flag, so no source's event starts
+  a conversion.
 - **The auto trigger** is a rising edge of a flag (DS pp. 92-93, Table 14-4). The sources
   are `timer_events`, `port_events` and `acomp_event`, one clock for each rising edge: 1
   the comparator's `ACI`, 2 `INTF0`, 3 `OCF0A`, 4 `TOV0`, 5 `OCF0B`, 6 `PCIF0` and 7
@@ -523,7 +524,7 @@ enable was high at the falling edge before, and no other. It cannot glitch on on
 the enable comes from flip-flops on `clk`, which change just after a rising edge, through
 logic that settles within half a period, before the falling edge takes it. Static timing
 has to show that for each instance. For `u_sar_gate` there is a
-[netlist estimate](../verification/records/adc-gate-timing.md); the routed check is #33's.
+[netlist estimate](../verification/records/adc-gate-timing-2.md); the routed check is #33's.
 
 | Instance | Clock it makes | For |
 |---|---|---|

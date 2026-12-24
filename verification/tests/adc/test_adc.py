@@ -447,6 +447,37 @@ async def test_free_running(dut):
 
 
 @cocotb.test()
+async def test_free_running_takes_no_trigger(dut):
+    """ADTS at 0 selects no flag: with free running armed and ADSC never written, no
+    source's event starts a conversion, the capture's included (Table 14-4)."""
+    await start(dut, 1500)
+    await convert(dut, 2, FIRST, 1500)
+    await store(dut, ADCSRB, 0)
+    await store(dut, ADCSRA, ADEN | ADATE | ADIF | 2)
+    for adts, signal, value in SOURCES:
+        await pulse(dut, signal, value)
+        for _ in range(NORMAL * 4 + 8):
+            await settled(dut)
+            assert await read(dut, ADCSRA) == ADEN | ADATE | 2, f"the event of source {adts}"
+
+
+@cocotb.test()
+async def test_the_input_is_taken_at_the_sampling_instant(dut):
+    """The result is that of the input when the top-plate switch opens: a change after it
+    does not reach the result."""
+    await start(dut, 0)
+    await convert(dut, 3, FIRST, 0)
+    await store(dut, ADCSRA, ADEN | ADIF | 3)
+    dut.vinp_code.value = 3000
+    await store(dut, ADCSRA, ADEN | ADSC | 3)
+    await opens(dut)
+    dut.vinp_code.value = 700
+    await until(dut, lambda: adif(dut))
+    idle(dut)
+    assert await read(dut, ADCL) == 3000 // 16
+
+
+@cocotb.test()
 async def test_adsc_reads_1_from_the_write_to_the_end(dut):
     """A program that starts a conversion and polls ADSC until it reads 0 gets that
     conversion's result: ADSC is set by the write, also while the start waits for the ADC

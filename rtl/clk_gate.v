@@ -3,7 +3,7 @@
 // clk for which the enable was high at the falling edge before, and no other. The enable
 // must therefore come from flip-flops on clk, which change just after a rising edge,
 // through logic that settles within half a period: a timing condition, which static
-// timing has to check (verification/records/adc-gate-timing.md).
+// timing has to check (verification/records/adc-gate-timing-2.md).
 //
 // Every gated clock of this design is made here, and each instance is named, so that the
 // timing constraints can find the clock it makes (#33).

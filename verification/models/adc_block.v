@@ -68,6 +68,12 @@ module adc_block (
     wire [8:0] lo_p = {lo_1_p, lo_2_p, lo_4_p, lo_8_p, lo_16_p, lo_32_p, lo_64_p, lo_128_p, lo_256_p};   // bit 0 is weight 256
     wire [8:0] lo_n = {lo_1_n, lo_2_n, lo_4_n, lo_8_n, lo_16_n, lo_32_n, lo_64_n, lo_128_n, lo_256_n};   // bit 0 is weight 256
 
+    // The sample: the difference follows the inputs while the top plates are on V_CM and is
+    // held from the falling edge of tp_gn.
+    reg signed [14:0] sampled;
+    always @*
+        if (tp_gn) sampled = $signed({1'b0, vinp_code}) - $signed({1'b0, vinn_code});
+
     // The residue in units of V_REF / 4096: four times the DAC sum, less the sampled
     // difference. dout is its sign.
     reg signed [14:0] residue;
@@ -78,8 +84,7 @@ module adc_block (
             residue = residue
                      + (hi_p[k] ? (15'sd256 >> k) : 15'sd0) - (lo_p[k] ? (15'sd256 >> k) : 15'sd0)
                      - (hi_n[k] ? (15'sd256 >> k) : 15'sd0) + (lo_n[k] ? (15'sd256 >> k) : 15'sd0);
-        residue = residue * 15'sd4
-                - ($signed({1'b0, vinp_code}) - $signed({1'b0, vinn_code}));
+        residue = residue * 15'sd4 - sampled;
     end
 
     // The strobe is low in the clock the switches move and high from its falling edge, so

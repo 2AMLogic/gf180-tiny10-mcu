@@ -78,7 +78,7 @@ module adc_ctrl (
     // The sources are the rising edges of the interrupt flags, Table 14-4. Source 0 is no
     // flag: with ADATE set it is the free running mode, where each conversion starts the next.
     wire free_run = adate && adts == 3'd0;
-    wire trigger_in = !adate   ? 1'b0
+    wire trigger_in = (!adate || free_run) ? 1'b0
                     : adts == 1 ? acomp_event
                     : adts == 2 ? port_events[0]
                     : adts == 3 ? timer_events[2]
