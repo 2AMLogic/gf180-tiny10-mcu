@@ -5,7 +5,8 @@ release, each source and its flag, a reset with the clock stopped, and the flags
 import cocotb
 from cocotb.triggers import FallingEdge, RisingEdge, Timer
 from cocotb.utils import get_sim_time
-from sysctrl_bench import POWER_DOWN, RSTFLR, SYS, VLMCSR, WDT, bring_up, edges, read, sleep_now, store
+from sysctrl_bench import (CLKMSR, CLKPSR, POWER_DOWN, RSTFLR, SYS, VLMCSR, WDT, bring_up, edges,
+                           read, signature, sleep_now, store)
 
 PORF, EXTRF, WDRF = 0x01, 0x02, 0x08
 TIMEOUT_WDT, WAKE_CLOCKS = 8192, 21   # the defaults of reset_ctrl: T6 and Table 7-1
@@ -144,6 +145,60 @@ async def test_a_source_in_the_time_out_starts_it_again(dut):
     await released(dut)
     t1 = get_sim_time(unit="ns")
     assert len([t for t in count if t0 < t <= t1]) >= 8192 + 2
+
+
+async def watchdog_clocks_to_release(dut, let_go):
+    """Call let_go(), and count the watchdog clocks from there until rst_n rises."""
+    count = []
+
+    async def record():
+        while True:
+            await RisingEdge(dut.clk_wdt)
+            count.append(None)
+
+    task = cocotb.start_soon(record())
+    let_go()
+    await released(dut)
+    task.cancel()
+    return len(count)
+
+
+@cocotb.test()
+async def test_the_time_out_is_waited_whatever_the_flops_hold_at_power_up(dut):
+    """Silicon powers up with any value in a flip-flop. With the flags of a finished
+    time-out in place, power-on reset still has to make the whole count happen."""
+    await bring_up(dut)
+    reset_ctrl = dut.u_sysctrl.u_reset
+    await FallingEdge(dut.clk_sys)
+    reset_ctrl.done_s.value = 0b11
+    reset_ctrl.hold_s.value = 0b00
+    reset_ctrl.tdone.value = 1
+    await Timer(1, unit="ns")
+    dut.por_n.value = 0
+    await Timer(3 * WDT, unit="ns")
+    count = await watchdog_clocks_to_release(dut, lambda: setattr(dut.por_n, "value", 1))
+    assert count >= TIMEOUT_WDT, f"released after {count} watchdog clocks"
+
+
+@cocotb.test()
+async def test_a_source_shorter_than_a_watchdog_clock_starts_the_time_out(dut):
+    """With a system clock faster than the watchdog clock, a source seen for one system
+    clock is over before the watchdog clock can sample it. The time-out still runs."""
+    await bring_up(dut)
+    await signature(dut)
+    await store(dut, CLKPSR, 0)
+    await signature(dut)
+    await store(dut, CLKMSR, 2)                # CLKI, 300 ns
+    await edges(dut, 20)
+    # Just after a watchdog clock edge, so that no other comes during the pulse.
+    await RisingEdge(dut.clk_wdt)
+    await FallingEdge(dut.clk_sys)
+    dut.reset_pin_n.value = 0
+    await RisingEdge(dut.clk_sys)
+    await Timer(1, unit="ns")
+    count = await watchdog_clocks_to_release(
+        dut, lambda: setattr(dut.reset_pin_n, "value", 1))
+    assert count >= TIMEOUT_WDT, f"released after {count} watchdog clocks"
 
 
 @cocotb.test()

@@ -45,24 +45,31 @@ module reset_ctrl #(
     // ---- the time-out, on the watchdog clock ----
     // It counts from the moment the last source lets go. The watchdog clock keeps
     // running in power-down (T5), so the time-out also runs when the system clock is
-    // stopped: it is crossed over in both directions.
+    // stopped.
+    //
+    // hold_r clears the count and both crossings without a clock. So a source seen for
+    // one system clock starts a whole time-out, even when that pulse falls between two
+    // edges of the watchdog clock, and no flag of an earlier time-out is left to release
+    // the reset. hold_r is a register, so it does not glitch. Its release reaches the
+    // count through two flip-flops of the watchdog clock.
     reg  [1:0]                  hold_s, done_s;
     reg  [$clog2(TIMEOUT_WDT):0] tcnt;
     reg                         tdone;
 
-    always @(posedge clk_wdt or negedge por_n) hold_s <= {hold_s[0], hold_r};
-    always @(posedge clk_wdt or negedge por_n)
-        if (!por_n) begin
+    always @(posedge clk_wdt or posedge hold_r)
+        if (hold_r) hold_s <= 2'b11;
+        else        hold_s <= {hold_s[0], 1'b0};
+    always @(posedge clk_wdt or posedge hold_r)
+        if (hold_r) begin
             tcnt  <= {$clog2(TIMEOUT_WDT) + 1{1'b0}};
             tdone <= 1'b0;
-        end else if (hold_s[1]) begin
-            tcnt  <= {$clog2(TIMEOUT_WDT) + 1{1'b0}};
-            tdone <= 1'b0;
-        end else if (!tdone) begin
+        end else if (!hold_s[1] && !tdone) begin
             tcnt <= tcnt + 1'b1;
             if (tcnt == TIMEOUT_WDT - 1) tdone <= 1'b1;
         end
-    always @(posedge clk or negedge por_n) done_s <= {done_s[0], tdone};
+    always @(posedge clk or posedge hold_r)
+        if (hold_r) done_s <= 2'b00;
+        else        done_s <= {done_s[0], tdone};
 
     // ---- the flags (DS p. 44) ----
     // A source sets its flag; power-on clears the other two. A flag is cleared by

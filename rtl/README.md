@@ -468,7 +468,9 @@ sets its flag whatever is written (DS p. 44).
   and then for 21 clocks of `clk_sys`. The time-out is counted on the watchdog clock, so
   it runs with the system clock stopped, as after power-on. The six oscillator cycles of
   the table are inside the 21 system clocks: each of them holds at least one oscillator
-  cycle. A source that comes back inside the time starts it again.
+  cycle. A source that comes back inside the time starts it again, however short: the count
+  and the flags of the crossing are cleared without a clock while the reset is asserted, so
+  nothing left from power-up or from an earlier time-out can release it.
 - **The pin with the clock stopped.** In power-down `osc_enable` is low. A reset on the
   pin raises it at once, without a clock, and `rst_n` falls at the first rising edge of
   `clk_sys` after that. The reset also ends the sleep, one clock later: the gates open, the core is in
@@ -804,10 +806,22 @@ Here `byte_req` is raised while the instruction at address *p* executes:
 - **Serving the vector clears `WDIE` only in interrupt-and-reset mode.** That is the
   paragraph of p. 41 that says so. In interrupt mode alone `WDIE` stays, as a program
   that uses the watchdog as a timer needs.
+- **A reserved watchdog period never times out.** With `WDP3:0` from 10 to 15 (reserved,
+  DS p. 42) the counter runs and reaches no time-out, so neither the interrupt nor the reset
+  comes. The data sheet does not say.
+- **A write that clears `WDIF` wins over a time-out in the same clock.** Writing 1 to `WDIF`
+  in the very clock of a time-out leaves it clear. A write with 0 there does not touch a flag
+  the time-out sets. The data sheet does not say.
+- **A clock source that does not run stops the part.** Selecting it in `CLKMSR` closes the
+  old source, and the new one never opens. The RESET pin cannot recover from this, because
+  `rst_n` is a register on the system clock. Only power-on does.
 - **A reset clears the watchdog's counter.** The data sheet does not say. Without it a
   part with the shortest period would time out again inside its own start-up time.
 - **A pin change that is over before the clock runs again sets `PCIF0` all the same.**
-  See [Port B](#the-interrupts_1).
+  See [Port B](#the-interrupts_1). The set is asynchronous and made by combinational logic
+  from the pins and `PCMSK`, so a glitch there while `sleep` is high sets the flag too. While
+  a masked pin stays changed and `clkI/O` is stopped, the set holds: neither `irq_ack` nor a
+  write of 1 clears `PCIF0` until the clock has taken the new level.
 - **Mode 13 is built as mode 14.** Table 12-5 calls it reserved and gives nothing for it (DS
   p. 83). Its bits are those of mode 14 with one changed, so that is what it does.
 - **"At TOP" and "at BOTTOM" are the ends of those cycles.** In the dual-slope modes a flag
