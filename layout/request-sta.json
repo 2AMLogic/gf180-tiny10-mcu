@@ -1,0 +1,174 @@
+{
+  "schema": "klt.sta.request/1",
+  "def": "out/route/core_sram.def",
+  "hdl_toplevel": "core_sram",
+  "pdk": {
+    "cell_library": "gf180mcu_fd_sc_mcu9t5v0",
+    "corners": [
+      "ss_125C_3v00",
+      "ss_n40C_3v00",
+      "tt_025C_3v30",
+      "ff_n40C_3v60",
+      "ff_125C_3v60"
+    ]
+  },
+  "macros": [
+    {
+      "lef": "../build/sram/sram_256x32.lef",
+      "lib": {
+        "ss_125C_3v00": "../build/sram/lib/sram_256x32__ss_125C_2v97.lib",
+        "ss_n40C_3v00": "../build/sram/lib/sram_256x32__ss_n40C_2v97.lib",
+        "tt_025C_3v30": "../build/sram/lib/sram_256x32__tt_025C_3v30.lib",
+        "ff_n40C_3v60": "../build/sram/lib/sram_256x32__ff_n40C_3v63.lib",
+        "ff_125C_3v60": "../build/sram/lib/sram_256x32__ff_125C_3v63.lib"
+      }
+    }
+  ],
+  "constraints": {
+    "clock_port": "clk",
+    "clock_period_ns": 66.7,
+    "input_delay_ns": 20,
+    "output_delays": {
+      "io_addr_0": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_addr_1": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_addr_2": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_addr_3": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_addr_4": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_addr_5": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_read": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wmask_0": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wmask_1": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wmask_2": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wmask_3": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wmask_4": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wmask_5": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wmask_6": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wmask_7": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wdata_0": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wdata_1": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wdata_2": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wdata_3": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wdata_4": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wdata_5": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wdata_6": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "io_wdata_7": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "irq_ack_1": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "irq_ack_2": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "irq_ack_3": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "irq_ack_4": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "irq_ack_5": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "irq_ack_6": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "irq_ack_7": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "irq_ack_8": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "irq_ack_9": {
+        "min_ns": 20,
+        "max_ns": 20
+      },
+      "irq_ack_10": {
+        "min_ns": 20,
+        "max_ns": 20
+      }
+    },
+    "clock_uncertainty_ns": 0.5,
+    "propagated_clock": true
+  },
+  "spef": "out/route/core_sram.spef",
+  "_comment": {
+    "corners": "The five corner pairs of DR-0001: each cell-library corner with its SRAM view. The SRAM views are the pinned ones with the loads spec/timing-estimate/README.md assumes (layout/fetch-sram-views.sh).",
+    "delays": "20 ns outside the core on every input and on every output except trace_valid and trace_pc, which are for testbenches and are not timed, as in the estimate. 0.5 ns of clock uncertainty. The clock is the routed tree.",
+    "spef": "The parasitics klt place-and-route extracted from the routed layout (post_route_spef); layout/checks.py collect puts them beside the DEF."
+  }
+}
