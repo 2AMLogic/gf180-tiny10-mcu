@@ -6,8 +6,9 @@ c84f04b2f22484c2f47f3a37ffc7bc5104f186a477e473694261db5072ae93a3  ../../rtl/cont
 18b33e7a74c3f16fe9b211329472c6a6019897bcad4df857c76813e36a5026b2  ../../rtl/core_fetch.v
 45a2a22cc90f204af6a4725d7f5c81f8126e7855268501f3f62b691f8c1681a1  ../../rtl/data_access.v
 e5493d03ca5e6e76c5154ae0340832ebb6cce753258b2e29cfc5e7c752171dab  ../../rtl/data_ram.v
-6ae5dd5386de38e00172c572c6abfc34dda9a2faaca06a90491b5d0822e432be  ../../rtl/port_b.v
+5203061ab1c656d23f0569a0c01cf860c521d01c23edc16acc069b7207f55036  ../../rtl/port_b.v
 ddc3743b75cc3df9194cb51d398c4a3b0bf3c907c6146d8d70491a25f139b0ac  ../../rtl/regfile.v
+846b98148c29a990e293d2ab70ab27ce84c23657f4e5c6c3a193053b1d0edf5a  ../../rtl/timer.v
 842b186318d53844561af4ec530b4e30d8ba519bcc58d512a363ef255acc7abd  gf180mcu_fd_sc_mcu7t5v0/techlef/gf180mcu_fd_sc_mcu7t5v0__nom.tlef
 47dadf84c21b20f558d043c36271632f07b1c2c2a595b118e2e1050ebb74349b  gf180mcu_fd_sc_mcu7t5v0/lef/gf180mcu_fd_sc_mcu7t5v0.lef
 5d2f37ba6f43e33aeba26dc1da55c96394a862eeec4148043f1d48bdf65ccea6  gf180mcu_fd_sc_mcu7t5v0/lib/gf180mcu_fd_sc_mcu7t5v0__ss_125C_3v00.lib

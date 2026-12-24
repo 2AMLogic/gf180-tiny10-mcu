@@ -30,7 +30,10 @@ as one path at each corner: `io_rdata` is valid 10.04 ns (six levels of
 "Setup" uses the per-interface allowances of run 4, and "read loop" replaces the
 one at `io_rdata`. "Register to register" counts the SRAM as a register. Run on
 2026-12-24 with the tools, PDK and SRAM views of run 4. The sources read are
-`core_sram.v` and `rtl/*.v`. `port_b.v` is among them, but it is not under `core_sram`, so synthesis drops it.
+`core_sram.v` and `rtl/*.v`. `port_b.v` and `timer.v` are among them, but they
+are not under `core_sram`, so synthesis drops them. The committed digests and
+`run-5/` are from the run after `main` added `timer.v` and changed `port_b.v`;
+the figures did not change.
 
 - **No verdict between registers.** At ss, 125 °C the worst setup path in the
   flow's log is between registers, with both libraries: −0.18 ns (7-track) and

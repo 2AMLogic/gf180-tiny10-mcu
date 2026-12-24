@@ -129,7 +129,7 @@ Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
 [INFO RSZ-0036] Found 1 capacitance violations.
 [INFO RSZ-0039] Resized 23 instances.
 [INFO RSZ-0038] Inserted 44 buffers in 22 nets.
-[INFO RSZ-0504] Runtime: 2.95s
+[INFO RSZ-0504] Runtime: 2.70s
 [INFO DPL-0006] Core area: 1248991.97 um^2
 [INFO DPL-0007] Movable instances area: 76043.92 um^2
 [INFO DPL-0008] Fixed instances area within core: 413782.66 um^2
@@ -149,7 +149,7 @@ Iteration | Violations |    Cells |    Sites
         0 |        111 |        21 |        78
         1 |          0 |         0 |         0
 Negotiation phase 1 converged at iteration 1.
-[INFO DPL-0500] Runtime: 0.07s
+[INFO DPL-0500] Runtime: 0.06s
 Placement Analysis
 ---------------------------------
 total displacement      33150.9 u
@@ -251,7 +251,7 @@ delta HPWL                   20 %
 [INFO CTS-0033] Balancing latency for clock clk
 [INFO CTS-0036]  inserted 3 delay buffers
 [INFO CTS-0037] Total number of delay buffers: 3
-[INFO CTS-0500] Runtime: 18.93s
+[INFO CTS-0500] Runtime: 14.03s
 [INFO DPL-0006] Core area: 1248991.97 um^2
 [INFO DPL-0007] Movable instances area: 85676.46 um^2
 [INFO DPL-0008] Fixed instances area within core: 413782.66 um^2
@@ -271,7 +271,7 @@ Iteration | Violations |    Cells |    Sites
         0 |         60 |        10 |        50
         1 |          0 |         0 |         0
 Negotiation phase 1 converged at iteration 1.
-[INFO DPL-0500] Runtime: 0.06s
+[INFO DPL-0500] Runtime: 0.04s
 Placement Analysis
 ---------------------------------
 total displacement       4042.4 u
@@ -292,7 +292,7 @@ delta HPWL                    1 %
     final |       0 |       4 |        0 |      0 |     0 |    +0.0% |    0.539 |        0.0 |        0.0 |      0 | _4834_/D
 ------------------------------------------------------------------------------------------------------------------------------
 [INFO RSZ-0051] Resized 4 instances: 4 up, 0 up match, 0 down, 0 VT
-[INFO RSZ-0505] Runtime: 4.49s
+[INFO RSZ-0505] Runtime: 3.82s
 [INFO RSZ-0046] Found 35 endpoints with hold violations.
 Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | Endpoint
 --------------------------------------------------------------------------------------
@@ -300,7 +300,7 @@ Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | En
     final |       0 |      18 |            0 |    +0.2% |   0.044 |   0.000 | _4832_/D
 --------------------------------------------------------------------------------------
 [INFO RSZ-0032] Inserted 18 hold buffers.
-[INFO RSZ-0506] Runtime: 2.73s
+[INFO RSZ-0506] Runtime: 2.49s
 [INFO DPL-0006] Core area: 1248991.97 um^2
 [INFO DPL-0007] Movable instances area: 86686.25 um^2
 [INFO DPL-0008] Fixed instances area within core: 413782.66 um^2
@@ -319,7 +319,7 @@ Iteration | Violations |    Cells |    Sites
 ---------------------------------------------
         0 |          0 |         0 |         0
 Negotiation phase 1 converged at iteration 0.
-[INFO DPL-0500] Runtime: 0.04s
+[INFO DPL-0500] Runtime: 0.03s
 Placement Analysis
 ---------------------------------
 total displacement        106.9 u
@@ -340,7 +340,7 @@ delta HPWL                    0 %
     final |       0 |       3 |        0 |      0 |     0 |    +0.0% |    2.097 |        0.0 |        0.0 |      0 | _4818_/D
 ------------------------------------------------------------------------------------------------------------------------------
 [INFO RSZ-0051] Resized 3 instances: 3 up, 0 up match, 0 down, 0 VT
-[INFO RSZ-0505] Runtime: 3.10s
+[INFO RSZ-0505] Runtime: 2.59s
 [INFO RSZ-0046] Found 414 endpoints with hold violations.
 Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | Endpoint
 --------------------------------------------------------------------------------------
@@ -348,7 +348,7 @@ Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | En
     final |       0 |     408 |            0 |    +4.5% |   0.501 |   0.000 | _4826_/D
 --------------------------------------------------------------------------------------
 [INFO RSZ-0032] Inserted 408 hold buffers.
-[INFO RSZ-0506] Runtime: 6.50s
+[INFO RSZ-0506] Runtime: 5.64s
 [INFO DPL-0006] Core area: 1248991.97 um^2
 [INFO DPL-0007] Movable instances area: 109119.00 um^2
 [INFO DPL-0008] Fixed instances area within core: 413782.66 um^2
@@ -378,7 +378,7 @@ Iteration | Violations |    Cells |    Sites
        10 |        380 |        22 |       358
        17 |          0 |         0 |         0
 Negotiation phase 1 converged at iteration 17.
-[INFO DPL-0500] Runtime: 0.33s
+[INFO DPL-0500] Runtime: 0.35s
 Placement Analysis
 ---------------------------------
 total displacement      10310.7 u

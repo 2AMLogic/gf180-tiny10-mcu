@@ -129,7 +129,7 @@ Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
 [INFO RSZ-0036] Found 1 capacitance violations.
 [INFO RSZ-0039] Resized 26 instances.
 [INFO RSZ-0038] Inserted 48 buffers in 24 nets.
-[INFO RSZ-0504] Runtime: 3.69s
+[INFO RSZ-0504] Runtime: 3.39s
 [INFO DPL-0006] Core area: 1251141.70 um^2
 [INFO DPL-0007] Movable instances area: 97192.17 um^2
 [INFO DPL-0008] Fixed instances area within core: 413782.66 um^2
@@ -251,7 +251,7 @@ delta HPWL                   19 %
 [INFO CTS-0033] Balancing latency for clock clk
 [INFO CTS-0036]  inserted 4 delay buffers
 [INFO CTS-0037] Total number of delay buffers: 4
-[INFO CTS-0500] Runtime: 16.96s
+[INFO CTS-0500] Runtime: 18.61s
 [INFO DPL-0006] Core area: 1251141.70 um^2
 [INFO DPL-0007] Movable instances area: 109266.39 um^2
 [INFO DPL-0008] Fixed instances area within core: 413782.66 um^2
@@ -271,7 +271,7 @@ Iteration | Violations |    Cells |    Sites
         0 |        112 |        18 |        94
         1 |          0 |         0 |         0
 Negotiation phase 1 converged at iteration 1.
-[INFO DPL-0500] Runtime: 0.05s
+[INFO DPL-0500] Runtime: 0.07s
 Placement Analysis
 ---------------------------------
 total displacement       4819.8 u
@@ -283,7 +283,7 @@ delta HPWL                    1 %
 
 [INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
 [INFO RSZ-0098] No setup violations found
-[INFO RSZ-0505] Runtime: 1.25s
+[INFO RSZ-0505] Runtime: 1.44s
 [INFO RSZ-0046] Found 37 endpoints with hold violations.
 Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | Endpoint
 --------------------------------------------------------------------------------------
@@ -291,7 +291,7 @@ Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | En
     final |       0 |      13 |            0 |    +0.1% |   0.040 |   0.000 | _4837_/D
 --------------------------------------------------------------------------------------
 [INFO RSZ-0032] Inserted 13 hold buffers.
-[INFO RSZ-0506] Runtime: 2.41s
+[INFO RSZ-0506] Runtime: 2.66s
 [INFO DPL-0006] Core area: 1251141.70 um^2
 [INFO DPL-0007] Movable instances area: 110000.22 um^2
 [INFO DPL-0008] Fixed instances area within core: 413782.66 um^2
@@ -311,7 +311,7 @@ Iteration | Violations |    Cells |    Sites
         0 |         27 |         5 |        22
         1 |          0 |         0 |         0
 Negotiation phase 1 converged at iteration 1.
-[INFO DPL-0500] Runtime: 0.04s
+[INFO DPL-0500] Runtime: 0.06s
 Placement Analysis
 ---------------------------------
 total displacement        563.8 u
@@ -332,7 +332,7 @@ delta HPWL                    0 %
     final |       0 |       1 |        0 |      0 |     0 |    +0.0% |    5.015 |        0.0 |        0.0 |      0 | _4838_/D
 ------------------------------------------------------------------------------------------------------------------------------
 [INFO RSZ-0051] Resized 1 instances: 1 up, 0 up match, 0 down, 0 VT
-[INFO RSZ-0505] Runtime: 2.11s
+[INFO RSZ-0505] Runtime: 2.67s
 [INFO RSZ-0046] Found 445 endpoints with hold violations.
 Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | Endpoint
 --------------------------------------------------------------------------------------
@@ -340,7 +340,7 @@ Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | En
     final |       0 |     456 |            0 |    +4.9% |   0.504 |   0.000 | _4850_/D
 --------------------------------------------------------------------------------------
 [INFO RSZ-0032] Inserted 456 hold buffers.
-[INFO RSZ-0506] Runtime: 9.88s
+[INFO RSZ-0506] Runtime: 12.94s
 [INFO DPL-0006] Core area: 1251141.70 um^2
 [INFO DPL-0007] Movable instances area: 135746.15 um^2
 [INFO DPL-0008] Fixed instances area within core: 413782.66 um^2
@@ -370,7 +370,7 @@ Iteration | Violations |    Cells |    Sites
        10 |         40 |         6 |        34
        12 |          0 |         0 |         0
 Negotiation phase 1 converged at iteration 12.
-[INFO DPL-0500] Runtime: 0.21s
+[INFO DPL-0500] Runtime: 0.27s
 Placement Analysis
 ---------------------------------
 total displacement      10683.7 u
