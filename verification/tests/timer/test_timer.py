@@ -702,12 +702,13 @@ async def test_override(dut):
     """The override of the port is active when either COM0x1:0 bit is set, except for COM0x1:0 = 01
     in a PWM mode with WGM03 = 0, which leaves the pin to the port (DS pp. 70-71, 82)."""
     await start(dut)
-    modes = (NORMAL, CTC_OCRA, CTC_ICR, PC_8, FP_8, PC_ICR, FP_ICR, PFC_ICR, PC_OCRA, FP_OCRA)
+    low_pwm = (PC_8, PC_9, PC_10, FP_8, FP_9, FP_10)  # the PWM modes with WGM03 = 0
+    modes = (NORMAL, CTC_OCRA, CTC_ICR, *low_pwm, PC_ICR, FP_ICR, PFC_ICR, PC_OCRA, FP_OCRA)
     for mode in modes:
         for com in (CONNECTED, TOGGLE, NON_INVERTED, INVERTED):
             await store(dut, TCCR0B, tccrb(mode, STOPPED))
             await store(dut, TCCR0A, tccra(mode, com_a=com, com_b=com))
-            active = int(com != CONNECTED and not (com == TOGGLE and mode in (PC_8, FP_8)))
+            active = int(com != CONNECTED and not (com == TOGGLE and mode in low_pwm))
             assert (dut.oc0a_over.value, dut.oc0b_over.value) == (active, active), (mode, com)
 
 

@@ -143,18 +143,18 @@ module timer (
     // ICP0 is sampled like T0. With the noise canceler on, four equal samples are needed
     // before the level the edge detector sees changes.
     reg icp_lat, icp_s0, icp_s1, icp_then, icnc_changed;
-    reg [3:0] noise;
+    reg [2:0] noise;
     reg noise_out;
     always @(negedge clk) icp_lat <= icp0;
     wire icp_selected = icnc ? noise_out : icp_s1;
     always @(posedge clk)
         if (!rst_n) begin
             icp_s0 <= 1'b0;  icp_s1 <= 1'b0;  icp_then <= 1'b0;  icnc_changed <= 1'b0;
-            noise <= 4'd0;  noise_out <= 1'b0;
+            noise <= 3'd0;  noise_out <= 1'b0;
         end else begin
             icp_s0 <= icp_lat;
             icp_s1 <= icp_s0;
-            noise <= {noise[2:0], icp_s1};
+            noise <= {noise[1:0], icp_s1};
             if (&{icp_s1, noise[2:0]})       noise_out <= 1'b1;
             else if (~|{icp_s1, noise[2:0]}) noise_out <= 1'b0;
             icp_then <= icp_selected;
@@ -165,8 +165,7 @@ module timer (
                     && (ices ? icp_selected : !icp_selected);
     wire capture = icp_edge && !top_i;    // ICP0 is disconnected when ICR0 is the TOP (DS p. 83)
 
-    wire [15:0] ocr_a_written = {temp & ocr_keep[15:8], io_wdata};
-    wire [15:0] ocr_b_written = {temp & ocr_keep[15:8], io_wdata};
+    wire [15:0] ocr_written = {temp & ocr_keep[15:8], io_wdata};
     wire update_ocr = tick && pwm && (pfc ? leaves_bottom : leaves_top);
 
     always @(posedge clk)
@@ -174,12 +173,12 @@ module timer (
             ocr_a <= 16'd0;  ocr_a_buf <= 16'd0;  ocr_b <= 16'd0;  ocr_b_buf <= 16'd0;  icr <= 16'd0;
         end else begin
             if (write && io_addr == OCR0AL) begin
-                ocr_a_buf <= ocr_a_written;
-                if (!pwm) ocr_a <= ocr_a_written;   // no double buffer outside the PWM modes (DS p. 69)
+                ocr_a_buf <= ocr_written;
+                if (!pwm) ocr_a <= ocr_written;   // no double buffer outside the PWM modes (DS p. 69)
             end
             if (write && io_addr == OCR0BL) begin
-                ocr_b_buf <= ocr_b_written;
-                if (!pwm) ocr_b <= ocr_b_written;
+                ocr_b_buf <= ocr_written;
+                if (!pwm) ocr_b <= ocr_written;
             end
             if (update_ocr) begin
                 ocr_a <= ocr_a_buf;

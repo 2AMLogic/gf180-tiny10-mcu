@@ -69,7 +69,7 @@ module port_b (
         if (!rst_n) ddr_then <= 4'd0;
         else        ddr_then <= ddr;
 
-    assign pb_out = pvoe ? pvov : port;
+    assign pb_out = (pvoe & pvov) | (~pvoe & port);  // pin by pin
     assign pb_pue = pue;
     assign pb_oe  = ddr & ~({4{bbmb}} & ~ddr_then);
 

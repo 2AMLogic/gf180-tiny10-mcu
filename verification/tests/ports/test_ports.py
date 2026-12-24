@@ -158,6 +158,18 @@ async def test_override(dut, pin):
     dut.pvoe.value = b
     await settled(dut)
     assert pads(dut) == (0, 0, 0, 0), "DDBn clear: nothing is driven"
+    # The other pins keep following their own PORTB bits.
+    others = 0b1111 & ~b
+    await store(dut, DDRB, 0b1111)
+    await store(dut, PORTB, others)
+    for level in (0, b):
+        dut.pvov.value = level
+        await settled(dut)
+        assert int(dut.pb_out.value) == others | level, "only the overridden pin takes pvov"
+    await store(dut, PORTB, b)
+    dut.pvov.value = 0
+    await settled(dut)
+    assert int(dut.pb_out.value) == 0, "PORTB does not reach the overridden pin"
 
 
 @cocotb.test()
