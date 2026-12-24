@@ -173,6 +173,9 @@ COLUMN_GAPS = (20.0, 40.0)
 # A seal ring is not drawn and EDGE reserves no room for one. Its width here is our estimate,
 # not a PDK figure; report() adds it on all four sides.
 SEAL_RING = 30.0
+# With the OTP the east die margin must carry two strap pairs, which need more than 50 um,
+# not EDGE (README.md, power routing plan). The least extra die width that takes, um.
+OTP_CORRIDOR_SHORTFALL = 20.0
 
 
 # ---- reading the pinned files -----------------------------------------------------------
@@ -447,6 +450,20 @@ def area_with_ring(plan):
     return (plan.die[2] + 2 * SEAL_RING) * (plan.die[3] + 2 * SEAL_RING) / 1e6
 
 
+def area_with_side_margins(variant, gap):
+    """The die area in mm2 with the height column's spacings and the east and west die margins
+    all at `gap`. Outer dimensions only: the other channels, and so the reset column, are held."""
+    plan = build(variant, column_gap=gap)
+    return (plan.die[2] + 2 * (gap - EDGE)) * plan.die[3] / 1e6
+
+
+def block_fill(plan):
+    """Blocks over the die less the pads: the basis of DR-0005's 80 % utilisation."""
+    pads = sum(p.area_mm2() for p in plan.placed.values() if p.outline.kind == "pad")
+    blocks = sum(p.area_mm2() for p in plan.placed.values() if p.outline.kind != "pad")
+    return blocks / (plan.die_area_mm2() - pads)
+
+
 def report(plan):
     pads = sum(p.area_mm2() for p in plan.placed.values() if p.outline.kind == "pad")
     lines = [f"# Floorplan, variant {plan.variant}",
@@ -469,7 +486,8 @@ def report(plan):
             lines.append(f"note {name}: {reason}")
     blocks = sum(row.drawn for row in rows if row.outline.kind != "pad")
     lines.append(f"{'':4}blocks {blocks:.3f} mm2; with the pads {blocks + pads:.3f} mm2;"
-                 f" utilisation {(blocks + pads) / plan.die_area_mm2():.1%}")
+                 f" utilisation {(blocks + pads) / plan.die_area_mm2():.1%} counting the pads,"
+                 f" {block_fill(plan):.1%} without them (DR-0005's basis)")
     estimate = DR0005_DIE[plan.variant]
     lines.append(f"note die {plan.die_area_mm2():.3f} mm2 beside the estimate {estimate} mm2 in DR-0005;"
                  f" {plan.die_area_mm2() - estimate:+.3f} mm2")
@@ -478,7 +496,12 @@ def report(plan):
                      f" {build(plan.variant, digital_mm2=area).die_area_mm2():.3f} mm2")
     for gap in COLUMN_GAPS:
         lines.append(f"note with {gap:.0f} um channels and north margin in the height column the die is"
-                     f" {build(plan.variant, column_gap=gap).die_area_mm2():.3f} mm2")
+                     f" {build(plan.variant, column_gap=gap).die_area_mm2():.3f} mm2,"
+                     f" {area_with_side_margins(plan.variant, gap):.3f} mm2 with the side margins too")
+    if plan.variant == "otp":
+        wider = plan.die_area_mm2() + OTP_CORRIDOR_SHORTFALL * plan.die[3] / 1e6
+        lines.append(f"note the two strap pairs need at least {OTP_CORRIDOR_SHORTFALL:.0f} um more die width:"
+                     f" {wider:.3f} mm2")
     lines.append(f"note with a {SEAL_RING:.0f} um seal ring outside the drawn die it is"
                  f" {area_with_ring(plan):.3f} mm2")
     room = AREA_BOUND - plan.die_area_mm2()

@@ -141,6 +141,18 @@ class FloorplanTests(unittest.TestCase):
                 self.assertEqual(plan.die[2], fp.build(variant).die[2])
                 self.assertAlmostEqual(plan.die_area_mm2(), expected, places=3)
 
+    def test_the_die_with_the_side_margins_moved_too(self):
+        for variant, low, high in (("no-otp", 1.903, 2.063), ("otp", 4.610, 4.870)):
+            for gap, expected in zip(fp.COLUMN_GAPS, (low, high)):
+                self.assertAlmostEqual(fp.area_with_side_margins(variant, gap), expected, places=3)
+
+    def test_the_wider_corridor_the_otp_needs_is_reported(self):
+        self.assertIn("4.825 mm2", "\n".join(fp.report(fp.build(OTP))))
+        self.assertNotIn("strap pairs", "\n".join(fp.report(fp.build(BASE))))
+
+    def test_block_fill_is_on_dr0005s_basis(self):
+        self.assertAlmostEqual(fp.block_fill(fp.build(BASE)), 0.773, places=3)
+
     def test_the_die_with_a_seal_ring_outside_it(self):
         self.assertAlmostEqual(fp.area_with_ring(fp.build(BASE)), 2.160, places=3)
         self.assertAlmostEqual(fp.area_with_ring(fp.build(OTP)), 5.067, places=3)

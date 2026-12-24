@@ -67,8 +67,13 @@ uncertainty of what was assumed:
 
 - **Channels and margin.** The column that sets the height holds three channels and the north
   die margin, 30 µm each, all *est.* With all four at 20 or 40 µm, and every width as drawn, the
-  die is 1.938 or 2.026 mm² (with OTP 4.695 or 4.783). This covers the height only. A wider die
-  margin or channel elsewhere would also move the width or the reset column, which is not redrawn.
+  die is 1.938 or 2.026 mm² (with OTP 4.695 or 4.783). Those figures move the height only. With
+  the east and west die margins at 20 or 40 µm too, the die is 1.903 or 2.063 mm² (with OTP 4.610
+  or 4.870), from the outer dimensions. The other channels, which set the reset column's width,
+  are held at 30 µm.
+- **OTP strap corridor.** With the OTP only: the east margin must be more than 50 µm, not 30 (see
+  the power routing plan). At least 20 µm more width makes the die at least 4.825 mm². No other
+  OTP figure here includes it.
 - **Seal ring.** None is drawn, and the 30 µm die margin reserves no room for one: the analog
   straps use it (see the power routing plan). A 30 µm ring (*est.*, not a PDK figure) outside
   the drawn die makes it 1162.63 × 1857.49 µm, 2.160 mm², outside A14 (with OTP 5.067 mm²).
@@ -154,6 +159,9 @@ The last two are in the variant with OTP only. Measured for reference and not pl
   in DR-0005's table on `main`, the LEF is 831.31 × 1014.03 µm.
 - **The rest of the die**, 0.414 mm² or 21 % without the OTP, is 30 µm channels between blocks,
   30 µm to the die edge and two unused pockets of 0.038 mm² in all. Both spacings are *est.*
+  That 21 % counts the pads as used area: 79.1 % filled. DR-0005's estimate applies its 80 % to
+  the blocks alone; on that basis, blocks over the die less the pads, the drawn die is 77.3 %
+  filled, looser than the estimate assumes.
 
 ### Why each block is where it is
 
@@ -233,7 +241,7 @@ seal ring: a ring is a wall of metal and vias on every layer, so no strap can sh
 to lie outside the corridor, which adds to the die (see the area figures above). With the OTP the
 corridor is also too narrow: two pairs of 10 µm straps (the pump's taken as wide as the analog ones)
 with 10 µm between the pairs need more than 50 µm, not 30. That extra width is not in the 4.739 mm²
-die.
+die: at least 20 µm more makes it at least 4.825 mm².
 
 How the oscillator, ADC and comparator are kept away from the digital supply:
 
@@ -292,8 +300,8 @@ figure beyond "about 9.5 V".
   | DV.9, a 3.3 V and a 5 V PMOS may not share an N-well | |
   | MDN.8b, MDN.14, LDMOS drain to N-well, to deep N-well | 2 µm, 6 µm |
 
-  The 100 µm gap is *est.*: eighteen times DN.2b, chosen for coupling, not because a rule asks
-  for it.
+  The 100 µm gap is *est.*, our choice against coupling. No rule asks for it. DN.2b is a
+  spacing between deep N-wells and bounds nothing about injection through the substrate.
 - **Substrate injection is not quantified.** The gap is empty silicon. No substrate guard ring is
   drawn in it, and we have not established that the pump macro has one at its boundary. Distance
   alone attenuates injection through the substrate weakly, so the 100 µm to the oscillator is

@@ -87,12 +87,19 @@ subsection is evidence only: no figure above is changed.
 - Whether the die without OTP fits A14 is not settled. It is 0.018 mm² under the bound as
   drawn, 16.4 µm of die height, and three assumptions each move it by more:
   - the three channels and the north margin in the column that sets the height, 30 µm *est.*
-    each: at 20 or 40 µm the die is 1.938 or 2.026 mm² (with OTP 4.695 or 4.783);
+    each: at 20 or 40 µm the die is 1.938 or 2.026 mm² (with OTP 4.695 or 4.783). That moves
+    the height only. With the east and west die margins at 20 or 40 µm too, it is 1.903 or
+    2.063 mm² (with OTP 4.610 or 4.870), from the outer dimensions, the other channels held;
   - a seal ring, which is not drawn and has no room reserved, because the analog straps use
     the east margin: 30 µm *est.* outside the die makes it 2.160 mm² (with OTP 5.067);
   - the reset column, 336.10 µm, which is narrower than the sibling's three cells need
     ([gf180-temp-por#836](https://github.com/2AMLogic/gf180-temp-por/issues/836)): widening it
-    by 10 µm without lowering the die uses the whole 0.018 mm².
+    by 10 µm without lowering the die uses the whole 0.018 mm². At a constant 0.350 mm² a
+    wider column would also be shorter, but no reset-only layout exists to say which.
+- The OTP die is also understated in two ways. The east margin is drawn at 30 µm and the two
+  strap pairs need more than 50 µm: at least 20 µm more width makes the die at least
+  4.825 mm², and no other OTP figure here includes it. With check bits the array would be
+  1.872 mm² (pull request #27), 0.51 mm² more; that is not drawn.
 - The OTP die is 2.37 times A14. The OTP is a stretch goal
   ([DR-0004](DR-0004-program-storage.md) decision 5, not ratified, O9) and does not fit under
   A14 as written; neither record says which gives, and this evidence does not choose. Its
@@ -102,8 +109,10 @@ subsection is evidence only: no figure above is changed.
   - With the OTP, 1.10 × 4.30 mm: the die does not fit. Its long edge exceeds both body
     dimensions. A version with the OTP as drawn cannot use this package.
   - Without the OTP, 1.10 × 1.80 mm: not decided. The long edge exceeds the body width, so it
-    can only lie along the 2.90 mm length, with 0.25 mm of body on each side. That is before a
-    seal ring, and no assembler die-size limit is in hand.
+    can only lie along the 2.90 mm length, with 0.25 mm of body on each side, before a seal
+    ring. That is only an upper bound on the room. The body outline is the outside of the
+    encapsulation; what O8 needs is the die size the die paddle and the lead-to-die clearances
+    allow, which is smaller. No assembler figure for it is in hand.
 - Every drawn outline matches the area in the table to three decimals, but one. The
   comparator's GDS cell is 326.1 × 88.2 µm, 0.0288 mm². The 0.021 mm² above is the sibling's
   placement envelope, 325.68 × 63.24 µm; the cell draws pin stubs 12 µm below it and 13 µm
@@ -111,7 +120,9 @@ subsection is evidence only: no figure above is changed.
   that the blocks come to 1.410 mm², and the six pads are 0.1575 mm².
 - The die is the drawn one: 30 µm channels between blocks and 30 µm to the die edge, both
   *est.*, and 0.414 mm² of channels, margin and two unused pockets. That is 0.07 mm² over the
-  80 % estimate, which models none of the three.
+  80 % estimate, which models none of the three. Counting the pads as used area the die is
+  79.1 % filled. The estimate applies its 80 % to the blocks alone; on that basis, blocks over
+  the die less the pads, the drawn die is 77.3 % filled, looser than the estimate assumes.
 - The ADC is `ADC_BLOCK` in `adc-top/adc_block.gds`: 671.7 × 174.8 µm, 0.1174 mm². `adc_top.gds`
   at the same commit has no comparator in it and is 653.3 × 174.8 µm.
 - The pump is read at `581d6ea`, the commit pull request #27 reads: 831.31 × 1034.25 µm. At
@@ -128,7 +139,8 @@ subsection is evidence only: no figure above is changed.
   of every file.
 - Not in either die: decoupling capacitance, a bias source for the `ibias` pins of the ADC and
   the comparator, the ADC's sequencer (`sar_ctrl`, 0.008 mm², counted in the digital allowance),
-  and edge structures. Row A14 stays open.
+  and edge structures. The channels are reserved, not routed, and how far a neighbour's wells
+  must stay away is known for the SRAM only. Row A14 stays open.
 
 ## Sources
 
