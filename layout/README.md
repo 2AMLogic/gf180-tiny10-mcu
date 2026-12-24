@@ -10,10 +10,22 @@ Every block is drawn with the outline of its sibling layout at the pinned commit
 labelled placeholder with the area [DR-0005](../spec/decision-records/DR-0005-supply-area-sources.md)
 allows it. Record of 2026-12-24. A later record replaces this one and says why.
 
-| Variant | Die | Area | DR-0005's estimate | Row A14, 2.0 mm² (open, O5) |
-|---|---|---|---|---|
-| Without OTP | 1102.63 × 1797.49 µm | **1.982 mm²** | 1.91 mm² | inside by 0.018 mm² |
-| With OTP | 1102.63 × 4298.05 µm | **4.739 mm²** | 4.13 mm² (pull request #27) | outside by 2.739 mm² |
+| Variant | Die | Area | Digital at 0.19 to 0.36 mm² | DR-0005's estimate | Row A14, 2.0 mm² (open, O5) |
+|---|---|---|---|---|---|
+| Without OTP | 1102.63 × 1797.49 µm | **1.982 mm²** | 1.982 to 2.128 mm² | 1.91 mm² | inside by 0.018 mm²; outside by 0.128 at 0.36 |
+| With OTP | 1102.63 × 4298.05 µm | **4.739 mm²** | 4.739 to 4.885 mm² | 4.13 mm² (pull request #27) | outside by 2.739 mm² |
+
+The die is drawn with the digital block at its 0.250 mm² allowance. DR-0005's estimates for that
+block are 0.19, 0.24 and 0.36 mm², and `floorplan.py` redraws the die at each. At 0.19 and 0.24
+the die does not shrink: the reset column, not the digital block and SRAM, then sets its height.
+At 0.36 it is 1929.90 µm high and outside row A14.
+
+**The 0.018 mm² is provisional, not headroom.** It is 10.0 µm of die width or 16.4 µm of die
+height. The reset column is 336.10 µm wide, narrower than the sibling's three cells need
+([gf180-temp-por#836](https://github.com/2AMLogic/gf180-temp-por/issues/836)). If it has to widen
+by 10 µm and the die height does not come down with it, the margin is gone. At a constant
+0.350 mm² a wider column would also be shorter, but no reset-only layout exists to say which.
+At the present width, 16.4 µm more height is 0.0055 mm² more reset block.
 
 ![Floorplan without the OTP](floorplan/no-otp.png)
 
@@ -164,11 +176,16 @@ pads: three branches, each a pair of straps, joined nowhere else.
   coupling rather than resistance.
 - **Pump branch**, with the OTP only: a third pair beside the analog pair in the east margin,
   10 µm from it (*est.*), continuing past the array to the pump's supply pins, which are at its
-  south-east corner. The pump's switching current stays out of both other branches.
+  south-east corner. The pump's switching current stays out of both other branches' straps; it shares the pads as above.
 
 How the oscillator, ADC and comparator are kept away from the digital supply:
 
-- They are on the analog branch, so the digital current never flows through their supply.
+- They are on the analog branch, so the digital current does not flow through their straps. This
+  isolates the straps only, not the circuit. With one supply pad and one ground pad, both branches
+  (and the pump's) share each bond wire, pad and whatever part of the supply cell's own metal lies
+  before the taps. How much of the 16 to 44 Ω per cell that is has not been extracted. If all of it
+  were shared, each 1 mA of digital current would move each supply by 16 to 44 mV (*est.*). No
+  decoupling is placed on any branch.
 - On the die they are at the north end and the digital block at the south, with the SRAM and the
   reset block between. The shortest distance from the digital block is 907 µm to the oscillator,
   702 µm to the ADC and 702 µm to the comparator.
@@ -249,5 +266,6 @@ figure beyond "about 9.5 V".
   sibling's ring; everything else keeps 30 µm (*est.*).
 - **The pump's five test pads**, a 20.6 µm strip, are still inside its outline.
 - **With check bits** the array would be 1.872 mm² (pull request #27), 0.51 mm² more.
-- **Row A14 is open.** 1.982 mm² is inside 2.0 mm² by 1 %. It is a floorplan's figure, not a
-  measured one: "measured on the final layout" is what the row asks for.
+- **Row A14 is open.** 1.982 mm² is inside 2.0 mm² by 1 %, and 2.128 mm² with the higher
+  digital estimate is outside. It is a floorplan's figure, not a measured one: "measured on the
+  final layout" is what the row asks for.

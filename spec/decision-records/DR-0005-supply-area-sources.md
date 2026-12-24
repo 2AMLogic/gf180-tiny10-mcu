@@ -76,10 +76,26 @@ with the area allowed above. The record, the pictures, the power routing plan an
 high-voltage plan are in [`layout/README.md`](../../layout/README.md#floorplan). This
 subsection is evidence only: no figure above is changed.
 
-| Variant | Die | Area, mm² | Estimate above, mm² | Row A14, 2.0 mm² (open, O5) |
-|---|---|---|---|---|
-| Without OTP | 1102.63 × 1797.49 µm | 1.982 | 1.91 | inside by 0.018 |
-| With OTP | 1102.63 × 4298.05 µm | 4.739 | 4.13, pull request #27 | outside by 2.739 |
+| Variant | Die | Area, mm² | Digital at 0.19 to 0.36 mm² | Estimate above, mm² | Row A14, 2.0 mm² (open, O5) |
+|---|---|---|---|---|---|
+| Without OTP | 1102.63 × 1797.49 µm | 1.982 | 1.982 to 2.128 | 1.91 | inside by 0.018; outside by 0.128 at 0.36 |
+| With OTP | 1102.63 × 4298.05 µm | 4.739 | 4.739 to 4.885 | 4.13, pull request #27 | outside by 2.739 |
+
+- The digital allowance governs the area conclusion. At the 0.36 mm² estimate the die is
+  1929.90 µm high, 2.128 mm², outside A14 and 0.08 mm² over the 2.05 mm² above. At 0.19 and
+  0.24 mm² it stays 1.982 mm², because the reset column then sets the height.
+- The 0.018 mm² is provisional: 10.0 µm of die width or 16.4 µm of die height. The reset
+  column, 336.10 µm, is narrower than the sibling's three cells need
+  ([gf180-temp-por#836](https://github.com/2AMLogic/gf180-temp-por/issues/836)). Widening it by
+  10 µm without lowering the die uses the whole margin.
+- The OTP die is 2.37 times A14. The OTP is a stretch goal
+  ([DR-0004](DR-0004-program-storage.md) decision 5, not ratified, O9) and does not fit under
+  A14 as written; neither record says which gives, and this evidence does not choose. Its
+  dominant block, the 1.362 mm² array, is a placeholder from the unmerged pull request #27.
+- For O8, the first drawn die outlines: 1.10 × 1.80 mm without the OTP and 1.10 × 4.30 mm with
+  it, beside a package body 1.60 mm wide (DS p. 161). Either long edge exceeds that width, so
+  it cannot lie across the body. O8 records no body length or assembler limit, so fit is not
+  decided here.
 
 - Every drawn outline matches the area in the table to three decimals, but one. The
   comparator's GDS cell is 326.1 × 88.2 µm, 0.0288 mm². The 0.021 mm² above is the sibling's
@@ -92,14 +108,15 @@ subsection is evidence only: no figure above is changed.
 - The ADC is `ADC_BLOCK` in `adc-top/adc_block.gds`: 671.7 × 174.8 µm, 0.1174 mm². `adc_top.gds`
   at the same commit has no comparator in it and is 653.3 × 174.8 µm.
 - The pump is read at `581d6ea`, the commit pull request #27 reads: 831.31 × 1034.25 µm. At
-  `1a0d608`, the commit in Sources on `main`, its LEF says 831.31 × 1014.03 µm.
+  `1a0d608`, where the record's other pump figures were read, its LEF says 831.31 × 1014.03 µm.
+  Sources lists both.
 - With the OTP the die is 0.61 mm² over the figure of pull request #27, which adds the two
   outlines to the die without OTP and counts no channel or keep-out. Here the array is
   1042.6 × 1306.3 µm, the gap between it and the 3.3 V blocks is 100 µm and the channel that
   carries the programming voltage is 60 µm (both *est.*), and 0.219 mm² beside the pump is unused
   because its pins are at one end.
 - The outlines were measured with `klt cells` (`klt 0.10.11.dev996`) on the files at the
-  commits in Sources, and the pump at `581d6ea`. `python3 layout/floorplan.py --measure
+  commits in Sources, the pump at its floorplan commit. `python3 layout/floorplan.py --measure
   --siblings <dir>` repeats that from a directory of sibling checkouts and compares the sha256
   of every file.
 - Not in either die: decoupling capacitance, a bias source for the `ibias` pins of the ADC and
@@ -122,4 +139,5 @@ DS is Microchip DS40002060A. Sibling repositories, all under
 | gf180-efuse-otp | `a8a20fbb1d771760669c7cca3ea32adddbc5cd5f` |
 | gf180-antifuse | `b9652551981a2de4d1c9aee6f0faefd1ddd348e1` |
 | gf180-charge-pump | `1a0d6087ef4a334893b9c7605f6dab86d19a4148` |
+| gf180-charge-pump, floorplan evidence (#30) only | `581d6ea9f355a268dacbd9512e71e932113ad9b3` |
 | gf180-riscv-soc | `adf5eed5f50526a1cc32e42be418412edff06b34` |

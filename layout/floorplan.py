@@ -164,6 +164,9 @@ AREA_BOUND = 2.0      # mm2, row A14: not ratified (O5) and not changed here
 # What DR-0005 estimates for the die: 1.91 mm2 from the area table at 80 % utilisation; with the OTP
 # 4.13 mm2, pull request #27 at 619c919 (the die without OTP plus the two outlines).
 DR0005_DIE = {"no-otp": 1.91, "otp": 4.13}
+# DR-0005's other estimates of the digital block, mm2: 7-track cells, 9-track cells, scaled from
+# gf180-riscv-soc. The floorplan is drawn at the 0.250 mm2 allowance; report() redraws it at these.
+DIGITAL_ESTIMATES = (0.19, 0.24, 0.36)
 
 
 # ---- reading the pinned files -----------------------------------------------------------
@@ -328,8 +331,11 @@ def check(rects, die):
     return failures
 
 
-def build(variant):
+def build(variant, digital_mm2=None):
+    """Place one variant. `digital_mm2` replaces the digital block's allowance."""
     o = OUTLINES
+    if digital_mm2 is not None:
+        o = dict(o, dig=dataclasses.replace(o["dig"], area_mm2=digital_mm2))
     placed = {}
 
     def put(name, *args, **more):
@@ -452,8 +458,14 @@ def report(plan):
     estimate = DR0005_DIE[plan.variant]
     lines.append(f"note die {plan.die_area_mm2():.3f} mm2 beside the estimate {estimate} mm2 in DR-0005;"
                  f" {plan.die_area_mm2() - estimate:+.3f} mm2")
+    for area in DIGITAL_ESTIMATES:
+        lines.append(f"note with the digital block at {area} mm2 the die is"
+                     f" {build(plan.variant, digital_mm2=area).die_area_mm2():.3f} mm2")
     room = AREA_BOUND - plan.die_area_mm2()
     where = "inside" if room >= 0 else "outside"
+    if room >= 0:
+        lines.append(f"note that margin is {room * 1e6 / plan.die[3]:.1f} um of die width or"
+                     f" {room * 1e6 / plan.die[2]:.1f} um of die height")
     lines.append(f"note die {plan.die_area_mm2():.3f} mm2 is {where} the {AREA_BOUND} mm2 of row A14,"
                  f" an open row (O5), by {abs(room):.3f} mm2")
     return lines

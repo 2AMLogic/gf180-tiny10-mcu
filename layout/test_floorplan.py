@@ -124,6 +124,15 @@ class FloorplanTests(unittest.TestCase):
             self.assertEqual(fp.check(plan.rects(), plan.die), [], name)
             self.assertGreater(plan.die_area_mm2(), 1.0, name)
 
+    def test_the_die_at_the_other_digital_estimates(self):
+        for variant, low, high in (("no-otp", 1.982, 2.128), ("otp", 4.739, 4.885)):
+            # Below the allowance the reset column sets the height, so the die does not shrink.
+            for area, expected in zip((0.19, 0.36), (low, high)):
+                plan = fp.build(variant, digital_mm2=area)
+                self.assertEqual(fp.check(plan.rects(), plan.die), [])
+                self.assertAlmostEqual(plan.placed["dig"].area_mm2(), area, places=4)
+                self.assertAlmostEqual(plan.die_area_mm2(), expected, places=3)
+
     def test_the_otp_variant_is_the_base_plus_two_blocks(self):
         base, otp = fp.build(BASE), fp.build(OTP)
         self.assertTrue(set(base.placed) <= set(otp.placed))
