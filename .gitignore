@@ -113,3 +113,6 @@ flow/.klt/
 
 # Repo Skills Codex-side machine-local install metadata (never committed)
 .agents/skills/repo/.install-local.json
+
+# klt scratch of the layout checks (klt sta / lvs / erc runs)
+layout/.klt/
