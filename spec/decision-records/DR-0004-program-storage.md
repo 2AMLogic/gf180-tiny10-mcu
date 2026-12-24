@@ -107,11 +107,16 @@ with RESET. A SPI flash takes four signals, which is all of them, and a two-wire
 memory takes two, which is half. The memory would stay wired to those pins on
 every board, and the part would still not hold its own program.
 
-*Why the pump is on the die.* A packaged part has no way to take the programming
-voltage from outside. There is no spare pin on the six (A13), an I/O pad's clamps
-block 9.5 V, and raising the supply pin would overstress the 3.3 V logic. That is
-the case for carrying 0.86 mm² of pump, and for asking the array sibling to
-reopen its off-die ruling (below).
+*Why the pump is on the die.* The direction in #23 is an on-chip pump, no external
+programming voltage and no programming voltage at a pin. **An external
+programming voltage is therefore out of scope here, and we have not weighed it.**
+That includes a high-voltage-tolerant pad on PB3/RESET, where the targeted part
+takes 12 V (K4), wired to the array macro's `VPP` pin. The choice costs the
+pump's area, 0.86 mm² with its five pads (*est.*): 31 % of the 2.73 mm² that the
+array with check bits and the pump add. Without the pump that die would be
+3.78 mm², still over A14, before counting anything such a pad and its switching
+would take. It is also why we ask the array sibling to reopen its off-die ruling
+(below).
 
 *Cell.* The thin-oxide NMOS cell is the one the pump can reach, and the one the
 Run 3 contract is written for. The thick-oxide cell needs about twice the
@@ -239,8 +244,13 @@ its shunt holds 8.09 to 8.75 V at 250 µA over nine corners with routed
 capacitance and ideal conductors, and at 3.30 V and 25 °C it settles at 8.49 to
 8.67 V at 10 µA. No corner sweep at 10 µA is recorded. The output with real wire
 resistance is not verified, and the longest simulation lasts 24 µs. We take 8.09
-V, the lowest figure recorded, as the lowest voltage a cell can see. It holds
-only up to a 250 µA load. The array's total off-state leakage on the pump is not
+V, the lowest figure recorded, as the lowest voltage a cell can see. **8.09 V is
+a figure from a 24 µs simulation**, the lowest output over its 10 to 20 µs hold
+window. It is not shown to hold for a pulse of up to 100 s or a session of hours:
+the pump's heating, its supply current and the forward body-junction current over
+such times are not simulated. Every time below that is worked at 8.09 V, or at
+the 7.82 and 7.21 V load points from the same kind of run, carries this limit. It
+holds only up to a 250 µA load. The array's total off-state leakage on the pump is not
 bounded anywhere, so the load of 11,264 cells is not known; 250 µA shared by all
 of them is 22 nA a cell. That is for leakage alone: the current the selected
 cell draws as it breaks down and afterwards comes out of the same 250 µA, is not
@@ -270,7 +280,7 @@ All *model*.
 - The pump stays at its set point. The pulse width is what the programming
   sequence sets, and the sibling's sequencer already has a pulse-width register.
 - The target is 99.99 % of cells programmed, for the reason under error
-  correction. With the cell at 8.09 V that takes 2.6 to 200 s in the `E0` + 2
+  correction. With the cell at 8.09 V (a 24 µs figure, above) that takes 2.6 to 200 s in the `E0` + 2
   case and 28 minutes to 4.8 hours in variant B at 1 V per second, over `gamma`
   3 to 4 (*model*). A heavier pump load, a slower variant B ramp, a 10.2 nm film
   (9.0 to 1100 s with the nominal `E0`), a positive `V_off` or the 1/E law each
@@ -309,6 +319,11 @@ All *model*.
   most 3.1 ms per bit (*model*). It does not rescue a 10.2 nm film with the
   `E0` + 2 reading. Whether the pump can hold 9.5 V within its device limits,
   and at what load, is unknown, so the pump request asks for both cases.
+- The plan is void at any pump voltage if retention is not shown: unprogrammed
+  cells staying unbroken and programmed cells staying readable, over the part's
+  life, at the bias they see in service. That includes the thin-film case: at
+  6.39 nm and 3.63 V unprogrammed cells miss the model's 10 year screen
+  (above).
 - Programming happens once in a part's life. The pump runs for one session.
 
 *Error correction (proposed): six check bits per word.* The array would hold 512
@@ -441,6 +456,21 @@ correct (*est.*; that rate is an example, not derived from the exposure). With a
 (median, nominal `E0`, `V_off` 0, *model*), so the simulation must take the thin
 end too.
 
+*Retention.* The purpose of the array is to keep the program (D11, K1), and no
+retention is shown: neither that an unprogrammed cell stays unbroken nor that a
+programmed one stays readable over the part's life. The sibling's model has a
+screen for the first: 3.63 V DC for 10 years, with 0.01 % failing over 1e7 µm² of
+oxide (its section 5.3, nominal `E0`, `V_off` 0, *model*). On an 8 nm film it
+needs `gamma` 3.27 or more. On a 6.39 nm film, the thin end used for disturb, it
+is missed at every `gamma` from 2 to 4: the life is 0.18 s to 2.5 years with the
+shape held at 3.2, and 0.025 s to 4 months with the shape scaled to the film, as
+the model does. Taken over our 11,264 cells alone, at 1 µm² each, the life is
+longer but, with the scaled shape, still under 5 years. So a thin film breaks
+storage, not only programming. The bias the cells see in service, and for how
+long, is not designed. 3.63 V is the model's rated limit, not a chosen read
+voltage. The array request asks for read margin and retention of both kinds of
+cell; no result exists.
+
 *Temperature.* The model has no temperature term, and breakdown comes sooner when
 hot. Programming at one temperature, on the programmer's bench, would take that
 out of the plan. The range is open.
@@ -461,7 +491,9 @@ to meet either. Decision 5 needs that record reopened, or a separate record
 there for a product macro that allows an on-die supply.
 
 **What would close it (revised):** that supply decision in `gf180-antifuse`; a
-bounded total leakage and pump load for the array; the Run 3 breakdown results above; an
+bounded total leakage and pump load for the array; the Run 3 breakdown results above;
+read margin and retention for programmed and unprogrammed cells, the thin-film
+case included, at a stated service bias; an
 11,264-bit array that passes DRC with fill and has a measured area; a pump that
 meets the OTP load with every device within its limits; an assembler's die limit
 for SOT-23-6, or the operator's choice of a package; then the EE review, the

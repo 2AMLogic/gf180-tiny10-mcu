@@ -131,7 +131,7 @@ in [DR-0005](spec/decision-records/DR-0005-supply-area-sources.md).
 | Power-on reset | [gf180-temp-por](https://github.com/2AMLogic/gf180-temp-por) | thresholds fit. We need a version without the temperature sensor. The second threshold needs a design of its own |
 | Pads and ESD | [gf180-io-ring](https://github.com/2AMLogic/gf180-io-ring) | 5 V, with a 3.3 V fallback. It has no pad that is both analog and digital |
 | OTP (planned, O9) | [gf180-antifuse](https://github.com/2AMLogic/gf180-antifuse) | 1,024 bits in a test array today; 11,264 needed with check bits. Its breakdown voltage is modelled, not measured, and it has open DRC findings |
-| Programming voltage (planned, O9) | [gf180-charge-pump](https://github.com/2AMLogic/gf180-charge-pump) | its pump on 10 V devices holds 8.09 to 8.75 V over nine corners, which the model says programs the cell with long pulses. It fails its body-junction screen and takes 0.86 mm² |
+| Programming voltage (planned, O9) | [gf180-charge-pump](https://github.com/2AMLogic/gf180-charge-pump) | its pump on 10 V devices holds 8.09 to 8.75 V over nine corners in 24 µs simulations, which the model says programs the cell with long pulses. It fails its body-junction screen and takes 0.86 mm² |
 | CPU core | none | written here; see [DR-0003](spec/decision-records/DR-0003-cpu-core.md) |
 
 A change to this spec goes through review. A separate EE reviewer and a

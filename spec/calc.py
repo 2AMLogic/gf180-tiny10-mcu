@@ -165,6 +165,8 @@ check("die with the 8192-bit array and the pump", otp_die, "mm2")
 array_ecc = A32 * ECC_BITS / 1024
 check("die with check bits", BASE + array_ecc + PUMP, "mm2")
 check("room left in a body-sized die, with check bits", room - array_ecc - PUMP, "mm2")
+check("pump share of what the array with check bits and the pump add", PUMP / (array_ecc + PUMP), "x")
+check("die with check bits and no pump (external programming voltage, out of scope, #23)", BASE + array_ecc, "mm2")
 check("die with two cells per bit", BASE + A32 * 2 * BITS / 1024 + PUMP, "mm2")
 check("die with OTP minus the 2.0 mm2 bound (A14)", otp_die - 2.0, "mm2")
 check("die with OTP as a share of the body footprint", otp_die / BODY, "x")
@@ -371,6 +373,24 @@ TOX_CM = 6.39e-7
 DECADE = TOX_CM * 1e6 / GAMMA
 for t in (NEIGHBOURS * 1.0, NEIGHBOURS * LADDER):
     check(f"tox 6.39 nm: V for {t:g} s, nominal, median", v_bd(E0_NOMINAL, t, 0.5), "V")
+TOX_CM = 8e-7
+DECADE = TOX_CM * 1e6 / GAMMA
+
+print("# OTP retention of unprogrammed cells (DR-0004)")
+# The sibling's S3 screen (model section 5.3): 3.63 V DC, E0 nominal, 1e-4 failing
+# over 1e7 um2, 10 years. The model scales the intrinsic shape with thickness
+# (0.4 per nm, 3.2 at 8 nm); 3.2 held is also shown. Our array: 1 um2 per cell.
+for tox_nm in (8.0, 6.39):
+    TOX_CM = tox_nm * 1e-7
+    for gamma in (2.0, 3.0, 3.27, 4.0):
+        DECADE = TOX_CM * 1e6 / gamma
+        for beta in dict.fromkeys((0.4 * tox_nm, BETA)):
+            for area, name in ((1e7, "1e7 um2"), (ECC_BITS, "our 11264 um2")):
+                t = pulse(E0_NOMINAL, 3.63, q=1e-4, beta=beta) / area ** (1 / beta)
+                check(f"tox {tox_nm} nm, gamma {gamma}, beta {beta:.3g}: life at 3.63 V, {name}",
+                      t / (365.25 * 86400), "years")
+                if (tox_nm, gamma, area) == (8.0, 3.0, 1e7):
+                    check("model: S3 lifetime at gamma 3 (9.99e6 s)", t, "s", low=9.9e6, high=10.1e6)
 TOX_CM = 8e-7
 DECADE = TOX_CM * 1e6 / GAMMA
 
