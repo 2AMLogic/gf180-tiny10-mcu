@@ -43,6 +43,12 @@ Run 3's figures were printed again by its script on this host before any change.
   further 4.8 ns on the register-to-register path. The last row is lower than
   the third because the last repair stops at its margin, and because the hold
   repair puts delay cells at the inputs of `instr_valid`.
+- **Mapping settings.** None of these changed a figure, with run 3's `rtl/`
+  and 20 ns outside: ABC's delay target (`abc -D`, tried from 35000 to 66700
+  and at 60, 50 and 40) gives the same netlist and the same slack at every
+  value, and `-timing_driven` and `-routability_driven` placement give the
+  same 0.00 ns as without them. The gain from the tools is the repair after
+  global routing.
 - **What changed in `rtl/`.** No clock count changed: `scripts/check.sh cocotb`
   passes 548 of 548 tests on the core and 146 timing paths. The instruction
   arrives from the SRAM 6 to 9 ns after the clock edge, and a request from a
