@@ -15,8 +15,8 @@ module tpi (
     input  wire       data_in,      // the TPIDATA pin
     output wire       data_oe,      // what to drive it with
     output wire       data_out,
-    output wire       session,      // the session is on: RESET is low, or NVM programming is
-                                    // still enabled (DS pp. 106, 114)
+    output wire       session,      // the session is on: RESET is low, NVM programming is
+                                    // still enabled (DS pp. 106, 114), or an erase is running
     // The program memory, through sram_port
     output wire       mem_cen,      // active low
     output wire       mem_gwen,     // 0: a write
@@ -54,10 +54,13 @@ module tpi (
 
     // ---- the session ----
     // Programming that was enabled stays enabled after RESET is released, so
-    // only a power cycle ends that session (DS p. 106). Everything else here is
-    // reset when a session ends.
+    // only a power cycle ends that session (DS p. 106). An erase also holds the
+    // session until its last word, so that RESET never cuts a write of the memory
+    // at a moment that has nothing to do with the clock (DR-0007). Everything but
+    // these two is reset when a session ends.
     reg  nvmen;
-    assign session = ~rst_pin_n | nvmen;
+    reg  busy;                     // NVMBSY: an erase of the program memory is running
+    assign session = ~rst_pin_n | nvmen | busy;
 
     // ---- the physical layer ----
     wire       rx_done, rx_break, rx_error, collide;
@@ -77,7 +80,6 @@ module tpi (
     reg [2:0]  state;
     reg [15:0] pr;                 // the Pointer Register
     reg [5:0]  nvmcmd;
-    reg        busy;               // NVMBSY: an erase of the program memory is running
     reg [7:0]  erase_cnt;          // the word being erased, from the last one down
     reg [7:0]  low_byte;           // the low byte of a word, until the high byte comes
     reg        have_low;           // low_byte holds one that no word write has used yet
@@ -160,15 +162,24 @@ module tpi (
     assign mem_data = busy ? 32'hFFFF_FFFF : mem_d;   // an erased word is all ones
     assign mem_wen  = busy ? 32'd0 : mem_wmask;
 
-    // ---- the two registers a session does not reset ----
-    // A session cannot end while nvmen is set, so it needs no clear of its own;
-    // one from `session` would be a loop through nvmen.
+    // ---- the registers a session does not reset ----
+    // A session cannot end while nvmen or busy is set, so neither needs a clear of
+    // its own; one from `session` would be a loop through the register itself.
     always @(posedge clk or negedge por_n)
         if (!por_n) nvmen <= 1'b0;
         else if (take && state == OPERAND && i[7:4] == 4'hC && i[3:0] == TPISR)
             nvmen <= nvmen & b[1];       // NVM programming is disabled by writing a zero
         else if (take && state == KEY && key_cnt == 3'd7 && key_ok && b == NVM_KEY[63:56])
             nvmen <= 1'b1;               // the whole key was right
+
+    // An SST of the code section with an erase command starts the erase.
+    wire erase_start = take && state == OPERAND && i[7:4] == 4'h6 && !i[3] && nvmen && !busy &&
+                       in_flash && (nvmcmd == CHIP_ERASE || nvmcmd == SECTION_ERASE);
+
+    always @(posedge clk or negedge por_n)
+        if (!por_n)                         busy <= 1'b0;
+        else if (erase_start)               busy <= 1'b1;
+        else if (busy && erase_cnt == 8'd0) busy <= 1'b0;
 
     // Only a power-on reset clears it, so the program runs again after any other reset.
     always @(posedge clk or negedge por_n)
@@ -178,7 +189,7 @@ module tpi (
     // ---- one clock ----
     always @(posedge clk or negedge session) begin
         if (!session) begin
-            state <= IDLE;  pr <= 16'd0;  nvmcmd <= NO_OPERATION;  busy <= 1'b0;
+            state <= IDLE;  pr <= 16'd0;  nvmcmd <= NO_OPERATION;
             erase_cnt <= 8'd0;  low_byte <= 8'd0;  have_low <= 1'b0;  key_cnt <= 3'd0;  key_ok <= 1'b0;
             insn <= 8'd0;  read_lane <= 2'd0;  read_cnt <= 2'd0;  guard <= 3'd0;
             tx_start <= 1'b0;  tx_byte <= 8'd0;  touched <= 1'b0;
@@ -191,8 +202,7 @@ module tpi (
 
             if (busy) begin
                 touched <= 1'b1;
-                if (erase_cnt == 8'd0) busy <= 1'b0;
-                else                   erase_cnt <= erase_cnt - 8'd1;
+                if (erase_cnt != 8'd0) erase_cnt <= erase_cnt - 8'd1;
             end
 
             // Every exception aborts what is going on, and a BREAK is the way back.
@@ -292,7 +302,6 @@ module tpi (
                             touched   <= 1'b1;
                         end
                     end else if (nvmcmd == CHIP_ERASE || nvmcmd == SECTION_ERASE) begin
-                        busy      <= 1'b1;
                         erase_cnt <= 8'hFF;
                         touched   <= 1'b1;
                     end

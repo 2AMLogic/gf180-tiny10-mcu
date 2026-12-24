@@ -17,14 +17,19 @@
    - Each clock reaches the memory through its own gate. A gate closes only while
      its clock is low, and opens only after two falling edges of that clock have
      found the other gate closed: the first flop takes the level from the other
-     domain and has a cycle to resolve, the second arms the gate. No pulse is cut
-     or started part way, and the two are never open together.
+     domain and has a cycle to resolve, the second arms the gate. No pulse is
+     started part way, and the two are never open together. Between running clocks
+     no pulse is meant to be cut, but that is not guaranteed: the closing side has
+     no synchroniser, and a latch that is left undecided can give the memory a
+     short pulse, also in the middle of a core access (constraint 4).
    - A session starts when RESET goes low. That raises the memory's chip enable at
      once, through a gate, not a register. The core's reset does not act at once:
      the core takes it at its next system clock edge.
    - The system clock's gate closes after the first rising edge of TPICLK in the
      session, and TPICLK's opens two falling edges of TPICLK after it has found
      that one closed.
+   - An erase holds the session on until its last word, whatever RESET and the
+     NVM enable do. So RESET never cuts a write of the memory.
    - A session's end raises the chip enable at once. TPICLK's gate then closes,
      the system clock's opens, and the core is released four system clocks after
      the session ended, by a register on the system clock.
@@ -111,9 +116,13 @@ ATtiny10 for a programmer that expects a write there to fail.
   before it sends a BREAK. The data sheet's behaviour for a BREAK there was not
   established.
 - **The erase runs on TPICLK.** The programmer polls `NVMBSY`, which takes clocks.
-  A programmer that stops clocking, or that disables programming and releases
-  RESET without waiting, leaves the erase half done, and after a release the core
-  then runs what is there. On the ATtiny10 an erase finishes by itself.
+  A programmer that stops clocking leaves the erase waiting. If it has also
+  disabled programming and released RESET, the session stays on and the core held
+  until TPICLK has clocked the erase to its end, or power is cycled. On the
+  ATtiny10 an erase finishes by itself. Holding the session was chosen over
+  ending it with RESET: that would cut the memory's write at a moment unrelated
+  to TPICLK, and could corrupt a word, and it would let the core run a half
+  erased program.
 - **What a session sees outside the memory.** The two registers of the controller
   at I/O 0x32 and 0x33; 0 at every other I/O address, at the data RAM and at every
   reserved address. A write there has no effect. What a program sees at 0x32 and
@@ -132,9 +141,8 @@ ratified, and not before.
 
 | # | ATtiny10 | This part | Affects |
 |---|---|---|---|
-| K29 | An erase finishes by itself | An erase runs on the programming clock, and stops part done if that clock stops, or if programming is disabled and RESET released, before `NVMBSY` reads 0 | Loaders must poll `NVMBSY` to 0 before reading, stopping TPICLK or releasing RESET |
+| K29 | An erase finishes by itself | An erase runs on the programming clock. If that clock stops, the erase waits, and the session and the hold of the core last until it is done, also with programming disabled and RESET released | Loaders must poll `NVMBSY` to 0 before reading, stopping TPICLK or releasing RESET |
 | K30 | The port's reply starts two bit times after the guard time (DS p. 108) | Five bit times after it, and seven for a byte of the program memory | Programmers that expect the reply at an exact bit |
-| K31 | A change of RESET has no stated effect on a word outside the one being written | A change of RESET at a clock edge of the memory, during an erase or a write, may corrupt a word (constraint 3 below) | Loaders: poll `NVMBSY` to 0 and stop TPICLK before changing RESET |
 
 
 | Case | What happens |
@@ -145,7 +153,7 @@ ratified, and not before.
 | A session ended by RESET in the middle of a frame, or between the two bytes of a word | No write. The half message is dropped with the rest of the session state, so the low byte of one session never meets the high byte of the next. With programming still enabled the session does not end (below), and a low byte goes on waiting. |
 | A RESET pulse with no message | A reset of the core: the program survives and runs again from 0x000 (row D11). A pulse shorter than tRST is not promised to reset (DS p. 39); here any low level is a session. |
 | RESET released with programming enabled | The port stays on and the core stays held, until power is cycled. |
-| RESET released in the middle of an erase, programming disabled | The erase stops: the enable is raised by the session's end, and the clock pulse under way ends as usual. The core is released, since the session did write the memory. |
+| RESET released in the middle of an erase, programming disabled | The session stays on and the erase goes on as TPICLK clocks. It ends the session with its last word, and the core is then released. With TPICLK stopped the core stays held. |
 | CLKI and TPICLK on PB1 | The system clock may be the programmer's clock, may run at any other rate, or may stop. Each is allowed: the crossings are those of decision 2 and of the constraints below. |
 
 ## Timing constraints to check later
@@ -164,8 +172,12 @@ ratified before there is one.
 3. **RESET against either clock.** RESET raises the chip enable without regard to
    a clock. A change of RESET within the memory's setup and hold window of a
    rising edge of the open clock is not covered by the gates: the memory cycle of
-   that edge is then undefined. While an erase or a write is under way, releasing
-   RESET at such a moment may corrupt a word. Nothing in this design prevents it.
+   that edge is then undefined. Those cycles are reads. An erase holds the session,
+   and a write is taken one TPICLK after its frame, with programming enabled, which
+   takes further frames to disable; so RESET does not end a session under either.
+   A session that ends because the erase is done, or because programming was
+   disabled with RESET high, ends just after a rising edge of TPICLK: the hold of
+   the chip enable at that edge has to be met.
 4. **The gates.** Each arm is two flops at falling edges. The first samples a
    level from the other domain (the other gate) and has a whole period of its own
    clock to resolve; the second drives the gate and has half a period. No mean
@@ -184,10 +196,19 @@ ratified before there is one.
 6. **The asynchronous clears of the handover.** `sys_meta` and `sys_arm` are
    cleared by `turn`, which rises on TPICLK and falls with `session`; `quiet` is
    cleared by
-   `session`. `session` follows the RESET pin, unsynchronised to either clock, so
+   `session`. `session` follows the RESET pin, unsynchronised to either clock (and falls on
+   TPICLK when `nvmen` or `busy` was the last to hold it), so
    the recovery and removal of these clears against the system clock have to be
    checked, as have those of `turn`, `late`, `ld_meta` and `ld_arm` against TPICLK. The same
    holds for the release of `por_n` against both clocks.
+7. **Quasi-static levels.** `cfg_byte`, `calibration` and `cal_valid` are
+   registers on TPICLK in `rtl/nvm_regs.v` that the reset block (#33) reads on the
+   system clock; `core_byte` is read from them by the core, and `loaded` goes into
+   `run_n`. None is synchronised. They change only while the port can write, which
+   needs programming enabled, so a session is on and the core is held; the core is
+   released four system clocks after it. Logic on the system clock that reads them
+   must take them only after that release, not while `run_n` is held low by a
+   session.
 
 None of this is timed yet: there is no static timing run, and the gates are not
 in a synthesis request.

@@ -6,10 +6,12 @@
 // The handover is DR-0007. Each clock reaches the memory through its own gate.
 // A gate closes only while its clock is low and opens only after two falling
 // edges of it have found the other closed (one flop to resolve, one to arm), so
-// no pulse is cut or started part way.
-// A clock that is stopped high is cut off by the other domain after it has been
-// high for a whole cycle of that domain. The chip enable is high at every change.
-// DR-0007 lists what timing has to show.
+// no pulse is started part way, and between running clocks none is meant to be
+// cut. A clock that is stopped high is cut off by the other domain after it has
+// been high for a whole cycle of that domain. The chip enable is high at every
+// change. The closing side has no synchroniser: a close that arrives at the edge
+// of its own clock can leave the latch undecided, and the memory can then see a
+// short pulse (DR-0007 constraint 4). DR-0007 lists what timing has to show.
 `default_nettype none
 
 module sram_port (

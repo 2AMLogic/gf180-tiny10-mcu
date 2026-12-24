@@ -619,7 +619,7 @@ async def test_reset_sources(dut):
 @cocotb.test()
 async def test_exit_and_abort(dut):
     """RESET released in the middle of a message, while programming is still enabled; a
-    session ended between the two bytes of a word, and in the middle of an erase (DR-0007)."""
+    session ended between the two bytes of a word, and RESET released in an erase (DR-0007)."""
     p, _ = await power(dut)
     dut.u_prog.mem[3].value = 0x1111_2222
     await p.begin()
@@ -668,20 +668,26 @@ async def test_exit_and_abort(dut):
     assert dut.session.value == 0, "only a power cycle ends that session"
     assert dut.run_n.value == 0
 
-    # Released in the middle of an erase: the erase stops where it is.
+    # Released in the middle of an erase: the session stays on until the last word.
+    dut.u_prog.mem[0].value = 0x0123_4567
     await p.begin()
     await p.command(CHIP_ERASE)
     await p.point(CODE | 1)
     await p.send(SST, 0xFF)  # the erase starts
     await p.css_write(TPISR, 0)  # without this the session would go on past the release
     await p.release()
-    assert dut.session.value == 0
-    await Timer(PERIOD, unit="ns")
-    partial = words(dut)
-    assert 0 < sum(w == 0xFFFF_FFFF for w in partial) < WORDS
+    assert dut.session.value == 1, "the erase holds the session"
+    # TPICLK stops: the erase waits, and the core stays held however long its own clock runs.
     for _ in range(8):
         await FallingEdge(dut.clk)
-    assert dut.run_n.value == 1, "a session that wrote the memory, even like this, lets the core run (DR-0004)"
+    assert 0 < sum(w == 0xFFFF_FFFF for w in words(dut)) < WORDS
+    assert dut.session.value == 1 and dut.run_n.value == 0
+    await p.clock(WORDS)
+    assert words(dut) == [0xFFFF_FFFF] * WORDS, "the erase finished"
+    assert dut.session.value == 0, "and the session ended with it"
+    for _ in range(8):
+        await FallingEdge(dut.clk)
+    assert dut.run_n.value == 1, "then the core runs"
     clock.stop()
 
 
