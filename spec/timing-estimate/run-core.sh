@@ -10,7 +10,11 @@
 # WORK_DIR, and the script stops if they differ from run-core.sources.sha256 and
 # run-core.tools.txt. For a run with new inputs, set RECORD_INPUTS=1 and commit the
 # two files it rewrites. Each layout is also timed by `klt sta`; the reports are
-# WORK_DIR/<library>.sta.json.
+# WORK_DIR/<library>.<corner>.sta.json. The digests of the liberty files that each
+# layout was timed with, the patched SRAM views included, are in
+# WORK_DIR/<library>.liberty.sha256.
+# The port delays count from the clock as it arrives at a flip-flop of the core
+# (its source latency), not from the ideal edge at the clk pin.
 set -euo pipefail
 period=66.7     # ns, 15 MHz
 load=0.200      # pF, assumed on every SRAM input; the views declare no pin capacitance
@@ -83,12 +87,19 @@ for pair in mcu7t5v0:GF018hv5v_mcu_sc7 mcu9t5v0:GF018hv5v_green_sc9; do
     libs+=$'\n'"read_liberty -corner $cell ${lib}__${cell}.lib"
     libs+=$'\n'"read_liberty -corner $cell sram_256x32__${mem}.lib"
   done
+  for p in "${pairs[@]}"; do
+    sha256sum "${lib}__${p%%:*}.lib" "sram_256x32__${p##*:}.lib"
+  done > "$short.liberty.sha256"
   map=${lib}__${names[0]}.lib
   yosys -q -p "read_verilog $rtl/*.v $here/core_sram.v; read_verilog -lib macro.v
     synth -flatten -top core_sram; dfflibmap -liberty $map
     abc -liberty $map -D 66700; setundef -zero
     hilomap -hicell ${lib}__tieh Z -locell ${lib}__tiel ZN; clean
     write_verilog -noattr $short.v" > "$short.synth.log" 2>&1
+  # The flip-flop whose clock arrival stands for the clock of the peripherals.
+  ref_ff=$(awk '$1 ~ /__dff/ && $2 ~ /^_[0-9]+_$/ { print $2; exit }' "$short.v")
+  [ -n "$ref_ff" ] || { echo "run-core: no flip-flop found in $short.v" >&2; exit 1; }
+  at="-clock clk -reference_pin [get_pins $ref_ff/CLK]"
   {
     cat <<TCL
 read_lef ${lib}__nom.tlef
@@ -99,18 +110,19 @@ read_verilog $short.v
 link_design core_sram
 create_clock -name clk -period $period [get_ports clk]
 set_clock_uncertainty $uncertainty [get_clocks clk]
-set_input_delay $in_irq   -clock clk [get_ports {irq[*]}]
-set_input_delay $in_rst   -clock clk [get_ports rst_n]
-set_input_delay $in_rdata -clock clk [get_ports {io_rdata[*]}]
+set_input_delay $in_irq   $at [get_ports {irq[*]}]
+set_input_delay $in_rst   $at [get_ports rst_n]
+set_input_delay $in_rdata $at [get_ports {io_rdata[*]}]
 # For hold: each input is driven by a flip-flop of this clock
-set_input_delay $in_early -min -clock clk [get_ports {rst_n io_rdata[*] irq[*]}]
-set_output_delay $out_bus   -clock clk [get_ports {io_addr[*] io_read}]
-set_output_delay $out_write -clock clk [get_ports {io_wmask[*] io_wdata[*]}]
-set_output_delay $out_ack   -clock clk [get_ports {irq_ack[*]}]
-# For hold: an output is kept until the clock edge
-set_output_delay 0 -min -clock clk [get_ports {io_addr[*] io_read io_wmask[*] io_wdata[*] irq_ack[*]}]
+set_input_delay $in_early -min $at [get_ports {rst_n io_rdata[*] irq[*]}]
+set_output_delay $out_bus   $at [get_ports {io_addr[*] io_read}]
+set_output_delay $out_write $at [get_ports {io_wmask[*] io_wdata[*]}]
+set_output_delay $out_ack   $at [get_ports {irq_ack[*]}]
 # trace_valid and trace_pc are for testbenches; the chip does not have them.
-set_false_path -to [get_ports {trace_valid trace_pc[*]}]
+# They are given the whole period.
+set_output_delay 0 $at [get_ports {trace_valid trace_pc[*]}]
+# For hold: an output is kept until the clock edge
+set_output_delay 0 -min $at [get_ports {io_addr[*] io_read io_wmask[*] io_wdata[*] irq_ack[*] trace_valid trace_pc[*]}]
 initialize_floorplan -die_area "0 0 1300 1000" -core_area "10 10 1290 990" -site $site
 make_tracks
 place_inst -name program_memory -location "20 20" -orientation R0 -status FIRM
@@ -145,6 +157,8 @@ report_clock_skew
 TCL
     for c in "${names[@]}"; do
       cat <<TCL
+puts "LATENCY $c"
+report_checks -corner $c -path_delay max -digits 4 -from [get_pins $ref_ff/CLK]
 puts "CORNER $c setup"
 report_checks -corner $c -path_delay max -digits 2
 puts "CORNER $c internal"
@@ -154,6 +168,7 @@ report_checks -corner $c -path_delay min -digits 2
 TCL
     done
     # The read loop as one path: io_rdata follows the latest io_addr by rd_mux.
+    # That arrival already holds the clock latency, so no reference pin here.
     for c in "${names[@]}"; do
       cat <<TCL
 set p [lindex [find_timing_paths -corner $c -path_delay max -to [get_ports {io_addr[*]}]] 0]
@@ -174,14 +189,23 @@ TCL
   cp "${short}_${names[0]}.spef" "$short.spef"
   # The same layout and constraints as a `klt sta` request, so that the setup and
   # hold figures can be read from a report and re-derived from the DEF and SPEF.
+  # `klt sta` has no reference pin, so there is one request for each corner, with
+  # the latency at that corner (from the log) added to the input delays and taken
+  # from the output delays.
   # The read loop and the register-to-register figures are only in the log.
+  for p in "${pairs[@]}"; do
+  c=${p%%:*} mem=${p##*:}
+  latency=$(awk -v c="$c" '$1 == "LATENCY" { on = ($2 == c) } on && /clock network delay/ { print $1; exit }' "$short.log")
+  [ -n "$latency" ] || { echo "run-core: no clock latency for $c" >&2; exit 1; }
   python3 -I - "$short" "$lib" "$period" "$uncertainty" "$in_irq" "$in_early" "$in_rst" \
-    "$in_rdata" "$out_bus" "$out_write" "$out_ack" <<'PY'
+    "$in_rdata" "$out_bus" "$out_write" "$out_ack" "$c" "$mem" "$latency" <<'PY'
 import json, re, sys
 short, lib = sys.argv[1:3]
-period, unc, irq, early, rst, rdata, bus, write, ack = map(float, sys.argv[3:])
+period, unc, irq, early, rst, rdata, bus, write, ack = map(float, sys.argv[3:12])
+corner, mem, lat = sys.argv[12], sys.argv[13], float(sys.argv[14])
 late_in = {"irq": irq, "rst_n": rst, "io_rdata": rdata}
-late_out = {"io_addr": bus, "io_read": bus, "io_wmask": write, "io_wdata": write, "irq_ack": ack}
+late_out = {"io_addr": bus, "io_read": bus, "io_wmask": write, "io_wdata": write, "irq_ack": ack,
+            "trace_valid": 0, "trace_pc": 0}
 pattern = re.compile(r"^\s*(input|output)\s+(?:\[(\d+):(\d+)\]\s+)?(\w+)\s*;", re.M)
 inputs, outputs = {}, {}
 netlist = open(short + ".v").read()
@@ -189,29 +213,28 @@ top = netlist[netlist.index("module core_sram"):].split("endmodule")[0]
 for way, msb, lsb, name in pattern.findall(top):
     for port in [f"{name}[{i}]" for i in range(int(lsb), int(msb) + 1)] if msb else [name]:
         if way == "input" and name in late_in:
-            inputs[port] = {"min_ns": early, "max_ns": late_in[name]}
+            inputs[port] = {"min_ns": round(early + lat, 4), "max_ns": round(late_in[name] + lat, 4)}
         elif way == "output" and name in late_out:
-            outputs[port] = {"min_ns": 0, "max_ns": late_out[name]}
-corners = ["ss_125C_3v00", "ss_n40C_3v00", "tt_025C_3v30", "ff_n40C_3v60", "ff_125C_3v60"]
-mems = ["ss_125C_2v97", "ss_n40C_2v97", "tt_025C_3v30", "ff_n40C_3v63", "ff_125C_3v63"]
+            outputs[port] = {"min_ns": round(-lat, 4), "max_ns": round(late_out[name] - lat, 4)}
 request = {
     "schema": "klt.sta.request/1", "def": short + ".def", "spef": short + ".spef",
-    "hdl_toplevel": "core_sram", "pdk": {"cell_library": lib, "corners": corners},
+    "hdl_toplevel": "core_sram", "pdk": {"cell_library": lib, "corners": [corner]},
     "macros": [{"lef": "sram_256x32.lef",
-                "lib": {c: f"sram_256x32__{m}.lib" for c, m in zip(corners, mems)}}],
+                "lib": {corner: f"sram_256x32__{mem}.lib"}}],
     "constraints": {"clock_port": "clk", "clock_period_ns": period,
                     "clock_uncertainty_ns": unc, "propagated_clock": True,
                     "input_delays": inputs, "output_delays": outputs},
 }
-with open(short + ".sta.request.json", "w") as f:
+with open(f"{short}.{corner}.sta.request.json", "w") as f:
     json.dump(request, f, indent=1)
     f.write("\n")
 PY
   pdk_dir=$(dirname "$ref")
-  klt sta "$short.sta.request.json" --pdk "$(basename "$pdk_dir")" --pdk-root "$(dirname "$pdk_dir")" \
-    --format json > "$short.sta.json"
+  klt sta "$short.$c.sta.request.json" --pdk "$(basename "$pdk_dir")" --pdk-root "$(dirname "$pdk_dir")" \
+    --format json > "$short.$c.sta.json"
   # Paths in the report are relative to the work directory.
-  sed -i "s|$PWD/||g" "$short.sta.json"
+  sed -i "s|$PWD/||g" "$short.$c.sta.json"
+  done
   awk -v r="$short" -v p="$period" '
     /^CORNER/ { c = $2; k = $3; next }
     /^LOOP/ { l = $2; a = $4; next }

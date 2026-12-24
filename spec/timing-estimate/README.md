@@ -3,6 +3,74 @@
 Estimates before layout, not timing closure. Results are not edited: a later run
 replaces an earlier one and says why.
 
+## Run 6: port delays counted from the clock at the flip-flops
+
+**The core is not shown to meet 15 MHz at ss, 125 °C.** Between registers the
+estimate now has positive setup slack, with no timing derate. The read through a
+peripheral still misses. This replaces run 5. `rtl/` and the delays outside the
+core are the same.
+
+`run-core.sh` changes in three ways, after the EE review of run 5.
+
+- **Source latency at the ports.** Run 5 counted each port delay from an ideal
+  clock, while the core's flip-flops get the clock about 3 ns later at ss,
+  125 °C. The hold repair then put delay cells on paths that are also the longest
+  in setup. Each port delay now counts from the clock as it arrives at one
+  flip-flop of the core (`set_input_delay -reference_pin`). This assumes
+  peripherals on the same clock tree. `klt sta` has no reference pin, so it now
+  has one request per corner, with that corner's latency added to the input
+  delays and taken from the output delays
+  ([klayout-tools#11037](https://github.com/2AMLogic/klayout-tools/issues/11037)). The latency is 3.31, 2.41, 1.72, 1.04
+  and 1.44 ns (7-track) and 2.88, 2.06, 1.52, 0.93 and 1.29 ns (9-track), in the
+  order of the corners below.
+- **Trace ports.** `trace_valid` and `trace_pc` were false paths. They now have
+  an output delay of zero, in the flow and in `klt sta`. All ten reports say the
+  constraints are complete.
+- **Liberty digests.** `run-6/<library>.liberty.sha256` pins the liberty files
+  each layout was timed with: the cell libraries as installed, and the SRAM
+  views with the assumed input load and `Q` limit added. The `klt sta` report
+  does not digest the latter
+  ([klayout-tools#11038](https://github.com/2AMLogic/klayout-tools/issues/11038)).
+
+| Corner (cells / SRAM) | 7-track setup / register to register / hold / read loop | 9-track setup / register to register / hold / read loop |
+|---|---|---|
+| ss, 125 °C, 3.00 V / 2.97 V | 2.01 / 2.01 / 2.06 / **−3.31** ns | 3.18 / 3.18 / 1.85 / **−2.41** ns |
+| ss, −40 °C, 3.00 V / 2.97 V | 21.53 / 21.53 / 1.38 / 14.86 ns | 22.38 / 22.81 / 1.28 / 15.38 ns |
+| tt, 25 °C, 3.30 V / 3.30 V | 34.11 / 34.11 / 0.98 / 26.29 ns | 33.19 / 33.85 / 0.93 / 25.38 ns |
+| ff, −40 °C, 3.60 V / 3.63 V | 43.93 / 47.39 / 0.51 / 37.72 ns | 42.91 / 47.14 / 0.50 / 36.77 ns |
+| ff, 125 °C, 3.60 V / 3.63 V | 39.02 / 39.02 / 0.81 / 30.99 ns | 37.91 / 38.53 / 0.77 / 29.84 ns |
+
+Run on 2026-12-24 with the PDK, SRAM views, Yosys and OpenROAD of run 5, and
+`klt` 0.10.11.dev1179+g480134872dfc.
+
+- **Between registers.** `klt sta` gives 3.26 ns (7-track) and 3.88 ns (9-track)
+  of setup slack at ss, 125 °C, against 2.01 and 3.18 ns in the flow's log. The
+  difference is still not explained. Both are positive. Neither applies a
+  `set_timing_derate`, and the 0.5 ns of clock uncertainty is assumed. A 5 %
+  derate on about 63 ns of data delay would be about 3 ns, the size of this
+  slack, so this does not show the chip to meet 15 MHz between registers.
+- **The read loop.** `io_addr` is valid 40.40 ns (7-track) and 39.32 ns
+  (9-track) after the edge at ss, 125 °C, and the core uses `io_rdata` in the
+  same clock. That leaves a peripheral 6.73 ns (7-track) and 7.63 ns (9-track)
+  from `io_addr` to `io_rdata`, select tree included. With the assumed 10.04 ns
+  the loop misses by 3.31 and 2.41 ns. So the 12 ns after the edge allowed at
+  `io_rdata` cannot be met for a read: the address it answers is not yet valid.
+- **Run 5's "already shown unmeetable" is withdrawn** as far as it rested on
+  12.02 and 10.04 ns. Those come from cell delays with no recorded slew or load,
+  and differ from the allowances by 0.02 and 0.04 ns. Only the one-cycle loop
+  above is claimed. The 10.04 ns in the loop is from the same lookup: it is an
+  assumption, and no peripheral is built.
+- **Hold** is met at all five corner pairs in both tools.
+- **Area and limits.** Standard cells take 109,393 µm² (7-track) and 135,464 µm²
+  (9-track), 44 % and 54 % of DR-0005's 0.250 mm². The 7-track layout has no
+  slew or capacitance violator; the 9-track one has two capacitance violators,
+  `_2321_/ZN` and `_2447_/ZN`, with slacks that print as -0.00.
+- **Evidence.** [`run-6/`](run-6/) has the flow's logs, the liberty digests, and
+  the `klt sta` request and report for each library and corner. The read loop and
+  register-to-register figures are only in the logs.
+- **Not done:** detailed routing and timing after it, the functional suite at
+  each corner, and a post-route simulation with SDF delays.
+
 ## Run 5: run 4 with its EE review's corrections
 
 **The core is not shown to meet 15 MHz at ss, 125 °C.** The read through a

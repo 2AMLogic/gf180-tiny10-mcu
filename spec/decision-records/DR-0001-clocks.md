@@ -79,17 +79,17 @@
   without the SRAM, wires or a clock tree, and mapped for 125 ns. The earlier
   stand-in runs showed margin; run 3 replaces them.
 - **Can the logic do 15 MHz now?** Not shown, so decision 2 and row T1 are
-  still not ready. Estimate run 5 of 2026-12-24, before detailed routing, has
-  −0.18 ns (7-track) and 0.16 ns (9-track) of setup slack at ss, 125 °C in the
-  flow, and 1.07 and 0.87 ns from `klt sta` on the same layouts. With no timing
-  derate and an assumed 0.5 ns of clock uncertainty, that is neither a pass nor
-  a miss for either library. The run estimates the read loop through `io_addr` and
-  `io_rdata` at −11.44 and −10.68 ns. The delays it assumes for the peripherals
-  are unverified requirements, and the 12 ns at `io_rdata` and 10 ns at
-  `io_addr` are already shown unmeetable (12.02 and 10.04 ns before the
-  multiplexer's select tree). It replaces run 4, which did not time that loop.
-  9-track cells are kept because the starter request in `flow/` names them; run 5
-  does not separate the two libraries.
+  still not ready. Estimate run 6 of 2026-12-24, before detailed routing, has
+  2.01 ns (7-track) and 3.18 ns (9-track) of setup slack between registers at
+  ss, 125 °C in the flow, and 3.26 and 3.88 ns from `klt sta` on the same
+  layouts. It applies no timing derate and assumes 0.5 ns of clock uncertainty,
+  and a 5 % derate would be about 3 ns. It estimates the read loop through
+  `io_addr` and `io_rdata` at −3.31 and −2.41 ns. The delays it assumes for the
+  peripherals are unverified requirements, and the 12 ns at `io_rdata` cannot be
+  met for a read, because `io_addr` is valid only 39 to 40 ns after the edge. It
+  replaces run 5, which counted the port delays from an ideal clock. 9-track
+  cells are kept because the starter request in `flow/` names them; the choice
+  between the libraries is not settled by this estimate.
 - **The 8 MHz rating and the logic bound.** 8 MHz is the compatibility part's
   own maximum in its 2.7 to 5.5 V band (DS pp. 2, 126), the band that covers C1. It is
   kept for compatibility and does not state what the logic can do.
