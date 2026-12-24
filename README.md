@@ -80,10 +80,11 @@ result. Where the agents hit friction with the open-source tooling — most ofte
 filed as a public issue against the tool itself, so the fix benefits everyone
 using gf180mcu, not just this repo.
 
-## Target specification (partially ratified once PR #11 is ratified and merged)
+## Target specification
 
-Until that merge, every row is a proposal. After it, rows marked *open* and the
-whole Stretch column are still **not ratified**.
+PR #11, which carries the partial ratification, is merged. Rows marked *open* and
+the whole Stretch column are **not ratified**; the status line of
+[`spec/target-spec.md`](spec/target-spec.md) lists exactly what is.
 
 This is a summary. The full spec, with how each row is checked, the open rows
 and every known difference from the ATtiny10, is
@@ -127,7 +128,7 @@ in [DR-0005](spec/decision-records/DR-0005-supply-area-sources.md).
 | OTP (stretch) | [gf180-antifuse](https://github.com/2AMLogic/gf180-antifuse) | 1,024 bits today; 8,192 needed, and no on-chip source for its programming voltage |
 | CPU core | none | written here; see [DR-0003](spec/decision-records/DR-0003-cpu-core.md) |
 
-Issue #1 takes this target spec through review. A separate EE reviewer and a
+A change to this spec goes through review. A separate EE reviewer and a
 separate market reviewer, neither the author of the PR or of the design, read centrally pinned
 instructions and record their reviews against the PR's current head; the
 operator then ratifies, and the `2am/ratification` status turns green. The
