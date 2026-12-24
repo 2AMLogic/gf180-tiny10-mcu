@@ -6,8 +6,9 @@
 Checks what can be checked without the PDK or klt, so CI can run it: the pin and
 the SRAM lock are complete, the place-and-route request is the one the record
 describes, and every committed report under layout/out/ says what
-verification/records/core-sram-layout.md records, names the pinned klt, and was
-made from the published GDS, netlist, DEF and SPEF by content hash, and that the
+verification/records/core-sram-layout-antenna.md records, names the pinned klt, and was
+made from the published GDS, netlist, DEF and SPEF by content hash, that the
+route has no routing violation, unrouted net or antenna violation, and that the
 synthesis request names the sources the committed synthesis read.
 """
 
@@ -134,14 +135,16 @@ def evidence():
     check(par["power"]["pdn"] is True and par["power"]["tapcell_master"], "the place-and-route response built no power grid")
     check(par["route_drc_violation_count"] == 0 and par["congestion"]["completeness"]["unrouted_net_count"] == 0,
           "the route has routing violations or an unrouted net")
+    check(par["antenna_violation_count"] == 0,
+          f"the route is not antenna-clean: {par['antenna_violation_count']} net(s) still violate the rule after repair")
     check(not [stage for stage in par["stages"] if stage.get("remaining_violation_count")],
           "a stage ended with illegal cells")
     check(par["provenance"]["input"]["content_hash"] == "sha256:" + route["core_sram_synth.v"],
           "the route was not made from the committed synthesized netlist")
 
     drc = load("layout/out/drc/core_sram.drc.report.json")
-    recorded = re.search(r"\| DRC violations, stock deck \| (\d+) \|", (ROOT / "verification/records/core-sram-layout.md").read_text())
-    check(recorded is not None, "core-sram-layout.md does not state the DRC violation count")
+    recorded = re.search(r"\| DRC violations, stock deck \| (\d+) \|", (ROOT / "verification/records/core-sram-layout-antenna.md").read_text())
+    check(recorded is not None, "core-sram-layout-antenna.md does not state the DRC violation count")
     # The DRC is not clean yet: the record says how many violations there are, and this
     # holds the committed report to that number.
     check(recorded and drc["violation_count"] == int(recorded[1]),
