@@ -12,6 +12,8 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-24
 
+- **PR #48**: fix(layout): route the core layout antenna-clean, gate on the count
+- **Issue #45** (closed): Layout: one net of core_sram still violates the antenna rule after repair
 - **PR #39**: feat(layout): first layout of the core beside the program SRAM
 - **PR #40**: feat: add port B logic with the INT0 and pin change interrupts
 - **Issue #28** (closed): Build the port logic and pin interrupts
