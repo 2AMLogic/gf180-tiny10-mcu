@@ -158,6 +158,7 @@ flow/          synthesis + place-and-route (Yosys, OpenROAD)
 layout/        the first layout (core and program SRAM): the pinned klt, its checks, and the published GDS in layout/out/
 measurements/  silicon characterization (empty until tape-out)
 rtl/           Verilog sources
+scripts/       environment setup, checks and reference-simulator fetch
 sim/           analog testbenches + PVT corner results
 spec/          ratified spec + decision records
 verification/  cocotb testbenches + the compatibility harness (programs built with avr-gcc, run on a reference simulator)
