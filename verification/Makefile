@@ -9,6 +9,7 @@
 #   make -C verification cocotb      every cocotb test:
 #   make -C verification prog_sram     the program store model
 #   make -C verification fetch         reset, instruction fetch and byte reads
+#   make -C verification carry_add     the adder of the target, the pointer and the ALU
 #   make -C verification core          instructions on the core
 #   make -C verification coverage    every row of the instruction summary has a test that ran in core
 #   make -C verification clean       remove build/ and sim_build/
@@ -18,7 +19,7 @@
 # skipped.
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-TESTS := prog_sram fetch core
+TESTS := prog_sram fetch carry_add core
 
 .PHONY: all programs compat compat-core core_programs controls cocotb coverage clean $(TESTS)
 all: compat compat-core cocotb
@@ -82,6 +83,8 @@ prog_sram: TOP := prog_sram
 prog_sram: SOURCES := $(STORE)
 fetch: TOP := tb_fetch
 fetch: SOURCES := $(RTL) $(STORE) $(HERE)/tests/fetch/tb_fetch.v
+carry_add: TOP := tb_carry_add
+carry_add: SOURCES := $(HERE)/../rtl/carry_add.v $(HERE)/tests/carry_add/tb_carry_add.v
 core: TOP := tb_core
 core: SOURCES := $(RTL) $(STORE) $(HERE)/tests/core/tb_core.v
 # Not a test: run_compat.py --core calls it to run the programs in build/, and judges the records.
