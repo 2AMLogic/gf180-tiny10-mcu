@@ -1,0 +1,33 @@
+// The port logic alone, on a bus that cocotb drives, with the pins modelled.
+`default_nettype none
+
+module tb_ports (
+    input  wire       clk,
+    input  wire       rst_n,
+    input  wire [5:0] io_addr,
+    input  wire [7:0] io_wmask,
+    input  wire [7:0] io_wdata,
+    output wire [7:0] io_rdata,
+    output wire [2:1] irq,
+    input  wire [2:1] irq_ack,
+    input  wire [3:0] ext,         // what the outside drives onto the pins
+    input  wire [3:0] ext_oe,
+    output wire [3:0] pin,         // the levels on the pins
+    output wire [3:0] pb_out,
+    output wire [3:0] pb_oe,
+    output wire [3:0] pb_pue
+);
+    port_b u_port_b (
+        .clk(clk), .rst_n(rst_n),
+        .io_addr(io_addr), .io_wmask(io_wmask), .io_wdata(io_wdata), .io_rdata(io_rdata),
+        .irq(irq), .irq_ack(irq_ack),
+        .pb_out(pb_out), .pb_oe(pb_oe), .pb_pue(pb_pue), .pb_in(pin)
+    );
+
+    pin_model u_pins (
+        .out(pb_out), .oe(pb_oe), .pue(pb_pue),
+        .ext(ext), .ext_oe(ext_oe), .pin(pin)
+    );
+endmodule
+
+`default_nettype wire
