@@ -10,13 +10,17 @@
    where the data sheet is silent, or says something else. The five that a
    program can meet get a row in section 6 of the target spec: K24 to K28.
 2. The other five get no row. Each has its reason below.
-3. The readings stay in `rtl/README.md`, unchanged. The rows cite them.
+3. The readings stay in `rtl/README.md`, and the rows cite them. No reading
+   changes. One note is added there, under the reading on the block after a
+   write to `TCNT0`: this record supersedes what it says of the data sheet.
 4. Nothing changes in `rtl/`. These rows come from readings of the data sheet,
    not from a test that failed. This record names what is already built, so
    that a user is told before a program meets it.
 5. The data sheet states what the ATtiny10 does for two of the five, K24 and
-   K26. For the rest a real part's behaviour is unknown, and the row says it
-   may differ, as K20 does.
+   K26. K26 differs from that statement where ICR0 is TOP, and its row says it
+   may differ from a real part. K24 is listed conservatively (below). For the
+   other three a real part's behaviour is unknown, and the row says it may
+   differ, as K20 does.
 
 ## What earns a row
 
@@ -57,9 +61,14 @@ The data sheet says that `TSM` keeps the prescaler reset asserted, and that
 this halts the timer while it is configured (DS p. 87). `PSR` is cleared at
 once unless `TSM` is set (DS p. 88). That holds a counter that is clocked
 through the prescaler. One on undivided `clkI/O`, or on T0, is not behind the
-prescaler, and here it goes on counting. The data sheet says the timer is
-halted and does not say what becomes of such a counter, so the row says it may
-differ.
+prescaler, and here it goes on counting.
+
+This is a conservative row. The mechanism the data sheet names, a held
+prescaler reset, gives the same result as this part, so a real part may well
+do the same. The row is kept because the data sheet also says that the timer is
+halted, without excepting these clock selects, and a program that relies on
+that sentence sees the counter move. That this part counts on is certain and
+tested. What a real part does is not stated.
 
 ### K25: a pin that is high when the reset ends
 
@@ -78,13 +87,15 @@ a variable TOP, because on the ATtiny10 the TOP is then lost and the counter
 runs on to 0xFFFF (DS p. 70). That is what happens here when OCR0A is the TOP,
 in modes 9, 11 and 15: there the TOP is the compare that the write blocks.
 
-With ICR0 as the TOP, in modes 8, 10 and 14, the TOP is not a compare here.
-The counter still turns or clears, and the flags of the TOP are still set. Only
-the matches on OCR0x in that clock are lost.
+With ICR0 as the TOP, in modes 8, 10 and 14, and in mode 13, which runs as 14
+(K27), the TOP is not a compare here. The counter still turns or clears, and
+the flags of the TOP are still set. Only the matches on OCR0x in that clock are
+lost.
 
-The reading in `rtl/README.md` says the data sheet does not say this. The
-sentence at p. 70 covers every PWM mode with a variable TOP by its wording,
-ICR0 included. So the row names the difference instead of leaving it out.
+The reading in `rtl/README.md` says that the data sheet does not say what
+happens where ICR0 is TOP. This record supersedes that statement: the sentence
+at p. 70 covers every PWM mode with a variable TOP by its wording, ICR0
+included. What the reading says this part does is unchanged.
 
 ### K27: mode 13
 
@@ -136,16 +147,16 @@ The row cites Tables 12-3 and 12-4.
 
 ## Evidence
 
-The tests are in `verification/tests/timer/test_timer.py`. The whole file, 67
+The tests are in `verification/tests/timer/test_timer.py`. The whole file, 68
 cases, passed on `make -C verification timer` with Icarus Verilog 13.0 and
-cocotb 2.0.1 at commit `fec90ca`. Line numbers are those of `rtl/timer.v` at
+cocotb 2.0.1 at commit `ee86ae2`. Line numbers are those of `rtl/timer.v` at
 that commit.
 
 | Row | `rtl/timer.v` | Held by |
 |---|---|---|
 | K24 | lines 90-102: `tick` and the prescaler reset | undivided `clkI/O`: `test_timer_synchronization_mode`; T0: `test_tsm_does_not_hold_the_external_clock` |
 | K25 | lines 80-88 and 145-162: both synchronisers reset to 0 | ICP0: `test_pin_high_at_the_end_of_reset`; T0: `test_t0_high_at_the_end_of_reset` |
-| K26 | lines 105-107 and 130-133: `top_here` and the block | CTC with OCR0A as TOP: `test_compare_match_blocked`; the PWM modes, with OCR0A or ICR0 as TOP: `test_top_written_into_tcnt0` |
+| K26 | lines 105-107 and 130-133: `top_here` and the block | CTC with OCR0A as TOP: `test_compare_match_blocked`; the PWM modes, with OCR0A or ICR0 as TOP, mode 13 among them: `test_top_written_into_tcnt0` |
 | K27 | lines 62-71: the mode decode | `test_reserved_mode_13_runs_as_mode_14` |
 | K28 | lines 247-257 and 288: `match_action` and `oc0b_over` | modes 14 and 15: `test_fast_pwm_toggle_and_disconnected`; modes 8 to 11: `test_dual_slope_toggle_on_oc0b` |
 
