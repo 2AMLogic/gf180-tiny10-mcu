@@ -61,8 +61,8 @@ Known gaps, stated up front:
   and copied to SRAM at start-up, is proposed with six check bits per word
   ([DR-0004](spec/decision-records/DR-0004-program-storage.md)). Its pulse plan
   waits for breakdown data from silicon. As laid out, the array and the pump
-  take the die from 1.9 to 4.7 mm² (estimate), over the area bound and too
-  large for SOT-23-6 ([DR-0005](spec/decision-records/DR-0005-supply-area-sources.md)).
+  take the die from 1.9 to 4.6 mm² (estimate), over the area bound and as
+  large as the whole SOT-23-6 body ([DR-0005](spec/decision-records/DR-0005-supply-area-sources.md)).
   A blank or failed OTP leaves the SRAM path as it is.
 - **Narrower supply.** The ATtiny10 runs from 1.8 V to 5.5 V. The first version
   here targets 3.0 V to 3.6 V, the range its oscillator block is specified for.
@@ -98,7 +98,7 @@ and every known difference from the ATtiny10, is
 | Instruction set | the instructions in the ATtiny10 data sheet's summary table, on 16 registers, with its cycle counts. *Open:* the timing of six instructions, and whether `BREAK` exists, because Microchip's documents disagree | |
 | Software compatibility | unmodified binaries built by `avr-gcc -mmcu=attiny10` pass a fixed [conformance set](spec/conformance-set.md). Code that depends on real time needs a calibrated clock | |
 | Program memory | 1 KB, readable by programs from data address 0x4000 | |
-| Program storage | load into SRAM over the programming pins at each power-up. Every board needs a loader, so this suits development, teaching and boards with a host processor. *Planned, not ratified and not built (O9):* 1 KB of on-chip antifuse OTP with an on-chip pump and six check bits per word, copied to SRAM at boot. As sized it fits neither the area bound nor SOT-23-6 | |
+| Program storage | load into SRAM over the programming pins at each power-up. Every board needs a loader, so this suits development, teaching and boards with a host processor. *Planned, not ratified and not built (O9):* 1 KB of on-chip antifuse OTP with an on-chip pump and six check bits per word, copied to SRAM at boot. As sized it is over the area bound and as large as the whole SOT-23-6 body | |
 | Data memory | 32 bytes | |
 | System clock | *open:* 8 MHz at 3.0–3.6 V, −40 to 125 °C. The logic must close timing at 15 MHz, to cover an uncalibrated clock; an estimate on the core misses this at 125 °C | 12 MHz |
 | Main clock accuracy | *open:* after calibration, ± 3% at 27 °C and ± 11% from −40 to 85 °C; without it, 4 to 14 MHz and no accuracy specification | |

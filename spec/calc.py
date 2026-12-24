@@ -130,7 +130,11 @@ BODY = 2.90 * 1.60
 check("SOT-23-6 body footprint, nominal", BODY, "mm2")
 check("SOT-23-6 body footprint, at the largest tolerances", 3.00 * 1.75, "mm2")
 check("die without OTP as a share of the body footprint", (total / PLACE_USE + PADS) / BODY, "x")
-room = (BODY - PADS) * PLACE_USE - total
+# The array and the pump are routed macros that already hold their own open area
+# (9.4 % and 53 %), so their outlines are added as they are, not divided by
+# PLACE_USE. No routing or keep-out between them and the rest is counted.
+BASE = total / PLACE_USE + PADS
+room = BODY - BASE
 check("room for OTP blocks in a die the size of the whole body, no clearance", room, "mm2")
 
 print("# OTP (DR-0004)")
@@ -152,15 +156,17 @@ check("array_32x32 scaled to 8192 bits", array, "mm2")
 check("array_32x32 scaled to 11264 bits, six check bits per word", A32 * ECC_BITS / 1024, "mm2")
 check("array_32x32 scaled to 16384 bits, two cells per bit", A32 * 2 * BITS / 1024, "mm2")
 check("pump, 10 V devices, routed, with pads", PUMP, "mm2")
-otp_die = (total + array + PUMP) / PLACE_USE + PADS
+otp_die = BASE + array + PUMP
 check("array plus pump", array + PUMP, "mm2")
 check("array plus pump minus the room in a body-sized die; above 0 is a shortfall", array + PUMP - room, "mm2")
 check("die with the 8192-bit array and the pump", otp_die, "mm2")
-check("die with check bits", (total + A32 * ECC_BITS / 1024 + PUMP) / PLACE_USE + PADS, "mm2")
-check("die with two cells per bit", (total + A32 * 2 * BITS / 1024 + PUMP) / PLACE_USE + PADS, "mm2")
+array_ecc = A32 * ECC_BITS / 1024
+check("die with check bits", BASE + array_ecc + PUMP, "mm2")
+check("room left in a body-sized die, with check bits", room - array_ecc - PUMP, "mm2")
+check("die with two cells per bit", BASE + A32 * 2 * BITS / 1024 + PUMP, "mm2")
 check("die with OTP minus the 2.0 mm2 bound (A14)", otp_die - 2.0, "mm2")
 check("die with OTP as a share of the body footprint", otp_die / BODY, "x")
-packed = (total + A32_DEV * BITS / 1024 + PUMP_MIM) / PLACE_USE + PADS
+packed = BASE + A32_DEV * BITS / 1024 + PUMP_MIM
 check("die with the array and pump packed to their device areas", packed, "mm2")
 check("share of the pump outline that is open", 0.5338, "x")
 
@@ -192,9 +198,19 @@ check("model: 0.1 % to 99.9 % at 1 us, intrinsic (0.32)", intrinsic, "V", low=0.
 extrinsic = v_bd(10, 1e-6, 0.999, 1.5) - v_bd(10, 1e-6, 0.001, 1.5)
 check("model: 0.1 % to 99.9 % at 1 us, extrinsic (0.683)", extrinsic, "V", low=0.67, high=0.69)
 check("model: E0 + 2 median at 1 ms (8.8)", v_bd(12, 1e-3, 0.5), "V", low=8.79, high=8.81)
-check("model: variant B median at 1 us (10.4)", v_bd(10.4 / (TOX_CM * 1e6), 1e-6, 0.5), "V", low=10.39, high=10.41)
+
+
+def e0_variant_b(gamma):
+    """E0 that puts the median at S1's typical 9.0 V under an assumed 1 V/s ramp (model 5.2)."""
+    ramp = 1.0 / TOX_CM / 1e6  # MV/cm per second
+    t_eff = 1 / (gamma * math.log(10) * ramp)
+    return 9.0 / (TOX_CM * 1e6) + math.log10(t_eff / TREF) / gamma
+
+
 E0_NOMINAL, E0_HIGH = 10.0, 12.0
-E0_B = 10.4 / (TOX_CM * 1e6)
+E0_B = e0_variant_b(GAMMA)
+check("model: variant B re-anchored E0 (12.9)", E0_B, "MV/cm", low=12.85, high=12.95)
+check("model: variant B median at 1 us (10.4)", v_bd(E0_B, 1e-6, 0.5), "V", low=10.3, high=10.45)
 V_LOW, V_NOM, V_HIGH = 8.09, 8.49, 9.5
 check("V lost per decade of pulse width", DECADE, "V")
 check("pulse time per 0.1 V lost in the selector and limiter", 10 ** (0.1 / DECADE), "x")
@@ -203,6 +219,28 @@ for case, e0 in (("nominal", E0_NOMINAL), ("E0 + 2", E0_HIGH), ("variant B", E0_
         t = pulse(e0, v)
         check(f"pulse for 99.99 % of cells: {case}, cell at {v_name}", t, "s")
         check(f"time for the 11264-bit array: {case}, cell at {v_name}", t * ECC_BITS / 3600, "h")
+for t in (1e-6, 1e-3, 1e-2, 0.1, 1.0, 10.0):
+    for case, e0 in (("nominal", E0_NOMINAL), ("E0 + 2", E0_HIGH), ("variant B", E0_B)):
+        check(f"V for {t:g} s, {case}, median", v_bd(e0, t, 0.5), "V")
+        check(f"V for {t:g} s, {case}, 99.99 %", v_bd(e0, t, 0.9999), "V")
+# gamma is assumed (2 to 4). The sibling's S3 lifetime screen, with the nominal E0,
+# needs at least 3.27 for this cell (its model, section 5.3), so carry 3.27 and 4.
+for gamma in (3.0, 3.27, 4.0):
+    DECADE = TOX_CM * 1e6 / gamma
+    cases = (("nominal", E0_NOMINAL), ("E0 + 2", E0_HIGH), ("variant B", e0_variant_b(gamma)))
+    check(f"gamma {gamma}: V lost per decade", DECADE, "V")
+    check(f"gamma {gamma}: pulse time per 0.1 V of drop", 10 ** (0.1 / DECADE), "x")
+    for case, e0 in cases:
+        for v in (V_LOW, V_NOM, V_HIGH):
+            t = pulse(e0, v)
+            check(f"gamma {gamma}: {case}, {v} V, pulse", t, "s")
+            check(f"gamma {gamma}: {case}, {v} V, array", t * ECC_BITS / 3600, "h")
+DECADE = TOX_CM * 1e6 / GAMMA
+# The cell above is the model's 1 um2 placeholder. The sibling's decided minimum
+# thin-oxide capacitor is 1.0 x 0.28 um. Weakest-link area scaling:
+for beta, name in ((BETA, "intrinsic"), (1.5, "extrinsic")):
+    check(f"0.28 um2 cell, median rise, {name}", DECADE * math.log10(1 / 0.28) / beta, "V")
+    check(f"0.28 um2 cell, pulse time factor, {name}", (1 / 0.28) ** (1 / beta), "x")
 check("variant B, median cell, at 8.53 V", pulse(E0_B, 8.53, 0.5), "s")
 check("99.99 % point above the median, intrinsic", v_bd(10, 1e-6, 0.9999) - v_bd(10, 1e-6, 0.5), "V")
 check("99.99 % point above the median, extrinsic", v_bd(10, 1e-6, 0.9999, 1.5) - v_bd(10, 1e-6, 0.5, 1.5), "V")

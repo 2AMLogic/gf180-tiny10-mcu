@@ -33,9 +33,10 @@
    blank or failed array leaves the part as decisions 1 to 4 describe, so the
    first chip does not wait for this. Three things are proposed with it, and
    each waits for a result that does not exist yet: six check bits per word,
-   pulses of up to 1 s per bit at the pump's voltage, and an area that fits a
-   package. As laid out today the array and the pump make a die of 4.7 mm²
-   (*est.*), over the area bound (A14) and as large as the whole SOT-23-6 body
+   pulses of up to 100 s per bit at the pump's voltage, and an area that fits a
+   package. As laid out today the array and the pump make a die of 4.6 mm² with
+   the check bits (*est.*), over the area bound (A14) and as large as the whole
+   SOT-23-6 body
    ([DR-0005](DR-0005-supply-area-sources.md)).
 
 ## Evidence
@@ -83,11 +84,11 @@ Other tools may use other lists. None of these values is registered to us.
 |---|---|---|
 | Today | 256 bits, 0.962 mm² | 1,024 bits, 0.170 mm² |
 | At 8,192 bits | 30.8 mm² | 1.36 mm² |
-| Programming voltage | 5.0 V, external | 9.50 to 9.70 V working figure for pulses up to 12.75 µs; not measured on silicon |
+| Programming voltage | 5.0 V, external | 9.50 to 9.70 V working figure of a short-pulse demo; not measured on silicon |
 
 The eFuse array alone would be about fifteen times our area limit. Until #23 this
 record also rejected the antifuse array, because the pump's 8.53 to 8.68 V is
-below its working figure. That figure is for short pulses. The operator then
+below its working figure. That figure was sized for short pulses. The operator then
 asked for the array and the pump to be planned in, at the full program size, and
 the argument is made again below.
 
@@ -103,30 +104,60 @@ voltage (*model*), beyond a pump on 10 V devices. The thin PMOS cell has the sam
 oxide, but its well junction may break down before the oxide does, which the
 sibling has not settled.
 
-*The working figure is for short pulses.* The 9.50 to 9.70 V is the Run 3
-nine-bit demo's contract, for 1 to 255 cycles at 20 MHz, so 50 ns to 12.75 µs
-([antifuse #639](https://github.com/2AMLogic/gf180-antifuse/issues/639)).
+*The working figure was sized for short pulses.* The 9.50 to 9.70 V is the Run 3
+nine-bit demo's contract
+([antifuse #639](https://github.com/2AMLogic/gf180-antifuse/issues/639)). Its
+[sizing note](https://github.com/2AMLogic/gf180-antifuse/blob/cf2ff73df7f6a928520c9c4dea6c024d7ac77fec/spec/run3-pump-requirement.md)
+takes the foundry's typical breakdown voltage, 9.0 V, as the figure for a 1 µs
+pulse, and sets the voltage so that such a cell breaks down within one 50 ns
+cycle. The foundry states no pulse width or ramp for that 9.0 V. The sequencer's
+range of 50 ns to 12.75 µs is what the demo can do, not where the figure comes
+from. The oxide model cannot place the 9.0 V in time with its assumed field (its
+section 5.1); only its variant B does, by assuming a 1 V per second ramp.
 Breakdown voltage falls as the pulse lengthens, and a program memory can afford
 much longer pulses. The model gives this for a 1 µm² cell. Each cell is the
 median and the 99.99 % point, in volts:
 
 | Pulse | Nominal | `E0` + 2 | Variant B |
 |---|---|---|---|
-| 1 µs | 8.00, 8.09 | 9.60, 9.69 | 10.40, 10.49 |
-| 1 ms | 7.20, 7.29 | 8.80, 8.89 | 9.60, 9.69 |
-| 10 ms | 6.93, 7.03 | 8.53, 8.63 | 9.33, 9.43 |
-| 100 ms | 6.67, 6.76 | 8.27, 8.36 | 9.07, 9.16 |
-| 1 s | 6.40, 6.49 | 8.00, 8.09 | 8.80, 8.89 |
-| 10 s | 6.13, 6.23 | 7.73, 7.83 | 8.53, 8.63 |
+| 1 µs | 8.00, 8.09 | 9.60, 9.69 | 10.35, 10.44 |
+| 1 ms | 7.20, 7.29 | 8.80, 8.89 | 9.55, 9.64 |
+| 10 ms | 6.93, 7.03 | 8.53, 8.63 | 9.28, 9.38 |
+| 100 ms | 6.67, 6.76 | 8.27, 8.36 | 9.02, 9.11 |
+| 1 s | 6.40, 6.49 | 8.00, 8.09 | 8.75, 8.84 |
+| 10 s | 6.13, 6.23 | 7.73, 7.83 | 8.48, 8.58 |
 
 All *model*. The columns are the model's three readings of `E0`, the median
 breakdown field: its assumed value, the top of its assumed range, and variant B,
 which anchors it on the foundry's typical breakdown voltage. Variant B is the
-pessimistic reading for programming: its median cell needs 10 s to break down at
-8.53 V, which is a day for 8,192 bits (*model*). The 99.99 % point uses the
+pessimistic reading for programming: its median cell needs 7 s to break down at
+8.53 V, which is 15 hours for 8,192 bits (*model*). The 99.99 % point uses the
 model's intrinsic spread. Its bound for defective cells puts that point 0.1 V
 higher, and puts the 0.1 % point 0.5 V *below* the median, which matters for
 unselected cells. The model has no temperature term.
+
+*How much the assumed slope and cell size matter.* The table takes `gamma`, the
+field acceleration, as 3 decades per MV/cm, the model's assumed value in a range
+of 2 to 4. The model's own screen against the foundry's rated voltage (its
+section 5.3, criterion assumed, run with the nominal `E0`) needs at least 3.27
+for this cell. The time for 99.99 % of cells, with variant B anchored again at
+each `gamma`:
+
+| Cell voltage and case | `gamma` 3 | 3.27 | 4 |
+|---|---|---|---|
+| 8.09 V, nominal | 1 µs | 1 µs | under 1 µs |
+| 8.09 V, `E0` + 2 | 1.0 s | 3.3 s | 80 s |
+| 8.09 V, variant B | 11 min | 21 min | 1.9 h |
+| 8.49 V, `E0` + 2 | 33 ms | 77 ms | 0.80 s |
+| 8.49 V, variant B | 21 s | 29 s | 69 s |
+| 9.5 V, variant B | 3.5 ms | 2.2 ms | 0.6 ms |
+
+All *model*. The 1 µm² cell is a placeholder too. The sibling's decided minimum
+thin-oxide capacitor is 1.0 × 0.28 µm
+([design notes](https://github.com/2AMLogic/gf180-antifuse/blob/e7a8b4d24e084cdb6b8bff4fa92c750d17cb80a3/design/README.md)).
+A cell that size raises the median by 0.05 V with the intrinsic spread and 0.10 V
+with the defect bound, which makes every time above 1.5 to 2.3 times longer
+(*model*).
 
 *What the pump delivers.* Two kinds of result exist. The nominal schematic with
 its output shunt removed settles at 8.53 to 8.68 V at 10 µA. The routed macro with
@@ -137,27 +168,33 @@ resistance is not verified, and the longest simulation lasts 24 µs. We take 8.0
 V, the lowest figure recorded, as the lowest voltage a cell can see. Before a
 cell breaks down, the drop through the selector and the current limiter is their
 leakage current times their resistance, and that leakage is not recorded at
-8.5 V. Each 0.1 V of drop multiplies the pulse time by 2.4 (*model*).
+8.5 V. Each 0.1 V of drop multiplies the pulse time by 2.4 to 3.2, for `gamma`
+3 to 4 (*model*).
 
 *Pulse plan (proposed).*
 
 - The pump stays at its set point. The pulse width is what the programming
   sequence sets, and the sibling's sequencer already has a pulse-width register.
 - The target is 99.99 % of cells programmed, for the reason under error
-  correction. With the cell at 8.09 V that takes 1 µs in the nominal case, 1.0 s
-  in the `E0` + 2 case and 17 minutes in variant B (*model*). At the nominal
-  8.49 V it takes under 1 µs, 33 ms and 33 s.
-- We propose to design the pulse generator for up to 1 s. That covers the first
-  two cases at the lowest pump output, and programs an 11,264-bit array in 12 ms
-  or 3.2 h (*est.*). The production width is chosen from the Run 3 breakdown
-  data, without a redesign.
-- The programmer reads each word back and repeats the pulse, ten times longer, on
-  bits that have not taken, at most twice. A part that still fails is rejected.
-- If Run 3 shows variant B, the pump's voltage cannot program the array in a
-  useful time: 33 s to 17 minutes per bit, 4 to 135 days per array (*model*).
-  The other lever is the set point. At 9.5 V even variant B needs 5 ms per bit
-  and 60 s per array (*model*). Whether the pump can hold 9.5 V within its
-  device limits is unknown, so the pump request asks for both cases.
+  correction. With the cell at 8.09 V that takes about 1 µs in the nominal case,
+  1.0 to 80 s in the `E0` + 2 case and 11 minutes to 1.9 hours in variant B,
+  over `gamma` 3 to 4 (*model*).
+- The first, production pulse is at most 1 s. The programmer reads each word back
+  and repeats the pulse, ten times longer, on bits that have not taken, at most
+  twice. So we propose to design the pulse generator for up to 100 s. A part that
+  still fails is rejected. The production width is chosen from the Run 3
+  breakdown data, without a redesign.
+- The 100 s reach covers the nominal and `E0` + 2 cases at the lowest pump output.
+  Reach is not a usable programming time. With every bit pulsed, an 11,264-bit
+  array takes 12 ms in the nominal case, 3.2 h at 1.0 s per bit, 10 h at 3.3 s
+  and 10 days at 80 s (*est.*). No bound on the programming time per part is
+  committed. It is set with the Run 3 data.
+- The plan at the pump's present voltage is void if those data show variant B, or
+  a slope that puts the `E0` + 2 case near its `gamma` 4 figure. In variant B it
+  is 21 s to 1.9 hours per bit and about 3 days or more per array (*model*). The other
+  lever is the set point. At 9.5 V even variant B needs at most 3.5 ms per bit
+  and 40 s per array (*model*). Whether the pump can hold 9.5 V within its device
+  limits is unknown, so the pump request asks for both cases.
 - Programming happens once in a part's life. The pump runs for one session.
 
 *Error correction (proposed): six check bits per word.* The array would hold 512
@@ -194,8 +231,14 @@ Areas *est.* The reasons:
 straps and a controller. It is not a per-bit figure. Scaling by bit count assumes
 the cells dominate. The selectors grow more slowly than the cells; routing, the
 fill needed to pass DRC and the sense amplifiers grow faster, and none of that is
-laid out. The floor is the array's device rectangle, 148 µm² per bit, so 1.21 mm²
-(*est.*). The array has open DRC findings: 259 native markers on the reference
+laid out. Packed to the array's device rectangle, 148 µm² per bit, it would be
+1.21 mm² (*est.*).
+
+Neither figure is the per-bit area of the planned cell. `array_32x32` is a mixed
+test array: 352 thin NMOS cells, 352 thick-oxide cells with 10 V access devices
+and guard enclosures, and 320 thin PMOS cells. The plan builds thin NMOS cells
+only. No such array is laid out, so its area per bit is unknown. It could be
+smaller, and we assume no number for that. The array has open DRC findings: 259 native markers on the reference
 platform, 244 of them in the cells' own devices, and 16,849 from the curated deck.
 
 *Pump area and stress.* The routed pump on 10 V devices is 831 × 1034 µm, 0.860 mm²
@@ -204,11 +247,13 @@ with its five pads, and 53 % of it is open. Its MIM capacitors alone are
 1.003 V against a 0.30 V limit. Nobody has fixed it or shown it harmless for the
 seconds to hours of a programming session.
 
-*What does not fit.* Array and pump come to 2.22 mm² as laid out and 1.44 mm² at
-their floors. The die goes from 1.9 mm² to 4.7 mm², or 5.3 mm² with check bits
+*What does not fit.* Array and pump come to 2.22 mm² as laid out, or 2.73 mm²
+with check bits, and 1.44 mm² packed to their device areas without them. Both are
+routed macros that hold their own open area, so their outlines add to the die
+as they are. The die goes from 1.9 mm² to 4.1 mm², or 4.6 mm² with check bits
 (*est.*), against the 2.0 mm² bound. A die that filled the whole SOT-23-6 body
-would leave 2.18 mm² for the two blocks, less than they need before any clearance
-for leads and mould. [DR-0005](DR-0005-supply-area-sources.md) has the arithmetic
+would leave 2.73 mm² for the two blocks. With check bits they need all of it,
+with nothing left for leads and mould. [DR-0005](DR-0005-supply-area-sources.md) has the arithmetic
 and the questions for an assembler. A larger package is the operator's decision.
 
 *Run 3.* The shuttle die was released on 2026-12-15, and the broker ships parts in
@@ -229,7 +274,8 @@ results that would confirm or change the plan:
 - **Time to breakdown inside one pulse**, if the breakdown detector
   ([antifuse #783](https://github.com/2AMLogic/gf180-antifuse/issues/783)) is
   built. With the ramp result it gives two points on the voltage-for-time line,
-  the first check of the 0.27 V per decade the plan rests on.
+  the first check of the 0.2 to 0.27 V per decade (`gamma` 4 to 3) the plan
+  rests on.
 - **Programming yield and read margin** on the 1,024-cell array, at its five pulse
   conditions per cell type. Its sequencer cannot make a pulse longer than 3.3 ms.
   It shows whether 1 bad bit in 10,000 is anywhere near.
@@ -242,9 +288,10 @@ results that would confirm or change the plan:
 *Unselected cells under long pulses.* A cell that shares a line with the one being
 programmed has the programming voltage on one terminal of its access device,
 which is off, for the whole pulse. Its capacitor plate floats, and leakage through
-the off device charges it. For a 1 ms pulse that is small. For a 1 s pulse, with
-127 neighbours on a shared line in a 64 × 128 array, it is not known, and a bit
-that should stay clear could break down. The code corrects single cases. A
+the off device charges it. For a 1 ms pulse that is small. For pulses of 1 s and
+longer, with a hundred or more neighbours on a shared line (127 in a 64 × 128
+array; the 11,264-bit geometry is not chosen), it is not known, and a bit that
+should stay clear could break down. The code corrects single cases. A
 disturb that flips 1 bit in 1,000 leaves 11 % of parts with a word it cannot
 correct (*est.*). This needs a simulation at 8.5 V and 85 °C, and a soak
 measurement on a later die.
@@ -268,6 +315,7 @@ market review and the operator. The array is requested in
 [antifuse #922](https://github.com/2AMLogic/gf180-antifuse/issues/922) and the
 pump's load case in [charge-pump #366](https://github.com/2AMLogic/gf180-charge-pump/issues/366),
 each with the interface it must meet. Neither is accepted by its repository yet.
+The array request still says pulses of up to 1 s and needs updating to 100 s.
 
 ## Consequences
 
@@ -275,5 +323,9 @@ Every board needs something to load the program at power-up. That limits the
 first version to development, teaching and boards with a host processor. The OTP
 plan would lift that, and until it is built the limit stands. It also stands for
 any part whose array is blank or failed. As sized, the plan puts the die at about
-2.5 times the area bound and outside SOT-23-6, so it needs a larger package, or
-the operator drops it.
+2.3 times the area bound and at the size of the whole SOT-23-6 body, so it needs
+a larger package, or the operator drops it.
+
+**A mask ROM is not an alternative here.** Its contents are fixed when the die is
+made, so each new program would need a new mask set. The part is meant to take a
+program chosen after fabrication, as an ATtiny10 does.

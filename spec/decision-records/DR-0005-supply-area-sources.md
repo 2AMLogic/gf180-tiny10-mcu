@@ -81,19 +81,24 @@ pump into the part. The siblings' layouts as they stand, scaled by bit count
 | Antifuse array, 8,192 bits | 1.362 | `array_32x32`, compact, 0.170 mm² for 1,024 bits: 166 µm² per bit |
 | The same with six check bits per word, 11,264 bits | 1.872 | same basis |
 | Pump on 10 V devices | 0.860 | routed macro with its five pads, 831 × 1034 µm; 53 % open |
-| **Die, array and pump** | **4.69** | |
-| **Die, with check bits** | **5.32** | |
-| Die with both blocks packed to their device areas, no check bits | 3.71 | the array's device rectangle, 148 µm² per bit; the pump's MIM capacitors, 0.231 mm² |
+| **Die, array and pump** | **4.13** | the die without OTP plus the two outlines |
+| **Die, with check bits** | **4.64** | |
+| Die with both blocks packed to their device areas, no check bits | 3.35 | the array's device rectangle, 148 µm² per bit; the pump's MIM capacitors, 0.231 mm² |
 
-- Over the bound by 2.7 mm² without check bits and 3.3 mm² with them.
+- The array and the pump are routed macros that already hold their own open area
+  (9.4 % and 53 %), so the placement factor of 0.8 is not applied to them again.
+  No routing or keep-out between them and the rest of the die is counted.
+- Over the bound by 2.1 mm² without check bits and 2.6 mm² with them.
+- The array's per-bit figure is that of a mixed test array, not of the thin NMOS
+  cell the plan uses (DR-0004).
 - Not counted: the check-bit logic, the sense amplifiers beyond those in the
   array macro, the high-voltage switches between pump and array, and the fill the
   array needs to pass DRC.
 - The `antifuse_macro` on Run 3 (896 × 1274 µm, 1.14 mm²) is not a basis. 0.97 mm²
   of it is a fixed outline for a test vehicle.
 - The 2.0 mm² bound stays. It changes through this record or not at all.
-- A die that filled the whole SOT-23-6 body would leave 2.18 mm² for the two
-  blocks. They need 2.22 mm².
+- A die that filled the whole SOT-23-6 body would leave 2.73 mm² for the two
+  blocks. They need 2.22 mm², or 2.73 mm² with check bits.
 
 ### Package fit (O8)
 
@@ -111,9 +116,11 @@ depend on the answer:
 
 - The die without OTP, 1.9 mm² (*est.*), is 41 % of the body footprint. Whether it
   fits is unknown.
-- The die with OTP, 4.7 to 5.3 mm² (*est.*), is as large as the whole body or
-  larger. It does not fit, whatever the rule is.
-- Each 1.0 mm² of the body that an assembler keeps clear costs the OTP 0.8 mm².
+- The die with OTP and check bits, 4.6 mm² (*est.*), is the size of the whole
+  nominal body. It leaves no room for leads or mould, so it does not fit.
+- Without check bits the die is 4.1 mm², 89 % of the footprint, which leaves
+  0.5 mm² for every clearance. No rule in hand says that is enough.
+- Each 1.0 mm² of the body that an assembler keeps clear costs the OTP 1.0 mm².
 
 **What to ask an assembler**, for SOT-23-6 and for a larger package if the
 operator wants one:
