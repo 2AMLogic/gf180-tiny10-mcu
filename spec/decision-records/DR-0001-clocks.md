@@ -78,18 +78,15 @@
   the question: it is the mapper's figure for the slowest module alone, the ALU,
   without the SRAM, wires or a clock tree, and mapped for 125 ns. The earlier
   stand-in runs showed margin; run 3 replaces them.
-- **Can the logic do 15 MHz now?** In estimate run 4 of 2026-12-24, yes,
-  before detailed routing. The late paths of `rtl/` were shortened with no
-  change to the clocks, timing is repaired after global routing, and the
-  delays outside the core are set per interface, as bounds on the
-  peripherals (4 ns at `irq`, 3 ns at `rst_n`, 12 ns at `io_rdata` after the
-  clock edge; 10 ns at `io_addr` and `io_read`, 4 ns at `io_wmask`,
-  `io_wdata` and `irq_ack` before the next one). The worst setup slack at
-  ss, 125 °C is then 2.10 ns with 7-track cells and 1.99 ns with 9-track
-  cells, and hold is met at the five corner pairs. Run 3's −1.80 ns rested
-  on 20 ns assumed at every input and output. Row T1 is ready to be
-  ratified on this evidence; decision 2 stays proposed until then. 9-track
-  cells are kept.
+- **Can the logic do 15 MHz now?** Not shown, so decision 2 and row T1 are
+  still not ready. Estimate run 5 of 2026-12-24, before detailed routing, has
+  −0.18 ns (7-track) and 0.16 ns (9-track) of setup slack at ss, 125 °C against
+  delays assumed for the peripherals, and bounds the read loop through
+  `io_addr` and `io_rdata` at −11.44 and −10.68 ns. It replaces run 4, which did
+  not time that loop. 9-track cells are kept.
+- **The 8 MHz rating and the logic bound.** 8 MHz is the compatibility part's
+  own maximum in its 2.7 to 5.5 V band (DS p. 12), the band that covers C1. It is
+  kept for compatibility and does not state what the logic can do.
 - **Corners for the timing check.** The cell libraries and the SRAM macro were
   characterised at slightly different supplies. We pair them as
   `gf180-riscv-soc` plans to: each macro view goes with the nearest library

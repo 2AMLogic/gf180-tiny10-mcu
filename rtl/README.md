@@ -12,6 +12,7 @@ Verilog sources for synthesis. Simulation models are in `verification/models/`.
 | `regfile.v` | The registers R16 to R31, of which the last six are also the pointers X, Y and Z |
 | `carry_add.v` | The adder of the jump target, of the pointer update and of the ALU, with carries found in parallel |
 | `core_fetch.v` | Instruction fetch, jumps to a new address, and byte reads of the program image |
+| `port_b.v` | Port B: the four pins with their registers, and the pin interrupts INT0 and PCINT0 |
 
 "DS" is Microchip data sheet DS40002060A. "ISM" is the AVR Instruction Set
 Manual, DS40002198B.
@@ -166,11 +167,81 @@ in the last clock of the first one and still is in the next clock. So:
 - A request that stays up is served again after the return, such as the low level of
   INT0 (DS p. 46). It needs no flag, so its peripheral can ignore `irq_ack`.
 
+The requests of INT0 and of the pin change interrupt come from `port_b.v`.
+
 After an instruction that writes 1 to I, one more instruction runs first. DS pp. 20
 and 21 say so for `SEI` and `RETI`.
 
 The interrupts that the CPU ignores after a write to the CCP register (DS p. 21) are
 not built. They belong with the registers that CCP protects.
+
+## Port B and the pin interrupts
+
+`port_b.v` holds the four pins PB0 to PB3 and the two interrupts that watch them:
+INT0, on PB2, and the pin change interrupt (DS pp. 45-61). It sits on the peripheral
+bus and answers these addresses (DS p. 157):
+
+| Address | Register | Bits | Reset |
+|---|---|---|---|
+| 0x00 | `PINB` | 3:0 | follows the pins |
+| 0x01 | `DDRB` | 3:0 | 0 |
+| 0x02 | `PORTB` | 3:0 | 0 |
+| 0x03 | `PUEB` | 3:0 | 0 |
+| 0x0C | `PORTCR` | 1, `BBMB` | 0 |
+| 0x10 | `PCMSK` | 3:0 | 0 |
+| 0x11 | `PCIFR` | 0, `PCIF0` | 0 |
+| 0x12 | `PCICR` | 0, `PCIE0` | 0 |
+| 0x13 | `EIMSK` | 0, `INT0` | 0 |
+| 0x14 | `EIFR` | 0, `INTF0` | 0 |
+| 0x15 | `EICRA` | 1:0, `ISC01` and `ISC00` | 0 |
+
+The other bits read 0, and writing them changes nothing. Nor does a write to any
+other address.
+
+### The pins
+
+- A 1 in `DDRB` makes the pin an output that drives `PORTB`. Otherwise it is an input.
+- A 1 in `PUEB` enables the pull-up, whatever `DDRB` says (DS p. 52).
+- Writing 1 to a bit of `PINB` toggles that bit of `PORTB`, and writes nothing to
+  `PINB`. So `SBI` toggles one bit and `CBI` does nothing (DS p. 52).
+- With `BBMB` set, a pin that turns into an output is tri-stated for one clock first
+  (DS p. 52). A pin that stops being an output, or stays one, changes at once.
+- `PINB` is the pins, one clock behind. The synchroniser is a latch that is open while
+  the clock is high, then a flip-flop (DS p. 53). A change from outside reaches `PINB`
+  after half a clock to one and a half. A value the program drives reaches it after
+  one clock, so one `NOP` between the store and the load is enough (DS p. 54).
+
+### The signals to the pads
+
+No pad cell is chosen (O6). The port logic gives a pad what it needs:
+
+| Signal | Way | Meaning |
+|---|---|---|
+| `pb_out` | out | the value to drive, which is `PORTB` |
+| `pb_oe` | out | drive it; low is tri-state |
+| `pb_pue` | out | enable the pull-up |
+| `pb_in` | in | the level on the pin |
+
+The alternate functions are not built. They override these signals, and `DDRB` keeps
+the direction: the compare outputs of the timer on PB0 and PB1 (#31); the clock input,
+the clock output, the reset and the programming port on PB1 to PB3 (#32, #33); and the
+digital input disable (#34).
+
+### The interrupts
+
+| Request | Vector | Raised by | Ended by |
+|---|---|---|---|
+| `irq[1]` | 1 | In the edge modes, a flag set by an edge on PB2: any change, falling or rising, as `ISC01:ISC00` says 01, 10 or 11 | The flag is cleared when the request is served, or by writing 1 to `INTF0` |
+| `irq[1]` | 1 | In the level mode, 00: the low level of the pin itself | Nothing. It goes when the pin goes high |
+| `irq[2]` | 2 | A flag set by a change on any pin whose `PCINTn` is in `PCMSK` | The flag is cleared when the request is served, or by writing 1 to `PCIF0` |
+
+- `EIMSK` and `PCICR` let a request through. They do not gate the flags (DS pp. 48, 49).
+- In the level mode `INTF0` is 0 (DS p. 48).
+- Both watch the pin, so a pin that is an output asks too (DS p. 46).
+- An edge is found from `PINB`, one clock after it changed. A pulse that no falling
+  edge of the clock sees is not seen (DS pp. 47-48).
+
+`verification/tests/ports/` has a test per pin and per interrupt mode.
 
 ## Peripheral bus
 
@@ -192,6 +263,8 @@ I/O addresses 0x00 to 0x3C go to the peripherals. A read or a write takes one cl
   by writing 1, so reading a register and writing it back would clear the others.
   The data sheet says that these two instructions change only the named bit (DS p. 26).
 - SPL, SPH and SREG never appear on the bus.
+- `port_b.v` answers 0x00 to 0x03, 0x0C and 0x10 to 0x15. Its reads have no side
+  effect, and its `io_rdata` is the byte at `io_addr` whether or not `io_read` is high.
 
 ## Byte reads share the port
 
@@ -289,7 +362,30 @@ Here `byte_req` is raised while the instruction at address *p* executes:
 - **Reset is synchronous here.** `rst_n` must change only after a rising clock
   edge, and the reset block has to ensure that. The SRAM holds the only copy of
   the program, and an address or chip enable that changes at the wrong moment
-  could disturb it. DS p. 37 says the I/O ports reset without a clock, so the
-  port logic will need its own path.
+  could disturb it. The port registers that reach the pads, `DDRB`, `PORTB` and
+  `PUEB`, are the exception: DS pp. 52 and 54 say a reset tri-states the pins and
+  takes the pull-ups away with no clock running, so they reset asynchronously in
+  `port_b.v`. No memory is behind them.
+- **`PORTCR` is at 0x0C.** p. 60 prints 0x03, which is the address of `PUEB`, and
+  the register summary (p. 157) prints 0x0C. We build the summary's address.
+- **The latch of the synchroniser is a register clocked on the falling edge.** DS
+  p. 53 describes a latch that is open while the clock is high and closes when it
+  falls. A register that takes the pin at the falling edge holds the same level
+  for the flip-flop to take at the next rising edge.
+- **An edge wins over a clear in the same clock.** The flags are cleared by
+  `irq_ack` and by writing 1 (DS pp. 48, 49). An edge that comes in the clock of a
+  clear is a new request, so the flag stays set. The data sheet does not say.
+- **`PCMSK` comes before the change is detected.** Figure 10-1 (p. 47) masks each
+  pin and then delays it. So a pin that reads 1 at the moment its `PCINTn` is set
+  counts as one change.
+- **The low level is the pin itself, not `PINB`.** DS p. 46 says the level is
+  detected without a clock. `PINB` is a clock behind, so the level mode reads
+  `pb_in`.
+- **A flag does not survive a change to the level mode.** DS p. 48 says `INTF0` is
+  constantly zero there. It is cleared in the clock after `EICRA` selects the
+  level, and reads 0 from the clock of that write.
+- **A pulse is seen when a falling edge of the clock sees it.** DS pp. 47-48
+  promise an interrupt for a pulse longer than a clock and none for a shorter
+  one. With the latch, a pulse is seen exactly when it covers a falling edge.
 - **Counting starts when `rst_n` rises.** The start-up delay of DS p. 30 belongs
   to the reset block.

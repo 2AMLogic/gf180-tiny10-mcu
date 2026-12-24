@@ -12,13 +12,14 @@ load=0.200      # pF, assumed on every SRAM input; the views declare no pin capa
 uncertainty=0.5 # ns, assumed clock jitter and margin
 # ns after the clock edge at which an input is valid
 in_irq=4        # irq: a flag flip-flop, an enable flip-flop and one gate
-in_early=1      # for hold: an input changes no earlier than a flip-flop of this clock
+in_early=0.4    # for hold: dffq_1's least clock-to-Q at ff, -40 C, 0.40 ns (9-track)
 in_rst=3        # rst_n: a flip-flop of the clock
 in_rdata=12     # io_rdata: a flip-flop and a read multiplexer of 64 to 1
 # ns before the next clock edge by which an output is valid
 out_bus=10      # io_addr, io_read: a read multiplexer of 64 to 1
 out_write=4     # io_wmask, io_wdata: two gates and a flip-flop
 out_ack=4       # irq_ack: a gate and the flag flip-flop
+rd_mux=10.04    # io_addr to io_rdata outside: six mux2_1 levels and 0.5 ns of wire
 margin=2        # ns of setup slack that the last repair keeps for detailed routing
 hold_margin=0.5 # ns of hold slack that it keeps
 here=$(cd "$(dirname "$0")" && pwd)
@@ -72,6 +73,8 @@ set_input_delay $in_early -min -clock clk [get_ports {rst_n io_rdata[*] irq[*]}]
 set_output_delay $out_bus   -clock clk [get_ports {io_addr[*] io_read}]
 set_output_delay $out_write -clock clk [get_ports {io_wmask[*] io_wdata[*]}]
 set_output_delay $out_ack   -clock clk [get_ports {irq_ack[*]}]
+# For hold: an output is kept until the clock edge
+set_output_delay 0 -min -clock clk [get_ports {io_addr[*] io_read io_wmask[*] io_wdata[*] irq_ack[*]}]
 # trace_valid and trace_pc are for testbenches; the chip does not have them.
 set_false_path -to [get_ports {trace_valid trace_pc[*]}]
 initialize_floorplan -die_area "0 0 1300 1000" -core_area "10 10 1290 990" -site $site
@@ -97,6 +100,10 @@ global_route
 estimate_parasitics -global_routing
 repair_timing -setup -setup_margin $margin
 repair_timing -hold -hold_margin $hold_margin
+# Move the cells of that repair to legal sites, then route and extract again.
+detailed_placement
+check_placement
+global_route
 estimate_parasitics -global_routing
 report_check_types -max_capacitance -max_slew -violators
 report_clock_skew
@@ -111,11 +118,23 @@ puts "CORNER $c hold"
 report_checks -corner $c -path_delay min -digits 2
 TCL
     done
+    # The read loop as one path: io_rdata follows the latest io_addr by rd_mux.
+    for c in "${names[@]}"; do
+      cat <<TCL
+set p [lindex [find_timing_paths -corner $c -path_delay max -to [get_ports {io_addr[*]}]] 0]
+set addr [sta::time_sta_ui [[\$p path] arrival]]
+set_input_delay [expr {\$addr + $rd_mux}] -max -clock clk [get_ports {io_rdata[*]}]
+puts "LOOP $c io_addr [format %.2f \$addr]"
+report_checks -corner $c -path_delay max -digits 2 -through [get_ports {io_rdata[*]}]
+TCL
+    done
     echo exit
   } > "$short.tcl"
   openroad -exit -no_splash "$short.tcl" > "$short.log" 2>&1
   awk -v r="$short" -v p="$period" '
     /^CORNER/ { c = $2; k = $3; next }
+    /^LOOP/ { l = $2; a = $4; next }
+    l != "" && / slack / { printf "%s %s: read loop, io_addr at %.2f ns, slack %.2f ns\n", r, l, a, $1; l = "" }
     c != "" && / slack / { s[c, k] = $1; if (k == "hold") printf "%s %s: setup slack %.2f ns of %.1f, register to register %.2f ns, hold slack %.2f ns\n", r, c, s[c, "setup"], p, s[c, "internal"], $1; c = "" }
   ' "$short.log"
 done

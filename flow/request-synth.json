@@ -9,6 +9,7 @@
     "../rtl/core_fetch.v",
     "../rtl/data_access.v",
     "../rtl/data_ram.v",
+    "../rtl/port_b.v",
     "../rtl/regfile.v"
   ],
   "hdl_toplevel": "core",

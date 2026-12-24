@@ -3,6 +3,53 @@
 Estimates before layout, not timing closure. Results are not edited: a later run
 replaces an earlier one and says why.
 
+## Run 5: run 4 with its EE review's corrections
+
+**The core is not shown to meet 15 MHz at ss, 125 °C.** This replaces run 4,
+whose slacks left out the path through a peripheral and back, allowed an input
+to stay later than a flip-flop guarantees, and timed cells that were not at
+legal sites. `rtl/` is the same.
+
+`run-core.sh` changes in four ways. After the last repair the cells are moved to
+legal sites, the design is routed again and the parasitics are extracted again.
+The earliest change at an input is 0.4 ns (`dffq_1`, 9-track, ff, −40 °C),
+not 1 ns. Every output is now held to the clock edge. And the read loop is timed
+as one path at each corner: `io_rdata` is valid 10.04 ns (six levels of
+`mux2_1` and 0.5 ns of wire) after the latest `io_addr`.
+
+| Corner (cells / SRAM) | 7-track setup / hold / read loop | 9-track setup / hold / read loop |
+|---|---|---|
+| ss, 125 °C, 3.00 V / 2.97 V | **−0.18** / 2.21 / **−11.44** ns | 0.16 / 2.70 / **−10.68** ns |
+| ss, −40 °C, 3.00 V / 2.97 V | 19.96 / 1.40 / 9.16 ns | 20.25 / 1.79 / 9.59 ns |
+| tt, 25 °C, 3.30 V / 3.30 V | 32.91 / 1.02 / 22.41 ns | 31.60 / 1.16 / 21.24 ns |
+| ff, −40 °C, 3.60 V / 3.63 V | 42.85 / 0.50 / 35.62 ns | 42.13 / 0.51 / 34.40 ns |
+| ff, 125 °C, 3.60 V / 3.63 V | 38.06 / 0.82 / 28.03 ns | 36.46 / 0.85 / 26.35 ns |
+
+"Setup" uses the per-interface allowances of run 4, and "read loop" replaces the
+one at `io_rdata`. Run on 2026-12-24 with the tools, PDK and SRAM views of run 4.
+
+- **The read loop fails.** `io_addr` is combinational from the instruction and is
+  valid 39 to 40 ns after the edge at ss, 125 °C. The core uses `io_rdata` in the
+  same clock. So the 12 ns at `io_rdata` and the 10 ns at `io_addr` of run 4
+  cannot both be met by any peripheral. The loop slack is a pessimistic bound:
+  static timing pairs the latest `io_addr` with the latest use of `io_rdata`,
+  and whether one instruction does both was not checked.
+- **What each correction does.** With the new legalisation and route alone
+  (1 ns at the inputs, no hold clause at the outputs), ss, 125 °C gives a setup
+  slack of 1.88 ns (7-track) and 1.97 ns (9-track), and a loop slack of −9.32 and
+  −8.77 ns. The rest of the loss comes with the hold corrections, which add delay
+  cells.
+- **Hold is pessimistic at the ports.** An input or output delay is counted from
+  an ideal clock, and the core's flip-flops from the clock at the end of its
+  tree. A peripheral on that tree would not need all of the delay cells.
+- **No margin for detailed routing** is left at ss, 125 °C.
+- **Area and limits.** Standard cells take 109,119 µm² (7-track) and 135,746 µm²
+  (9-track), 44 % and 54 % of DR-0005's 0.250 mm², so 9-track costs 24 % more.
+- **Not done:** detailed routing and timing after it, which row T1 asks for, and
+  which the sibling SoC blocks ask for before they quote a clock. Meeting the
+  loop needs a change that this run does not choose: a shorter path to
+  `io_addr`, or a registered bus and new cycle counts.
+
 ## Run 4: the same core, after the late paths were shortened
 
 **The core meets 15 MHz at all five corner pairs, with 9-track cells and with

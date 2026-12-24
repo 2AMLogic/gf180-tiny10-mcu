@@ -51,7 +51,7 @@ every push to `main`, after installing exactly the pinned tools.
 | `instructions` | `programs/instructions/cases.py`, emitted as four chunks by `gen.py` | run with the instruction log | run | every row of the data sheet's instruction set summary gives the expected result, SREG byte and cycle count |
 | `blink` | `programs/blink.c` | run with the instruction log | run | the unmodified binary, linked with the default start-up code, runs from the reset vector to `exit`, and DDRB and PORTB receive `01 01 00 01 00 01 00` in that order |
 | `constants` | `programs/constants.c` | run with the instruction log | run | eight bytes loaded through data address `0x4000` equal the eight bytes at those flash addresses of the built program, and land in SRAM |
-| `interrupts` | `programs/interrupts.c` | not run. Reported NOT MODELLED, never a pass: the reference simulates neither interrupts nor I/O | run, with the request raised by the testbench | the handler writes PORTB and returns, and the main loop goes on |
+| `interrupts` | `programs/interrupts.c` | not run. Reported NOT MODELLED, never a pass: the reference simulates neither interrupts nor I/O | run, with falling edges on PB2 from the testbench | the INT0 logic makes each edge a request; the handler writes PORTB and returns, and the main loop goes on |
 | `pwm` | `programs/pwm.c` | not run. NOT MODELLED: the reference simulates no timer | run. Reported INCOMPLETE, never a pass: there is no timer yet | nothing passes yet |
 
 `verification/run_compat.py` builds with `make programs` (`avr-gcc -mmcu=
@@ -158,22 +158,25 @@ column, and #1 settles the readings above.
 ## The programs on the core
 
 `scripts/check.sh compat-core` runs the binaries of `compat` on `rtl/`, and compares them
-with the same expected values, through the same checks. The core runs from reset on
-`tests/core/tb_core.v`, with a test register at every address of the peripheral bus.
-Registers, RAM and I/O start with arbitrary bytes, so a program that relies on them
-fails.
+with the same expected values, through the same checks. The instruction chunks run from
+reset on `tests/core/tb_core.v`, with a test register at every address of the peripheral
+bus. The C programs run on `tests/ports/tb_mcu.v`, where `rtl/port_b.v` answers its own
+addresses and a test register sits at every other. Registers, RAM and the test registers
+start with arbitrary bytes, so a program that relies on them fails. The port registers
+start at their reset values, because that is what the part does.
 
 `tests/core_programs/test_programs.py` records what the core does, and judges nothing.
 `run_compat.py` compares the records:
 
 - **A result** counts when the program has stored it. A stored byte is read back from the
-  memory at the address where the core raised its write strobe.
+  memory at the address where the core raised its write strobe: RAM, a test register, or a
+  port register.
 - **The clocks of an instruction** are those from the end of the one before it to its own
   end.
 - **An interrupt** has to go to its vector and then to the handler. Entry and return take 4
   clocks each. I is clear in the handler, and the program goes on where it was, with the
-  same R16 to R31, SREG and stack pointer. The testbench raises six requests, and a pass
-  needs every one of them served.
+  same R16 to R31, SREG and stack pointer. The testbench puts six falling edges on PB2,
+  the INT0 logic makes each one a request, and a pass needs every one of them served.
 
 ### Open differences
 
@@ -188,16 +191,36 @@ one that no longer shows.
 
 ### What still needs a peripheral
 
-| Program | What the core shows | What is missing |
+| Program | What the run shows | What is missing |
 |---|---|---|
-| `blink` | the writes to DDRB and PORTB | the port logic, which drives the pin |
-| `interrupts` | the writes to DDRB, EICRA, EIMSK and PORTB, and six interrupts | the pin logic of INT0: the edge detector, EICRA, EIMSK and the flag. The testbench raises `irq[1]` in its place, once the program has written EIMSK |
+| `blink` | the writes to DDRB and PORTB, which the port logic keeps; PB0 follows them | this run reads the registers and not the level on PB0; `tests/ports` checks that |
+| `interrupts` | the writes to DDRB, EICRA, EIMSK and PORTB, and six interrupts, each asked for by a falling edge on PB2 | nothing for S4. Waking from sleep on the pins is not built (#33) |
 | `pwm` | the writes to DDRB and the four timer registers, and the final loop | the 16-bit timer and its output OC0A. Nothing checks a waveform, so the program is INCOMPLETE |
 
 `test_core_compat.py` has the negative controls. It plants errors in the expected values
 and in the records of the last run: a wrong flag or clock count in each of the 192
 instruction cases, a wrong register or stored byte wherever a case expects one, and a
 fault in each step of the other programs. `compat-core` runs it after the comparison.
+
+## The port logic
+
+`make -C verification ports` runs `tests/ports/test_ports.py` on `tests/ports/tb_ports.v`:
+`rtl/port_b.v` on its own, with its bus driven as the core drives it. A whole byte is
+what `OUT` writes, one bit of ones is `SBI` and one bit of zeros is `CBI`.
+`models/pin_model.v` stands in for the pads: a pin carries the value the port drives
+while its output enable is high, otherwise what the outside drives, otherwise the
+pull-up, otherwise 0.
+
+The tests follow DS40002060A. Per pin: the direction, the output value, the input, the
+pull-up on its own, the toggle by a write to `PINB`, and break-before-make with and
+without `BBMB`. Per interrupt mode: what sets the flag, what lets the request through,
+and clearing a flag by the acknowledge and by a write. Also the delay of the synchroniser
+at four places in the clock, pulses longer and shorter than a clock, the program example
+of p. 55, reset with the clock stopped, and the bits and addresses that do not exist.
+`rtl/README.md` has the behaviour and the readings.
+
+The C programs run on `tests/ports/tb_mcu.v`: the core, the same pin model, and a test
+register at every bus address that is not the port's.
 
 ## The cocotb tests
 
