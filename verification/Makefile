@@ -14,6 +14,8 @@
 #   make -C verification timer          the 16-bit timer of rtl/timer.v
 #   make -C verification sysctrl        clock control, reset, sleep, the watchdog and the monitor of rtl/sysctrl.v, alone
 #   make -C verification sleep          the same with the core: SLEEP, WDR and the wake-up
+#   make -C verification switch        the handover of the memory clock, rtl/sram_port.v alone
+#   make -C verification tpi            the programming port, the memory switch and a load through the pins
 #   make -C verification coverage    every row of the instruction summary has a test that ran in core
 #   make -C verification clean       remove build/ and sim_build/
 #
@@ -22,8 +24,7 @@
 # skipped.
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-TESTS := prog_sram fetch core ports timer sysctrl sleep
-
+TESTS := prog_sram fetch core ports timer switch tpi sysctrl sleep
 .PHONY: all programs compat compat-core core_programs mcu_programs controls cocotb coverage clean $(TESTS)
 all: compat compat-core cocotb
 
@@ -99,6 +100,12 @@ ports: SOURCES := $(RTL) $(PINS) $(HERE)/tests/ports/tb_ports.v
 timer: DIR := timer
 timer: TOP := timer
 timer: SOURCES := $(RTL)
+switch: DIR := switch
+switch: TOP := sram_port
+switch: SOURCES := $(HERE)/../rtl/sram_port.v $(HERE)/../rtl/gate_latch.v
+tpi: DIR := tpi
+tpi: TOP := tb_tpi
+tpi: SOURCES := $(RTL) $(STORE) $(PINS) $(HERE)/tests/tpi/tb_tpi.v
 sysctrl: DIR := sysctrl
 sysctrl: TOP := tb_sysctrl
 sysctrl: SOURCES := $(RTL) $(HERE)/tests/sysctrl/tb_sysctrl.v

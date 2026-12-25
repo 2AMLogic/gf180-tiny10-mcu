@@ -15,19 +15,34 @@ module tb_core (
     output wire [255:0] ram,         // data RAM, 0x0040 in bits 7:0
     output wire [487:0] io           // the test registers, I/O address 0 in bits 7:0
 );
+    // This bench has no programming port and no separate power-on reset: the
+    // lock, configuration, calibration and signature bytes are the registers of
+    // nvm_regs.v, and rst_n clears them. A test sets them through u_nvm.
     wire        prog_cen;
     wire [7:0]  prog_addr;
     wire [31:0] prog_q;
     wire [7:0]  io_rdata, io_wdata;
+    wire [9:0]  nvm_addr;
+    wire [7:0]  nvm_rdata;
 
     core u_core (
         .clk(clk), .rst_n(rst_n),
         .prog_cen(prog_cen), .prog_addr(prog_addr), .prog_q(prog_q),
+        .nvm_addr(nvm_addr), .nvm_rdata(nvm_rdata),
         .io_addr(io_addr), .io_read(io_read), .io_rdata(io_rdata),
         .io_wmask(io_wmask), .io_wdata(io_wdata),
         .irq(irq), .irq_ack(irq_ack),
         .trace_valid(trace_valid), .trace_pc(trace_pc),
         .stall(1'b0), .sleep(), .wdr()
+    );
+
+    nvm_regs u_nvm (
+        .por_n(rst_n), .ld_clk(clk),
+        .cfg_write(1'b0), .cfg_data(8'hFF), .cfg_erase(1'b0),
+        .cal_write(1'b0), .cal_data(8'hFF), .cal_erase(1'b0),
+        .cfg_byte(), .calibration(), .cal_valid(),
+        .core_addr(nvm_addr), .core_byte(nvm_rdata),
+        .ld_addr(10'd0), .ld_byte()
     );
 
     prog_sram u_prog (

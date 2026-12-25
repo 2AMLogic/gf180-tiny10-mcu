@@ -15,7 +15,10 @@ from prog_image import WORDS
 BUS = range(0x00, 0x3D)  # I/O addresses that have a test register in tb_core.v
 SPL, SPH, SREG = 0x3D, 0x3E, 0x3F
 RAM = range(0x40, 0x60)
+NVM = range(0x3F00, 0x4000)  # the lock, configuration, calibration and signature bytes
 PROGRAM = range(0x4000, 0x4400)
+# The signature of nvm_regs.v, in address order from 0x3FC0. The value waits for O12.
+SIGNATURE = (0xA5, 0x54, 0x10)
 
 FLAG_PORT = 0x14  # the test register whose bits are cleared by writing 1
 POINTERS = {"X": 26, "Y": 28, "Z": 30}  # the low byte, DS p. 18
@@ -97,6 +100,18 @@ def program_byte(image, address):
     return image[(address - PROGRAM.start) // 2] >> 8 * (address % 2) & 0xFF
 
 
+def nvm_byte(address):
+    """What a load from 0x3F00 to 0x3FFF returns in tb_core.v, where nobody writes those
+    registers: the lock bits read unlocked, the configuration and calibration bytes read
+    erased, and the signature follows (DS pp. 25, 116-118). The rest is reserved."""
+    if address in (0x3F00, 0x3F01, 0x3F40, 0x3F80):
+        return 0xFF
+    return SIGNATURE[address - 0x3FC0] if address in SIGNATURE_RANGE else 0
+
+
+SIGNATURE_RANGE = range(0x3FC0, 0x3FC3)
+
+
 def transfer(mnemonic, operands, state, image):
     """What a load or store does, as the keyword arguments of Program.add().
 
@@ -124,6 +139,11 @@ def transfer(mnemonic, operands, state, image):
     if kind in ("LD", "LDS", "POP", "IN"):
         if address in PROGRAM:
             value = program_byte(image, address)
+            clocks = OPEN_CLOCKS["LD+ from program memory"] if "+" in way else clocks + 1
+        elif address in NVM:
+            # A byte of the non-volatile memory costs the same clock as one of the program
+            # (DS p. 115), although it is in a register and not in the memory.
+            value = nvm_byte(address)
             clocks = OPEN_CLOCKS["LD+ from program memory"] if "+" in way else clocks + 1
         elif address in BUS:
             value = state.mem[address]

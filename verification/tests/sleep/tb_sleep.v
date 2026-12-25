@@ -79,6 +79,7 @@ module tb_sleep #(
     core u_core (
         .clk(clk_cpu), .rst_n(rst_n),
         .prog_cen(prog_cen), .prog_addr(prog_addr), .prog_q(prog_q),
+        .nvm_addr(), .nvm_rdata(8'h00),
         .io_addr(io_addr), .io_read(io_read), .io_rdata(io_rdata),
         .io_wmask(io_wmask), .io_wdata(io_wdata),
         .irq(requests), .irq_ack(irq_ack),
@@ -108,6 +109,7 @@ module tb_sleep #(
         .irq(port_irq), .irq_ack(irq_ack[2:1]),
         .pvoe({2'b00, oc0b_over, oc0a_over}), .pvov({2'b00, oc0b, oc0a}),
         .sleep(u_sysctrl.io_stopped),
+        .tpi_session(1'b0), .tpi_tx_oe(1'b0), .tpi_tx_data(1'b0),
         .pb_out(pb_out), .pb_oe(pb_oe), .pb_pue(pb_pue), .pb_in(pin)
     );
 

@@ -13,6 +13,11 @@ module core (
     output wire [7:0]  prog_addr,
     input  wire [31:0] prog_q,
 
+    // The lock, configuration, calibration and signature bytes at data addresses
+    // 0x3F00 to 0x3FC3 (DS pp. 25, 115-118): the byte at nvm_addr, when it is asked
+    output wire [9:0]  nvm_addr,
+    input  wire [7:0]  nvm_rdata,
+
     // Peripheral bus: I/O addresses 0x00 to 0x3C. See README.md.
     output wire [5:0]  io_addr,
     output wire        io_read,      // the core uses io_rdata in this clock
@@ -42,7 +47,7 @@ module core (
     wire [2:0]  waited;
     wire        jump;
     wire [8:0]  fetch_pc, target;
-    wire        byte_req, byte_valid;
+    wire        byte_req, byte_nvm, byte_valid;
     wire [9:0]  byte_addr;
     wire [7:0]  byte_data;
 
@@ -52,7 +57,8 @@ module core (
         .instr_valid(instr_valid), .instr_pc(trace_pc), .instr(instr),
         .hold(data_hold || flow_hold), .stall(stall), .waited(waited),
         .fetch_pc(fetch_pc), .jump(jump), .target(target),
-        .byte_req(byte_req), .byte_addr(byte_addr),
+        .byte_req(byte_req), .byte_nvm(byte_nvm), .byte_addr(byte_addr),
+        .nvm_rdata(nvm_rdata),
         .byte_valid(byte_valid), .byte_data(byte_data)
     );
 
@@ -71,6 +77,8 @@ module core (
     wire        push, sp_up, pull;
     wire [7:0]  push_data, data;
     wire        i_clear, i_set;
+
+    assign nvm_addr = byte_addr;
 
     // Any other encoding is fetched and passed over without being reported.
     assign trace_valid = (execute && (alu_known || instr == NOP)) || data_done || flow_done;
@@ -103,7 +111,7 @@ module core (
         .load(load), .load_num(load_num), .load_data(load_data),
         .push(push), .push_data(push_data), .sp_up(sp_up), .pull(pull), .rdata(data),
         .sreg(sreg), .sreg_write(sreg_write), .wdata(io_wdata),
-        .byte_req(byte_req), .byte_addr(byte_addr),
+        .byte_req(byte_req), .byte_nvm(byte_nvm), .byte_addr(byte_addr),
         .byte_valid(byte_valid), .byte_data(byte_data),
         .io_addr(io_addr), .io_read(io_read), .io_rdata(io_rdata), .io_wmask(io_wmask)
     );
