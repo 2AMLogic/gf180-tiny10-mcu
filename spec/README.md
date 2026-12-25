@@ -20,4 +20,4 @@
 | [DR-0005](decision-records/DR-0005-supply-area-sources.md) | supply, area, and the sibling commits used | area (O5), package fit (O8), 5 V |
 | [DR-0006](decision-records/DR-0006-timer-known-differences.md) | the timer's known differences (K24 to K28) | nothing, once pull request #63 is ratified and merged; all of it until then |
 | [DR-0007](decision-records/DR-0007-programming-port.md) | proposed, not ratified: the programming port and the switch of the memory clock | all of it, with O14 |
-| [DR-0008](decision-records/DR-0008-adc-sequencer-source.md) | The ADC's sequencer taken from gf180-sar-adc, and the models of the two analog blocks | no bound is changed; hold into the sequencer's clock is not met (#33), and A3 is not shown with hold droop (O3) |
+| [DR-0008](decision-records/DR-0008-adc-sequencer-source.md) | The ADC's sequencer taken from gf180-sar-adc, and the models of the two analog blocks | no bound is changed; the clock gate's hold conditions are not met before layout (#87), and A3 is not shown with hold droop (O3) |

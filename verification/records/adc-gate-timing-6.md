@@ -23,3 +23,10 @@ Setup is met on every path. **Hold from clkI/O into `sar_ctrl_a` is still not me
 corner** (#33). The comparator's figures (`cmp_clk` rise, `sar_clk` delay and the time left)
 are unchanged from record 5: no margin is shown at 15 MHz. The delay of the gate is unchanged,
 so on the worst path (ff, -40 C) the largest `sar_clk` skew that meets hold is 0.74 ns.
+
+**Hold at the AND gate, -0.03 ns at ff, -40 C, is a miss by the constraint set.** As in record
+4, the check compares one falling edge with itself, so the 0.5 ns of uncertainty in it is
+pessimism before layout, where both clock pins are on one net: without it the slack is
+0.47 ns. It says nothing about a clock tree. After routing, the AND gate's clock pin must not
+lag the clock pin of the enable's flip-flop by more than that, or the gated clock can get a
+short or cut pulse. #87 has to show it; #33 closed without a layout of the ADC.

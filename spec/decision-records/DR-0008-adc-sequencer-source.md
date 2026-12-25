@@ -19,7 +19,7 @@
    phases and no clock enable, and row A2 gives a conversion 13 ADC clocks. So the
    wrapper makes the sequencer's clock from the clocks it needs, through the
    glitch-free gate of `rtl/clk_gate.v`, and starts the ring at each conversion.
-   The gate is free of glitches on one condition: its enable, which comes from
+   The gate is free of glitches on these conditions. First, its enable, which comes from
    logic on flip-flops of clkI/O's rising edge, must reach the gate's falling-edge
    flip-flop within half a clkI/O period (33.35 ns at the 15 MHz of T1). The
    comparator strobe takes the enable as well as the latched one, or it would
@@ -30,6 +30,12 @@
    and its clock tree. That skew must not exceed clock-to-output plus logic delay, less
    the hold time and the uncertainty: 0.74 ns on the worst path at the ff, -40 C corner.
 
+   **A third is on the gate itself.** The latched enable changes a clock-to-output delay
+   after the falling edge, and the AND gate's clock pin must be low by then. If that pin
+   sees the edge later than the flip-flop's clock pin by more than that delay, the gated
+   clock can get a short or a cut pulse, so the gate is free of glitches only if this
+   hold is met too. It is open (below).
+
    **The library's clock gating cell (`icgtp`) is not used.** A latch-based cell would leave the
    enable of the gated clock nearly a full period. The strobe is made beside it: `cmp_clk`
    rises at the falling edge and takes the enable, so the enable would still have to settle
@@ -38,7 +44,7 @@
    that, it would need a second model for simulation and a stand-in at synthesis, as
    `gate_latch.v` has, or would change all the other gates of `clk_gate.v` with it. The
    price of the hand-built gate is that the tools do not know it as a clock cell: the
-   timing and clock tree set-up of #33 has to treat `u_sar_gate` as one.
+   timing and clock tree set-up of #87 has to treat `u_sar_gate` as one.
 
    [gf180-riscv-soc](https://github.com/2AMLogic/gf180-riscv-soc/blob/20539a967f81820a9665ec384b6d74aac8c7af5c/spec/clock-gate-decision.md)
    decided for `icgtp_2`. Its case differs: the gate is a latch inside a core it keeps
@@ -46,7 +52,7 @@
    it needs a gated clock only. Here the gate is our own, is built from a flip-flop and
    gates that all map, and also makes the strobe. Its other argument applies here too:
    clock tree synthesis and timing treat a library clock gating cell more cleanly. That is
-   the cost #33 takes on, and if #33 cannot meet timing with this gate, the cell is the
+   the cost #87 takes on, and if #87 cannot meet timing with this gate, the cell is the
    first thing to try again.
 
    **This departs from the wording of the sibling's
@@ -147,7 +153,7 @@ rate is shown. Row O4 has to close at every clkI/O rate up to that of T1.
   no margin is shown.** With the gate's delays the comparator has 33.3 to 33.7 ns as
   mapped, but 29.5 to 31.9 ns if `sar_clk` is balanced against clkI/O, which hold asks
   for: under 31.25 ns at three of the five corners
-  ([`adc-gate-timing-5.md`](../../verification/records/adc-gate-timing-5.md)). #33 sets
+  ([`adc-gate-timing-5.md`](../../verification/records/adc-gate-timing-5.md)). #87 sets
   the skew and O4 has to close the comparator in the time left. Nothing is claimed above
   15 MHz. A larger prescale lengthens
   the settling time, not the comparator's half period. The sibling's timing budget
@@ -162,17 +168,24 @@ rate is shown. Row O4 has to close at every clkI/O rate up to that of T1.
   of the five corners (ss, 125 C):
   [`adc-gate-timing-6.md`](../../verification/records/adc-gate-timing-6.md). It has no
   wires and no clock tree. The condition is to be met again on the routed layout
-  (#33).
+  (#87; #33, which this record was written against, closed without a layout of the ADC).
 - **Hold into the sequencer is not met before layout.** The same record has -0.50 to
   -0.64 ns on the paths from clkI/O to `sar_clk`, because the gate drives every sequencer
-  flip-flop with no clock tree. Setup is met. #33 has to balance `sar_clk` against clkI/O
+  flip-flop with no clock tree. Setup is met. #87 has to balance `sar_clk` against clkI/O
   and show hold on the routed layout, with delay buffers on the data paths if balancing
   is not enough; until then it is **not shown**.
 - **Hold inside the sequencer has almost no margin.** The worst path from `sar_clk`
   to `sar_clk` in the same record has 0.025 ns of hold slack, at ff, -40 C, with no
   skew inside `sar_clk` modelled: one unbuffered gate drives every flip-flop. A real
-  clock tree can use all of it. #33 has to limit the skew within `sar_clk` too, not
+  clock tree can use all of it. #87 has to limit the skew within `sar_clk` too, not
   only that between clkI/O and `sar_clk`, and show hold on these paths after routing.
+- **Hold of the enable at the AND gate is not met before layout, by the constraint set.**
+  The same record has -0.031 ns at ff, -40 C; the other four corners are positive. Both
+  clock pins are on one net there, and the check compares one falling edge with itself,
+  so the 0.5 ns of uncertainty in it is pessimism: without it the slack is 0.469 ns.
+  That is also all the margin there is once a clock tree separates the two pins. #87 has
+  to show on the routed layout that the AND gate's clock pin does not lag the
+  flip-flop's by more; until then it is **not shown**.
 - **The held charge.** The sibling's block holds its sample on a floating top
   plate, and a conversion here can hold it far longer than the sibling's own
   1 us one: 8.5 ADC clocks from sampling to the last decision. The longest hold comes
@@ -197,11 +210,15 @@ rate is shown. Row O4 has to close at every clkI/O rate up to that of T1.
   conversions at every prescaler, finds the sampling instant where the table puts
   it, and gets the result right for each channel. The comparator is in
   `verification/tests/acomp/`.
-- **Not checked here: the switch leg mapping.** The model takes the block's
-  `rel_n_*`, `sel_hi_n_*` and `sel_lo_n_*` legs as active high and drives them from
-  the sequencer's legs of the matching names. That reading is checked against the
-  sibling's own decks, not by these benches: the model holds the mapping it would
-  have to catch.
+- **The switch legs.** The model takes the block's `rel_*`, `hi_*` and `lo_*` pins as
+  active high, and the bench drives them from the sequencer's `rel_n_*`, `sel_hi_n_*`
+  and `sel_lo_n_*` of the matching weight and side. The polarity is read from the pinned
+  netlist (`layout/adc-top/adc_block.spice`): each of the 54 pins gates the nfet of a
+  transmission gate to V_CM, V_REF or ground, and through an inverter its pfet (for
+  `rel_256_p`: `M$6`, and `M$2`, `M$165`, `M$170`, `M$171`), so a high pin closes it.
+  Which sequencer output goes to which pin is **not checked by these benches**, which
+  hold the mapping they would have to catch. It follows the sibling's own decks, which
+  weight `rel_n_*` by V_CM and `sel_hi_n_*` by V_REF (`design/adc-top/gen_adc_top.py`).
 
 ## Rejected
 
