@@ -230,7 +230,8 @@ The instruction chunks and the C programs run with the PDK's cell models and zer
 
 - `tests/gates/tb_gates.v` joins the netlist's one-bit ports to the signals of `tb_core.v`, and
   puts `models/prog_sram.v` in place of the SRAM macro. `tb_gates_mcu.v` adds the port logic and
-  the timer of `rtl/`, which are not in the netlist.
+  the timer of `rtl/`, which are not in the netlist. It shares their wiring with `tb_mcu.v`
+  (`tests/ports/mcu_wiring.vh`).
 - Only the ports are observed: the I/O bus, `irq_ack` and the trace. For that the programs put
   what they have to show on the bus, on every run. An instruction case saves SREG and its
   registers to I/O addresses from 0x20 up. A case that expects a byte in RAM writes the

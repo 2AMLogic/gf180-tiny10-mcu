@@ -3,7 +3,8 @@
 - **Status**: RATIFIED
 - **Date**: 2026-12-24
 - **Rows**: none. A process record: it changes no spec row or bound. It says how
-  rows A1, A2 and A6 are built, which DR-0002 already decided.
+  rows A1, A2 and A6 are built, which DR-0002 already decided. It adds to what
+  the open rows O3 and O4 have to show.
 - **Issue**: #34
 
 ## Decision
@@ -61,6 +62,23 @@
    their place at the top level; nothing of either repository is copied beyond the
    one file above.
 
+4. **The 8-bit result is the top 8 bits of the sequencer's 10, not rounded.** If
+   the sequencer's code is the input rounded down to 10 bits, the result is the
+   input rounded down to 8, so its first transition is at 1 LSB. An ideal
+   converter as offset error is usually defined has it at half an LSB. Read that
+   way, the result carries an error of 0 to -1 LSB: half an LSB of quantization
+   and a systematic offset of half an LSB. DR-0002's estimate of 1.4 LSB has only
+   the first, so with the offset it is 1.9 LSB (*est.*) against the 2 LSB of row
+   A3, before droop. Row O3 has to include it.
+
+## What this imposes on the pinned comparator
+
+`comparator_dut` is strobed by clkI/O undivided, and `ACD` turns off its bias
+only, not the strobe. So from reset, while clkI/O runs, it resets and decides in
+every cycle: 62.5 ns each at the 8 MHz of the rating and **33.3 ns each at the
+15 MHz of T1**. The sibling is characterised for single decisions, so neither
+rate is shown. Row O4 has to close at every clkI/O rate up to that of T1.
+
 ## Evidence
 
 - **16 phases in 13 clocks.** The ring is sampled at 1, 2, 3.5, 4, 5, ..., 10,
@@ -98,6 +116,11 @@
   -0.66 ns on the paths from clkI/O to `sar_clk`, because the gate drives every sequencer
   flip-flop with no clock tree. Setup is met. #33 has to balance `sar_clk` against clkI/O
   and show hold on the routed layout; until then it is **not shown**.
+- **Hold inside the sequencer has almost no margin.** The worst path from `sar_clk`
+  to `sar_clk` in the same record has 0.025 ns of hold slack, at ff, -40 C, with no
+  skew inside `sar_clk` modelled: one unbuffered gate drives every flip-flop. A real
+  clock tree can use all of it. #33 has to limit the skew within `sar_clk` too, not
+  only that between clkI/O and `sar_clk`, and show hold on these paths after routing.
 - **The held charge.** The sibling's block holds its sample on a floating top
   plate, and a conversion here can hold it far longer than the sibling's own
   1 us one: 8.5 ADC clocks from sampling to the last decision. The longest hold comes

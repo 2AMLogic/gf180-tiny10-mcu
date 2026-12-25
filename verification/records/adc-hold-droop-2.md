@@ -28,7 +28,7 @@ an ADC clock of 56 kHz or more.
 
 Change of the plate voltage in mV, counted from its value at 1 us in the first record's
 output (the long run saves no point that early, so its own 1 us measures report errors). The
-152 us column repeats that record's run within 0.05 mV.
+152 us column repeats that record's run within 0.06 mV.
 
 | Plate held at (V) | 152 us | 1.09 ms | 34.8 ms | 2.18 s | 3.71 s |
 |---|---|---|---|---|---|
