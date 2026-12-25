@@ -436,7 +436,10 @@ def measure(corner, shape, high, d):
     for line in blocks["pulse"].splitlines():
         m = re.match(r"(\S+) \((high|low)\)\s+([\d.]+)\s+([\d.]+)\s+(-?[\d.]+)", line)
         if m:
-            pulses[(m.group(1), m.group(2))] = (float(m.group(3)), float(m.group(4)))
+            # a pin that both clocks reach has a row for each: keep the narrowest
+            key, row = (m.group(1), m.group(2)), (float(m.group(3)), float(m.group(4)))
+            if key not in pulses or row[1] - row[0] < pulses[key][1] - pulses[key][0]:
+                pulses[key] = row
     lib = library_pulses(corner)
     result["pulse"] = {}
     for gate in ("sys", "ld"):
