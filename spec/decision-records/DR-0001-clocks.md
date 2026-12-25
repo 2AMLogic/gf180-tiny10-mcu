@@ -87,9 +87,14 @@
   `io_addr` and `io_rdata` at −2.53 and 2.27 ns. The delays it assumes for the
   peripherals are unverified requirements, and the 12 ns at `io_rdata` cannot be
   met for a read, because `io_addr` is valid only 35 to 36 ns after the edge. It
-  replaces run 6, which timed the core before sleep and the watchdog. 9-track
-  cells are kept because the starter request in `flow/` names them; the choice
-  between the libraries is not settled by this estimate.
+  replaces run 6, which timed the core before sleep and the watchdog.
+- **Which cell library?** Open. `flow/` and the estimate use 9-track, which is
+  not a decision for it. In run 7 only 9-track has positive slack on the read
+  loop, by less than a 5 % derate would take, and that figure moved 4.7 ns from
+  run 6. Area favours 7-track: at 60 % cell use the core alone takes 73 % of
+  DR-0005's digital allowance with 7-track cells and 91 % with 9-track cells,
+  before the timer, ports, programming port and system control. A decision
+  record has to choose before row T1 is ratified.
 - **The 8 MHz rating and the logic bound.** 8 MHz is the compatibility part's
   own maximum in its 2.7 to 5.5 V band (DS pp. 2, 126), the band that covers C1. It is
   kept for compatibility and does not state what the logic can do.

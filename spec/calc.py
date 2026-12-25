@@ -97,6 +97,10 @@ cells = (256 + 128) * 63.66 + 450 * 74.64 + 5000 * 10.98
 check("digital, from estimated counts, 7-track cells", cells / CELL_USE / 1e6, "mm2", high=0.25)
 cells_9t = (256 + 128) * 79.03 + 450 * 90.32 + 5000 * 14.11
 check("digital, from estimated counts, 9-track cells", cells_9t / CELL_USE / 1e6, "mm2", high=0.25)
+# Standard cells of the core alone as placed in timing-estimate run 7. The
+# timer, ports, programming port and sysctrl are not in them.
+check("core, timing run 7, 7-track cells", 109055 / CELL_USE / 1e6, "mm2", high=0.25)
+check("core, timing run 7, 9-track cells", 135848 / CELL_USE / 1e6, "mm2", high=0.25)
 # Second estimate: gf180-riscv-soc cell area per register, 834 registers
 # (384 for the two memories in flip-flops, 450 for everything else).
 digital_high = 834 * 735489 / 2815 / CELL_USE / 1e6

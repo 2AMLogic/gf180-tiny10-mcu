@@ -42,8 +42,14 @@ OpenROAD of run 6, and `klt` 0.10.12.dev16+g9ff9a5764e1a.
   what placement did, so the 2.27 ns is not evidence that the loop is closed.
 - **Hold** is met at all five corner pairs in the flow.
 - **Area and limits.** The placed standard cells, summed from their LEF sizes,
-  take 109,055 µm² (7-track) and 135,848 µm² (9-track), 44 % and 54 % of
-  DR-0005's 0.250 mm². Neither log lists a slew or capacitance violator.
+  take 109,055 µm² (7-track) and 135,848 µm² (9-track). DR-0005's 0.250 mm² is
+  a placed-area allowance, with cells taking 60 % of it (`CELL_USE` in
+  [`calc.py`](../calc.py)), so these are 0.182 and 0.226 mm², **73 % and 91 %**
+  of it. That leaves 0.068 mm² with 7-track cells and only 0.024 mm² with
+  9-track cells, for the timer, port logic, programming port, clock, reset and
+  watchdog logic, none of which is in these figures. An earlier form of this
+  line gave 44 % and 54 %, which compared cell area with the allowance. Neither
+  log lists a slew or capacitance violator.
 - **Functional check, not timing.** On the same `rtl/`, `check.sh cocotb` and
   `check.sh compat-core` passed (193 checks passed, 3 open differences, 0
   failed). No corner or SDF simulation was run.
@@ -108,7 +114,8 @@ Run on 2026-12-24 with the PDK, SRAM views, Yosys and OpenROAD of run 5, and
   assumption, and no peripheral is built.
 - **Hold** is met at all five corner pairs in both tools.
 - **Area and limits.** Standard cells take 109,393 µm² (7-track) and 135,464 µm²
-  (9-track), 44 % and 54 % of DR-0005's 0.250 mm². The 7-track layout has no
+  (9-track). *Corrected:* at 60 % cell use these are 73 % and 90 % of DR-0005's
+  0.250 mm², not the 44 % and 54 % first written here. The 7-track layout has no
   slew or capacitance violator; the 9-track one has two capacitance violators,
   `_2321_/ZN` and `_2447_/ZN`, with slacks that print as -0.00.
 - **Evidence.** [`run-6/`](run-6/) has the flow's logs, the liberty digests, and
@@ -195,7 +202,8 @@ the figures did not change.
   tree. A peripheral on that tree would not need all of the delay cells.
 - **No margin for detailed routing** is left at ss, 125 °C.
 - **Area and limits.** Standard cells take 109,119 µm² (7-track) and 135,746 µm²
-  (9-track), 44 % and 54 % of DR-0005's 0.250 mm², so 9-track costs 24 % more.
+  (9-track), so 9-track costs 24 % more. *Corrected:* at 60 % cell use these are
+  73 % and 90 % of DR-0005's 0.250 mm², not the 44 % and 54 % first written here.
   The 7-track layout has no slew or capacitance violator. The 9-track one has no
   slew violator and two capacitance violators, `_2321_/ZN` and `_2447_/ZN`,
   with slacks that print as -0.01 and -0.00.
@@ -315,10 +323,13 @@ Run 3's figures were printed again by its script on this host before any change.
   [DR-0005](../decision-records/DR-0005-supply-area-sources.md). The standard
   cells alone are the difference:
 
-  | Cells | Standard-cell area | Of DR-0005's 0.250 mm² for digital logic, data memory and registers |
+  | Cells | Standard-cell area | Placed at 60 % cell use, of DR-0005's 0.250 mm² for digital logic, data memory and registers |
   |---|---|---|
-  | 7-track | 109,009 µm² (0.109 mm²) | 44 % |
-  | 9-track | 135,181 µm² (0.135 mm²) | 54 % |
+  | 7-track | 109,009 µm² (0.109 mm²) | 0.182 mm², 73 % |
+  | 9-track | 135,181 µm² (0.135 mm²) | 0.225 mm², 90 % |
+
+  *Corrected:* the last column first read 44 % and 54 %, which compared cell
+  area with a placed-area allowance. The choice of library is open (DR-0001).
 
   So 9-track cells cost 26,172 µm², 24 % more standard-cell area. The figures
   include the clock tree and the buffers of every repair. They do not include
