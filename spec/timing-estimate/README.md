@@ -3,6 +3,52 @@
 Estimates before layout, not timing closure. Results are not edited: a later run
 replaces an earlier one and says why.
 
+## Run 7: run 6 on the merged core, with sleep and the watchdog
+
+**The core is not shown to meet 15 MHz at ss, 125 °C.** Setup between registers
+is positive with no timing derate. The read through a peripheral misses with
+7-track cells. With 9-track cells it has positive slack in this layout, by less
+than a 5 % derate would take. This replaces run 6, because `rtl/` changed.
+
+`main` added clock control, reset, sleep and the watchdog. The core gained the
+ports `stall`, `sleep` and `wdr`, and `core_sram.v` now brings them out.
+`run-core.sh` gives them delays outside the core, assumed like the others:
+`stall` is valid 3 ns after the edge (a flip-flop of `sleep_ctrl.v`), and `sleep`
+and `wdr` 4 ns before the next edge (two gates and a flip-flop). `sysctrl.v` and
+the modules under it are read but are not under `core_sram`, so they and a
+gated clock are not timed.
+
+| Corner (cells / SRAM) | 7-track setup / register to register / hold / read loop | 9-track setup / register to register / hold / read loop |
+|---|---|---|
+| ss, 125 °C, 3.00 V / 2.97 V | 2.33 / 2.33 / 1.79 / **−2.53** ns | 3.94 / 3.94 / 1.83 / 2.27 ns |
+| ss, −40 °C, 3.00 V / 2.97 V | 21.65 / 21.65 / 1.29 / 15.15 ns | 23.42 / 23.42 / 1.26 / 18.80 ns |
+| tt, 25 °C, 3.30 V / 3.30 V | 33.11 / 33.11 / 0.91 / 25.92 ns | 33.49 / 33.75 / 0.92 / 27.91 ns |
+| ff, −40 °C, 3.60 V / 3.63 V | 44.59 / 46.39 / 0.50 / 36.97 ns | 44.03 / 46.66 / 0.49 / 38.04 ns |
+| ff, 125 °C, 3.60 V / 3.63 V | 37.91 / 37.91 / 0.74 / 29.76 ns | 37.55 / 37.67 / 0.78 / 31.34 ns |
+
+Run on 2026-12-25 with `rtl/` at `fe91956`, the PDK, SRAM views, Yosys and
+OpenROAD of run 6, and `klt` 0.10.12.dev16+g9ff9a5764e1a.
+
+- **Between registers.** `klt sta` gives 3.81 ns (7-track) and 4.86 ns (9-track)
+  of setup slack at ss, 125 °C, against 2.33 and 3.94 ns in the flow's log. The
+  difference is still not explained. A 5 % derate would be about 3 ns, and the
+  0.5 ns of clock uncertainty is assumed.
+- **The read loop.** `io_addr` is valid 36.04 ns (7-track) and 34.61 ns
+  (9-track) after the edge at ss, 125 °C. That leaves a peripheral 7.51 ns and
+  12.31 ns from `io_addr` to `io_rdata`, against the assumed 10.04 ns. The 12 ns
+  after the edge allowed at `io_rdata` still cannot be met for a read.
+- **The estimate moves by several ns between layouts.** The 9-track loop slack
+  was −2.41 ns in run 6. We have not separated what the RTL changes did from
+  what placement did, so the 2.27 ns is not evidence that the loop is closed.
+- **Hold** is met at all five corner pairs in the flow.
+- **Area and limits.** The placed standard cells, summed from their LEF sizes,
+  take 109,055 µm² (7-track) and 135,848 µm² (9-track), 44 % and 54 % of
+  DR-0005's 0.250 mm². Neither log lists a slew or capacitance violator.
+- **Functional check, not timing.** On the same `rtl/`, `check.sh cocotb` and
+  `check.sh compat-core` passed (193 checks passed, 3 open differences, 0
+  failed). No corner or SDF simulation was run.
+- **Evidence.** [`run-7/`](run-7/), laid out as `run-6/`.
+
 ## Run 6: port delays counted from the clock at the flip-flops
 
 **The core is not shown to meet 15 MHz at ss, 125 °C.** Between registers the

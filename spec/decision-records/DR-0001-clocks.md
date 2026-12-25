@@ -79,15 +79,15 @@
   without the SRAM, wires or a clock tree, and mapped for 125 ns. The earlier
   stand-in runs showed margin; run 3 replaces them.
 - **Can the logic do 15 MHz now?** Not shown, so decision 2 and row T1 are
-  still not ready. Estimate run 6 of 2026-12-24, before detailed routing, has
-  2.01 ns (7-track) and 3.18 ns (9-track) of setup slack between registers at
-  ss, 125 °C in the flow, and 3.26 and 3.88 ns from `klt sta` on the same
+  still not ready. Estimate run 7 of 2026-12-25, before detailed routing, has
+  2.33 ns (7-track) and 3.94 ns (9-track) of setup slack between registers at
+  ss, 125 °C in the flow, and 3.81 and 4.86 ns from `klt sta` on the same
   layouts. It applies no timing derate and assumes 0.5 ns of clock uncertainty,
   and a 5 % derate would be about 3 ns. It estimates the read loop through
-  `io_addr` and `io_rdata` at −3.31 and −2.41 ns. The delays it assumes for the
+  `io_addr` and `io_rdata` at −2.53 and 2.27 ns. The delays it assumes for the
   peripherals are unverified requirements, and the 12 ns at `io_rdata` cannot be
-  met for a read, because `io_addr` is valid only 39 to 40 ns after the edge. It
-  replaces run 5, which counted the port delays from an ideal clock. 9-track
+  met for a read, because `io_addr` is valid only 35 to 36 ns after the edge. It
+  replaces run 6, which timed the core before sleep and the watchdog. 9-track
   cells are kept because the starter request in `flow/` names them; the choice
   between the libraries is not settled by this estimate.
 - **The 8 MHz rating and the logic bound.** 8 MHz is the compatibility part's
