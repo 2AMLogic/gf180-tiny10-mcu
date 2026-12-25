@@ -10,8 +10,19 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-25
+
+- **PR #80**: feat(flow): pre-layout static timing of the programming port and handover (part of #32)
+- **PR #68**: feat(rtl): NVM bytes for a program and a proposed clock-handover record (part of #32)
+- **PR #37**: feat: draw the whole-chip floorplan, with and without the OTP
+- **Issue #30** (closed): Draw the whole-chip floorplan, with and without the OTP
+
 ### 2026-12-24
 
+- **PR #75**: chore(verification): drop the never-used Edges class from the sysctrl bench
+- **PR #73**: chore(verification): drop an unused helper and an unused import from the sleep benches
+- **Issue #74** (closed): Remove the never-used Edges class and its two imports from sysctrl_bench.py
+- **Issue #72** (closed): Remove an unused helper and an unused import from the two test_sleep.py benches
 - **PR #63**: docs: record five timer readings as known differences K24 to K28
 - **PR #67**: feat(sysctrl): clock control, reset, sleep, the watchdog and the supply monitor
 - **Issue #55** (closed): Record the timer's data-sheet readings that a user would notice in the known-differences table
