@@ -23,6 +23,8 @@ NAMES = {
 class OneCycle:
     """Stands in for the reference: every instruction costs one cycle."""
 
+    sees_ram = True  # its trace has the stores into RAM
+
     def cost(self, elf, position):
         return 1
 
@@ -39,7 +41,7 @@ def differences(first, second, setup="LDI     (R16)<-5a", skip=False):
             f"{at:04x}: {before}",
             f"{at + 2:04x}: {test}",
             f"{at + 4:04x}: IN      (R24)<-00 (SREG)->'-'",
-            f"{at + 6:04x}: STS     (R24)->00 (40)<-00",
+            f"{at + 6:04x}: OUT     (R24)->00 (20)<-00",
         ]
     replay, found = Replay(trace), []
     for name in ("first", "second"):
@@ -50,6 +52,7 @@ def differences(first, second, setup="LDI     (R16)<-5a", skip=False):
             "test": "t_" + name,
             "next": "k_" + name if skip and name == "second" else None,
             "n_save": 2,
+            "sreg_slot": 0x20,
             "mem": {"72": 0x5A},
             "regs": {},
             "sreg": 0x00,

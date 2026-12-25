@@ -5,6 +5,10 @@
 #   make -C verification programs    build every program into build/
 #   make -C verification compat      controls, programs, then the reference runs and the comparison
 #   make -C verification compat-core the same programs on rtl/, the comparison, and its controls
+#   make -C verification gates [NETLIST=path]
+#                                    the same programs on a gate netlist (needs the PDK; not in CI)
+#   make -C verification gates-control [NETLIST=path]
+#                                    that run has to fail with one cell of the ALU swapped
 #   make -C verification controls    negative controls that need only Python
 #   make -C verification cocotb      every cocotb test:
 #   make -C verification prog_sram     the program store model
@@ -25,7 +29,7 @@
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
 TESTS := prog_sram fetch core ports timer switch tpi sysctrl sleep
-.PHONY: all programs compat compat-core core_programs mcu_programs controls cocotb coverage clean $(TESTS)
+.PHONY: all programs compat compat-core core_programs mcu_programs gate_programs gate_mcu_programs gates gates-control controls cocotb coverage clean $(TESTS)
 all: compat compat-core cocotb
 
 # ---- compatibility programs ----
@@ -125,11 +129,33 @@ mcu_programs: SOURCES := $(RTL) $(STORE) $(HERE)/tests/core/tb_core.v $(PINS) \
 	$(HERE)/tests/ports/tb_mcu.v
 mcu_programs: export COMPAT_PROGRAMS := $(C_PROGRAMS)
 
+# The same programs on a gate netlist: run_compat.py --gates NETLIST calls these, and sets
+# NETLIST and CELLS, the directory of the PDK's cell models. They need the PDK, so no
+# other target and no CI job uses them.
+GATES = $(NETLIST) $(CELLS)/primitives.v $(CELLS)/gf180mcu_fd_sc_mcu9t5v0.v $(STORE) \
+	$(HERE)/tests/core/tb_core.v $(HERE)/tests/gates/tb_gates.v
+gate_programs: DIR := core_programs
+gate_programs: TOP := tb_gates
+gate_programs: SOURCES = $(GATES)
+gate_programs: export COMPAT_PROGRAMS := $(INSTRUCTION_CHUNKS)
+gate_mcu_programs: DIR := core_programs
+gate_mcu_programs: TOP := tb_gates_mcu
+gate_mcu_programs: SOURCES = $(GATES) $(PINS) $(HERE)/tests/gates/tb_gates_mcu.v \
+	$(HERE)/../rtl/port_b.v $(HERE)/../rtl/timer.v
+gate_mcu_programs: export COMPAT_PROGRAMS := $(C_PROGRAMS)
+
+# make -C verification gates [NETLIST=path]
+NETLIST ?= $(HERE)/../layout/out/route/core_sram.v
+gates:
+	$(PYTHON_BIN) run_compat.py --gates $(abspath $(NETLIST))
+gates-control:
+	$(PYTHON_BIN) gate_control.py $(abspath $(NETLIST))
+
 comma := ,
 empty :=
 modules = $(subst $(empty) $(empty),$(comma),$(basename $(notdir $(wildcard $(HERE)/tests/$(DIR)/test_*.py))))
 
-$(TESTS) core_programs mcu_programs:
+$(TESTS) core_programs mcu_programs gate_programs gate_mcu_programs:
 	@command -v cocotb-config >/dev/null || { echo "cocotb is not on PATH; see verification/README.md" >&2; exit 1; }
 	$(MAKE) -f $(HERE)/cocotb.mk TESTDIR=$(HERE)/tests/$(DIR) SIM_BUILD=$(HERE)/sim_build/$@ \
 	    COCOTB_TOPLEVEL=$(TOP) COCOTB_TEST_MODULES=$(modules) VERILOG_SOURCES="$(SOURCES)"
