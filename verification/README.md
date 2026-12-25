@@ -347,3 +347,27 @@ temporary byte. Input capture on both edges, with the timer stopped and running,
 noise canceler on pulses of one to four clocks. Each interrupt, its enable, its two
 clears, and a set in the clock of a clear. `rtl/README.md` has the behaviour and the
 readings.
+
+## Clock control, reset, sleep and the watchdog
+
+`make -C verification sysctrl` tests `rtl/sysctrl.v` alone, on `tests/sysctrl/tb_sysctrl.v`:
+the bench is the bus, the requests and the pins. `make -C verification sleep` puts the core
+on it, with the port logic and the timer, on `tests/sleep/tb_sleep.v`, wired as a chip top
+wires them. The clocks are round ones with the ratios of the part; the reset time-out is
+the documented 8192 watchdog clocks, so the tests of the reset count it.
+
+| File | What it checks | A pass means |
+|---|---|---|
+| `sysctrl/test_clock.py` | the divide by 6, the select and the prescaler, inside and outside the CCP window | the rate is the documented one, and no switch makes a pulse shorter than half a period of the fastest source |
+| `sysctrl/test_ccp.py` | what CCP reads, which bytes open the window, and for how long | a protected write is taken in the four clocks after the signature and not after; the core sees no request in them |
+| `sysctrl/test_reset.py` | power-on, the pin, a pin reset with the clock stopped, `RSTDISBL`, the monitor at level 1, the flags | `rst_n` rises 8192 watchdog clocks and 21 system clocks after the last source lets go; `RSTFLR` holds the source |
+| `sysctrl/test_watchdog.py` | the change sequence, the three modes, `WDTON`, `WDR`, at three phases of the watchdog clock | each mode does what DS p. 41 says at its time-out |
+| `sysctrl/test_vlm.py` | `VLMCSR`, the flag, its interrupt, level 1 as a reset | the flag follows the selected level; writing 0 clears it for a clock |
+| `sysctrl/test_sleep.py` | each mode against each wake source and sources that must not wake it, the clocks it stops, `PRR` | Table 8-1 and Table 8-2 hold, and the core is held four clocks after a wake |
+| `sleep/test_sleep.py` | `SLEEP` and `WDR` in programs: the wake, the entry, the level of INT0 and a pin change from power-down, CCP writes from a program | from the wake to the handler's first instruction are nine clocks of the core; a level gone too early wakes without an interrupt |
+
+Wake by the watchdog or by the monitor from standby and power-down, and stopping the
+oscillator, are open rows (D9; O2, O5, O11). Tests that use those sources show the logic
+and are not results for the rows. `WDTCSR`'s reset value, `WDIE` being cleared by the
+vector only in interrupt-and-reset mode, and `VLMF` being writable are readings of ours
+(`rtl/README.md`): a test pins each one, and a better public document changes it.

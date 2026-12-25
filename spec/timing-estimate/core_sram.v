@@ -7,13 +7,16 @@ module core_sram (
     input  wire        rst_n,
     input  wire [7:0]  io_rdata,
     input  wire [10:1] irq,
+    input  wire        stall,
     output wire [5:0]  io_addr,
     output wire        io_read,
     output wire [7:0]  io_wmask,
     output wire [7:0]  io_wdata,
     output wire [10:1] irq_ack,
     output wire        trace_valid,
-    output wire [8:0]  trace_pc
+    output wire [8:0]  trace_pc,
+    output wire        sleep,
+    output wire        wdr
 );
     wire        cen;
     wire [7:0]  addr;
@@ -30,7 +33,8 @@ module core_sram (
         .io_addr(io_addr), .io_read(io_read), .io_rdata(io_rdata),
         .io_wmask(io_wmask), .io_wdata(io_wdata),
         .irq(irq), .irq_ack(irq_ack),
-        .trace_valid(trace_valid), .trace_pc(trace_pc)
+        .trace_valid(trace_valid), .trace_pc(trace_pc),
+        .stall(stall), .sleep(sleep), .wdr(wdr)
     );
 endmodule
 

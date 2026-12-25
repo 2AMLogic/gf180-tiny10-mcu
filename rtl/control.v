@@ -43,7 +43,12 @@ module control (
     output wire [10:1] irq_ack,      // for one clock: this one is served
     output wire        i_clear,      // the I bit, at the end of this clock
     output wire        i_set,
-    input  wire        i_written     // a store writes 1 to I in this clock
+    input  wire        i_written,    // a store writes 1 to I in this clock
+
+    // Clock control, reset and sleep (#33), described in README.md
+    input  wire        stall,        // held from outside: nothing executes and no request is served
+    output wire        sleep,        // SLEEP executes in this clock
+    output wire        wdr           // WDR executes in this clock
 );
     // Clock counts. DS and ISM disagree on RET and RETI: it is set here and
     // nowhere else. README.md gives both values and says why we build this one.
@@ -51,7 +56,13 @@ module control (
                      RET_CLOCKS   = 3'd4,  // 4 or more: two bytes, and SP moves first
                      ENTRY_CLOCKS = 3'd4;  // DS p. 21
 
-    localparam [15:0] SEI = 16'h9478;
+    localparam [15:0] SEI = 16'h9478, SLEEP = 16'h9588, WDR = 16'h95A8;
+
+    // SLEEP and WDR say so here: clock control does the rest (#33). While the core is
+    // held, an instruction does not execute and a request is not served. The requests
+    // are still seen, so one that is up is served in the first clock after the hold.
+    assign sleep = execute && instr == SLEEP;
+    assign wdr   = execute && instr == WDR;
 
     // Set by the decoder below
     reg        known;                // instr is one of the instructions here
@@ -68,8 +79,8 @@ module control (
     reg         entering;            // the clocks of an entry after the first
     reg  [3:0]  vector;
 
-    // Whether an instruction can be replaced is known from registers alone
-    wire        can_serve = instr_valid && waited == 3'd0 && sreg[7] && !one_more;
+    // Whether an instruction can be replaced is known from registers and stall
+    wire        can_serve = instr_valid && !stall && waited == 3'd0 && sreg[7] && !one_more;
     wire [10:1] ready     = irq & irq_before;
 
     // The lowest request that is set (DS p. 20). up9[n] is set when any request
@@ -93,7 +104,7 @@ module control (
     wire        serve = can_serve && |ready;
     wire        entry = serve || entering;
 
-    assign execute = instr_valid && !entry;
+    assign execute = instr_valid && !entry && !stall;
     assign irq_ack = {10{can_serve}} & lowest;
     assign i_clear = serve;
 

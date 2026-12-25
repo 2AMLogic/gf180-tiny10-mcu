@@ -10,9 +10,10 @@ python3 flow/core_area.py
 
 This runs `klt synthesize` on `request-synth.json` and prints the mapped cell area. It
 fails if the netlist has a latch, a combinational loop or a net with two drivers, or if the
-request does not name exactly the files of `rtl/`. Those are the files that the compiled
-programs run on. It needs `klt`, `yosys` and an installed gf180mcu PDK. CI has no PDK, so CI
-does not run it. The output goes to `flow/build/`, which Git ignores.
+request does not name exactly the files of `rtl/` that `core` uses. Those are the files that
+the compiled programs run on. It prints a NOTE for every other file of `rtl/`. It needs
+`klt`, `yosys` and an installed gf180mcu PDK. CI has no PDK, so CI does not run it. The
+output goes to `flow/build/`, which Git ignores.
 
 - **Library and corner:** `gf180mcu_fd_sc_mcu9t5v0`, the library of `request-par.json`, at
   `ss_125C_3v00`. That is the slowest corner supplied for the 3.3 V range. There is none at
@@ -21,9 +22,30 @@ does not run it. The output goes to `flow/build/`, which Git ignores.
   mapping. Timing closure is a later step.
 - **Memories:** the data RAM and the registers are in `rtl/` and become flip-flops. The
   program store is not in `rtl/`: `core` has only the port for it, so the area leaves it out.
+- **Sources:** the request names what the top uses, and nothing else. Yosys drops a module
+  that nothing under `core` instantiates before it maps anything, so `rtl/port_b.v` and
+  `rtl/timer.v` add no cell to the total. Naming them still moved it: 97,277 µm² and 2,521
+  cells became 98,107 µm² and 2,571. A peripheral that `core` does not instantiate is left
+  out and gets its own request, as below. Adding such a file to `rtl/` changes neither this
+  request nor the core's number.
 
-[`verification/records/core-area.md`](../verification/records/core-area.md) has the
-recorded result.
+[`verification/records/core-area-2.md`](../verification/records/core-area-2.md) has the
+recorded result. It replaces [`core-area.md`](../verification/records/core-area.md).
+
+## Synthesis of a peripheral alone
+
+```
+klt synthesize flow/request-synth-port-b.json --check verification/records/core-area-2-port-b.json --rerun
+klt synthesize flow/request-synth-timer.json --check verification/records/core-area-2-timer.json --rerun
+```
+
+Each request maps one module of `rtl/` that `core` does not instantiate, alone, on the same
+library, corner and clock target as the core. It needs what synthesis of the core needs.
+`--check <report> --rerun` maps again and compares the new report with a committed one: it
+prints `status: match` and ends with 0 when nothing moved, and `status: drifted` with 3
+otherwise. For a first mapping, without a report to check against, run
+`klt synthesize <request> --format json`. It writes to `flow/build/<module>/`, which must
+not exist: `klt` refuses a directory with old output.
 
 ## Place and route of the core beside the program SRAM
 

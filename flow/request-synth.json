@@ -9,9 +9,7 @@
     "../rtl/core_fetch.v",
     "../rtl/data_access.v",
     "../rtl/data_ram.v",
-    "../rtl/port_b.v",
-    "../rtl/regfile.v",
-    "../rtl/timer.v"
+    "../rtl/regfile.v"
   ],
   "hdl_toplevel": "core",
   "pdk": { "cell_library": "gf180mcu_fd_sc_mcu9t5v0", "corner": "ss_125C_3v00" },

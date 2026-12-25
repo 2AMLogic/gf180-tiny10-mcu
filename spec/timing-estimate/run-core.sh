@@ -26,11 +26,13 @@ uncertainty=0.5 # ns, assumed clock jitter and margin
 in_irq=4        # irq: a flag flip-flop, an enable flip-flop and one gate
 in_early=0.4    # for hold: dffq_1's least clock-to-Q at ff, -40 C, 0.40 ns (9-track)
 in_rst=3        # rst_n: a flip-flop of the clock
+in_stall=3      # stall: a flip-flop of the clock (rtl/sleep_ctrl.v)
 in_rdata=12     # io_rdata: a flip-flop and a read multiplexer of 64 to 1
 # ns before the next clock edge by which an output is valid
 out_bus=10      # io_addr, io_read: a read multiplexer of 64 to 1
 out_write=4     # io_wmask, io_wdata: two gates and a flip-flop
 out_ack=4       # irq_ack: a gate and the flag flip-flop
+out_sys=4       # sleep, wdr: two gates and a flip-flop (rtl/sleep_ctrl.v, rtl/watchdog.v)
 rd_mux=10.04    # io_addr to io_rdata outside: six mux2_1 levels and 0.5 ns of wire
 margin=2        # ns of setup slack that the last repair keeps for detailed routing
 hold_margin=0.5 # ns of hold slack that it keeps
@@ -113,16 +115,18 @@ set_clock_uncertainty $uncertainty [get_clocks clk]
 set_input_delay $in_irq   $at [get_ports {irq[*]}]
 set_input_delay $in_rst   $at [get_ports rst_n]
 set_input_delay $in_rdata $at [get_ports {io_rdata[*]}]
+set_input_delay $in_stall $at [get_ports stall]
 # For hold: each input is driven by a flip-flop of this clock
-set_input_delay $in_early -min $at [get_ports {rst_n io_rdata[*] irq[*]}]
+set_input_delay $in_early -min $at [get_ports {rst_n stall io_rdata[*] irq[*]}]
 set_output_delay $out_bus   $at [get_ports {io_addr[*] io_read}]
 set_output_delay $out_write $at [get_ports {io_wmask[*] io_wdata[*]}]
 set_output_delay $out_ack   $at [get_ports {irq_ack[*]}]
+set_output_delay $out_sys   $at [get_ports {sleep wdr}]
 # trace_valid and trace_pc are for testbenches; the chip does not have them.
 # They are given the whole period.
 set_output_delay 0 $at [get_ports {trace_valid trace_pc[*]}]
 # For hold: an output is kept until the clock edge
-set_output_delay 0 -min $at [get_ports {io_addr[*] io_read io_wmask[*] io_wdata[*] irq_ack[*] trace_valid trace_pc[*]}]
+set_output_delay 0 -min $at [get_ports {io_addr[*] io_read io_wmask[*] io_wdata[*] irq_ack[*] sleep wdr trace_valid trace_pc[*]}]
 initialize_floorplan -die_area "0 0 1300 1000" -core_area "10 10 1290 990" -site $site
 make_tracks
 place_inst -name program_memory -location "20 20" -orientation R0 -status FIRM
@@ -198,13 +202,14 @@ TCL
   latency=$(awk -v c="$c" '$1 == "LATENCY" { on = ($2 == c) } on && /clock network delay/ { print $1; exit }' "$short.log")
   [ -n "$latency" ] || { echo "run-core: no clock latency for $c" >&2; exit 1; }
   python3 -I - "$short" "$lib" "$period" "$uncertainty" "$in_irq" "$in_early" "$in_rst" \
-    "$in_rdata" "$out_bus" "$out_write" "$out_ack" "$c" "$mem" "$latency" <<'PY'
+    "$in_rdata" "$out_bus" "$out_write" "$out_ack" "$in_stall" "$out_sys" "$c" "$mem" "$latency" <<'PY'
 import json, re, sys
 short, lib = sys.argv[1:3]
-period, unc, irq, early, rst, rdata, bus, write, ack = map(float, sys.argv[3:12])
-corner, mem, lat = sys.argv[12], sys.argv[13], float(sys.argv[14])
-late_in = {"irq": irq, "rst_n": rst, "io_rdata": rdata}
+period, unc, irq, early, rst, rdata, bus, write, ack, stall, sys_out = map(float, sys.argv[3:14])
+corner, mem, lat = sys.argv[14], sys.argv[15], float(sys.argv[16])
+late_in = {"irq": irq, "rst_n": rst, "io_rdata": rdata, "stall": stall}
 late_out = {"io_addr": bus, "io_read": bus, "io_wmask": write, "io_wdata": write, "irq_ack": ack,
+            "sleep": sys_out, "wdr": sys_out,
             "trace_valid": 0, "trace_pc": 0}
 pattern = re.compile(r"^\s*(input|output)\s+(?:\[(\d+):(\d+)\]\s+)?(\w+)\s*;", re.M)
 inputs, outputs = {}, {}

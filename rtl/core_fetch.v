@@ -19,6 +19,8 @@ module core_fetch (
     output reg  [8:0]  instr_pc,
     output wire [15:0] instr,        // meaningful only with instr_valid
     input  wire        hold,         // execute it in the next clock too
+    input  wire        stall,        // held from outside, after a wake: nothing moves, and
+                                     // the hold is not counted (#33)
     output reg  [2:0]  waited,       // clocks it has been held
 
     output reg  [8:0]  fetch_pc,     // the next instruction to fetch: instr_pc + 1 if
@@ -38,7 +40,7 @@ module core_fetch (
     // the memory keeps its output until the next read. Every other clock reads
     // the byte if one is asked for, else the next instruction (p. 115). In the
     // clock of a jump that instruction is dropped.
-    assign mem_cen  = ~rst_n | hold;
+    assign mem_cen  = ~rst_n | hold | stall;
     assign mem_addr = byte_req ? byte_addr[9:2] : fetch_pc[8:1];
 
     // A word holds two instructions, the even address in the low half. The
@@ -52,7 +54,9 @@ module core_fetch (
             instr_valid <= 1'b0;
             byte_valid  <= 1'b0;
             waited      <= 3'd0;
-        end else if (hold)
+        end else if (stall)
+            ;                             // nothing moves
+        else if (hold)
             waited      <= waited + 3'd1;
         else begin
             waited      <= 3'd0;

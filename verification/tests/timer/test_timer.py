@@ -1,11 +1,10 @@
 """The 16-bit timer/counter 0 of rtl/timer.v, over the peripheral bus. "DS" is DS40002060A.
 
 The timer is chapter 12 of the data sheet (pp. 62-88); its registers are on p. 157.
-The bus is driven as the core drives it: a write is io_addr, io_wmask and io_wdata
-for one clock, and store() is that clock. A read is io_read high for one clock
-while io_addr holds the address, and load() is that clock: only then does a read of
-a low byte copy the high byte into TEMP (DS p. 66). t0 and icp0 are the levels on
-PB2 and PB1.
+The bus is driven as the core drives it, by lib/io_bus.py, and rests on NOWHERE
+between accesses. A read is io_read high for one clock while io_addr holds the
+address, and load() is that clock: only then does a read of a low byte copy the
+high byte into TEMP (DS p. 66). t0 and icp0 are the levels on PB2 and PB1.
 
 Clocks run from rising edge to rising edge. settled() returns just after one, when
 the registers hold what it changed. A flag or an output that a compare match changes
@@ -13,11 +12,14 @@ changes at the edge that ends the cycle of the match, so it can be read in the c
 after it (DS p. 68). With CS02:0 = 1 every clock is a timer clock.
 """
 
+from functools import partial
 from itertools import groupby
 
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge, Timer
+import io_bus
+from io_bus import read, settled
 
 ICR0L, ICR0H, OCR0BL, OCR0BH, OCR0AL, OCR0AH, TCNT0L, TCNT0H = range(0x22, 0x2A)
 TIFR0, TIMSK0, TCCR0C, TCCR0B, TCCR0A, GTCCR = 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F
@@ -59,16 +61,8 @@ def runs(levels):
     return [(level, len(list(group))) for level, group in groupby(levels)]
 
 
-def idle(dut):
-    dut.io_addr.value = NOWHERE
-    dut.io_wdata.value = 0xFF
-    dut.io_wmask.value = 0
-
-
-async def settled(dut):
-    """Just after the next rising edge, when everything it changed can be read."""
-    await RisingEdge(dut.clk)
-    await Timer(1, unit="ns")
+idle = partial(io_bus.idle, nowhere=NOWHERE)
+store = partial(io_bus.store, nowhere=NOWHERE)
 
 
 _clock_task = None  # the clock of the running test: cocotb ends its tasks with the test
@@ -93,23 +87,6 @@ async def start(dut):
     idle(dut)
     dut.rst_n.value = 0
     await release(dut)
-
-
-async def store(dut, address, byte, mask=0xFF):
-    """A write of these bits of this byte, in the clock that follows. Ends just after its edge."""
-    await FallingEdge(dut.clk)
-    dut.io_addr.value = address
-    dut.io_wdata.value = byte
-    dut.io_wmask.value = mask
-    await settled(dut)
-    idle(dut)
-
-
-async def read(dut, address):
-    """What a read of this I/O address gives."""
-    dut.io_addr.value = address
-    await Timer(1, unit="ns")
-    return int(dut.io_rdata.value)
 
 
 async def load(dut, address):
@@ -298,6 +275,21 @@ async def test_timer_synchronization_mode(dut):
     assert [row[0] for row in await watch(dut, 3, dut.tcnt)] == [1, 2, 3], "no prescaler in the way"
     await store(dut, GTCCR, 0)
     assert await read(dut, GTCCR) == 0, "clearing TSM clears PSR"
+
+
+@cocotb.test()
+async def test_tsm_does_not_hold_the_external_clock(dut):
+    """T0 is not behind the prescaler, so its edges still count under TSM and PSR (K24)."""
+    await start(dut)
+    await store(dut, TCCR0B, tccrb(NORMAL, RISING))
+    await store(dut, GTCCR, TSM | PSR)
+    for _ in range(3):
+        for level in (1, 0):
+            await outside(dut, dut.t0, level)
+            for _ in range(3):
+                await settled(dut)
+    assert await read(dut, GTCCR) == TSM | PSR
+    assert int(dut.tcnt.value) == 3
 
 
 @cocotb.test()
@@ -648,6 +640,76 @@ async def test_dual_slope_extremes(dut):
     )
 
 
+@cocotb.test()
+async def test_reserved_mode_13_runs_as_mode_14(dut):
+    """Mode 13 is reserved (DS p. 83). Here it gives what mode 14 gives, clock for clock: fast PWM
+    with ICR0 as TOP, and ICP0 disconnected (K27)."""
+    traces = []
+    for mode in (FP_ICR, RESERVED):
+        await start(dut)
+        await write16(dut, OCR0AL, 2)  # written in the normal mode: no buffer in the way
+        await write16(dut, OCR0BL, 5)
+        await run_in(dut, mode, com_a=TOGGLE, com_b=NON_INVERTED, icr=9)
+        rows = await watch(
+            dut, 24, dut.tcnt, dut.oc0a, dut.oc0b, dut.oc0a_over, dut.oc0b_over, dut.tifr,
+            dut.events,
+        )
+        assert [row[0] for row in rows] == [n % 10 for n in range(24)], mode
+        assert rows[10][5] == TOV0 | OCF0A | OCF0B | ICF0, mode
+        await store(dut, TIFR0, ICF0)
+        await store(dut, TCCR0B, tccrb(mode, STOPPED, ices=ICES0))
+        await outside(dut, dut.icp0, 1)
+        for _ in range(4):
+            await settled(dut)
+        assert await read(dut, TIFR0) & ICF0 == 0, "ICP0 is disconnected"
+        assert await read16(dut, ICR0L) == 9, mode
+        traces.append(rows)
+    assert traces[0] == traces[1]
+
+
+@cocotb.test()
+@cocotb.parametrize(
+    mode_after=[
+        (PFC_ICR, [9, 8, 7], ICF0),
+        (PFC_OCRA, [9, 10, 11], 0),
+        (PC_ICR, [9, 8, 7], ICF0),
+        (PC_OCRA, [9, 10, 11], 0),
+        (FP_ICR, [9, 0, 1], ICF0 | TOV0),
+        (FP_OCRA, [9, 10, 11], 0),
+        (RESERVED, [9, 0, 1], ICF0 | TOV0),
+        (CTC_ICR, [9, 0, 1], ICF0),
+    ]
+)
+async def test_top_written_into_tcnt0(dut, mode_after):
+    """TOP = 9 is written into TCNT0, and then the clock starts. With OCR0A as TOP the TOP is a
+    compare, which the write blocks: the counter runs on. With ICR0 as TOP the counter still turns
+    or clears and the flags of the TOP are set (DS p. 70, K26). The match on OCR0B is lost."""
+    mode, counts, flags = mode_after
+    top_is_ocr0a = mode in (PFC_OCRA, PC_OCRA, FP_OCRA)
+    await start(dut)
+    await write16(dut, OCR0AL, 9 if top_is_ocr0a else 0xFFFF)
+    await write16(dut, OCR0BL, 9)
+    await run_in(dut, mode, count=9, icr=0 if top_is_ocr0a else 9)
+    rows = await watch(dut, 3, dut.tcnt, dut.tifr)
+    assert [row[0] for row in rows] == counts, (mode, rows)
+    assert [row[1] for row in rows] == [0, flags, flags], (mode, rows)
+
+
+@cocotb.test()
+@cocotb.parametrize(mode=[PFC_ICR, PFC_OCRA, PC_ICR, PC_OCRA])
+async def test_dual_slope_toggle_on_oc0b(dut, mode):
+    """In the dual-slope modes with WGM03 set, COM0B1:0 = 01 toggles OC0B at each match, up and
+    down, and takes the pin from the port (K28)."""
+    top_is_ocr0a = mode in (PFC_OCRA, PC_OCRA)
+    await start(dut)
+    await write16(dut, OCR0AL, 9 if top_is_ocr0a else 0xFFFF)
+    await write16(dut, OCR0BL, 3)
+    await run_in(dut, mode, com_b=TOGGLE, icr=0 if top_is_ocr0a else 9)
+    rows = await watch(dut, 18, dut.oc0b, dut.oc0b_over)
+    assert {row[1] for row in rows} == {1}, "the override is active"
+    assert runs(row[0] for row in rows) == [(0, 4), (1, 12), (0, 2)], (mode, rows)
+
+
 # ---- compare outputs and force compare ----
 
 
@@ -814,6 +876,29 @@ async def test_pin_high_at_the_end_of_reset(dut):
     for _ in range(4):
         await settled(dut)
     assert await read16(dut, ICR0L) == 0 and await read(dut, TIFR0) == ICF0, "and only one"
+
+
+@cocotb.test()
+@cocotb.parametrize(cs=[FALLING, RISING])
+async def test_t0_high_at_the_end_of_reset(dut, cs):
+    """The T0 synchroniser starts from a low level too. T0 that is high when the reset ends is one
+    rising edge: a program that selects rising edges in its first clock gets one count, and one
+    that selects falling edges gets none (K25)."""
+    dut.t0.value = 1
+    dut.icp0.value = 0
+    dut.io_read.value = 0
+    dut.irq_ack.value = 0
+    idle(dut)
+    dut.rst_n.value = 0
+    await release(dut)
+    await store(dut, TCCR0B, tccrb(NORMAL, cs))  # one clock after the reset
+    await settled(dut)
+    assert int(dut.tcnt.value) == 0, "the second clock: not yet"
+    await settled(dut)
+    assert int(dut.tcnt.value) == int(cs == RISING), "the third clock"
+    for _ in range(4):
+        await settled(dut)
+    assert int(dut.tcnt.value) == int(cs == RISING), "and no more"
 
 
 # ---- input capture ----
