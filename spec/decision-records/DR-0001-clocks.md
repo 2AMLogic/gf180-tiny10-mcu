@@ -102,7 +102,7 @@
   here neither adopts nor rejects that. A decision record has to choose before
   row T1 is ratified, and has to say why if it differs.
 - **The 8 MHz rating and the logic bound.** 8 MHz is the compatibility part's
-  own maximum in its 2.7 to 5.5 V band (DS pp. 2, 126), the band that covers C1. It is
+  published speed grade covering C1, the grade from 2.7 V (DS pp. 2, 126). It is
   kept for compatibility and does not state what the logic can do.
 - **Corners for the timing check.** The cell libraries and the SRAM macro were
   characterised at slightly different supplies. We pair them as

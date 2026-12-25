@@ -34,7 +34,9 @@ run 7.
 - **Setup.** `klt sta` gives 1.92 ns (7-track) and 3.06 ns (9-track) of worst
   setup slack at ss, 125 °C, against 0.95 and 2.08 ns in the flow's log. The
   difference is still not explained. With 7-track cells the worst path starts at
-  the port `stall`, so it rests on the assumed 3 ns there. A 5 % derate would be
+  the port `stall`, so it rests on the assumed 3 ns there. On that path 5.75 ns
+  is `hold81`, a delay cell that the repair added for hold against the assumed
+  earliest arrival of 0.4 ns. A 5 % derate would be
   about 3 ns, and the 0.5 ns of clock uncertainty is assumed.
 - **The read loop.** `io_addr` is valid 41.63 ns (7-track) and 39.81 ns
   (9-track) after the edge at ss, 125 °C. That leaves a peripheral 8.52 ns and

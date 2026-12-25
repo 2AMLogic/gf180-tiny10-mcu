@@ -98,9 +98,11 @@ check("digital, from estimated counts, 7-track cells", cells / CELL_USE / 1e6, "
 cells_9t = (256 + 128) * 79.03 + 450 * 90.32 + 5000 * 14.11
 check("digital, from estimated counts, 9-track cells", cells_9t / CELL_USE / 1e6, "mm2", high=0.25)
 # Standard cells of the core and NVM registers as placed in timing-estimate run
-# 8. The timer, ports, programming port and sysctrl are not in them.
-check("core, timing run 8, 7-track cells", 115419 / CELL_USE / 1e6, "mm2", high=0.25)
-check("core, timing run 8, 9-track cells", 144134 / CELL_USE / 1e6, "mm2", high=0.25)
+# 8. The timer, ports, programming port, sysctrl, reset and watchdog are not in
+# them, so these are not checked against DR-0005's 0.25 mm2 for all of the
+# digital logic: passing that would not show that the rest fits.
+check("core only, timing run 8, 7-track cells (information)", 115419 / CELL_USE / 1e6, "mm2")
+check("core only, timing run 8, 9-track cells (information)", 144134 / CELL_USE / 1e6, "mm2")
 # Second estimate: gf180-riscv-soc cell area per register, 834 registers
 # (384 for the two memories in flip-flops, 450 for everything else).
 digital_high = 834 * 735489 / 2815 / CELL_USE / 1e6
