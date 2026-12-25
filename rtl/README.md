@@ -247,11 +247,12 @@ No pad cell is chosen (O6). The port logic gives a pad what it needs:
 | `pvov` | in | and puts this level there |
 
 The compare outputs of the timer override `PORTB` on PB0 and PB1 through `pvoe` and
-`pvov`, and `DDRB` keeps the direction: see [The 16-bit timer](#the-16-bit-timer). The
+`pvov`, and `DDRB` keeps the direction: see [The 16-bit timer](#the-16-bit-timer).
 The clock input CLKI on PB1 and the RESET pin on PB3 are inputs of `sysctrl.v`
 ([The signals to the chip top](#the-signals-to-the-chip-top)); the port does not override
-anything for them. The clock output, the reset and programming overrides of the port on
-PB1 to PB3 are not built (#32), nor is the digital input disable (#34).
+anything for them. The programming port's override is built: during a session `port_b.v`
+gives PB0 to the port and makes PB1 and PB3 inputs, through `tpi_session`. The clock
+output and the reset override are not built, nor is the digital input disable (#34).
 
 A fifth input, `sleep`, says that the I/O clock is stopped: [The interrupts](#the-interrupts_1).
 
@@ -504,7 +505,8 @@ of the byte is not the signature.
   signature.
 - A second signature inside the window opens it again.
 
-`OSCCAL` (0x39) is not built: the calibration byte comes with #32.
+`OSCCAL` (0x39) is not built. The calibration byte it would start from is in `nvm_regs.v`,
+which gives it out as `calibration` and `cal_valid`.
 
 ## Sleep
 

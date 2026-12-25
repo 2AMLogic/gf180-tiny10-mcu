@@ -270,7 +270,14 @@ ratified before there is one.
 
    The output delay from a falling edge to the pin is in constraint 2.
 
-None of this is timed yet: there is no static timing run.
+A first pre-layout static timing run is in
+[`verification/records/program-timing.md`](../../verification/records/program-timing.md). It
+does not show these constraints for the built part. Constraint 1 and the memory-input parts of
+3 and 8 are unshown for want of a memory bound. It misses hold at the memory's inputs, the
+"ordinary hold" of constraint 3, because the gated clock reaches the memory later than the
+flip-flops' clock and nothing balances the two yet. The pulse and release of the latches'
+`RN` (constraint 4) and several releases of constraint 6 are not timed; the record lists
+them with reasons.
 
 ## Evidence
 
