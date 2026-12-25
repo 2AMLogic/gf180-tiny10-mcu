@@ -79,22 +79,28 @@
   without the SRAM, wires or a clock tree, and mapped for 125 ns. The earlier
   stand-in runs showed margin; run 3 replaces them.
 - **Can the logic do 15 MHz now?** Not shown, so decision 2 and row T1 are
-  still not ready. Estimate run 7 of 2026-12-25, before detailed routing, has
-  2.33 ns (7-track) and 3.94 ns (9-track) of setup slack between registers at
-  ss, 125 °C in the flow, and 3.81 and 4.86 ns from `klt sta` on the same
-  layouts. It applies no timing derate and assumes 0.5 ns of clock uncertainty,
-  and a 5 % derate would be about 3 ns. It estimates the read loop through
-  `io_addr` and `io_rdata` at −2.53 and 2.27 ns. The delays it assumes for the
-  peripherals are unverified requirements, and the 12 ns at `io_rdata` cannot be
-  met for a read, because `io_addr` is valid only 35 to 36 ns after the edge. It
-  replaces run 6, which timed the core before sleep and the watchdog.
+  still not ready. Estimate run 8 of 2026-12-25, before detailed routing, has
+  1.76 ns (7-track) and 2.08 ns (9-track) of setup slack between registers at
+  ss, 125 °C in the flow, and a worst setup slack of 1.92 and 3.06 ns from
+  `klt sta` on the same layouts, against 0.95 and 2.08 ns in the flow. It applies
+  no timing derate and assumes 0.5 ns of clock uncertainty, and a 5 % derate
+  would be about 3 ns. It estimates the read loop through `io_addr` and
+  `io_rdata` at −1.52 and −0.33 ns. The delays it assumes for the peripherals are
+  unverified requirements, and the 12 ns at `io_rdata` cannot be met for a read,
+  because `io_addr` is valid only 39 to 42 ns after the edge. It does not time
+  the system control or the gated clock. It replaces run 7, which timed the core
+  before the NVM registers.
 - **Which cell library?** Open. `flow/` and the estimate use 9-track, which is
-  not a decision for it. In run 7 only 9-track has positive slack on the read
-  loop, by less than a 5 % derate would take, and that figure moved 4.7 ns from
-  run 6. Area favours 7-track: at 60 % cell use the core alone takes 73 % of
-  DR-0005's digital allowance with 7-track cells and 91 % with 9-track cells,
-  before the timer, ports, programming port and system control. A decision
-  record has to choose before row T1 is ratified.
+  not a decision for it. In run 8 neither library meets the read loop, and
+  9-track misses by less (−0.33 against −1.52 ns). That figure has moved by
+  several ns between runs. Area favours 7-track: at 60 % cell use the core and
+  NVM registers take 77 % of DR-0005's digital allowance with 7-track cells and
+  96 % with 9-track cells, before the timer, ports, programming port and system
+  control. The sibling `gf180-riscv-soc` names 7-track as its target and 9-track
+  as its fallback on this PDK (its `spec/soc.md`, Part B, and
+  `cell-library-decision.md`), with the same five corners. Leaving the choice open
+  here neither adopts nor rejects that. A decision record has to choose before
+  row T1 is ratified, and has to say why if it differs.
 - **The 8 MHz rating and the logic bound.** 8 MHz is the compatibility part's
   own maximum in its 2.7 to 5.5 V band (DS pp. 2, 126), the band that covers C1. It is
   kept for compatibility and does not state what the logic can do.

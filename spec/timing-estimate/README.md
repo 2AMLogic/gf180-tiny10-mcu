@@ -3,6 +3,66 @@
 Estimates before layout, not timing closure. Results are not edited: a later run
 replaces an earlier one and says why.
 
+## Run 8: run 7 on the core with the NVM registers
+
+**The core is not shown to meet 15 MHz at ss, 125 °C.** Setup between registers
+is positive with no timing derate. The read through a peripheral misses with
+both libraries. This replaces run 7, because `rtl/` changed.
+
+`main` added the reads of the lock, configuration, calibration and signature
+bytes, and the programming port. The core gained the ports `nvm_addr` and
+`nvm_rdata`. `core_sram.v` now has `nvm_regs.v` under it, so the path between
+those ports is timed through the built logic and needs no assumed delay. The
+loader of those registers is stood in for by the ports `nv_strobe` and
+`nv_data`, on the core's clock, valid 3 ns after the edge, and the power-on
+reset is tied off. `sysctrl.v`, `clk_gate.v`, `gate_latch.v`, `sram_port.v`,
+`tpi.v` and `tpi_phy.v` are read but are not under `core_sram`: the gated clock,
+the clock gate's insertion delay and enable path, and the SRAM port's switch are
+not timed.
+
+| Corner (cells / SRAM) | 7-track setup / register to register / hold / read loop | 9-track setup / register to register / hold / read loop |
+|---|---|---|
+| ss, 125 °C, 3.00 V / 2.97 V | 0.95 / 1.76 / 1.76 / **−1.52** ns | 2.08 / 2.08 / 1.98 / **−0.33** ns |
+| ss, −40 °C, 3.00 V / 2.97 V | 20.43 / 21.43 / 1.27 / 15.78 ns | 22.25 / 22.25 / 1.37 / 17.25 ns |
+| tt, 25 °C, 3.30 V / 3.30 V | 32.31 / 33.83 / 0.90 / 26.08 ns | 33.37 / 33.39 / 0.99 / 27.07 ns |
+| ff, −40 °C, 3.60 V / 3.63 V | 42.02 / 47.02 / 0.49 / 37.64 ns | 42.91 / 46.91 / 0.50 / 37.78 ns |
+| ff, 125 °C, 3.60 V / 3.63 V | 37.01 / 38.61 / 0.72 / 30.39 ns | 38.11 / 38.11 / 0.83 / 31.26 ns |
+
+Run on 2026-12-25 with `rtl/` at `f4dca81` and the PDK, SRAM views and tools of
+run 7.
+
+- **Setup.** `klt sta` gives 1.92 ns (7-track) and 3.06 ns (9-track) of worst
+  setup slack at ss, 125 °C, against 0.95 and 2.08 ns in the flow's log. The
+  difference is still not explained. With 7-track cells the worst path starts at
+  the port `stall`, so it rests on the assumed 3 ns there. A 5 % derate would be
+  about 3 ns, and the 0.5 ns of clock uncertainty is assumed.
+- **The read loop.** `io_addr` is valid 41.63 ns (7-track) and 39.81 ns
+  (9-track) after the edge at ss, 125 °C. That leaves a peripheral 8.52 ns and
+  9.71 ns from `io_addr` to `io_rdata`, against the assumed 10.04 ns. The 12 ns
+  after the edge allowed at `io_rdata` still cannot be met for a read.
+- **The register figures depend on that unmet allowance.** `repair_timing` runs
+  with `io_rdata` at 12 ns after the edge, and the loop is timed only afterwards.
+  The setup and register-to-register figures are therefore of a layout repaired
+  for constraints that no read can meet. Constraining the loop before the repair
+  is not done.
+- **The loop figure is optimistic on its own budget.** The 10.04 ns is six
+  `mux2_1` levels and 0.5 ns of wire. It has no fanout of `io_addr` to the 64
+  peripherals, no select tree and no wire back.
+- **The estimate moves by several ns between layouts.** The loop slack was −2.53
+  and 2.27 ns in run 7. We have not separated what the RTL changes did from what
+  placement did.
+- **Hold** is met at all five corner pairs in both tools.
+- **Area and limits.** The placed standard cells, `nvm_regs` included, take
+  115,419 µm² (7-track) and 144,134 µm² (9-track). At 60 % cell use these are
+  0.192 and 0.240 mm², **77 % and 96 %** of DR-0005's 0.250 mm². That leaves
+  0.058 mm² with 7-track cells and 0.010 mm² with 9-track cells for the timer,
+  port logic, programming port, clock, reset and watchdog logic. Neither log
+  lists a slew violator. The 9-track log lists one capacitance violator,
+  `program_memory/Q[3]`, with a slack that prints as -0.00.
+- **Functional check, not timing.** `check.sh cocotb` passed on the same `rtl/`.
+  No corner or SDF simulation was run.
+- **Evidence.** [`run-8/`](run-8/), laid out as `run-6/`.
+
 ## Run 7: run 6 on the merged core, with sleep and the watchdog
 
 **The core is not shown to meet 15 MHz at ss, 125 °C.** Setup between registers
