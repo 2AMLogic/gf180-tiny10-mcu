@@ -45,9 +45,9 @@ check("15 MHz logic timing (T1) over the T4 upper bound", 15 / 14, "x", low=1.05
 HOT_85_TO_125 = 1 / (1 - 1200e-6 * (125 - 85))
 check("15 MHz over the extracted fastest point at 125 C", 15 / (EXTRACTED_MAX / 6 * HOT_85_TO_125), "x", low=1.1)
 check("stacked: extracted fastest point as a centre, 125 C", EXTRACTED_MAX / 6 * FAST * HOT_125 * SUPPLY_HIGH, "MHz", high=14.0)
-# T1 is open (O13): run 3 of spec/timing-estimate (run-core.sh), ss, 125 C.
+# T1 is open (O13): run 8 of spec/timing-estimate (run-core.sh), ss, 125 C.
 # Printed, not checked, because no ratified bound rests on it.
-print("note T1 NOT MET: worst setup slack at 15 MHz is -1.80 ns (7-track), -0.76 ns (9-track)")
+print("note T1 NOT SHOWN: read loop slack at 15 MHz is -1.52 ns (7-track), -0.33 ns (9-track)")
 
 # Watchdog oscillator: no sibling exists. Assume the same resistor and
 # capacitor spread, untrimmed, and take the resistor to 125 C (98 K, -1200 ppm/K).
@@ -97,6 +97,12 @@ cells = (256 + 128) * 63.66 + 450 * 74.64 + 5000 * 10.98
 check("digital, from estimated counts, 7-track cells", cells / CELL_USE / 1e6, "mm2", high=0.25)
 cells_9t = (256 + 128) * 79.03 + 450 * 90.32 + 5000 * 14.11
 check("digital, from estimated counts, 9-track cells", cells_9t / CELL_USE / 1e6, "mm2", high=0.25)
+# Standard cells of the core and NVM registers as placed in timing-estimate run
+# 8. The timer, ports, programming port, sysctrl, reset and watchdog are not in
+# them, so these are not checked against DR-0005's 0.25 mm2 for all of the
+# digital logic: passing that would not show that the rest fits.
+check("core only, timing run 8, 7-track cells (information)", 115419 / CELL_USE / 1e6, "mm2")
+check("core only, timing run 8, 9-track cells (information)", 144134 / CELL_USE / 1e6, "mm2")
 # Second estimate: gf180-riscv-soc cell area per register, 834 registers
 # (384 for the two memories in flip-flops, 450 for everything else).
 digital_high = 834 * 735489 / 2815 / CELL_USE / 1e6

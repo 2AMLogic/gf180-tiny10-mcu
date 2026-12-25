@@ -1,0 +1,290 @@
+{
+ "schema": "klt.sta.request/1",
+ "def": "mcu9t5v0.def",
+ "spef": "mcu9t5v0.spef",
+ "hdl_toplevel": "core_sram",
+ "pdk": {
+  "cell_library": "gf180mcu_fd_sc_mcu9t5v0",
+  "corners": [
+   "ss_n40C_3v00"
+  ]
+ },
+ "macros": [
+  {
+   "lef": "sram_256x32.lef",
+   "lib": {
+    "ss_n40C_3v00": "sram_256x32__ss_n40C_2v97.lib"
+   }
+  }
+ ],
+ "constraints": {
+  "clock_port": "clk",
+  "clock_period_ns": 66.7,
+  "clock_uncertainty_ns": 0.5,
+  "propagated_clock": true,
+  "input_delays": {
+   "rst_n": {
+    "min_ns": 2.4339,
+    "max_ns": 5.0339
+   },
+   "io_rdata[0]": {
+    "min_ns": 2.4339,
+    "max_ns": 14.0339
+   },
+   "io_rdata[1]": {
+    "min_ns": 2.4339,
+    "max_ns": 14.0339
+   },
+   "io_rdata[2]": {
+    "min_ns": 2.4339,
+    "max_ns": 14.0339
+   },
+   "io_rdata[3]": {
+    "min_ns": 2.4339,
+    "max_ns": 14.0339
+   },
+   "io_rdata[4]": {
+    "min_ns": 2.4339,
+    "max_ns": 14.0339
+   },
+   "io_rdata[5]": {
+    "min_ns": 2.4339,
+    "max_ns": 14.0339
+   },
+   "io_rdata[6]": {
+    "min_ns": 2.4339,
+    "max_ns": 14.0339
+   },
+   "io_rdata[7]": {
+    "min_ns": 2.4339,
+    "max_ns": 14.0339
+   },
+   "irq[1]": {
+    "min_ns": 2.4339,
+    "max_ns": 6.0339
+   },
+   "irq[2]": {
+    "min_ns": 2.4339,
+    "max_ns": 6.0339
+   },
+   "irq[3]": {
+    "min_ns": 2.4339,
+    "max_ns": 6.0339
+   },
+   "irq[4]": {
+    "min_ns": 2.4339,
+    "max_ns": 6.0339
+   },
+   "irq[5]": {
+    "min_ns": 2.4339,
+    "max_ns": 6.0339
+   },
+   "irq[6]": {
+    "min_ns": 2.4339,
+    "max_ns": 6.0339
+   },
+   "irq[7]": {
+    "min_ns": 2.4339,
+    "max_ns": 6.0339
+   },
+   "irq[8]": {
+    "min_ns": 2.4339,
+    "max_ns": 6.0339
+   },
+   "irq[9]": {
+    "min_ns": 2.4339,
+    "max_ns": 6.0339
+   },
+   "irq[10]": {
+    "min_ns": 2.4339,
+    "max_ns": 6.0339
+   },
+   "stall": {
+    "min_ns": 2.4339,
+    "max_ns": 5.0339
+   }
+  },
+  "output_delays": {
+   "io_addr[0]": {
+    "min_ns": -2.0339,
+    "max_ns": 7.9661
+   },
+   "io_addr[1]": {
+    "min_ns": -2.0339,
+    "max_ns": 7.9661
+   },
+   "io_addr[2]": {
+    "min_ns": -2.0339,
+    "max_ns": 7.9661
+   },
+   "io_addr[3]": {
+    "min_ns": -2.0339,
+    "max_ns": 7.9661
+   },
+   "io_addr[4]": {
+    "min_ns": -2.0339,
+    "max_ns": 7.9661
+   },
+   "io_addr[5]": {
+    "min_ns": -2.0339,
+    "max_ns": 7.9661
+   },
+   "io_read": {
+    "min_ns": -2.0339,
+    "max_ns": 7.9661
+   },
+   "io_wmask[0]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wmask[1]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wmask[2]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wmask[3]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wmask[4]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wmask[5]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wmask[6]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wmask[7]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wdata[0]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wdata[1]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wdata[2]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wdata[3]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wdata[4]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wdata[5]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wdata[6]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "io_wdata[7]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "irq_ack[1]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "irq_ack[2]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "irq_ack[3]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "irq_ack[4]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "irq_ack[5]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "irq_ack[6]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "irq_ack[7]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "irq_ack[8]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "irq_ack[9]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "irq_ack[10]": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "trace_valid": {
+    "min_ns": -2.0339,
+    "max_ns": -2.0339
+   },
+   "trace_pc[0]": {
+    "min_ns": -2.0339,
+    "max_ns": -2.0339
+   },
+   "trace_pc[1]": {
+    "min_ns": -2.0339,
+    "max_ns": -2.0339
+   },
+   "trace_pc[2]": {
+    "min_ns": -2.0339,
+    "max_ns": -2.0339
+   },
+   "trace_pc[3]": {
+    "min_ns": -2.0339,
+    "max_ns": -2.0339
+   },
+   "trace_pc[4]": {
+    "min_ns": -2.0339,
+    "max_ns": -2.0339
+   },
+   "trace_pc[5]": {
+    "min_ns": -2.0339,
+    "max_ns": -2.0339
+   },
+   "trace_pc[6]": {
+    "min_ns": -2.0339,
+    "max_ns": -2.0339
+   },
+   "trace_pc[7]": {
+    "min_ns": -2.0339,
+    "max_ns": -2.0339
+   },
+   "trace_pc[8]": {
+    "min_ns": -2.0339,
+    "max_ns": -2.0339
+   },
+   "sleep": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   },
+   "wdr": {
+    "min_ns": -2.0339,
+    "max_ns": 1.9661
+   }
+  }
+ }
+}
