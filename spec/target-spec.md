@@ -84,7 +84,7 @@ Stretch for T1 (not ratified): 12 MHz on CLKI.
 |---|---|---|---|
 | A1 | ADC format | 8-bit result, 4 channels (DS p. 91). Clocking the part from CLKI uses the channel 1 pin (PB1, DS pp. 8, 58) and leaves 3. *Open, O3:* input range 0 V to supply, with the supply as reference. | Register test per channel; code sweep once O3 closes |
 | A2 | ADC conversion timing | 13 ADC clocks, or 25 for the first (DS pp. 91–97). From the 8 MHz system clock that is 9.6 kSPS on 4 channels, at prescale 64. The headline 15 kSPS (DS p. 91) needs a 200 kHz ADC clock, which prescalers that divide by powers of two cannot make from 8 MHz. It takes 6.4 MHz on CLKI and prescale 32, which leaves 3 channels. The ATtiny10 has the same limits (DR-0002). Accuracy at either rate is open (A3). | Cycle counter |
-| A3 | ADC total error | *Open, O3:* ± 2 LSB including quantization (*est.* 1.4 with the result rounded, DR-0008; hold droop not included) | Post-layout simulation across PVT |
+| A3 | ADC total error | *Open, O3:* ± 2 LSB including quantization (*est.* 1.4 with the result rounded, DR-0008; hold droop not included, which O3 puts at up to 1.5 LSB for a plate held at 0 V, more than the margin) | Post-layout simulation across PVT |
 | A4 | ADC linearity | *Open, O3:* INL and DNL each within ± 1 LSB | Same |
 | A5 | ADC input | *Open, O3:* meets A3 from a source of up to 10 kΩ, with no external parts | Same |
 | A6 | Comparator timing | *Open, O4:* inputs sampled on every I/O clock; the result reaches the status bit within 2 I/O clocks | Mixed-signal simulation |
