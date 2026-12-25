@@ -2,6 +2,9 @@
 
 Synthesis and place-and-route recipes (Yosys, OpenROAD), driven through klt.
 
+The programs are run on the routed netlist with `make -C verification gates`: see
+[verification/README.md](../verification/README.md#the-programs-on-a-gate-netlist).
+
 ## Synthesis of the CPU core
 
 ```

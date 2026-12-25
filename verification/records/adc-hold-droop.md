@@ -36,3 +36,8 @@ The interval above, up to 9.5 ADC clocks, is too long. The last decision is take
 end of phase 13, 12 ADC clocks after the start, and sampling is at 3.5: **8.5 ADC clocks**,
 68 us at prescale 64 and 136 us at prescale 128, from 8 MHz. The simulated figures are not
 changed, and the 76 us and 152 us columns bound the two cases from above.
+
+## Superseded (2026-12-25): the longest hold is at the slowest clock
+
+The holds above are from an 8 MHz clkI/O. Slower clocks hold far longer:
+[`adc-hold-droop-2.md`](adc-hold-droop-2.md).

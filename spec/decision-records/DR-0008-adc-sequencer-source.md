@@ -83,7 +83,11 @@
   1.07x at 15 MHz; nothing is claimed above 15 MHz. A larger prescale lengthens
   the settling time, not the comparator's half period. The sibling's timing budget
   memo at the same commit has a worst CDAC settling of 9.59 ns (derived) and a
-  worst comparator regeneration of 863 ps (measured there).
+  worst comparator regeneration of 863 ps (measured there). **Both figures are
+  conditional for this part**: the sibling's deck (`design/adc-top/gen_adc_top.py`)
+  has a 25 ohm source, an external reference of 240 ohm and 40 nF, and an ideal V_CM,
+  none of which a 6-pin part has. They are not evidence for this part until row O3
+  is closed with its own source, reference and V_CM.
 - **The gate's enable path.** A netlist estimate of `adc_ctrl.v` with the sequencer, at
   a 66.7 ns clock, has 20.0 ns of setup slack on the half-cycle path at the worst
   of the five corners (ss, 125 C):
@@ -96,14 +100,17 @@
   and show hold on the routed layout; until then it is **not shown**.
 - **The held charge.** The sibling's block holds its sample on a floating top
   plate, and a conversion here can hold it far longer than the sibling's own
-  1 us one: up to 8.5 ADC clocks from sampling to the last decision, which is 68 us at
-  prescale 64 and 136 us at prescale 128, from 8 MHz. At one
-  corner (ff, 125 C, 3.6 V) a plate between 0.3 and 3.3 V moves less than 0.1 mV
-  in 152 us. Near a rail it moves more: up to 34 mV in 152 us at 0 V with the
-  CDAC left still. **So the sample is not shown to hold for a plate within 0.3 V
-  of a rail, nor for a hold longer than 152 us.** Row O3 (ADC accuracy) is open
-  and has to settle both:
-  [`adc-hold-droop.md`](../../verification/records/adc-hold-droop.md).
+  1 us one: 8.5 ADC clocks from sampling to the last decision. The longest hold comes
+  from the slowest clkI/O, not the fastest: at prescale 128 it is 1.09 ms with `CLKPSR` as
+  at reset (1 MHz), 34.8 ms at divide by 256 from 8 MHz, and 2.18 s from the 128 kHz
+  clock. On CLKI, or with the ADC's clock stopped during a conversion, it has no bound.
+  At one corner (ff, 125 C, 3.6 V, chosen as the leakiest of the range; not swept, no
+  Monte Carlo) a plate between 0.3 and 3.3 V changes by under 0.5 mV in 1.09 ms, but by
+  up to 14.5 mV in 34.8 ms and by more than an 8-bit step (14 mV) at every voltage
+  tried in 2.18 s. Near a rail it is already 35 mV at 1.09 ms. **So the sample is not
+  shown to hold at the slow clocks the part allows, nor near a rail.** This record sets
+  no limit on the clock: row O3 (ADC accuracy) is open and has to settle it:
+  [`adc-hold-droop-2.md`](../../verification/records/adc-hold-droop-2.md).
 - **The first conversion.** Its 13 extra clocks run the ring once through before
   the conversion, which is the initialisation the data sheet describes and also
   leaves the sequencer's registers, which have no reset, defined. The conversion

@@ -51,7 +51,7 @@ every push to `main`, after installing exactly the pinned tools.
 |---|---|---|---|---|
 | `instructions` | `programs/instructions/cases.py`, emitted as four chunks by `gen.py` | run with the instruction log | run | every row of the data sheet's instruction set summary gives the expected result, SREG byte and cycle count |
 | `blink` | `programs/blink.c` | run with the instruction log | run | the unmodified binary, linked with the default start-up code, runs from the reset vector to `exit`, and DDRB and PORTB receive `01 01 00 01 00 01 00` in that order |
-| `constants` | `programs/constants.c` | run with the instruction log | run | eight bytes loaded through data address `0x4000` equal the eight bytes at those flash addresses of the built program, and land in SRAM |
+| `constants` | `programs/constants.c` | run with the instruction log | run | eight bytes loaded through data address `0x4000` equal the eight bytes at those flash addresses of the built program, land in SRAM, and are written from there to the bench's test register `ECHO` |
 | `interrupts` | `programs/interrupts.c` | not run. Reported NOT MODELLED, never a pass: the reference simulates neither interrupts nor I/O | run, with falling edges on PB2 from the testbench | the INT0 logic makes each edge a request; the handler writes PORTB and returns, and the main loop goes on |
 | `pwm` | `programs/pwm.c` | not run. NOT MODELLED: the reference simulates no timer | run. The testbench records PB0 for five periods after the program has ended | the writes to DDRB and the four timer registers, and on PB0 a period of 256 clocks with 129 high and 127 low |
 
@@ -211,6 +211,42 @@ fault in each step of the other programs, and a waveform of `pwm` whose high tim
 period is one clock off, that does not move, or that is missing. `compat-core` runs it
 after the comparison.
 
+## The programs on a gate netlist
+
+```
+make -C verification gates [NETLIST=path]          the programs on the netlist
+make -C verification gates-control [NETLIST=path]  and the same with one cell swapped: it must fail
+```
+
+`NETLIST` is a Verilog netlist of `core_sram` ([`flow/core_sram.v`](../flow/core_sram.v)), with
+one port per output bit. The default is `layout/out/route/core_sram.v`. The command behind the
+first target is `python3 run_compat.py --gates NETLIST`. It needs the tools of `compat-core`
+and the Verilog cell models of the gf180mcuD PDK, which it looks for under `$PDK_ROOT`
+(`~/.ciel` if unset); without them it says so and exits 1. CI has no PDK, so neither target is
+part of `scripts/check.sh`.
+
+The instruction chunks and the C programs run with the PDK's cell models and zero delay, and
+`run_compat.py` judges them with the same checks and expected values as on `rtl/`.
+
+- `tests/gates/tb_gates.v` joins the netlist's one-bit ports to the signals of `tb_core.v`, and
+  puts `models/prog_sram.v` in place of the SRAM macro. `tb_gates_mcu.v` adds the port logic and
+  the timer of `rtl/`, which are not in the netlist.
+- Only the ports are observed: the I/O bus, `irq_ack` and the trace. For that the programs put
+  what they have to show on the bus, on every run. An instruction case saves SREG and its
+  registers to I/O addresses from 0x20 up. A case that expects a byte in RAM writes the
+  complement there first and reads the byte back after. `constants` writes each byte of its
+  copy to `ECHO` (0x30). What a netlist run cannot assert is printed at its end.
+- Nothing forces or deposits a value inside the netlist. Its registers and RAM start unknown.
+  Before each program the core runs a few instructions that set R16 to R31 to the bytes that
+  the run on `rtl/` starts with, and is then reset again. The RAM is left unknown.
+
+**Why the registers are set.** Without that, unknown values reach the ports and the run fails.
+`GATES_REGISTERS_UNKNOWN=1 make -C verification gates` shows it. In this netlist some bits of
+an `LDI` result are unknown while the old value of the register is, so a program cannot make
+its own registers known. The record below has the measurement behind this.
+
+The results of one netlist are in [records/core-sram-gates.md](records/core-sram-gates.md).
+
 ## The port logic
 
 `make -C verification ports` runs `tests/ports/test_ports.py` on `tests/ports/tb_ports.v`:
@@ -326,6 +362,7 @@ programs/             the five programs; regs.h; instructions/cases.py and gen.p
 tests/                the cocotb tests, one directory per target; lib/ is shared.
                       core_programs/ runs the programs for run_compat.py --core
 models/               prog_sram.v, the program store
+gate_control.py       negative control of the run on a gate netlist
 build/, sim_build/    generated, git-ignored
 ```
 
