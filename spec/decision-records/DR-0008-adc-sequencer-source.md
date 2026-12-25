@@ -1,4 +1,4 @@
-# DR-0006: The ADC's sequencer, and the models of the two analog blocks
+# DR-0008: The ADC's sequencer, and the models of the two analog blocks
 
 - **Status**: RATIFIED
 - **Date**: 2026-12-24
@@ -23,6 +23,20 @@
    flip-flop within half a clkI/O period (33.35 ns at the 15 MHz of T1). The
    comparator strobe takes the enable as well as the latched one, or it would
    have a short pulse after the last cycle that the gate passes.
+
+   **A second condition is on hold.** `sar_start` and the other signals from flip-flops on
+   clkI/O into the sequencer are captured by `sar_clk`, the same edge delayed by the gate
+   and its clock tree. That skew must not exceed clock-to-output plus logic delay, less
+   the hold time and the uncertainty: 0.72 ns on the worst path at the ff, -40 C corner.
+
+   **The library's clock gating cell (`icgtp`) is not used.** `cmp_clk` rises at the
+   falling edge and takes the enable, so the enable has to settle in half a period with
+   that cell too: it would not lengthen the 33.35 ns. Its output is also a delayed edge
+   that the clock tree has to balance, so it does not remove the hold condition. Against
+   that, it would need a second model for simulation and a stand-in at synthesis, as
+   `gate_latch.v` has, or would change all the other gates of `clk_gate.v` with it. The
+   price of the hand-built gate is that the tools do not know it as a clock cell: the
+   timing and clock tree set-up of #33 has to treat `u_sar_gate` as one.
 
    **This departs from the wording of the sibling's
    [DR-0008](https://github.com/2AMLogic/gf180-sar-adc/blob/7a03c75e8bce3952aa057e756a40f12f5ac3b6f0/spec/decision-records/DR-0008-sar-logic-synchronous.md)**,
@@ -70,15 +84,20 @@
   the settling time, not the comparator's half period. The sibling's timing budget
   memo at the same commit has a worst CDAC settling of 9.59 ns (derived) and a
   worst comparator regeneration of 863 ps (measured there).
-- **The gate's enable path.** A netlist estimate of `adc_ctrl.v` with the gate, at
-  a 66.7 ns clock, has 19.8 ns of setup slack on the half-cycle path at the worst
+- **The gate's enable path.** A netlist estimate of `adc_ctrl.v` with the sequencer, at
+  a 66.7 ns clock, has 20.0 ns of setup slack on the half-cycle path at the worst
   of the five corners (ss, 125 C):
-  [`adc-gate-timing-3.md`](../../verification/records/adc-gate-timing-3.md). It has no
+  [`adc-gate-timing-4.md`](../../verification/records/adc-gate-timing-4.md). It has no
   wires and no clock tree. The condition is to be met again on the routed layout
   (#33).
+- **Hold into the sequencer is not met before layout.** The same record has -0.55 to
+  -0.66 ns on the paths from clkI/O to `sar_clk`, because the gate drives every sequencer
+  flip-flop with no clock tree. Setup is met. #33 has to balance `sar_clk` against clkI/O
+  and show hold on the routed layout; until then it is **not shown**.
 - **The held charge.** The sibling's block holds its sample on a floating top
   plate, and a conversion here can hold it far longer than the sibling's own
-  1 us one: 76 us at prescale 64 and 152 us at prescale 128, from 8 MHz. At one
+  1 us one: up to 8.5 ADC clocks from sampling to the last decision, which is 68 us at
+  prescale 64 and 136 us at prescale 128, from 8 MHz. At one
   corner (ff, 125 C, 3.6 V) a plate between 0.3 and 3.3 V moves less than 0.1 mV
   in 152 us. Near a rail it moves more: up to 34 mV in 152 us at 0 V with the
   CDAC left still. **So the sample is not shown to hold for a plate within 0.3 V

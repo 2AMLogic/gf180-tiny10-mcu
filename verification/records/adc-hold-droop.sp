@@ -1,4 +1,4 @@
-* Leakage of the ADC's floating top plate during a conversion (DR-0006).
+* Leakage of the ADC's floating top plate during a conversion (DR-0008).
 * The off top-plate switch of one side of ADC_BLOCK, with the devices and sizes of
 * layout/adc-top/adc_block.spice of gf180-sar-adc at 7a03c75 (M$146 and M$381): gate
 * of the nfet at vss, of the pfet at vdd, far side at V_CM. Each c<n> is a held top

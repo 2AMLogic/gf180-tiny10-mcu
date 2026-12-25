@@ -20,10 +20,21 @@ module port_b (
     output wire [2:1]  irq,          // 1 is INT0 and 2 is the pin change interrupt
     input  wire [2:1]  irq_ack,      // for one clock: this one is served
 
+    // From clock control (#33): the I/O clock is stopped in every sleep mode but idle.
+    // A change on a pin of PCMSK is then found without a clock, so that it can wake the
+    // core (DS pp. 46, 54).
+    input  wire        sleep,
+
     // An alternate function that overrides PORTB on a pin: pvoe says it does, and pvov
     // is the value (DS p. 56). DDRB keeps the direction (DS p. 70).
     input  wire [3:0]  pvoe,
     input  wire [3:0]  pvov,
+    // The programming port (#32): while tpi_session is high, PB0 is its data pin,
+    // driven only while tpi_tx_oe is high and pulled up otherwise, and PB1 and
+    // PB3 are inputs whatever DDRB says (DS pp. 104-105).
+    input  wire        tpi_session,
+    input  wire        tpi_tx_oe,
+    input  wire        tpi_tx_data,
 
     // DIDR0 of the ADC (#34): a 1 switches off the digital input buffer of that pin. The
     // port then sees the pin as 0, in PINB and in both interrupts.
@@ -77,9 +88,14 @@ module port_b (
         if (!rst_n) ddr_then <= 4'd0;
         else        ddr_then <= ddr;
 
-    assign pb_out = (pvoe & pvov) | (~pvoe & port);  // pin by pin
-    assign pb_pue = pue;
-    assign pb_oe  = ddr & ~({4{bbmb}} & ~ddr_then);
+    wire [3:0] level = (pvoe & pvov) | (~pvoe & port);  // pin by pin
+    wire [3:0] drive = ddr & ~({4{bbmb}} & ~ddr_then);
+
+    // During a programming session the port lets the programming port have PB0,
+    // and PB1, its clock, and PB3, the enable, are inputs.
+    assign pb_out = tpi_session ? {level[3:2], 1'b0, tpi_tx_data} : level;
+    assign pb_oe  = tpi_session ? {1'b0, drive[2], 1'b0, tpi_tx_oe} : drive;
+    assign pb_pue = tpi_session ? {pue[3:2], 2'b01} : pue;
 
     always @(posedge clk)
         if (!rst_n) begin
@@ -104,8 +120,8 @@ module port_b (
     // PINB flip-flop at the next rising edge. A register clocked on the falling edge
     // stands in for the latch: both hold the level the pin had when the clock fell.
     reg [3:0] pin_latched, pin;      // PINB follows the pins and has no reset value
-    wire [3:0] level = pb_in & ~din_dis;   // what is left of the pins after DIDR0
-    always @(negedge clk) pin_latched <= level;
+    wire [3:0] pin_in = pb_in & ~din_dis;   // what is left of the pins after DIDR0
+    always @(negedge clk) pin_latched <= pin_in;
     always @(posedge clk) pin       <= pin_latched;
 
     // ---- INT0 (DS pp. 46-48) ----
@@ -133,20 +149,25 @@ module port_b (
     // INTF0 is constantly zero in the level mode (DS p. 48). An edge that comes in the
     // clock of a clear is a new request, so it wins over both clears.
     always @(posedge clk)
-        if (!rst_n) begin
-            intf <= 1'b0;
-            pcif <= 1'b0;
-        end else begin
-            if (!edge_mode)                    intf <= 1'b0;
-            else if (int0_set)                 intf <= 1'b1;
-            else if (irq_ack[1] || clear_int0) intf <= 1'b0;
-            if (pcint_set)                     pcif <= 1'b1;
-            else if (irq_ack[2] || clear_pcif) pcif <= 1'b0;
-        end
+        if (!rst_n)                                     intf <= 1'b0;
+        else if (!edge_mode)                            intf <= 1'b0;
+        else if (int0_set)                              intf <= 1'b1;
+        else if (irq_ack[1] || clear_int0)              intf <= 1'b0;
+
+    // While the I/O clock is stopped, pin is the last level the clock saw. A masked pin
+    // that differs from it now sets PCIF0 at once: the clocked detector above is stopped,
+    // and the flag wakes the core. The set wins over every clear, as a new request does.
+    wire pin_wake = sleep & |((pin_in ^ pin) & pcmsk);
+
+    always @(posedge clk or posedge pin_wake)
+        if (pin_wake)                                   pcif <= 1'b1;
+        else if (!rst_n)                                pcif <= 1'b0;
+        else if (pcint_set)                             pcif <= 1'b1;
+        else if (irq_ack[2] || clear_pcif)              pcif <= 1'b0;
 
     // The level is detected without a clock (DS p. 46); the enables let a request
     // through and do not gate the flags.
-    assign irq[1] = int0 && (edge_mode ? intf : ~level[2]);
+    assign irq[1] = int0 && (edge_mode ? intf : ~pin_in[2]);
     assign irq[2] = pcie && pcif;
 
     // An event whose flag is set already gives nothing: the ADC triggers on the rising

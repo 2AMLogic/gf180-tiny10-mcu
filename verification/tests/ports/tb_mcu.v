@@ -21,6 +21,8 @@ module tb_mcu (
     wire [7:0]  prog_addr;
     wire [31:0] prog_q;
     wire [7:0]  io_rdata, io_wdata, port_rdata, timer_rdata, test_rdata;
+    wire [9:0]  nvm_addr;
+    wire [7:0]  nvm_rdata;
     wire [2:1]  port_irq;
     wire [6:3]  timer_irq;
     wire [3:0]  pb_out, pb_oe, pb_pue;
@@ -37,10 +39,23 @@ module tb_mcu (
     core u_core (
         .clk(clk), .rst_n(rst_n),
         .prog_cen(prog_cen), .prog_addr(prog_addr), .prog_q(prog_q),
+        .nvm_addr(nvm_addr), .nvm_rdata(nvm_rdata),
         .io_addr(io_addr), .io_read(io_read), .io_rdata(io_rdata),
         .io_wmask(io_wmask), .io_wdata(io_wdata),
         .irq(request), .irq_ack(irq_ack),
-        .trace_valid(trace_valid), .trace_pc(trace_pc)
+        .trace_valid(trace_valid), .trace_pc(trace_pc),
+        .stall(1'b0), .sleep(), .wdr()
+    );
+
+    // No programming port here: the lock, configuration, calibration and
+    // signature bytes are the registers of nvm_regs.v, cleared by rst_n.
+    nvm_regs u_nvm (
+        .por_n(rst_n), .ld_clk(clk),
+        .cfg_write(1'b0), .cfg_data(8'hFF), .cfg_erase(1'b0),
+        .cal_write(1'b0), .cal_data(8'hFF), .cal_erase(1'b0),
+        .cfg_byte(), .calibration(), .cal_valid(),
+        .core_addr(nvm_addr), .core_byte(nvm_rdata),
+        .ld_addr(10'd0), .ld_byte()
     );
 
     prog_sram u_prog (
@@ -64,9 +79,10 @@ module tb_mcu (
         .io_addr(io_addr), .io_wmask(to_port ? io_wmask : 8'h00), .io_wdata(io_wdata),
         .io_rdata(port_rdata),
         .din_dis(4'd0), .events(),
-        .irq(port_irq), .irq_ack(irq_ack[2:1]),
+        .irq(port_irq), .irq_ack(irq_ack[2:1]), .sleep(1'b0),
         // OC0A is on PB0 and OC0B on PB1 (DS p. 8)
         .pvoe({2'b00, oc0b_over, oc0a_over}), .pvov({2'b00, oc0b, oc0a}),
+        .tpi_session(1'b0), .tpi_tx_oe(1'b0), .tpi_tx_data(1'b0),
         .pb_out(pb_out), .pb_oe(pb_oe), .pb_pue(pb_pue), .pb_in(pin)
     );
 

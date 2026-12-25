@@ -1,0 +1,254 @@
+{
+  "schema_version": 2,
+  "engine": "yosys",
+  "engine_version": "0.67+post",
+  "hdl_toplevel": "core",
+  "parameters": {},
+  "defines": {},
+  "run_id": "core",
+  "status": "ok",
+  "instance_count": 2617,
+  "area_um2": 99780.3072,
+  "sequential_area_um2": 36668.6208,
+  "modules": [
+    {
+      "module": "alu",
+      "instances": 1,
+      "area_um2": 8297.856,
+      "sequential_area_um2": 0.0,
+      "instance_count": 378
+    },
+    {
+      "module": "control",
+      "instances": 1,
+      "area_um2": 8540.5824,
+      "sequential_area_um2": 1422.4896,
+      "instance_count": 340
+    },
+    {
+      "module": "core",
+      "instances": 1,
+      "area_um2": 99780.3072,
+      "sequential_area_um2": 36668.6208,
+      "instance_count": 2617
+    },
+    {
+      "module": "core_fetch",
+      "instances": 1,
+      "area_um2": 6878.1888,
+      "sequential_area_um2": 2686.9248,
+      "instance_count": 174
+    },
+    {
+      "module": "data_access",
+      "instances": 1,
+      "area_um2": 48426.7392,
+      "sequential_area_um2": 21811.5072,
+      "instance_count": 1135
+    },
+    {
+      "module": "data_ram",
+      "instances": 1,
+      "area_um2": 38235.0528,
+      "sequential_area_um2": 20230.9632,
+      "instance_count": 720
+    },
+    {
+      "module": "regfile",
+      "instances": 1,
+      "area_um2": 25570.944,
+      "sequential_area_um2": 10115.4816,
+      "instance_count": 524
+    }
+  ],
+  "instance_counts_by_type": {
+    "gf180mcu_fd_sc_mcu9t5v0__and2_1": 54,
+    "gf180mcu_fd_sc_mcu9t5v0__and3_1": 18,
+    "gf180mcu_fd_sc_mcu9t5v0__and4_1": 13,
+    "gf180mcu_fd_sc_mcu9t5v0__aoi211_1": 41,
+    "gf180mcu_fd_sc_mcu9t5v0__aoi21_1": 92,
+    "gf180mcu_fd_sc_mcu9t5v0__aoi221_1": 26,
+    "gf180mcu_fd_sc_mcu9t5v0__aoi222_1": 22,
+    "gf180mcu_fd_sc_mcu9t5v0__aoi22_1": 101,
+    "gf180mcu_fd_sc_mcu9t5v0__buf_1": 78,
+    "gf180mcu_fd_sc_mcu9t5v0__buf_2": 7,
+    "gf180mcu_fd_sc_mcu9t5v0__clkbuf_1": 39,
+    "gf180mcu_fd_sc_mcu9t5v0__clkinv_1": 123,
+    "gf180mcu_fd_sc_mcu9t5v0__dffq_1": 464,
+    "gf180mcu_fd_sc_mcu9t5v0__inv_1": 2,
+    "gf180mcu_fd_sc_mcu9t5v0__mux2_1": 550,
+    "gf180mcu_fd_sc_mcu9t5v0__mux4_1": 143,
+    "gf180mcu_fd_sc_mcu9t5v0__nand2_1": 317,
+    "gf180mcu_fd_sc_mcu9t5v0__nand3_1": 85,
+    "gf180mcu_fd_sc_mcu9t5v0__nand4_1": 19,
+    "gf180mcu_fd_sc_mcu9t5v0__nor2_1": 131,
+    "gf180mcu_fd_sc_mcu9t5v0__nor3_1": 48,
+    "gf180mcu_fd_sc_mcu9t5v0__nor4_1": 21,
+    "gf180mcu_fd_sc_mcu9t5v0__oai211_1": 22,
+    "gf180mcu_fd_sc_mcu9t5v0__oai21_1": 75,
+    "gf180mcu_fd_sc_mcu9t5v0__oai221_1": 3,
+    "gf180mcu_fd_sc_mcu9t5v0__oai22_1": 16,
+    "gf180mcu_fd_sc_mcu9t5v0__oai31_1": 10,
+    "gf180mcu_fd_sc_mcu9t5v0__oai32_1": 3,
+    "gf180mcu_fd_sc_mcu9t5v0__or2_1": 21,
+    "gf180mcu_fd_sc_mcu9t5v0__or3_1": 3,
+    "gf180mcu_fd_sc_mcu9t5v0__or4_1": 5,
+    "gf180mcu_fd_sc_mcu9t5v0__xnor2_1": 24,
+    "gf180mcu_fd_sc_mcu9t5v0__xnor3_1": 12,
+    "gf180mcu_fd_sc_mcu9t5v0__xor2_1": 24,
+    "gf180mcu_fd_sc_mcu9t5v0__xor3_1": 5
+  },
+  "macros": [],
+  "macro_instance_counts_by_type": {},
+  "macro_instance_count": 0,
+  "cells_without_area": [],
+  "leakage_power_nw": null,
+  "leakage_by_type_nw": null,
+  "timing": {
+    "source": "abc_stime",
+    "wire_load": null,
+    "critical_path_ps": 25093.98,
+    "delay_target_ps": 125000,
+    "regions": [
+      {
+        "module": "regfile",
+        "critical_path_ps": 8118.06
+      },
+      {
+        "module": "data_ram",
+        "critical_path_ps": 9313.05
+      },
+      {
+        "module": "data_access",
+        "critical_path_ps": 25093.98
+      },
+      {
+        "module": "core_fetch",
+        "critical_path_ps": 6304.96
+      },
+      {
+        "module": "core",
+        "critical_path_ps": 5771.37
+      },
+      {
+        "module": "control",
+        "critical_path_ps": 16561.62
+      },
+      {
+        "module": "alu",
+        "critical_path_ps": 25087.29
+      }
+    ],
+    "scope": "region_local",
+    "scope_note": "ABC uses the configured output load in place of actual sink load across region boundaries. Design-wide timing closure requires a separate check even when every region meets the target.",
+    "wire_load_reported": true
+  },
+  "clock_targets": {
+    "clocks": [],
+    "delay_target_ps": 125000,
+    "delay_target_basis": "clock_period_ns",
+    "per_clock_enforced": false
+  },
+  "sta": null,
+  "sta_unavailable_reason": "the optional klt_statime_native extension is not installed (it is not shipped with the published klayout-tools package), so no gate-level static timing analysis was attempted -- from a repo checkout, run `uv sync --group statime` (or `maturin develop --release` inside native/statime/) and re-run to populate `sta`; from an installed package, `klt sta` with a `verilog` request gives a netlist-level timing estimate (needs OpenSTA)",
+  "structural": {
+    "latches": 0,
+    "expected_latches": 0,
+    "unexpected_latches": 0,
+    "comb_loops": 0,
+    "multi_driven": 0,
+    "has_critical": false
+  },
+  "cell_exclusions": {
+    "mode": "additive",
+    "requested": [],
+    "library_defaults": [],
+    "effective": [],
+    "validated": null,
+    "engine_supports_dont_use": null
+  },
+  "abc_constr": {
+    "source": "builtin",
+    "driving_cell": "gf180mcu_fd_sc_mcu9t5v0__buf_4",
+    "load_ff": 13.43
+  },
+  "warnings": {
+    "total": 0,
+    "by_category": {},
+    "representatives": []
+  },
+  "memory_mapping": {
+    "status": "lowered_to_logic",
+    "reason": null,
+    "modules": [
+      {
+        "module": "data_ram",
+        "status": "lowered_to_logic",
+        "elaborated_memories": 1,
+        "elaborated_memory_bits": 256,
+        "pre_lowering_memories": 1,
+        "final_memories": 0
+      },
+      {
+        "module": "regfile",
+        "status": "lowered_to_logic",
+        "elaborated_memories": 1,
+        "elaborated_memory_bits": 128,
+        "pre_lowering_memories": 1,
+        "final_memories": 0
+      }
+    ],
+    "script_path": {
+      "path": "flow/build/core/core_memory_evidence.ys",
+      "scope": "repo"
+    }
+  },
+  "blackbox_modules": [],
+  "netlist_path": {
+    "path": "flow/build/core/core_synth.v",
+    "scope": "repo"
+  },
+  "netlist_sha256": "396cf9bff397b6d2fac3c79f33fd3c31d72a15590a534df221439ff8f41370d1",
+  "netlist_sha256_banner_normalised": "38cc8007cb94df4ff06113b4ab34927f7d44a78c079ff1f2c03cb26000405ff7",
+  "script_path": {
+    "path": "flow/build/core/synth_core.ys",
+    "scope": "repo"
+  },
+  "run_script_path": {
+    "path": "flow/build/core/synth_core.run.ys",
+    "scope": "repo"
+  },
+  "provenance": {
+    "klt_version": "0.10.11.dev996+gb83f9a0a2bd5",
+    "klt_git_commit": "b83f9a0a2bd558137907667a8c30c77c927b092c",
+    "klt_reinstall_spec": "klayout-tools @ git+https://github.com/2AMLogic/klayout-tools@b83f9a0a2bd558137907667a8c30c77c927b092c",
+    "klayout_version": "0.30.14",
+    "pdk": {
+      "name": "gf180mcuA",
+      "source": "search root: ~/.ciel",
+      "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "install": {
+        "sha256": "307fa030469edc6d1f7b3b8fa42d10dc41d19525bad49cb26a8572bf45fa4918",
+        "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+        "via": "artifact-broker",
+        "synced": "2026-11-23T06:51:12Z"
+      },
+      "store_layout": "manager_family"
+    },
+    "deck": {
+      "name": "gf180mcu_fd_sc_mcu9t5v0__ss_125C_3v00",
+      "content_hash": "sha256:d83917f827021eadb159f6011905bf20de632533b2953abba89266a88c2b24af",
+      "released": false
+    },
+    "input": {
+      "content_hash": "sha256:696c909efb53dac510dda3e12516a50545dc82acd769a25606dfac7d319478d4",
+      "role": "source"
+    },
+    "parameters": {},
+    "defines": {}
+  },
+  "equivalence": null,
+  "restructuring": null,
+  "arithmetic": null,
+  "baseline": null
+}

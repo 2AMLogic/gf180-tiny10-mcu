@@ -29,3 +29,10 @@ to 3.3 V the droop is small against either. Near a rail it is not.
 parasitics, bottom-plate switches, comparator or mismatch; the CDAC's trials, which move the
 plate during a real conversion, are not simulated. Nothing is shown for a hold longer than
 152 us, which a slower clkI/O gives. The accuracy of the converter is row O3, which is open.
+
+## Correction (2026-12-25): the longest hold
+
+The interval above, up to 9.5 ADC clocks, is too long. The last decision is taken at the
+end of phase 13, 12 ADC clocks after the start, and sampling is at 3.5: **8.5 ADC clocks**,
+68 us at prescale 64 and 136 us at prescale 128, from 8 MHz. The simulated figures are not
+changed, and the 76 us and 152 us columns bound the two cases from above.

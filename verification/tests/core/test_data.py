@@ -13,7 +13,7 @@ import cocotb
 from cocotb.triggers import FallingEdge
 from core_bench import INITIAL, Program, restart, start
 from isa import ALU, DATA, OPEN_CLOCKS, asm
-from model import BUS, FLAG_PORT, POINTERS, RAM, SPH, SPL, SREG, program_byte
+from model import BUS, FLAG_PORT, POINTERS, RAM, SPH, SPL, SREG, nvm_byte, program_byte
 from prog_image import WORDS
 from random_steps import add_random_alu, add_random_data
 
@@ -25,7 +25,13 @@ WAYS = {"{}": 0, "{}+": 1, "-{}": -1}
 LD_CLOCKS = {"{}": (1, 2), "{}+": (2, OPEN_CLOCKS["LD+ from program memory"]), "-{}": (2, 3)}
 ST_CLOCKS = {"{}": 1, "{}+": 1, "-{}": 2}  # DS p. 160
 
-RESERVED = (0x0060, 0x00FF, 0x0145, 0x3FFF, 0x4400, 0x8000, 0xC000, 0xFFFF)  # DS p. 25
+RESERVED = (0x0060, 0x00FF, 0x0145, 0x4400, 0x8000, 0xC000, 0xFFFF)  # DS p. 25
+
+# The lock bits, the configuration byte, the calibration byte and the signature, with the
+# reserved bytes between them (DS pp. 25, 116-118). All of 0x3F00 to 0x3FFF is read like
+# the program: one clock more, as for any byte of the non-volatile memory (DS p. 115).
+NVM = (0x3F00, 0x3F01, 0x3F02, 0x3F3F, 0x3F40, 0x3F41, 0x3F7F, 0x3F80, 0x3F81, 0x3FBF,
+       0x3FC0, 0x3FC1, 0x3FC2, 0x3FC3, 0x3FC4, 0x3FFF)
 
 TAIL = (0x3C96, 0xC35A)  # the last two words of the image, for loads near 0x43FF
 
@@ -54,6 +60,7 @@ async def test_load_through_pointer(dut, pointer, way):
     places += [(0x4000, first & 0xFF, 1), (0x4001, first >> 8, 1)]
     places += [(0x43FC, 0x96, 1), (0x43FD, 0x3C, 1), (0x43FE, 0x5A, 1), (0x43FF, 0xC3, 1)]
     places += [(address, 0x00, 0) for address in RESERVED]
+    places += [(address, nvm_byte(address), 1) for address in NVM]
     mnemonic = "LD " + way.format(pointer)
     for n, (address, value, column) in enumerate(places):
         d = 16 + n % 10  # R16 to R25, so never the pointer
@@ -71,13 +78,44 @@ async def test_load_through_pointer(dut, pointer, way):
 
 @cocotb.test()
 @cocotb.parametrize(pointer=list(POINTERS), way=list(WAYS))
+async def test_load_nvm_bytes(dut, pointer, way):
+    """LD from the lock bits, the configuration byte, the calibration byte and the signature after
+    a session wrote the two registers (DS pp. 25, 116-118; DR-0004). The lock bits read unlocked
+    and the reserved bytes 0. Each costs the clock of a program byte (DS p. 115)."""
+    written = {0x3F40: 0xF9, 0x3F80: 0x6B}  # RSTDISBL programmed; a calibration byte
+    program = prepared(tail=TAIL)
+    places = [(address, written.get(address, nvm_byte(address)), 1) for address in NVM]
+    mnemonic = "LD " + way.format(pointer)
+
+    async def start_written(dut, image, mem):
+        await start(dut, image, mem)
+        dut.u_nvm.cfg.value = 0xF9
+        dut.u_nvm.cal.value = 0x6B
+        dut.u_nvm.cal_seen.value = 1
+
+    for n, (address, value, column) in enumerate(places):
+        d = 16 + n % 10
+        program.ldi(d, value ^ 0xFF)
+        program.point(pointer, address + (way == "-{}") & 0xFFFF)
+        program.add(
+            f"{mnemonic} from {address:#06x}",
+            asm(mnemonic, d=d),
+            {d: value, **pair(pointer, address + (way == "{}+") & 0xFFFF)},
+            clocks=LD_CLOCKS[way][column],
+        )
+    await program.run(dut, reset=start_written)
+    assert (int(dut.u_nvm.cfg.value), int(dut.u_nvm.cal.value)) == (0xF9, 0x6B), "a load changes nothing"
+
+
+@cocotb.test()
+@cocotb.parametrize(pointer=list(POINTERS), way=list(WAYS))
 async def test_store_through_pointer(dut, pointer, way):
     """ST to each part of the data space. Outside RAM and I/O it has no effect (DS p. 24)."""
     program = prepared(tail=TAIL)
     mnemonic = "ST " + way.format(pointer)
     writable = (0x40, 0x41, 0x5E, 0x5F, 0x00, 0x20, 0x3C)
     window = (0x4000, 0x4001, 0x4045, 0x43FF)
-    for n, address in enumerate((*writable, *window, *RESERVED)):
+    for n, address in enumerate((*writable, *window, *RESERVED, 0x3F00, 0x3F40, 0x3F80, 0x3FC0)):
         r = 16 + n % 10
         program.ldi(r, 0xC0 | n)
         program.point(pointer, address + (way == "-{}") & 0xFFFF)

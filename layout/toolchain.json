@@ -60,7 +60,10 @@
     "layout/ call: synthesize and place-and-route (flow/par.py), sta, drc, lvs, erc and",
     "render (layout/checks.py). klayout_package_min is klayout-tools' own floor at that",
     "commit (klayout>=0.30, its package metadata). layout/toolchain_pin.py is the one",
-    "shared check."
+    "shared check.",
+    "2026-12-24, issue #30 (floorplan): klt_required_commands gained `cells`, which",
+    "layout/floorplan.py --measure calls to read each pinned GDS outline. The pin itself is",
+    "unchanged."
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@b83f9a0a2bd558137907667a8c30c77c927b092c",
   "klt_required_commands": [
@@ -70,7 +73,8 @@
     "drc",
     "lvs",
     "erc",
-    "render"
+    "render",
+    "cells"
   ],
   "klt_last_verified_commit": "b83f9a0a2bd558137907667a8c30c77c927b092c",
   "klayout_package_min": "0.30"

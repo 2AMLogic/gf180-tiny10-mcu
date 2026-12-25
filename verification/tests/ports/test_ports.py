@@ -67,6 +67,9 @@ async def start(dut):
     dut.pvov.value = 0
     dut.din_dis.value = 0
     dut.irq_ack.value = 0
+    dut.tpi_session.value = 0
+    dut.tpi_tx_oe.value = 0
+    dut.tpi_tx_data.value = 0
     idle(dut)
     dut.rst_n.value = 0
     return await release(dut)
@@ -77,6 +80,47 @@ async def outside(dut, value):
     await settled(dut)
     dut.ext.value = value
     await seen(dut)
+
+
+# ---- the programming port on the pins ----
+
+
+@cocotb.test()
+async def test_tpi_session(dut):
+    """While a programming session is on, PB0 is the data pin of the port: it drives tpi_tx_data
+    when tpi_tx_oe is high and is pulled up otherwise. PB1, its clock, and PB3, the enable, are
+    inputs whatever DDRB says, and PB2 goes on as before (DS pp. 104-105). The registers keep what
+    the program wrote, and the pins follow them again when the session ends.
+    """
+    await start(dut)
+    await store(dut, DDRB, 0b1111)
+    await store(dut, PORTB, 0b1010)
+    await store(dut, PUEB, 0b0101)
+    assert pads(dut) == (0b1010, 0b1111, 0b0101, 0b1010), "all outputs before the session"
+
+    async def settle():
+        await Timer(1, unit="ns")  # the pins follow the port logic without a clock
+
+    dut.tpi_session.value = 1
+    dut.ext_oe.value = 0b1010  # the programmer: TPICLK high, RESET low
+    dut.ext.value = 0b0010
+    await settle()
+    # PB0 released and pulled up, PB1 and PB3 from the programmer, PB2 still an output.
+    assert pads(dut) == (0b1000, 0b0100, 0b0101, 0b0011), "released: pulled up, and the outside drives"
+    assert await read(dut, DDRB) == 0b1111 and await read(dut, PORTB) == 0b1010, "the registers keep"
+    dut.tpi_tx_oe.value = 1
+    await settle()
+    assert pads(dut) == (0b1000, 0b0101, 0b0101, 0b0010), "the port drives a zero"
+    dut.tpi_tx_data.value = 1
+    await settle()
+    assert pads(dut) == (0b1001, 0b0101, 0b0101, 0b0011), "PB0 follows tpi_tx_data"
+    dut.tpi_tx_oe.value = 0
+    dut.ext.value = 0
+    await settle()
+    assert pads(dut) == (0b1001, 0b0100, 0b0101, 0b0001), "PB1 is what the programmer puts there"
+    dut.tpi_session.value = 0
+    await settle()
+    assert pads(dut) == (0b1010, 0b1111, 0b0101, 0b1010), "back as the program left it"
 
 
 # ---- the pins ----
@@ -788,3 +832,22 @@ async def test_digital_input_disable(dut):
     assert dut.irq.value == 0, "the level needs no clock (DS p. 46)"
     await seen(dut)
     assert await read(dut, PINB) == 0xF
+
+@cocotb.test()
+async def test_digital_input_disable_asleep(dut):
+    """With the I/O clock stopped, a pin whose buffer is off wakes nothing, although its
+    pad differs from the 0 the port last saw."""
+    await start(dut)
+    dut.ext_oe.value = 0xF
+    await outside(dut, 0xF)
+    dut.din_dis.value = 0xF
+    await seen(dut)
+    await seen(dut)
+    await store(dut, PCMSK, 0xFF)
+    await store(dut, PCIFR, 1)
+    dut.sleep.value = 1
+    await Timer(1, unit="ns")
+    await outside(dut, 0x0)
+    await outside(dut, 0xF)
+    dut.sleep.value = 0
+    assert await read(dut, PCIFR) == 0

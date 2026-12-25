@@ -14,7 +14,7 @@ scripts/check.sh compat-core     run the same programs on rtl/ with cocotb and I
 scripts/check.sh cocotb          the cocotb tests of rtl/ on Icarus Verilog, and their coverage
 scripts/check.sh lint            shellcheck, a byte-compile of the Python, and spec/calc.py, the arithmetic
                                   behind spec/target-spec.md (fails when a bound stops covering its estimate)
-                                  It also checks that rtl/sar_ctrl.v is still the pinned file (DR-0006)
+                                  It also checks that rtl/sar_ctrl.v is still the pinned file (DR-0008)
 ```
 
 `scripts/check.sh` installs nothing. It first checks every tool against the
@@ -329,6 +329,12 @@ models/               prog_sram.v, the program store
 build/, sim_build/    generated, git-ignored
 ```
 
+## The memory clock handover
+
+`make -C verification switch` runs `tests/switch/test_switch.py` on `rtl/sram_port.v`
+itself. It drives both clocks and the session, and watches the pins of the memory
+([DR-0007](../spec/decision-records/DR-0007-programming-port.md), Evidence).
+
 ## The timer
 
 `make -C verification timer` runs `tests/timer/test_timer.py` on `rtl/timer.v` itself,
@@ -354,7 +360,7 @@ readings.
 `rtl/adc_ctrl.v`, the sequencer `rtl/sar_ctrl.v` and `verification/models/adc_block.v` as
 the chip does. The model has the pin names of gf180-sar-adc's `ADC_BLOCK` and makes the
 decision its own ideal shadow makes, from the sequencer's switches; the input comes in as a
-code on a test-only port, since Icarus has no analog nets (DR-0006).
+code on a test-only port, since Icarus has no analog nets (DR-0008).
 
 The tests count clkI/O clocks from the edge that starts a conversion, for every prescaler
 and with `ADSC` written at several phases of the free-running prescaler: 25 ADC clocks for
@@ -378,3 +384,26 @@ The output and its delay, the register, a test per interrupt mode and the reserv
 the request and its two clears, the comparator switched off, and the capture on both
 edges with and without the noise canceler.
 
+## Clock control, reset, sleep and the watchdog
+
+`make -C verification sysctrl` tests `rtl/sysctrl.v` alone, on `tests/sysctrl/tb_sysctrl.v`:
+the bench is the bus, the requests and the pins. `make -C verification sleep` puts the core
+on it, with the port logic and the timer, on `tests/sleep/tb_sleep.v`, wired as a chip top
+wires them. The clocks are round ones with the ratios of the part; the reset time-out is
+the documented 8192 watchdog clocks, so the tests of the reset count it.
+
+| File | What it checks | A pass means |
+|---|---|---|
+| `sysctrl/test_clock.py` | the divide by 6, the select and the prescaler, inside and outside the CCP window | the rate is the documented one, and no switch makes a pulse shorter than half a period of the fastest source |
+| `sysctrl/test_ccp.py` | what CCP reads, which bytes open the window, and for how long | a protected write is taken in the four clocks after the signature and not after; the core sees no request in them |
+| `sysctrl/test_reset.py` | power-on, the pin, a pin reset with the clock stopped, `RSTDISBL`, the monitor at level 1, the flags | `rst_n` rises 8192 watchdog clocks and 21 system clocks after the last source lets go; `RSTFLR` holds the source |
+| `sysctrl/test_watchdog.py` | the change sequence, the three modes, `WDTON`, `WDR`, at three phases of the watchdog clock | each mode does what DS p. 41 says at its time-out |
+| `sysctrl/test_vlm.py` | `VLMCSR`, the flag, its interrupt, level 1 as a reset | the flag follows the selected level; writing 0 clears it for a clock |
+| `sysctrl/test_sleep.py` | each mode against each wake source and sources that must not wake it, the clocks it stops, `PRR` | Table 8-1 and Table 8-2 hold, and the core is held four clocks after a wake |
+| `sleep/test_sleep.py` | `SLEEP` and `WDR` in programs: the wake, the entry, the level of INT0 and a pin change from power-down, CCP writes from a program | from the wake to the handler's first instruction are nine clocks of the core; a level gone too early wakes without an interrupt |
+
+Wake by the watchdog or by the monitor from standby and power-down, and stopping the
+oscillator, are open rows (D9; O2, O5, O11). Tests that use those sources show the logic
+and are not results for the rows. `WDTCSR`'s reset value, `WDIE` being cleared by the
+vector only in interrupt-and-reset mode, and `VLMF` being writable are readings of ours
+(`rtl/README.md`): a test pins each one, and a better public document changes it.

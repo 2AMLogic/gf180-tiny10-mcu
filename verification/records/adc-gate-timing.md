@@ -2,7 +2,7 @@
 
 - **Date**: 2026-12-24
 - **What**: `u_sar_gate` in `rtl/adc_ctrl.v` takes its enable on the falling edge of
-  clkI/O, so the path to it has half a period (DR-0006).
+  clkI/O, so the path to it has half a period (DR-0008).
 - **How**: `flow/request-synth-adc.json`, then `flow/request-sta-adc.json`
   (`flow/README.md`). Clock 66.7 ns (15 MHz, row T1), 0.5 ns of uncertainty,
   `gf180mcu_fd_sc_mcu9t5v0`. Tool and PDK versions are in the report,

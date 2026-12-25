@@ -14,6 +14,10 @@
 #   make -C verification timer          the 16-bit timer of rtl/timer.v
 #   make -C verification adc             the ADC: rtl/adc_ctrl.v around the sequencer and the modelled block
 #   make -C verification acomp           the analog comparator's control of rtl/acomp.v
+#   make -C verification sysctrl        clock control, reset, sleep, the watchdog and the monitor of rtl/sysctrl.v, alone
+#   make -C verification sleep          the same with the core: SLEEP, WDR and the wake-up
+#   make -C verification switch        the handover of the memory clock, rtl/sram_port.v alone
+#   make -C verification tpi            the programming port, the memory switch and a load through the pins
 #   make -C verification coverage    every row of the instruction summary has a test that ran in core
 #   make -C verification clean       remove build/ and sim_build/
 #
@@ -22,7 +26,7 @@
 # skipped.
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-TESTS := prog_sram fetch core ports timer adc acomp
+TESTS := prog_sram fetch core ports timer adc acomp switch tpi sysctrl sleep
 
 .PHONY: all programs compat compat-core core_programs mcu_programs controls cocotb coverage clean $(TESTS)
 all: compat compat-core cocotb
@@ -107,6 +111,18 @@ adc: SOURCES := $(RTL) $(ADC) $(HERE)/tests/adc/tb_adc.v
 acomp: DIR := acomp
 acomp: TOP := tb_acomp
 acomp: SOURCES := $(RTL) $(COMPARATOR) $(HERE)/tests/acomp/tb_acomp.v
+switch: DIR := switch
+switch: TOP := sram_port
+switch: SOURCES := $(HERE)/../rtl/sram_port.v $(HERE)/../rtl/gate_latch.v
+tpi: DIR := tpi
+tpi: TOP := tb_tpi
+tpi: SOURCES := $(RTL) $(STORE) $(PINS) $(HERE)/tests/tpi/tb_tpi.v
+sysctrl: DIR := sysctrl
+sysctrl: TOP := tb_sysctrl
+sysctrl: SOURCES := $(RTL) $(HERE)/tests/sysctrl/tb_sysctrl.v
+sleep: DIR := sleep
+sleep: TOP := tb_sleep
+sleep: SOURCES := $(RTL) $(STORE) $(PINS) $(HERE)/tests/core/tb_core.v $(HERE)/tests/sleep/tb_sleep.v
 # Not tests: run_compat.py --core calls these to run the programs in build/, and judges
 # the records. The instruction chunks want a test register at every I/O address, which
 # tb_core.v has. The C programs run with the port logic, which answers its own addresses.

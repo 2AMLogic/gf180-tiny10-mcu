@@ -1,0 +1,4756 @@
+{
+ "constraints": {
+  "clk_ns": 66.7,
+  "tpiclk_ns": 500.0,
+  "tpiclk_high_ns": {
+   "high200": 200.0,
+   "high300": 300.0
+  },
+  "pin_setup_ns": 50.0,
+  "pin_hold_ns": 100.0,
+  "reply_valid_ns": 200.0,
+  "pin_load_pf": 0.2,
+  "uncertainty_ns": 0.5
+ },
+ "versions": {
+  "klt": "klt 0.10.12.dev16+g9ff9a5764e1a",
+  "openroad": "26Q3-1510-g6cb3f2b704",
+  "yosys": "Yosys 0.67+post (git sha1 b8e7da6f40ae8f552c116bf6c359b07c6533e159, Release, GNU /usr/bin/c++ 13.3.0)",
+  "pdk": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+  "gf180_sram": "dbb89b0477770e63eca0e235b73f08e3003eeca1",
+  "sources_sha256": {
+   "rtl/alu.v": "caff7a3c4eea61deffe7d8d2160a2f32f3262598330ac858f3f7bcea376d09dd",
+   "rtl/control.v": "bdc9f1637148bb54b2f35d3d396c299913b859c953821985420995cb8c968784",
+   "rtl/core.v": "4d262a6916a83f5c83c94df2d1fd9e0d675bf0227f9a31ac7949129ea86ab7c2",
+   "rtl/core_fetch.v": "ff4e3436fb07559e271374987cf39b7e2fd56dce38f4501ad22c4f6af5b0acce",
+   "rtl/data_access.v": "720153d52bf0f96622c9433a4916a8384aa3ff3c2a2d991bcc51b3d49e41ba95",
+   "rtl/data_ram.v": "e5493d03ca5e6e76c5154ae0340832ebb6cce753258b2e29cfc5e7c752171dab",
+   "rtl/nvm_regs.v": "73acedbf879e3b171b41301e74bc9c0e2200db3db92282a98b7f3aec46631ab7",
+   "rtl/port_b.v": "b199a16d7b55a57f41442deaaa515f7cbb91113108897c69dfab9af708aedb77",
+   "rtl/regfile.v": "ddc3743b75cc3df9194cb51d398c4a3b0bf3c907c6146d8d70491a25f139b0ac",
+   "rtl/sram_port.v": "4516e1bf714558032d7e4ad96748aa9f46d0527ccbac29c40e65c9e2e24d911e",
+   "rtl/tpi.v": "96ea5a8816546063f63622946a49a095a894ad332b4a9d59192e89b3ab7840d3",
+   "rtl/tpi_phy.v": "3d0575de266dcb03b9ff3f02545f50d4bee6ef0aa2c446dbab75d9a24c904891",
+   "flow/gate_latch_latrnq.v": "af1fdabbe65d5ee298c896c215fff367c2e0d2dd89bf5a621577ac30dbc9c7e8",
+   "flow/program_top.v": "0ab1f06affcf511480543a1bd6076bc592a1aa7ba79a93b47d09aa8dd2599685",
+   "flow/request-synth-program.json": "fb5b3b5ee2c7ca14e6be193c43996ce96cdf577714bee1013eb7918e15a403fc",
+   "flow/sta_program.py": "88e646fceb78b4e9ebdd02f63e3ca3c7988aef429b744f691c56dbb0a87fee63"
+  }
+ },
+ "cells": 3981,
+ "exceptions": [
+  {
+   "from": "clk",
+   "to": "tpiclk",
+   "endpoints": "u_switch/ld_meta/D",
+   "reason": "synchroniser of the handover: the first flop takes the other gate's level and has a whole period to resolve (constraint 4)"
+  },
+  {
+   "from": "clk",
+   "to": "tpiclk",
+   "endpoints": "u_switch/u_ld_gate/u_latch/RN",
+   "reason": "forced close of TPICLK's gate by the system clock's count: asynchronous on purpose; its release is not timed (constraint 4)"
+  },
+  {
+   "from": "clk",
+   "to": "tpiclk",
+   "endpoints": "program_memory/.*",
+   "reason": "the core's signals to the memory: the memory takes them on the system clock only. The port and the gates are exclusive in time (ld_open selects), so no TPICLK edge samples them"
+  },
+  {
+   "from": "clk",
+   "to": "tpiclk",
+   "endpoints": "u_tpi/tx_byte/D",
+   "reason": "memory read data: the port takes it two TPICLK edges after its own read, when the memory's clock is TPICLK. A read the core launched is not taken"
+  },
+  {
+   "from": "clk",
+   "to": "tpiclk",
+   "endpoints": "pb_(out|oe)\\[0\\]",
+   "reason": "port B's own value on PB0: the session selects the port's value instead, and the reply is timed from the port's flops"
+  },
+  {
+   "from": "tpiclk",
+   "to": "clk",
+   "endpoints": "u_switch/(sys_meta/(D|RN)|sys_arm/RN)",
+   "reason": "synchroniser and clear of the handover (constraints 4 and 6)"
+  },
+  {
+   "from": "tpiclk",
+   "to": "clk",
+   "endpoints": "u_switch/u_sys_gate/u_latch/(RN|D)",
+   "reason": "`turn` and the forced close reach the system clock's gate directly: not synchronised, and a latch left undecided is possible (constraint 4). Not a safe path by timing: a stated risk of the design"
+  },
+  {
+   "from": "tpiclk",
+   "to": "clk",
+   "endpoints": "u_switch/quiet/(D|RN)",
+   "reason": "`session` falls on TPICLK when nvmen or busy held it last: it clears `quiet` (constraint 6). Recovery and removal are not timed: the clocks have no fixed phase"
+  },
+  {
+   "from": "tpiclk",
+   "to": "clk",
+   "endpoints": "program_memory/.*",
+   "reason": "the port's signals to the memory: taken on TPICLK only; ld_open and `session` cut them from the core's cycles"
+  },
+  {
+   "from": "tpiclk",
+   "to": "clk",
+   "endpoints": "u_port_b/.*/(RN|D|SETN)",
+   "reason": "`session`, `run_n` and the port's state at port B: `run_n` is released by quiet[2] on the system clock (constraint 5); pin_wake is an asynchronous set by design"
+  },
+  {
+   "from": "tpiclk",
+   "to": "clk",
+   "endpoints": "u_core/.*/D",
+   "reason": "read data of the memory and of nvm_regs, `loaded` and `session` in run_n: the core is held while a session is on and released four system clocks after it (constraints 5 and 7)"
+  },
+  {
+   "from": "tpiclk rising",
+   "to": "PB0",
+   "endpoints": "pb_out[0], pb_oe[0]",
+   "reason": "flip-flops on rising edges of TPICLK to PB0: not a reply bit, which leaves the port's flops at a falling edge (DS p. 107). What a rising edge changes at the pin is the port taking or releasing it (`session`, port B's registers), which no figure of the pin times. Their delay is c2.drive_from_rising"
+  }
+ ],
+ "runs": {
+  "ss_n40C_3v00/high200": {
+   "paths": {
+    "c2.pin_to_port.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 4.0,
+     "slack_ns": 45.13
+    },
+    "c2.pin_to_port.min": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.1,
+     "slack_ns": 99.6
+    },
+    "c2.reply": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 4.0,
+     "slack_ns": 194.0
+    },
+    "c2.drive_from_rising": {
+     "from": "u_tpi/busy/Q",
+     "to": "pb_out[0]",
+     "delay_ns": 26.934
+    },
+    "c8.tx_to_pin_flops": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 3.61,
+     "slack_ns": 193.7
+    },
+    "c8.data_oe_back": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 3.9,
+     "slack_ns": 293.5
+    },
+    "c8.every_rise_to_fall.max": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 3.61,
+     "slack_ns": 193.7
+    },
+    "c8.every_rise_to_fall.min": {
+     "from": "u_tpi/u_phy/tx_shift/Q",
+     "to": "u_tpi/u_phy/data_oe/D",
+     "delay_ns": 0.203,
+     "slack_ns": 300.9
+    },
+    "c8.every_fall_to_rise.max": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 3.9,
+     "slack_ns": 293.5
+    },
+    "c8.every_fall_to_rise.min": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.3,
+     "slack_ns": 201.3
+    },
+    "c8.ld_arm_to_latch": {
+     "from": "u_switch/ld_arm/Q",
+     "to": "u_switch/u_ld_gate/u_latch/D",
+     "delay_ns": 0.4,
+     "slack_ns": 0.0
+    },
+    "c8.sys_arm_to_latch": {
+     "from": "u_switch/sys_arm/Q",
+     "to": "u_switch/u_sys_gate/u_latch/D",
+     "delay_ns": 0.5,
+     "slack_ns": 0.0
+    },
+    "c8.ld_latch_to_memory.max": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[1]",
+     "delay_ns": 4.2,
+     "slack_ns": 294.6
+    },
+    "c8.ld_latch_to_memory.min": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[0]",
+     "delay_ns": 2.2,
+     "slack_ns": 200.0
+    },
+    "c3.reset_pin_to_CEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 31.88
+    },
+    "c3.reset_pin_to_GWEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/GWEN",
+     "delay_ns": 25.5
+    },
+    "c3.session_end_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 33.628,
+     "slack_ns": 467.3
+    },
+    "c3.session_end_to_memory.min": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 3.233,
+     "slack_ns": 0.455
+    },
+    "c3.port_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 33.628,
+     "slack_ns": 467.3
+    },
+    "c3.port_to_memory.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 2.241,
+     "slack_ns": -0.509
+    },
+    "c4.sys_force_from_flop": {
+     "from": "u_switch/late/Q",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.803
+    },
+    "c4.sys_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.43
+    },
+    "c4.ld_force_from_flop": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 1.323
+    },
+    "c4.ld_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 0.865
+    },
+    "c5.quiet_recovery": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 3.93,
+     "slack_ns": 59.1
+    },
+    "c5.quiet_removal": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 3.924,
+     "slack_ns": 3.438
+    },
+    "c5.quiet_to_sync_reset.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 7.344,
+     "slack_ns": 56.92
+    },
+    "c5.quiet_to_sync_reset.min": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 3.924,
+     "slack_ns": 3.438
+    },
+    "c5.session_pin": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 31.88
+    },
+    "c5.session_flops": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 31.968
+    },
+    "c5.ld_loaded": {
+     "from": "u_tpi/loaded/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 7.264
+    },
+    "c5.por": {
+     "from": "por_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 11.71
+    },
+    "c6.session_pin_to_quiet": {
+     "from": "rst_pin_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 22.77
+    },
+    "c6.session_flops_to_quiet": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 24.518
+    },
+    "c6.turn_to_sys_flops": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/sys_meta/RN",
+     "delay_ns": 0.473
+    },
+    "c6.session_to_turn_late.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 22.204,
+     "slack_ns": 476.4
+    },
+    "c6.session_to_turn_late.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 21.03,
+     "slack_ns": 21.04
+    },
+    "c6.turn_to_ld_flops.max": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.592,
+     "slack_ns": 198.1
+    },
+    "c6.turn_to_ld_flops.min": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.592,
+     "slack_ns": 300.5
+    },
+    "c6.session_to_port.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_tpi/u_phy/prev_bit/RN",
+     "delay_ns": 21.944,
+     "slack_ns": 160.0
+    },
+    "c6.session_to_port.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 20.76,
+     "slack_ns": 16.06
+    },
+    "c6.session_pin_to_port": {
+     "from": "rst_pin_n",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 20.22
+    },
+    "c6.por_to_handover": {
+     "from": "por_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 0.96
+    },
+    "c7.bytes_to_core": {
+     "from": "u_tpi/u_regs/cal/Q",
+     "to": "u_core/u_fetch/nvm_byte/D",
+     "delay_ns": 1.729
+    },
+    "all.clk.max": {
+     "from": "program_memory/Q[1]",
+     "to": "u_core/u_fetch/fetch_pc/D",
+     "delay_ns": 40.221,
+     "slack_ns": 22.84
+    },
+    "all.clk.min": {
+     "from": "u_core/u_fetch/fetch_pc/Q",
+     "to": "program_memory/A[7]",
+     "delay_ns": 3.032,
+     "slack_ns": 0.408
+    },
+    "all.tpiclk.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 4.0,
+     "slack_ns": 45.13
+    },
+    "all.tpiclk.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 2.241,
+     "slack_ns": -0.509
+    },
+    "all.asynchronous.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 3.93,
+     "slack_ns": 59.1
+    },
+    "all.asynchronous.min": {
+     "from": "u_port_b/pin/Q",
+     "to": "u_port_b/pcif/SETN",
+     "delay_ns": 1.755,
+     "slack_ns": 2.333
+    }
+   },
+   "pulse": {
+    "sys_latch_E_high": {
+     "actual_ns": 33.36,
+     "tool_required_ns": 0.55,
+     "library_worst_ns": 0.866,
+     "slack_ns": 32.494
+    },
+    "ld_latch_E_high": {
+     "actual_ns": 300.01,
+     "tool_required_ns": 0.55,
+     "library_worst_ns": 0.866,
+     "slack_ns": 299.144
+    },
+    "memory_CLK_high": {
+     "actual_ns": 33.43,
+     "view_required_ns": 6.0
+    },
+    "memory_CLK_low": {
+     "actual_ns": 33.14,
+     "view_required_ns": 4.0
+    }
+   },
+   "RN_low_library_ns": 0.525,
+   "enable_settled": {
+    "sys": {
+     "low_time_ns": 33.35,
+     "settled_after_ns": 1.86,
+     "slack_ns": 30.99
+    },
+    "ld": {
+     "low_time_ns": 300.0,
+     "settled_after_ns": 1.96,
+     "slack_ns": 297.54
+    }
+   },
+   "missed": {
+    "hold program_memory/D[0]": -0.07,
+    "hold program_memory/D[10]": -0.07,
+    "hold program_memory/D[11]": -0.07,
+    "hold program_memory/D[12]": -0.07,
+    "hold program_memory/D[13]": -0.07,
+    "hold program_memory/D[14]": -0.07,
+    "hold program_memory/D[15]": -0.07,
+    "hold program_memory/D[16]": -0.07,
+    "hold program_memory/D[17]": -0.07,
+    "hold program_memory/D[18]": -0.07,
+    "hold program_memory/D[19]": -0.07,
+    "hold program_memory/D[1]": -0.07,
+    "hold program_memory/D[20]": -0.07,
+    "hold program_memory/D[21]": -0.07,
+    "hold program_memory/D[22]": -0.07,
+    "hold program_memory/D[23]": -0.07,
+    "hold program_memory/D[24]": -0.07,
+    "hold program_memory/D[25]": -0.07,
+    "hold program_memory/D[26]": -0.07,
+    "hold program_memory/D[27]": -0.07,
+    "hold program_memory/D[28]": -0.07,
+    "hold program_memory/D[29]": -0.07,
+    "hold program_memory/D[2]": -0.07,
+    "hold program_memory/D[30]": -0.07,
+    "hold program_memory/D[31]": -0.07,
+    "hold program_memory/D[3]": -0.07,
+    "hold program_memory/D[4]": -0.07,
+    "hold program_memory/D[5]": -0.07,
+    "hold program_memory/D[6]": -0.07,
+    "hold program_memory/D[7]": -0.07,
+    "hold program_memory/D[8]": -0.07,
+    "hold program_memory/D[9]": -0.07,
+    "hold program_memory/GWEN": -0.51
+   },
+   "electrical": [
+    "u_port_b/_207_/A1",
+    "u_port_b/_210_/A1",
+    "u_port_b/_211_/A1",
+    "u_port_b/_212_/I",
+    "u_port_b/_229_/A1",
+    "u_port_b/_232_/C",
+    "u_switch/_121_/A1",
+    "u_switch/_126_/A2",
+    "u_switch/_129_/A2",
+    "u_switch/_135_/A1",
+    "u_switch/_138_/A1",
+    "u_switch/_141_/A1",
+    "u_switch/_143_/A1",
+    "u_switch/_145_/A1",
+    "u_switch/_148_/A1",
+    "u_tpi/_0723_/ZN",
+    "u_tpi/cal_erase/RN",
+    "u_tpi/cal_write/RN",
+    "u_tpi/cfg_erase/RN",
+    "u_tpi/cfg_write/RN",
+    "u_tpi/erase_cnt/RN",
+    "u_tpi/guard/RN",
+    "u_tpi/have_low/RN",
+    "u_tpi/insn/RN",
+    "u_tpi/key_cnt/RN",
+    "u_tpi/key_ok/RN",
+    "u_tpi/low_byte/RN",
+    "u_tpi/mem_a/RN",
+    "u_tpi/mem_d/RN",
+    "u_tpi/mem_rd/RN",
+    "u_tpi/mem_wmask/SETN",
+    "u_tpi/mem_wr/RN",
+    "u_tpi/nvmcmd/RN",
+    "u_tpi/pr/RN",
+    "u_tpi/read_cnt/RN",
+    "u_tpi/read_lane/RN",
+    "u_tpi/state/RN",
+    "u_tpi/state/SETN",
+    "u_tpi/touched/RN",
+    "u_tpi/tx_byte/RN",
+    "u_tpi/tx_mem/RN",
+    "u_tpi/tx_start/RN",
+    "u_tpi/u_phy/_231_/A1",
+    "u_tpi/u_phy/_302_/B",
+    "u_tpi/u_phy/_333_/I",
+    "u_tpi/u_phy/bit_cnt/RN",
+    "u_tpi/u_phy/collision/RN",
+    "u_tpi/u_phy/data_oe/RN",
+    "u_tpi/u_phy/data_out/SETN",
+    "u_tpi/u_phy/in_break/RN",
+    "u_tpi/u_phy/in_frame/RN",
+    "u_tpi/u_phy/prev_bit/RN",
+    "u_tpi/u_phy/rx_break/RN",
+    "u_tpi/u_phy/rx_done/RN",
+    "u_tpi/u_phy/rx_error/RN",
+    "u_tpi/u_phy/since_start/RN",
+    "u_tpi/u_phy/tx_bit/RN",
+    "u_tpi/u_phy/tx_shift/SETN",
+    "u_tpi/u_phy/tx_state/RN"
+   ],
+   "crossings": {
+    "u_switch/ld_meta/D (clk to tpiclk)": 1,
+    "u_switch/u_ld_gate/u_latch/RN (clk to tpiclk)": 1,
+    "program_memory/.* (clk to tpiclk)": 9,
+    "u_tpi/tx_byte/D (clk to tpiclk)": 1,
+    "pb_(out|oe)\\[0\\] (clk to tpiclk)": 2,
+    "u_switch/(sys_meta/(D|RN)|sys_arm/RN) (tpiclk to clk)": 3,
+    "u_switch/u_sys_gate/u_latch/(RN|D) (tpiclk to clk)": 2,
+    "u_switch/quiet/(D|RN) (tpiclk to clk)": 1,
+    "program_memory/.* (tpiclk to clk)": 74,
+    "u_port_b/.*/(RN|D|SETN) (tpiclk to clk)": 16,
+    "u_core/.*/D (tpiclk to clk)": 19
+   }
+  },
+  "ss_n40C_3v00/high300": {
+   "paths": {
+    "c2.pin_to_port.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 4.0,
+     "slack_ns": 45.13
+    },
+    "c2.pin_to_port.min": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.1,
+     "slack_ns": 99.6
+    },
+    "c2.reply": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 4.0,
+     "slack_ns": 194.0
+    },
+    "c2.drive_from_rising": {
+     "from": "u_tpi/busy/Q",
+     "to": "pb_out[0]",
+     "delay_ns": 26.934
+    },
+    "c8.tx_to_pin_flops": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 3.61,
+     "slack_ns": 293.7
+    },
+    "c8.data_oe_back": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 3.9,
+     "slack_ns": 193.5
+    },
+    "c8.every_rise_to_fall.max": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 3.61,
+     "slack_ns": 293.7
+    },
+    "c8.every_rise_to_fall.min": {
+     "from": "u_tpi/u_phy/tx_shift/Q",
+     "to": "u_tpi/u_phy/data_oe/D",
+     "delay_ns": 0.203,
+     "slack_ns": 200.9
+    },
+    "c8.every_fall_to_rise.max": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 3.9,
+     "slack_ns": 193.5
+    },
+    "c8.every_fall_to_rise.min": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.3,
+     "slack_ns": 301.3
+    },
+    "c8.ld_arm_to_latch": {
+     "from": "u_switch/ld_arm/Q",
+     "to": "u_switch/u_ld_gate/u_latch/D",
+     "delay_ns": 0.4,
+     "slack_ns": 0.0
+    },
+    "c8.sys_arm_to_latch": {
+     "from": "u_switch/sys_arm/Q",
+     "to": "u_switch/u_sys_gate/u_latch/D",
+     "delay_ns": 0.5,
+     "slack_ns": 0.0
+    },
+    "c8.ld_latch_to_memory.max": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[1]",
+     "delay_ns": 4.2,
+     "slack_ns": 194.6
+    },
+    "c8.ld_latch_to_memory.min": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[0]",
+     "delay_ns": 2.2,
+     "slack_ns": 300.0
+    },
+    "c3.reset_pin_to_CEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 31.88
+    },
+    "c3.reset_pin_to_GWEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/GWEN",
+     "delay_ns": 25.5
+    },
+    "c3.session_end_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 33.628,
+     "slack_ns": 467.3
+    },
+    "c3.session_end_to_memory.min": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 3.233,
+     "slack_ns": 0.455
+    },
+    "c3.port_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 33.628,
+     "slack_ns": 467.3
+    },
+    "c3.port_to_memory.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 2.241,
+     "slack_ns": -0.509
+    },
+    "c4.sys_force_from_flop": {
+     "from": "u_switch/late/Q",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.803
+    },
+    "c4.sys_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.43
+    },
+    "c4.ld_force_from_flop": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 1.323
+    },
+    "c4.ld_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 0.865
+    },
+    "c5.quiet_recovery": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 3.93,
+     "slack_ns": 59.1
+    },
+    "c5.quiet_removal": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 3.924,
+     "slack_ns": 3.438
+    },
+    "c5.quiet_to_sync_reset.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 7.344,
+     "slack_ns": 56.92
+    },
+    "c5.quiet_to_sync_reset.min": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 3.924,
+     "slack_ns": 3.438
+    },
+    "c5.session_pin": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 31.88
+    },
+    "c5.session_flops": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 31.968
+    },
+    "c5.ld_loaded": {
+     "from": "u_tpi/loaded/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 7.264
+    },
+    "c5.por": {
+     "from": "por_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 11.71
+    },
+    "c6.session_pin_to_quiet": {
+     "from": "rst_pin_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 22.77
+    },
+    "c6.session_flops_to_quiet": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 24.518
+    },
+    "c6.turn_to_sys_flops": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/sys_meta/RN",
+     "delay_ns": 0.473
+    },
+    "c6.session_to_turn_late.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 22.204,
+     "slack_ns": 476.4
+    },
+    "c6.session_to_turn_late.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 21.03,
+     "slack_ns": 21.04
+    },
+    "c6.turn_to_ld_flops.max": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.592,
+     "slack_ns": 298.1
+    },
+    "c6.turn_to_ld_flops.min": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.592,
+     "slack_ns": 200.5
+    },
+    "c6.session_to_port.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_tpi/u_phy/prev_bit/RN",
+     "delay_ns": 21.944,
+     "slack_ns": 260.0
+    },
+    "c6.session_to_port.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 20.76,
+     "slack_ns": 16.06
+    },
+    "c6.session_pin_to_port": {
+     "from": "rst_pin_n",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 20.22
+    },
+    "c6.por_to_handover": {
+     "from": "por_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 0.96
+    },
+    "c7.bytes_to_core": {
+     "from": "u_tpi/u_regs/cal/Q",
+     "to": "u_core/u_fetch/nvm_byte/D",
+     "delay_ns": 1.729
+    },
+    "all.clk.max": {
+     "from": "program_memory/Q[1]",
+     "to": "u_core/u_fetch/fetch_pc/D",
+     "delay_ns": 40.221,
+     "slack_ns": 22.84
+    },
+    "all.clk.min": {
+     "from": "u_core/u_fetch/fetch_pc/Q",
+     "to": "program_memory/A[7]",
+     "delay_ns": 3.032,
+     "slack_ns": 0.408
+    },
+    "all.tpiclk.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 4.0,
+     "slack_ns": 45.13
+    },
+    "all.tpiclk.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 2.241,
+     "slack_ns": -0.509
+    },
+    "all.asynchronous.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 3.93,
+     "slack_ns": 59.1
+    },
+    "all.asynchronous.min": {
+     "from": "u_port_b/pin/Q",
+     "to": "u_port_b/pcif/SETN",
+     "delay_ns": 1.755,
+     "slack_ns": 2.333
+    }
+   },
+   "pulse": {
+    "sys_latch_E_high": {
+     "actual_ns": 33.36,
+     "tool_required_ns": 0.55,
+     "library_worst_ns": 0.866,
+     "slack_ns": 32.494
+    },
+    "ld_latch_E_high": {
+     "actual_ns": 200.01,
+     "tool_required_ns": 0.55,
+     "library_worst_ns": 0.866,
+     "slack_ns": 199.144
+    },
+    "memory_CLK_high": {
+     "actual_ns": 33.43,
+     "view_required_ns": 6.0
+    },
+    "memory_CLK_low": {
+     "actual_ns": 33.14,
+     "view_required_ns": 4.0
+    }
+   },
+   "RN_low_library_ns": 0.525,
+   "enable_settled": {
+    "sys": {
+     "low_time_ns": 33.35,
+     "settled_after_ns": 1.86,
+     "slack_ns": 30.99
+    },
+    "ld": {
+     "low_time_ns": 200.0,
+     "settled_after_ns": 1.96,
+     "slack_ns": 197.54
+    }
+   },
+   "missed": {
+    "hold program_memory/D[0]": -0.07,
+    "hold program_memory/D[10]": -0.07,
+    "hold program_memory/D[11]": -0.07,
+    "hold program_memory/D[12]": -0.07,
+    "hold program_memory/D[13]": -0.07,
+    "hold program_memory/D[14]": -0.07,
+    "hold program_memory/D[15]": -0.07,
+    "hold program_memory/D[16]": -0.07,
+    "hold program_memory/D[17]": -0.07,
+    "hold program_memory/D[18]": -0.07,
+    "hold program_memory/D[19]": -0.07,
+    "hold program_memory/D[1]": -0.07,
+    "hold program_memory/D[20]": -0.07,
+    "hold program_memory/D[21]": -0.07,
+    "hold program_memory/D[22]": -0.07,
+    "hold program_memory/D[23]": -0.07,
+    "hold program_memory/D[24]": -0.07,
+    "hold program_memory/D[25]": -0.07,
+    "hold program_memory/D[26]": -0.07,
+    "hold program_memory/D[27]": -0.07,
+    "hold program_memory/D[28]": -0.07,
+    "hold program_memory/D[29]": -0.07,
+    "hold program_memory/D[2]": -0.07,
+    "hold program_memory/D[30]": -0.07,
+    "hold program_memory/D[31]": -0.07,
+    "hold program_memory/D[3]": -0.07,
+    "hold program_memory/D[4]": -0.07,
+    "hold program_memory/D[5]": -0.07,
+    "hold program_memory/D[6]": -0.07,
+    "hold program_memory/D[7]": -0.07,
+    "hold program_memory/D[8]": -0.07,
+    "hold program_memory/D[9]": -0.07,
+    "hold program_memory/GWEN": -0.51
+   },
+   "electrical": [
+    "u_port_b/_207_/A1",
+    "u_port_b/_210_/A1",
+    "u_port_b/_211_/A1",
+    "u_port_b/_212_/I",
+    "u_port_b/_229_/A1",
+    "u_port_b/_232_/C",
+    "u_switch/_121_/A1",
+    "u_switch/_126_/A2",
+    "u_switch/_129_/A2",
+    "u_switch/_135_/A1",
+    "u_switch/_138_/A1",
+    "u_switch/_141_/A1",
+    "u_switch/_143_/A1",
+    "u_switch/_145_/A1",
+    "u_switch/_148_/A1",
+    "u_tpi/_0723_/ZN",
+    "u_tpi/cal_erase/RN",
+    "u_tpi/cal_write/RN",
+    "u_tpi/cfg_erase/RN",
+    "u_tpi/cfg_write/RN",
+    "u_tpi/erase_cnt/RN",
+    "u_tpi/guard/RN",
+    "u_tpi/have_low/RN",
+    "u_tpi/insn/RN",
+    "u_tpi/key_cnt/RN",
+    "u_tpi/key_ok/RN",
+    "u_tpi/low_byte/RN",
+    "u_tpi/mem_a/RN",
+    "u_tpi/mem_d/RN",
+    "u_tpi/mem_rd/RN",
+    "u_tpi/mem_wmask/SETN",
+    "u_tpi/mem_wr/RN",
+    "u_tpi/nvmcmd/RN",
+    "u_tpi/pr/RN",
+    "u_tpi/read_cnt/RN",
+    "u_tpi/read_lane/RN",
+    "u_tpi/state/RN",
+    "u_tpi/state/SETN",
+    "u_tpi/touched/RN",
+    "u_tpi/tx_byte/RN",
+    "u_tpi/tx_mem/RN",
+    "u_tpi/tx_start/RN",
+    "u_tpi/u_phy/_231_/A1",
+    "u_tpi/u_phy/_302_/B",
+    "u_tpi/u_phy/_333_/I",
+    "u_tpi/u_phy/bit_cnt/RN",
+    "u_tpi/u_phy/collision/RN",
+    "u_tpi/u_phy/data_oe/RN",
+    "u_tpi/u_phy/data_out/SETN",
+    "u_tpi/u_phy/in_break/RN",
+    "u_tpi/u_phy/in_frame/RN",
+    "u_tpi/u_phy/prev_bit/RN",
+    "u_tpi/u_phy/rx_break/RN",
+    "u_tpi/u_phy/rx_done/RN",
+    "u_tpi/u_phy/rx_error/RN",
+    "u_tpi/u_phy/since_start/RN",
+    "u_tpi/u_phy/tx_bit/RN",
+    "u_tpi/u_phy/tx_shift/SETN",
+    "u_tpi/u_phy/tx_state/RN"
+   ],
+   "crossings": {
+    "u_switch/ld_meta/D (clk to tpiclk)": 1,
+    "u_switch/u_ld_gate/u_latch/RN (clk to tpiclk)": 1,
+    "program_memory/.* (clk to tpiclk)": 9,
+    "u_tpi/tx_byte/D (clk to tpiclk)": 1,
+    "pb_(out|oe)\\[0\\] (clk to tpiclk)": 2,
+    "u_switch/(sys_meta/(D|RN)|sys_arm/RN) (tpiclk to clk)": 3,
+    "u_switch/u_sys_gate/u_latch/(RN|D) (tpiclk to clk)": 2,
+    "u_switch/quiet/(D|RN) (tpiclk to clk)": 1,
+    "program_memory/.* (tpiclk to clk)": 74,
+    "u_port_b/.*/(RN|D|SETN) (tpiclk to clk)": 16,
+    "u_core/.*/D (tpiclk to clk)": 19
+   }
+  },
+  "ss_125C_3v00/high200": {
+   "paths": {
+    "c2.pin_to_port.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 5.6,
+     "slack_ns": 42.97
+    },
+    "c2.pin_to_port.min": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.2,
+     "slack_ns": 99.66
+    },
+    "c2.reply": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 5.8,
+     "slack_ns": 191.5
+    },
+    "c2.drive_from_rising": {
+     "from": "u_tpi/busy/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 40.215
+    },
+    "c8.tx_to_pin_flops": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 5.036,
+     "slack_ns": 191.3
+    },
+    "c8.data_oe_back": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 5.9,
+     "slack_ns": 290.5
+    },
+    "c8.every_rise_to_fall.max": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 5.036,
+     "slack_ns": 191.3
+    },
+    "c8.every_rise_to_fall.min": {
+     "from": "u_tpi/u_phy/tx_shift/Q",
+     "to": "u_tpi/u_phy/data_oe/D",
+     "delay_ns": 0.284,
+     "slack_ns": 301.5
+    },
+    "c8.every_fall_to_rise.max": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 5.9,
+     "slack_ns": 290.5
+    },
+    "c8.every_fall_to_rise.min": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.4,
+     "slack_ns": 202.1
+    },
+    "c8.ld_arm_to_latch": {
+     "from": "u_switch/ld_arm/Q",
+     "to": "u_switch/u_ld_gate/u_latch/D",
+     "delay_ns": 0.6,
+     "slack_ns": 0.0
+    },
+    "c8.sys_arm_to_latch": {
+     "from": "u_switch/sys_arm/Q",
+     "to": "u_switch/u_sys_gate/u_latch/D",
+     "delay_ns": 0.74,
+     "slack_ns": 0.0
+    },
+    "c8.ld_latch_to_memory.max": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[1]",
+     "delay_ns": 5.9,
+     "slack_ns": 292.4
+    },
+    "c8.ld_latch_to_memory.min": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[0]",
+     "delay_ns": 3.0,
+     "slack_ns": 200.4
+    },
+    "c3.reset_pin_to_CEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 48.81
+    },
+    "c3.reset_pin_to_GWEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/GWEN",
+     "delay_ns": 39.15
+    },
+    "c3.session_end_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 51.255,
+     "slack_ns": 450.2
+    },
+    "c3.session_end_to_memory.min": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 4.49,
+     "slack_ns": 1.125
+    },
+    "c3.port_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 51.255,
+     "slack_ns": 450.2
+    },
+    "c3.port_to_memory.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 3.1,
+     "slack_ns": -0.222
+    },
+    "c4.sys_force_from_flop": {
+     "from": "u_switch/late/Q",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 1.066
+    },
+    "c4.sys_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.611
+    },
+    "c4.ld_force_from_flop": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 1.986
+    },
+    "c4.ld_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 1.32
+    },
+    "c5.quiet_recovery": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 5.672,
+     "slack_ns": 55.9
+    },
+    "c5.quiet_removal": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 5.663,
+     "slack_ns": 5.141
+    },
+    "c5.quiet_to_sync_reset.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 10.648,
+     "slack_ns": 52.66
+    },
+    "c5.quiet_to_sync_reset.min": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 5.663,
+     "slack_ns": 5.141
+    },
+    "c5.session_pin": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 48.81
+    },
+    "c5.session_flops": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 48.915
+    },
+    "c5.ld_loaded": {
+     "from": "u_tpi/loaded/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 10.552
+    },
+    "c5.por": {
+     "from": "por_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 17.07
+    },
+    "c6.session_pin_to_quiet": {
+     "from": "rst_pin_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 35.78
+    },
+    "c6.session_flops_to_quiet": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 38.235
+    },
+    "c6.turn_to_sys_flops": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/sys_meta/RN",
+     "delay_ns": 0.702
+    },
+    "c6.session_to_turn_late.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 31.296,
+     "slack_ns": 466.9
+    },
+    "c6.session_to_turn_late.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 29.649,
+     "slack_ns": 29.9
+    },
+    "c6.turn_to_ld_flops.max": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.842,
+     "slack_ns": 197.4
+    },
+    "c6.turn_to_ld_flops.min": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.842,
+     "slack_ns": 301.0
+    },
+    "c6.session_to_port.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_tpi/u_phy/prev_bit/RN",
+     "delay_ns": 31.186,
+     "slack_ns": 142.4
+    },
+    "c6.session_to_port.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 29.539,
+     "slack_ns": 22.42
+    },
+    "c6.session_pin_to_port": {
+     "from": "rst_pin_n",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 28.79
+    },
+    "c6.por_to_handover": {
+     "from": "por_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 1.363
+    },
+    "c7.bytes_to_core": {
+     "from": "u_tpi/u_regs/cal/Q",
+     "to": "u_core/u_fetch/nvm_byte/D",
+     "delay_ns": 2.582
+    },
+    "all.clk.max": {
+     "from": "program_memory/Q[1]",
+     "to": "u_core/u_fetch/fetch_pc/D",
+     "delay_ns": 58.418,
+     "slack_ns": 3.257
+    },
+    "all.clk.min": {
+     "from": "u_switch/sys_meta/Q",
+     "to": "u_switch/sys_arm/D",
+     "delay_ns": 0.0,
+     "slack_ns": 0.91
+    },
+    "all.tpiclk.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 5.6,
+     "slack_ns": 42.97
+    },
+    "all.tpiclk.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 3.1,
+     "slack_ns": -0.222
+    },
+    "all.asynchronous.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 5.672,
+     "slack_ns": 55.9
+    },
+    "all.asynchronous.min": {
+     "from": "u_port_b/pin/Q",
+     "to": "u_port_b/pcif/SETN",
+     "delay_ns": 2.579,
+     "slack_ns": 3.656
+    }
+   },
+   "pulse": {
+    "sys_latch_E_high": {
+     "actual_ns": 33.34,
+     "tool_required_ns": 0.82,
+     "library_worst_ns": 1.246,
+     "slack_ns": 32.094
+    },
+    "ld_latch_E_high": {
+     "actual_ns": 299.99,
+     "tool_required_ns": 0.82,
+     "library_worst_ns": 1.246,
+     "slack_ns": 298.744
+    },
+    "memory_CLK_high": {
+     "actual_ns": 33.27,
+     "view_required_ns": 8.0
+    },
+    "memory_CLK_low": {
+     "actual_ns": 33.22,
+     "view_required_ns": 6.0
+    }
+   },
+   "RN_low_library_ns": 0.731,
+   "enable_settled": {
+    "sys": {
+     "low_time_ns": 33.35,
+     "settled_after_ns": 2.72,
+     "slack_ns": 30.13
+    },
+    "ld": {
+     "low_time_ns": 300.0,
+     "settled_after_ns": 2.88,
+     "slack_ns": 296.62
+    }
+   },
+   "missed": {
+    "hold program_memory/GWEN": -0.22
+   },
+   "electrical": [
+    "u_port_b/_207_/A1",
+    "u_port_b/_210_/A1",
+    "u_port_b/_211_/A1",
+    "u_port_b/_212_/I",
+    "u_port_b/_229_/A1",
+    "u_port_b/_232_/C",
+    "u_switch/_121_/A1",
+    "u_switch/_126_/A2",
+    "u_switch/_129_/A2",
+    "u_switch/_135_/A1",
+    "u_switch/_138_/A1",
+    "u_switch/_141_/A1",
+    "u_switch/_143_/A1",
+    "u_switch/_145_/A1",
+    "u_switch/_148_/A1",
+    "u_tpi/_0723_/ZN",
+    "u_tpi/cal_erase/RN",
+    "u_tpi/cal_write/RN",
+    "u_tpi/cfg_erase/RN",
+    "u_tpi/cfg_write/RN",
+    "u_tpi/erase_cnt/RN",
+    "u_tpi/guard/RN",
+    "u_tpi/have_low/RN",
+    "u_tpi/insn/RN",
+    "u_tpi/key_cnt/RN",
+    "u_tpi/key_ok/RN",
+    "u_tpi/low_byte/RN",
+    "u_tpi/mem_a/RN",
+    "u_tpi/mem_d/RN",
+    "u_tpi/mem_rd/RN",
+    "u_tpi/mem_wmask/SETN",
+    "u_tpi/mem_wr/RN",
+    "u_tpi/nvmcmd/RN",
+    "u_tpi/pr/RN",
+    "u_tpi/read_cnt/RN",
+    "u_tpi/read_lane/RN",
+    "u_tpi/state/RN",
+    "u_tpi/state/SETN",
+    "u_tpi/touched/RN",
+    "u_tpi/tx_byte/RN",
+    "u_tpi/tx_mem/RN",
+    "u_tpi/tx_start/RN",
+    "u_tpi/u_phy/_231_/A1",
+    "u_tpi/u_phy/_302_/B",
+    "u_tpi/u_phy/_333_/I",
+    "u_tpi/u_phy/bit_cnt/RN",
+    "u_tpi/u_phy/collision/RN",
+    "u_tpi/u_phy/data_oe/RN",
+    "u_tpi/u_phy/data_out/SETN",
+    "u_tpi/u_phy/in_break/RN",
+    "u_tpi/u_phy/in_frame/RN",
+    "u_tpi/u_phy/prev_bit/RN",
+    "u_tpi/u_phy/rx_break/RN",
+    "u_tpi/u_phy/rx_done/RN",
+    "u_tpi/u_phy/rx_error/RN",
+    "u_tpi/u_phy/since_start/RN",
+    "u_tpi/u_phy/tx_bit/RN",
+    "u_tpi/u_phy/tx_shift/SETN",
+    "u_tpi/u_phy/tx_state/RN"
+   ],
+   "crossings": {
+    "u_switch/ld_meta/D (clk to tpiclk)": 1,
+    "u_switch/u_ld_gate/u_latch/RN (clk to tpiclk)": 1,
+    "program_memory/.* (clk to tpiclk)": 9,
+    "u_tpi/tx_byte/D (clk to tpiclk)": 1,
+    "pb_(out|oe)\\[0\\] (clk to tpiclk)": 2,
+    "u_switch/(sys_meta/(D|RN)|sys_arm/RN) (tpiclk to clk)": 3,
+    "u_switch/u_sys_gate/u_latch/(RN|D) (tpiclk to clk)": 2,
+    "u_switch/quiet/(D|RN) (tpiclk to clk)": 1,
+    "program_memory/.* (tpiclk to clk)": 74,
+    "u_port_b/.*/(RN|D|SETN) (tpiclk to clk)": 16,
+    "u_core/.*/D (tpiclk to clk)": 19
+   }
+  },
+  "ss_125C_3v00/high300": {
+   "paths": {
+    "c2.pin_to_port.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 5.6,
+     "slack_ns": 42.97
+    },
+    "c2.pin_to_port.min": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.2,
+     "slack_ns": 99.66
+    },
+    "c2.reply": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 5.8,
+     "slack_ns": 191.5
+    },
+    "c2.drive_from_rising": {
+     "from": "u_tpi/busy/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 40.215
+    },
+    "c8.tx_to_pin_flops": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 5.036,
+     "slack_ns": 291.3
+    },
+    "c8.data_oe_back": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 5.9,
+     "slack_ns": 190.5
+    },
+    "c8.every_rise_to_fall.max": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 5.036,
+     "slack_ns": 291.3
+    },
+    "c8.every_rise_to_fall.min": {
+     "from": "u_tpi/u_phy/tx_shift/Q",
+     "to": "u_tpi/u_phy/data_oe/D",
+     "delay_ns": 0.284,
+     "slack_ns": 201.5
+    },
+    "c8.every_fall_to_rise.max": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 5.9,
+     "slack_ns": 190.5
+    },
+    "c8.every_fall_to_rise.min": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.4,
+     "slack_ns": 302.1
+    },
+    "c8.ld_arm_to_latch": {
+     "from": "u_switch/ld_arm/Q",
+     "to": "u_switch/u_ld_gate/u_latch/D",
+     "delay_ns": 0.6,
+     "slack_ns": 0.0
+    },
+    "c8.sys_arm_to_latch": {
+     "from": "u_switch/sys_arm/Q",
+     "to": "u_switch/u_sys_gate/u_latch/D",
+     "delay_ns": 0.74,
+     "slack_ns": 0.0
+    },
+    "c8.ld_latch_to_memory.max": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[1]",
+     "delay_ns": 5.9,
+     "slack_ns": 192.4
+    },
+    "c8.ld_latch_to_memory.min": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[0]",
+     "delay_ns": 3.0,
+     "slack_ns": 300.4
+    },
+    "c3.reset_pin_to_CEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 48.81
+    },
+    "c3.reset_pin_to_GWEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/GWEN",
+     "delay_ns": 39.15
+    },
+    "c3.session_end_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 51.255,
+     "slack_ns": 450.2
+    },
+    "c3.session_end_to_memory.min": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 4.49,
+     "slack_ns": 1.125
+    },
+    "c3.port_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 51.255,
+     "slack_ns": 450.2
+    },
+    "c3.port_to_memory.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 3.1,
+     "slack_ns": -0.222
+    },
+    "c4.sys_force_from_flop": {
+     "from": "u_switch/late/Q",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 1.066
+    },
+    "c4.sys_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.611
+    },
+    "c4.ld_force_from_flop": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 1.986
+    },
+    "c4.ld_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 1.32
+    },
+    "c5.quiet_recovery": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 5.672,
+     "slack_ns": 55.9
+    },
+    "c5.quiet_removal": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 5.663,
+     "slack_ns": 5.141
+    },
+    "c5.quiet_to_sync_reset.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 10.648,
+     "slack_ns": 52.66
+    },
+    "c5.quiet_to_sync_reset.min": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 5.663,
+     "slack_ns": 5.141
+    },
+    "c5.session_pin": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 48.81
+    },
+    "c5.session_flops": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 48.915
+    },
+    "c5.ld_loaded": {
+     "from": "u_tpi/loaded/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 10.552
+    },
+    "c5.por": {
+     "from": "por_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 17.07
+    },
+    "c6.session_pin_to_quiet": {
+     "from": "rst_pin_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 35.78
+    },
+    "c6.session_flops_to_quiet": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 38.235
+    },
+    "c6.turn_to_sys_flops": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/sys_meta/RN",
+     "delay_ns": 0.702
+    },
+    "c6.session_to_turn_late.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 31.296,
+     "slack_ns": 466.9
+    },
+    "c6.session_to_turn_late.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 29.649,
+     "slack_ns": 29.9
+    },
+    "c6.turn_to_ld_flops.max": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.842,
+     "slack_ns": 297.4
+    },
+    "c6.turn_to_ld_flops.min": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.842,
+     "slack_ns": 201.0
+    },
+    "c6.session_to_port.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_tpi/u_phy/prev_bit/RN",
+     "delay_ns": 31.186,
+     "slack_ns": 242.4
+    },
+    "c6.session_to_port.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 29.539,
+     "slack_ns": 22.42
+    },
+    "c6.session_pin_to_port": {
+     "from": "rst_pin_n",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 28.79
+    },
+    "c6.por_to_handover": {
+     "from": "por_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 1.363
+    },
+    "c7.bytes_to_core": {
+     "from": "u_tpi/u_regs/cal/Q",
+     "to": "u_core/u_fetch/nvm_byte/D",
+     "delay_ns": 2.582
+    },
+    "all.clk.max": {
+     "from": "program_memory/Q[1]",
+     "to": "u_core/u_fetch/fetch_pc/D",
+     "delay_ns": 58.418,
+     "slack_ns": 3.257
+    },
+    "all.clk.min": {
+     "from": "u_switch/sys_meta/Q",
+     "to": "u_switch/sys_arm/D",
+     "delay_ns": 0.0,
+     "slack_ns": 0.91
+    },
+    "all.tpiclk.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 5.6,
+     "slack_ns": 42.97
+    },
+    "all.tpiclk.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 3.1,
+     "slack_ns": -0.222
+    },
+    "all.asynchronous.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 5.672,
+     "slack_ns": 55.9
+    },
+    "all.asynchronous.min": {
+     "from": "u_port_b/pin/Q",
+     "to": "u_port_b/pcif/SETN",
+     "delay_ns": 2.579,
+     "slack_ns": 3.656
+    }
+   },
+   "pulse": {
+    "sys_latch_E_high": {
+     "actual_ns": 33.34,
+     "tool_required_ns": 0.82,
+     "library_worst_ns": 1.246,
+     "slack_ns": 32.094
+    },
+    "ld_latch_E_high": {
+     "actual_ns": 199.99,
+     "tool_required_ns": 0.82,
+     "library_worst_ns": 1.246,
+     "slack_ns": 198.744
+    },
+    "memory_CLK_high": {
+     "actual_ns": 33.27,
+     "view_required_ns": 8.0
+    },
+    "memory_CLK_low": {
+     "actual_ns": 33.22,
+     "view_required_ns": 6.0
+    }
+   },
+   "RN_low_library_ns": 0.731,
+   "enable_settled": {
+    "sys": {
+     "low_time_ns": 33.35,
+     "settled_after_ns": 2.72,
+     "slack_ns": 30.13
+    },
+    "ld": {
+     "low_time_ns": 200.0,
+     "settled_after_ns": 2.88,
+     "slack_ns": 196.62
+    }
+   },
+   "missed": {
+    "hold program_memory/GWEN": -0.22
+   },
+   "electrical": [
+    "u_port_b/_207_/A1",
+    "u_port_b/_210_/A1",
+    "u_port_b/_211_/A1",
+    "u_port_b/_212_/I",
+    "u_port_b/_229_/A1",
+    "u_port_b/_232_/C",
+    "u_switch/_121_/A1",
+    "u_switch/_126_/A2",
+    "u_switch/_129_/A2",
+    "u_switch/_135_/A1",
+    "u_switch/_138_/A1",
+    "u_switch/_141_/A1",
+    "u_switch/_143_/A1",
+    "u_switch/_145_/A1",
+    "u_switch/_148_/A1",
+    "u_tpi/_0723_/ZN",
+    "u_tpi/cal_erase/RN",
+    "u_tpi/cal_write/RN",
+    "u_tpi/cfg_erase/RN",
+    "u_tpi/cfg_write/RN",
+    "u_tpi/erase_cnt/RN",
+    "u_tpi/guard/RN",
+    "u_tpi/have_low/RN",
+    "u_tpi/insn/RN",
+    "u_tpi/key_cnt/RN",
+    "u_tpi/key_ok/RN",
+    "u_tpi/low_byte/RN",
+    "u_tpi/mem_a/RN",
+    "u_tpi/mem_d/RN",
+    "u_tpi/mem_rd/RN",
+    "u_tpi/mem_wmask/SETN",
+    "u_tpi/mem_wr/RN",
+    "u_tpi/nvmcmd/RN",
+    "u_tpi/pr/RN",
+    "u_tpi/read_cnt/RN",
+    "u_tpi/read_lane/RN",
+    "u_tpi/state/RN",
+    "u_tpi/state/SETN",
+    "u_tpi/touched/RN",
+    "u_tpi/tx_byte/RN",
+    "u_tpi/tx_mem/RN",
+    "u_tpi/tx_start/RN",
+    "u_tpi/u_phy/_231_/A1",
+    "u_tpi/u_phy/_302_/B",
+    "u_tpi/u_phy/_333_/I",
+    "u_tpi/u_phy/bit_cnt/RN",
+    "u_tpi/u_phy/collision/RN",
+    "u_tpi/u_phy/data_oe/RN",
+    "u_tpi/u_phy/data_out/SETN",
+    "u_tpi/u_phy/in_break/RN",
+    "u_tpi/u_phy/in_frame/RN",
+    "u_tpi/u_phy/prev_bit/RN",
+    "u_tpi/u_phy/rx_break/RN",
+    "u_tpi/u_phy/rx_done/RN",
+    "u_tpi/u_phy/rx_error/RN",
+    "u_tpi/u_phy/since_start/RN",
+    "u_tpi/u_phy/tx_bit/RN",
+    "u_tpi/u_phy/tx_shift/SETN",
+    "u_tpi/u_phy/tx_state/RN"
+   ],
+   "crossings": {
+    "u_switch/ld_meta/D (clk to tpiclk)": 1,
+    "u_switch/u_ld_gate/u_latch/RN (clk to tpiclk)": 1,
+    "program_memory/.* (clk to tpiclk)": 9,
+    "u_tpi/tx_byte/D (clk to tpiclk)": 1,
+    "pb_(out|oe)\\[0\\] (clk to tpiclk)": 2,
+    "u_switch/(sys_meta/(D|RN)|sys_arm/RN) (tpiclk to clk)": 3,
+    "u_switch/u_sys_gate/u_latch/(RN|D) (tpiclk to clk)": 2,
+    "u_switch/quiet/(D|RN) (tpiclk to clk)": 1,
+    "program_memory/.* (tpiclk to clk)": 74,
+    "u_port_b/.*/(RN|D|SETN) (tpiclk to clk)": 16,
+    "u_core/.*/D (tpiclk to clk)": 19
+   }
+  },
+  "tt_025C_3v30/high200": {
+   "paths": {
+    "c2.pin_to_port.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 3.0,
+     "slack_ns": 46.26
+    },
+    "c2.pin_to_port.min": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.1,
+     "slack_ns": 99.57
+    },
+    "c2.reply": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 3.2,
+     "slack_ns": 195.2
+    },
+    "c2.drive_from_rising": {
+     "from": "u_tpi/busy/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 20.786
+    },
+    "c8.tx_to_pin_flops": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 2.582,
+     "slack_ns": 195.3
+    },
+    "c8.data_oe_back": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 2.9,
+     "slack_ns": 295.1
+    },
+    "c8.every_rise_to_fall.max": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 2.582,
+     "slack_ns": 195.3
+    },
+    "c8.every_rise_to_fall.min": {
+     "from": "u_tpi/u_phy/tx_shift/Q",
+     "to": "u_tpi/u_phy/data_oe/D",
+     "delay_ns": 0.142,
+     "slack_ns": 300.5
+    },
+    "c8.every_fall_to_rise.max": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 2.9,
+     "slack_ns": 295.1
+    },
+    "c8.every_fall_to_rise.min": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.2,
+     "slack_ns": 200.8
+    },
+    "c8.ld_arm_to_latch": {
+     "from": "u_switch/ld_arm/Q",
+     "to": "u_switch/u_ld_gate/u_latch/D",
+     "delay_ns": 0.3,
+     "slack_ns": 0.0
+    },
+    "c8.sys_arm_to_latch": {
+     "from": "u_switch/sys_arm/Q",
+     "to": "u_switch/u_sys_gate/u_latch/D",
+     "delay_ns": 0.37,
+     "slack_ns": 0.0
+    },
+    "c8.ld_latch_to_memory.max": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[1]",
+     "delay_ns": 3.1,
+     "slack_ns": 295.9
+    },
+    "c8.ld_latch_to_memory.min": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[0]",
+     "delay_ns": 1.6,
+     "slack_ns": 199.6
+    },
+    "c3.reset_pin_to_CEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 25.49
+    },
+    "c3.reset_pin_to_GWEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/GWEN",
+     "delay_ns": 20.43
+    },
+    "c3.session_end_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 26.756,
+     "slack_ns": 473.9
+    },
+    "c3.session_end_to_memory.min": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 2.383,
+     "slack_ns": -0.094
+    },
+    "c3.port_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 26.756,
+     "slack_ns": 473.9
+    },
+    "c3.port_to_memory.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.663,
+     "slack_ns": -0.792
+    },
+    "c4.sys_force_from_flop": {
+     "from": "u_switch/late/Q",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.515
+    },
+    "c4.sys_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.319
+    },
+    "c4.ld_force_from_flop": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 1.038
+    },
+    "c4.ld_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 0.707
+    },
+    "c5.quiet_recovery": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.973,
+     "slack_ns": 60.87
+    },
+    "c5.quiet_removal": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.968,
+     "slack_ns": 2.42
+    },
+    "c5.quiet_to_sync_reset.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 5.455,
+     "slack_ns": 59.3
+    },
+    "c5.quiet_to_sync_reset.min": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.968,
+     "slack_ns": 2.42
+    },
+    "c5.session_pin": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 25.49
+    },
+    "c5.session_flops": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 25.396
+    },
+    "c5.ld_loaded": {
+     "from": "u_tpi/loaded/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 5.409
+    },
+    "c5.por": {
+     "from": "por_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 9.075
+    },
+    "c6.session_pin_to_quiet": {
+     "from": "rst_pin_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 18.69
+    },
+    "c6.session_flops_to_quiet": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 19.956
+    },
+    "c6.turn_to_sys_flops": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/sys_meta/RN",
+     "delay_ns": 0.351
+    },
+    "c6.session_to_turn_late.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 16.523,
+     "slack_ns": 482.3
+    },
+    "c6.session_to_turn_late.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 15.69,
+     "slack_ns": 15.57
+    },
+    "c6.turn_to_ld_flops.max": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.417,
+     "slack_ns": 198.5
+    },
+    "c6.turn_to_ld_flops.min": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.417,
+     "slack_ns": 300.3
+    },
+    "c6.session_to_port.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_tpi/u_phy/prev_bit/RN",
+     "delay_ns": 16.643,
+     "slack_ns": 170.5
+    },
+    "c6.session_to_port.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 15.81,
+     "slack_ns": 11.47
+    },
+    "c6.session_pin_to_port": {
+     "from": "rst_pin_n",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 15.29
+    },
+    "c6.por_to_handover": {
+     "from": "por_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 0.712
+    },
+    "c7.bytes_to_core": {
+     "from": "u_tpi/u_regs/cal/Q",
+     "to": "u_core/u_fetch/nvm_byte/D",
+     "delay_ns": 1.264
+    },
+    "all.clk.max": {
+     "from": "u_port_b/pin_latched/Q",
+     "to": "u_port_b/pin/D",
+     "delay_ns": 0.0,
+     "slack_ns": 31.68
+    },
+    "all.clk.min": {
+     "from": "u_core/u_fetch/fetch_pc/Q",
+     "to": "program_memory/A[7]",
+     "delay_ns": 2.233,
+     "slack_ns": -0.124
+    },
+    "all.tpiclk.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 3.0,
+     "slack_ns": 46.26
+    },
+    "all.tpiclk.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.663,
+     "slack_ns": -0.792
+    },
+    "all.asynchronous.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.973,
+     "slack_ns": 60.87
+    },
+    "all.asynchronous.min": {
+     "from": "u_port_b/pin/Q",
+     "to": "u_port_b/pcif/SETN",
+     "delay_ns": 1.23,
+     "slack_ns": 1.547
+    }
+   },
+   "pulse": {
+    "sys_latch_E_high": {
+     "actual_ns": 33.35,
+     "tool_required_ns": 0.4,
+     "library_worst_ns": 0.617,
+     "slack_ns": 32.733
+    },
+    "ld_latch_E_high": {
+     "actual_ns": 300.0,
+     "tool_required_ns": 0.4,
+     "library_worst_ns": 0.617,
+     "slack_ns": 299.383
+    },
+    "memory_CLK_high": {
+     "actual_ns": 33.34,
+     "view_required_ns": 6.0
+    },
+    "memory_CLK_low": {
+     "actual_ns": 33.26,
+     "view_required_ns": 4.0
+    }
+   },
+   "RN_low_library_ns": 0.383,
+   "enable_settled": {
+    "sys": {
+     "low_time_ns": 33.35,
+     "settled_after_ns": 1.35,
+     "slack_ns": 31.5
+    },
+    "ld": {
+     "low_time_ns": 300.0,
+     "settled_after_ns": 1.46,
+     "slack_ns": 298.04
+    }
+   },
+   "missed": {
+    "hold program_memory/A[0]": -0.31,
+    "hold program_memory/A[1]": -0.31,
+    "hold program_memory/A[2]": -0.31,
+    "hold program_memory/A[3]": -0.31,
+    "hold program_memory/A[4]": -0.31,
+    "hold program_memory/A[5]": -0.31,
+    "hold program_memory/A[6]": -0.31,
+    "hold program_memory/A[7]": -0.31,
+    "hold program_memory/D[0]": -0.43,
+    "hold program_memory/D[10]": -0.43,
+    "hold program_memory/D[11]": -0.43,
+    "hold program_memory/D[12]": -0.43,
+    "hold program_memory/D[13]": -0.43,
+    "hold program_memory/D[14]": -0.43,
+    "hold program_memory/D[15]": -0.43,
+    "hold program_memory/D[16]": -0.43,
+    "hold program_memory/D[17]": -0.43,
+    "hold program_memory/D[18]": -0.43,
+    "hold program_memory/D[19]": -0.43,
+    "hold program_memory/D[1]": -0.43,
+    "hold program_memory/D[20]": -0.43,
+    "hold program_memory/D[21]": -0.43,
+    "hold program_memory/D[22]": -0.43,
+    "hold program_memory/D[23]": -0.43,
+    "hold program_memory/D[24]": -0.43,
+    "hold program_memory/D[25]": -0.43,
+    "hold program_memory/D[26]": -0.43,
+    "hold program_memory/D[27]": -0.43,
+    "hold program_memory/D[28]": -0.43,
+    "hold program_memory/D[29]": -0.43,
+    "hold program_memory/D[2]": -0.43,
+    "hold program_memory/D[30]": -0.43,
+    "hold program_memory/D[31]": -0.43,
+    "hold program_memory/D[3]": -0.43,
+    "hold program_memory/D[4]": -0.43,
+    "hold program_memory/D[5]": -0.43,
+    "hold program_memory/D[6]": -0.43,
+    "hold program_memory/D[7]": -0.43,
+    "hold program_memory/D[8]": -0.43,
+    "hold program_memory/D[9]": -0.43,
+    "hold program_memory/GWEN": -0.79
+   },
+   "electrical": [
+    "u_port_b/_207_/A1",
+    "u_port_b/_210_/A1",
+    "u_port_b/_211_/A1",
+    "u_port_b/_212_/I",
+    "u_port_b/_229_/A1",
+    "u_port_b/_232_/C",
+    "u_switch/_121_/A1",
+    "u_switch/_126_/A2",
+    "u_switch/_129_/A2",
+    "u_switch/_130_/ZN",
+    "u_switch/_135_/A1",
+    "u_switch/_138_/A1",
+    "u_switch/_141_/A1",
+    "u_switch/_143_/A1",
+    "u_switch/_145_/A1",
+    "u_switch/_148_/A1",
+    "u_tpi/_0723_/ZN",
+    "u_tpi/cal_erase/RN",
+    "u_tpi/cal_write/RN",
+    "u_tpi/cfg_erase/RN",
+    "u_tpi/cfg_write/RN",
+    "u_tpi/erase_cnt/RN",
+    "u_tpi/guard/RN",
+    "u_tpi/have_low/RN",
+    "u_tpi/insn/RN",
+    "u_tpi/key_cnt/RN",
+    "u_tpi/key_ok/RN",
+    "u_tpi/low_byte/RN",
+    "u_tpi/mem_a/RN",
+    "u_tpi/mem_d/RN",
+    "u_tpi/mem_rd/RN",
+    "u_tpi/mem_wmask/SETN",
+    "u_tpi/mem_wr/RN",
+    "u_tpi/nvmcmd/RN",
+    "u_tpi/pr/RN",
+    "u_tpi/read_cnt/RN",
+    "u_tpi/read_lane/RN",
+    "u_tpi/state/RN",
+    "u_tpi/state/SETN",
+    "u_tpi/touched/RN",
+    "u_tpi/tx_byte/RN",
+    "u_tpi/tx_mem/RN",
+    "u_tpi/tx_start/RN",
+    "u_tpi/u_phy/_231_/A1",
+    "u_tpi/u_phy/_302_/B",
+    "u_tpi/u_phy/_333_/I",
+    "u_tpi/u_phy/bit_cnt/RN",
+    "u_tpi/u_phy/collision/RN",
+    "u_tpi/u_phy/data_oe/RN",
+    "u_tpi/u_phy/data_out/SETN",
+    "u_tpi/u_phy/in_break/RN",
+    "u_tpi/u_phy/in_frame/RN",
+    "u_tpi/u_phy/prev_bit/RN",
+    "u_tpi/u_phy/rx_break/RN",
+    "u_tpi/u_phy/rx_done/RN",
+    "u_tpi/u_phy/rx_error/RN",
+    "u_tpi/u_phy/since_start/RN",
+    "u_tpi/u_phy/tx_bit/RN",
+    "u_tpi/u_phy/tx_shift/SETN",
+    "u_tpi/u_phy/tx_state/RN"
+   ],
+   "crossings": {
+    "u_switch/ld_meta/D (clk to tpiclk)": 1,
+    "u_switch/u_ld_gate/u_latch/RN (clk to tpiclk)": 1,
+    "program_memory/.* (clk to tpiclk)": 9,
+    "u_tpi/tx_byte/D (clk to tpiclk)": 1,
+    "pb_(out|oe)\\[0\\] (clk to tpiclk)": 2,
+    "u_switch/(sys_meta/(D|RN)|sys_arm/RN) (tpiclk to clk)": 3,
+    "u_switch/u_sys_gate/u_latch/(RN|D) (tpiclk to clk)": 2,
+    "u_switch/quiet/(D|RN) (tpiclk to clk)": 1,
+    "program_memory/.* (tpiclk to clk)": 74,
+    "u_port_b/.*/(RN|D|SETN) (tpiclk to clk)": 16,
+    "u_core/.*/D (tpiclk to clk)": 19
+   }
+  },
+  "tt_025C_3v30/high300": {
+   "paths": {
+    "c2.pin_to_port.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 3.0,
+     "slack_ns": 46.26
+    },
+    "c2.pin_to_port.min": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.1,
+     "slack_ns": 99.57
+    },
+    "c2.reply": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 3.2,
+     "slack_ns": 195.2
+    },
+    "c2.drive_from_rising": {
+     "from": "u_tpi/busy/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 20.786
+    },
+    "c8.tx_to_pin_flops": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 2.582,
+     "slack_ns": 295.3
+    },
+    "c8.data_oe_back": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 2.9,
+     "slack_ns": 195.1
+    },
+    "c8.every_rise_to_fall.max": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 2.582,
+     "slack_ns": 295.3
+    },
+    "c8.every_rise_to_fall.min": {
+     "from": "u_tpi/u_phy/tx_shift/Q",
+     "to": "u_tpi/u_phy/data_oe/D",
+     "delay_ns": 0.142,
+     "slack_ns": 200.5
+    },
+    "c8.every_fall_to_rise.max": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 2.9,
+     "slack_ns": 195.1
+    },
+    "c8.every_fall_to_rise.min": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.2,
+     "slack_ns": 300.8
+    },
+    "c8.ld_arm_to_latch": {
+     "from": "u_switch/ld_arm/Q",
+     "to": "u_switch/u_ld_gate/u_latch/D",
+     "delay_ns": 0.3,
+     "slack_ns": 0.0
+    },
+    "c8.sys_arm_to_latch": {
+     "from": "u_switch/sys_arm/Q",
+     "to": "u_switch/u_sys_gate/u_latch/D",
+     "delay_ns": 0.37,
+     "slack_ns": 0.0
+    },
+    "c8.ld_latch_to_memory.max": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[1]",
+     "delay_ns": 3.1,
+     "slack_ns": 195.9
+    },
+    "c8.ld_latch_to_memory.min": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[0]",
+     "delay_ns": 1.6,
+     "slack_ns": 299.6
+    },
+    "c3.reset_pin_to_CEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 25.49
+    },
+    "c3.reset_pin_to_GWEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/GWEN",
+     "delay_ns": 20.43
+    },
+    "c3.session_end_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 26.756,
+     "slack_ns": 473.9
+    },
+    "c3.session_end_to_memory.min": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 2.383,
+     "slack_ns": -0.094
+    },
+    "c3.port_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 26.756,
+     "slack_ns": 473.9
+    },
+    "c3.port_to_memory.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.663,
+     "slack_ns": -0.792
+    },
+    "c4.sys_force_from_flop": {
+     "from": "u_switch/late/Q",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.515
+    },
+    "c4.sys_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.319
+    },
+    "c4.ld_force_from_flop": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 1.038
+    },
+    "c4.ld_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 0.707
+    },
+    "c5.quiet_recovery": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.973,
+     "slack_ns": 60.87
+    },
+    "c5.quiet_removal": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.968,
+     "slack_ns": 2.42
+    },
+    "c5.quiet_to_sync_reset.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 5.455,
+     "slack_ns": 59.3
+    },
+    "c5.quiet_to_sync_reset.min": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.968,
+     "slack_ns": 2.42
+    },
+    "c5.session_pin": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 25.49
+    },
+    "c5.session_flops": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 25.396
+    },
+    "c5.ld_loaded": {
+     "from": "u_tpi/loaded/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 5.409
+    },
+    "c5.por": {
+     "from": "por_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 9.075
+    },
+    "c6.session_pin_to_quiet": {
+     "from": "rst_pin_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 18.69
+    },
+    "c6.session_flops_to_quiet": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 19.956
+    },
+    "c6.turn_to_sys_flops": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/sys_meta/RN",
+     "delay_ns": 0.351
+    },
+    "c6.session_to_turn_late.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 16.523,
+     "slack_ns": 482.3
+    },
+    "c6.session_to_turn_late.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 15.69,
+     "slack_ns": 15.57
+    },
+    "c6.turn_to_ld_flops.max": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.417,
+     "slack_ns": 298.5
+    },
+    "c6.turn_to_ld_flops.min": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.417,
+     "slack_ns": 200.3
+    },
+    "c6.session_to_port.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_tpi/u_phy/prev_bit/RN",
+     "delay_ns": 16.643,
+     "slack_ns": 270.5
+    },
+    "c6.session_to_port.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 15.81,
+     "slack_ns": 11.47
+    },
+    "c6.session_pin_to_port": {
+     "from": "rst_pin_n",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 15.29
+    },
+    "c6.por_to_handover": {
+     "from": "por_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 0.712
+    },
+    "c7.bytes_to_core": {
+     "from": "u_tpi/u_regs/cal/Q",
+     "to": "u_core/u_fetch/nvm_byte/D",
+     "delay_ns": 1.264
+    },
+    "all.clk.max": {
+     "from": "u_port_b/pin_latched/Q",
+     "to": "u_port_b/pin/D",
+     "delay_ns": 0.0,
+     "slack_ns": 31.68
+    },
+    "all.clk.min": {
+     "from": "u_core/u_fetch/fetch_pc/Q",
+     "to": "program_memory/A[7]",
+     "delay_ns": 2.233,
+     "slack_ns": -0.124
+    },
+    "all.tpiclk.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 3.0,
+     "slack_ns": 46.26
+    },
+    "all.tpiclk.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.663,
+     "slack_ns": -0.792
+    },
+    "all.asynchronous.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.973,
+     "slack_ns": 60.87
+    },
+    "all.asynchronous.min": {
+     "from": "u_port_b/pin/Q",
+     "to": "u_port_b/pcif/SETN",
+     "delay_ns": 1.23,
+     "slack_ns": 1.547
+    }
+   },
+   "pulse": {
+    "sys_latch_E_high": {
+     "actual_ns": 33.35,
+     "tool_required_ns": 0.4,
+     "library_worst_ns": 0.617,
+     "slack_ns": 32.733
+    },
+    "ld_latch_E_high": {
+     "actual_ns": 200.0,
+     "tool_required_ns": 0.4,
+     "library_worst_ns": 0.617,
+     "slack_ns": 199.383
+    },
+    "memory_CLK_high": {
+     "actual_ns": 33.34,
+     "view_required_ns": 6.0
+    },
+    "memory_CLK_low": {
+     "actual_ns": 33.26,
+     "view_required_ns": 4.0
+    }
+   },
+   "RN_low_library_ns": 0.383,
+   "enable_settled": {
+    "sys": {
+     "low_time_ns": 33.35,
+     "settled_after_ns": 1.35,
+     "slack_ns": 31.5
+    },
+    "ld": {
+     "low_time_ns": 200.0,
+     "settled_after_ns": 1.46,
+     "slack_ns": 198.04
+    }
+   },
+   "missed": {
+    "hold program_memory/A[0]": -0.31,
+    "hold program_memory/A[1]": -0.31,
+    "hold program_memory/A[2]": -0.31,
+    "hold program_memory/A[3]": -0.31,
+    "hold program_memory/A[4]": -0.31,
+    "hold program_memory/A[5]": -0.31,
+    "hold program_memory/A[6]": -0.31,
+    "hold program_memory/A[7]": -0.31,
+    "hold program_memory/D[0]": -0.43,
+    "hold program_memory/D[10]": -0.43,
+    "hold program_memory/D[11]": -0.43,
+    "hold program_memory/D[12]": -0.43,
+    "hold program_memory/D[13]": -0.43,
+    "hold program_memory/D[14]": -0.43,
+    "hold program_memory/D[15]": -0.43,
+    "hold program_memory/D[16]": -0.43,
+    "hold program_memory/D[17]": -0.43,
+    "hold program_memory/D[18]": -0.43,
+    "hold program_memory/D[19]": -0.43,
+    "hold program_memory/D[1]": -0.43,
+    "hold program_memory/D[20]": -0.43,
+    "hold program_memory/D[21]": -0.43,
+    "hold program_memory/D[22]": -0.43,
+    "hold program_memory/D[23]": -0.43,
+    "hold program_memory/D[24]": -0.43,
+    "hold program_memory/D[25]": -0.43,
+    "hold program_memory/D[26]": -0.43,
+    "hold program_memory/D[27]": -0.43,
+    "hold program_memory/D[28]": -0.43,
+    "hold program_memory/D[29]": -0.43,
+    "hold program_memory/D[2]": -0.43,
+    "hold program_memory/D[30]": -0.43,
+    "hold program_memory/D[31]": -0.43,
+    "hold program_memory/D[3]": -0.43,
+    "hold program_memory/D[4]": -0.43,
+    "hold program_memory/D[5]": -0.43,
+    "hold program_memory/D[6]": -0.43,
+    "hold program_memory/D[7]": -0.43,
+    "hold program_memory/D[8]": -0.43,
+    "hold program_memory/D[9]": -0.43,
+    "hold program_memory/GWEN": -0.79
+   },
+   "electrical": [
+    "u_port_b/_207_/A1",
+    "u_port_b/_210_/A1",
+    "u_port_b/_211_/A1",
+    "u_port_b/_212_/I",
+    "u_port_b/_229_/A1",
+    "u_port_b/_232_/C",
+    "u_switch/_121_/A1",
+    "u_switch/_126_/A2",
+    "u_switch/_129_/A2",
+    "u_switch/_130_/ZN",
+    "u_switch/_135_/A1",
+    "u_switch/_138_/A1",
+    "u_switch/_141_/A1",
+    "u_switch/_143_/A1",
+    "u_switch/_145_/A1",
+    "u_switch/_148_/A1",
+    "u_tpi/_0723_/ZN",
+    "u_tpi/cal_erase/RN",
+    "u_tpi/cal_write/RN",
+    "u_tpi/cfg_erase/RN",
+    "u_tpi/cfg_write/RN",
+    "u_tpi/erase_cnt/RN",
+    "u_tpi/guard/RN",
+    "u_tpi/have_low/RN",
+    "u_tpi/insn/RN",
+    "u_tpi/key_cnt/RN",
+    "u_tpi/key_ok/RN",
+    "u_tpi/low_byte/RN",
+    "u_tpi/mem_a/RN",
+    "u_tpi/mem_d/RN",
+    "u_tpi/mem_rd/RN",
+    "u_tpi/mem_wmask/SETN",
+    "u_tpi/mem_wr/RN",
+    "u_tpi/nvmcmd/RN",
+    "u_tpi/pr/RN",
+    "u_tpi/read_cnt/RN",
+    "u_tpi/read_lane/RN",
+    "u_tpi/state/RN",
+    "u_tpi/state/SETN",
+    "u_tpi/touched/RN",
+    "u_tpi/tx_byte/RN",
+    "u_tpi/tx_mem/RN",
+    "u_tpi/tx_start/RN",
+    "u_tpi/u_phy/_231_/A1",
+    "u_tpi/u_phy/_302_/B",
+    "u_tpi/u_phy/_333_/I",
+    "u_tpi/u_phy/bit_cnt/RN",
+    "u_tpi/u_phy/collision/RN",
+    "u_tpi/u_phy/data_oe/RN",
+    "u_tpi/u_phy/data_out/SETN",
+    "u_tpi/u_phy/in_break/RN",
+    "u_tpi/u_phy/in_frame/RN",
+    "u_tpi/u_phy/prev_bit/RN",
+    "u_tpi/u_phy/rx_break/RN",
+    "u_tpi/u_phy/rx_done/RN",
+    "u_tpi/u_phy/rx_error/RN",
+    "u_tpi/u_phy/since_start/RN",
+    "u_tpi/u_phy/tx_bit/RN",
+    "u_tpi/u_phy/tx_shift/SETN",
+    "u_tpi/u_phy/tx_state/RN"
+   ],
+   "crossings": {
+    "u_switch/ld_meta/D (clk to tpiclk)": 1,
+    "u_switch/u_ld_gate/u_latch/RN (clk to tpiclk)": 1,
+    "program_memory/.* (clk to tpiclk)": 9,
+    "u_tpi/tx_byte/D (clk to tpiclk)": 1,
+    "pb_(out|oe)\\[0\\] (clk to tpiclk)": 2,
+    "u_switch/(sys_meta/(D|RN)|sys_arm/RN) (tpiclk to clk)": 3,
+    "u_switch/u_sys_gate/u_latch/(RN|D) (tpiclk to clk)": 2,
+    "u_switch/quiet/(D|RN) (tpiclk to clk)": 1,
+    "program_memory/.* (tpiclk to clk)": 74,
+    "u_port_b/.*/(RN|D|SETN) (tpiclk to clk)": 16,
+    "u_core/.*/D (tpiclk to clk)": 19
+   }
+  },
+  "ff_n40C_3v60/high200": {
+   "paths": {
+    "c2.pin_to_port.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 1.7,
+     "slack_ns": 47.63
+    },
+    "c2.pin_to_port.min": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.1,
+     "slack_ns": 99.54
+    },
+    "c2.reply": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 2.0,
+     "slack_ns": 196.9
+    },
+    "c2.drive_from_rising": {
+     "from": "u_tpi/busy/Q",
+     "to": "pb_out[0]",
+     "delay_ns": 12.725
+    },
+    "c8.tx_to_pin_flops": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 1.533,
+     "slack_ns": 197.0
+    },
+    "c8.data_oe_back": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 1.7,
+     "slack_ns": 297.0
+    },
+    "c8.every_rise_to_fall.max": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 1.533,
+     "slack_ns": 197.0
+    },
+    "c8.every_rise_to_fall.min": {
+     "from": "u_tpi/u_phy/tx_shift/Q",
+     "to": "u_tpi/u_phy/data_oe/D",
+     "delay_ns": 0.083,
+     "slack_ns": 300.1
+    },
+    "c8.every_fall_to_rise.max": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 1.7,
+     "slack_ns": 297.0
+    },
+    "c8.every_fall_to_rise.min": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.2,
+     "slack_ns": 200.2
+    },
+    "c8.ld_arm_to_latch": {
+     "from": "u_switch/ld_arm/Q",
+     "to": "u_switch/u_ld_gate/u_latch/D",
+     "delay_ns": 0.2,
+     "slack_ns": 0.0
+    },
+    "c8.sys_arm_to_latch": {
+     "from": "u_switch/sys_arm/Q",
+     "to": "u_switch/u_sys_gate/u_latch/D",
+     "delay_ns": 0.21,
+     "slack_ns": 0.0
+    },
+    "c8.ld_latch_to_memory.max": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[1]",
+     "delay_ns": 1.9,
+     "slack_ns": 297.4
+    },
+    "c8.ld_latch_to_memory.min": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[0]",
+     "delay_ns": 1.0,
+     "slack_ns": 199.2
+    },
+    "c3.reset_pin_to_CEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 15.4
+    },
+    "c3.reset_pin_to_GWEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/GWEN",
+     "delay_ns": 12.4
+    },
+    "c3.session_end_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 16.151,
+     "slack_ns": 484.1
+    },
+    "c3.session_end_to_memory.min": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.453,
+     "slack_ns": -0.599
+    },
+    "c3.port_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 16.151,
+     "slack_ns": 484.1
+    },
+    "c3.port_to_memory.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.02,
+     "slack_ns": -1.018
+    },
+    "c4.sys_force_from_flop": {
+     "from": "u_switch/late/Q",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.291
+    },
+    "c4.sys_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.193
+    },
+    "c4.ld_force_from_flop": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 0.603
+    },
+    "c4.ld_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 0.418
+    },
+    "c5.quiet_recovery": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 1.821,
+     "slack_ns": 63.01
+    },
+    "c5.quiet_removal": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 1.818,
+     "slack_ns": 1.262
+    },
+    "c5.quiet_to_sync_reset.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 3.27,
+     "slack_ns": 62.1
+    },
+    "c5.quiet_to_sync_reset.min": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 1.818,
+     "slack_ns": 1.262
+    },
+    "c5.session_pin": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 15.4
+    },
+    "c5.session_flops": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 15.311
+    },
+    "c5.ld_loaded": {
+     "from": "u_tpi/loaded/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 3.243
+    },
+    "c5.por": {
+     "from": "por_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 5.492
+    },
+    "c6.session_pin_to_quiet": {
+     "from": "rst_pin_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 11.33
+    },
+    "c6.session_flops_to_quiet": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 12.081
+    },
+    "c6.turn_to_sys_flops": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/sys_meta/RN",
+     "delay_ns": 0.2
+    },
+    "c6.session_to_turn_late.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 10.115,
+     "slack_ns": 489.0
+    },
+    "c6.session_to_turn_late.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 9.613,
+     "slack_ns": 9.326
+    },
+    "c6.turn_to_ld_flops.max": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.241,
+     "slack_ns": 198.9
+    },
+    "c6.turn_to_ld_flops.min": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.241,
+     "slack_ns": 300.0
+    },
+    "c6.session_to_port.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_tpi/u_phy/prev_bit/RN",
+     "delay_ns": 10.385,
+     "slack_ns": 181.7
+    },
+    "c6.session_to_port.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 9.873,
+     "slack_ns": 7.101
+    },
+    "c6.session_pin_to_port": {
+     "from": "rst_pin_n",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 9.71
+    },
+    "c6.por_to_handover": {
+     "from": "por_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 0.428
+    },
+    "c7.bytes_to_core": {
+     "from": "u_tpi/u_regs/cal/Q",
+     "to": "u_core/u_fetch/nvm_byte/D",
+     "delay_ns": 0.714
+    },
+    "all.clk.max": {
+     "from": "u_port_b/pin_latched/Q",
+     "to": "u_port_b/pin/D",
+     "delay_ns": 0.0,
+     "slack_ns": 32.18
+    },
+    "all.clk.min": {
+     "from": "u_core/u_fetch/fetch_pc/Q",
+     "to": "program_memory/A[7]",
+     "delay_ns": 1.33,
+     "slack_ns": -0.636
+    },
+    "all.tpiclk.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 1.7,
+     "slack_ns": 47.63
+    },
+    "all.tpiclk.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.02,
+     "slack_ns": -1.018
+    },
+    "all.asynchronous.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 1.821,
+     "slack_ns": 63.01
+    },
+    "all.asynchronous.min": {
+     "from": "u_port_b/pin/Q",
+     "to": "u_port_b/pcif/SETN",
+     "delay_ns": 0.674,
+     "slack_ns": 0.652
+    }
+   },
+   "pulse": {
+    "sys_latch_E_high": {
+     "actual_ns": 33.35,
+     "tool_required_ns": 0.23,
+     "library_worst_ns": 0.347,
+     "slack_ns": 33.003
+    },
+    "ld_latch_E_high": {
+     "actual_ns": 300.0,
+     "tool_required_ns": 0.23,
+     "library_worst_ns": 0.347,
+     "slack_ns": 299.653
+    },
+    "memory_CLK_high": {
+     "actual_ns": 33.35,
+     "view_required_ns": 4.0
+    },
+    "memory_CLK_low": {
+     "actual_ns": 33.3,
+     "view_required_ns": 4.0
+    }
+   },
+   "RN_low_library_ns": 0.234,
+   "enable_settled": {
+    "sys": {
+     "low_time_ns": 33.35,
+     "settled_after_ns": 0.77,
+     "slack_ns": 32.08
+    },
+    "ld": {
+     "low_time_ns": 300.0,
+     "settled_after_ns": 0.89,
+     "slack_ns": 298.61
+    }
+   },
+   "missed": {
+    "hold program_memory/A[0]": -0.75,
+    "hold program_memory/A[1]": -0.75,
+    "hold program_memory/A[2]": -0.75,
+    "hold program_memory/A[3]": -0.75,
+    "hold program_memory/A[4]": -0.75,
+    "hold program_memory/A[5]": -0.75,
+    "hold program_memory/A[6]": -0.75,
+    "hold program_memory/A[7]": -0.75,
+    "hold program_memory/D[0]": -0.49,
+    "hold program_memory/D[10]": -0.49,
+    "hold program_memory/D[11]": -0.49,
+    "hold program_memory/D[12]": -0.49,
+    "hold program_memory/D[13]": -0.49,
+    "hold program_memory/D[14]": -0.49,
+    "hold program_memory/D[15]": -0.49,
+    "hold program_memory/D[16]": -0.49,
+    "hold program_memory/D[17]": -0.49,
+    "hold program_memory/D[18]": -0.49,
+    "hold program_memory/D[19]": -0.49,
+    "hold program_memory/D[1]": -0.49,
+    "hold program_memory/D[20]": -0.49,
+    "hold program_memory/D[21]": -0.49,
+    "hold program_memory/D[22]": -0.49,
+    "hold program_memory/D[23]": -0.49,
+    "hold program_memory/D[24]": -0.49,
+    "hold program_memory/D[25]": -0.49,
+    "hold program_memory/D[26]": -0.49,
+    "hold program_memory/D[27]": -0.49,
+    "hold program_memory/D[28]": -0.49,
+    "hold program_memory/D[29]": -0.49,
+    "hold program_memory/D[2]": -0.49,
+    "hold program_memory/D[30]": -0.49,
+    "hold program_memory/D[31]": -0.49,
+    "hold program_memory/D[3]": -0.49,
+    "hold program_memory/D[4]": -0.49,
+    "hold program_memory/D[5]": -0.49,
+    "hold program_memory/D[6]": -0.49,
+    "hold program_memory/D[7]": -0.49,
+    "hold program_memory/D[8]": -0.49,
+    "hold program_memory/D[9]": -0.49,
+    "hold program_memory/GWEN": -1.02,
+    "hold u_switch/ld_arm/D": -0.11,
+    "hold u_switch/sys_arm/D": -0.11
+   },
+   "electrical": [
+    "u_port_b/_207_/A1",
+    "u_port_b/_210_/A1",
+    "u_port_b/_211_/A1",
+    "u_port_b/_212_/I",
+    "u_port_b/_229_/A1",
+    "u_port_b/_232_/C",
+    "u_switch/_121_/A1",
+    "u_switch/_126_/A2",
+    "u_switch/_129_/A2",
+    "u_switch/_135_/A1",
+    "u_switch/_138_/A1",
+    "u_switch/_141_/A1",
+    "u_switch/_143_/A1",
+    "u_switch/_145_/A1",
+    "u_switch/_148_/A1",
+    "u_tpi/_0723_/ZN",
+    "u_tpi/cal_erase/RN",
+    "u_tpi/cal_write/RN",
+    "u_tpi/cfg_erase/RN",
+    "u_tpi/cfg_write/RN",
+    "u_tpi/erase_cnt/RN",
+    "u_tpi/guard/RN",
+    "u_tpi/have_low/RN",
+    "u_tpi/insn/RN",
+    "u_tpi/key_cnt/RN",
+    "u_tpi/key_ok/RN",
+    "u_tpi/low_byte/RN",
+    "u_tpi/mem_a/RN",
+    "u_tpi/mem_d/RN",
+    "u_tpi/mem_rd/RN",
+    "u_tpi/mem_wmask/SETN",
+    "u_tpi/mem_wr/RN",
+    "u_tpi/nvmcmd/RN",
+    "u_tpi/pr/RN",
+    "u_tpi/read_cnt/RN",
+    "u_tpi/read_lane/RN",
+    "u_tpi/state/RN",
+    "u_tpi/state/SETN",
+    "u_tpi/touched/RN",
+    "u_tpi/tx_byte/RN",
+    "u_tpi/tx_mem/RN",
+    "u_tpi/tx_start/RN",
+    "u_tpi/u_phy/_231_/A1",
+    "u_tpi/u_phy/_302_/B",
+    "u_tpi/u_phy/_333_/I",
+    "u_tpi/u_phy/bit_cnt/RN",
+    "u_tpi/u_phy/collision/RN",
+    "u_tpi/u_phy/data_oe/RN",
+    "u_tpi/u_phy/data_out/SETN",
+    "u_tpi/u_phy/in_break/RN",
+    "u_tpi/u_phy/in_frame/RN",
+    "u_tpi/u_phy/prev_bit/RN",
+    "u_tpi/u_phy/rx_break/RN",
+    "u_tpi/u_phy/rx_done/RN",
+    "u_tpi/u_phy/rx_error/RN",
+    "u_tpi/u_phy/since_start/RN",
+    "u_tpi/u_phy/tx_bit/RN",
+    "u_tpi/u_phy/tx_shift/SETN",
+    "u_tpi/u_phy/tx_state/RN"
+   ],
+   "crossings": {
+    "u_switch/ld_meta/D (clk to tpiclk)": 1,
+    "u_switch/u_ld_gate/u_latch/RN (clk to tpiclk)": 1,
+    "program_memory/.* (clk to tpiclk)": 9,
+    "u_tpi/tx_byte/D (clk to tpiclk)": 1,
+    "pb_(out|oe)\\[0\\] (clk to tpiclk)": 2,
+    "u_switch/(sys_meta/(D|RN)|sys_arm/RN) (tpiclk to clk)": 3,
+    "u_switch/u_sys_gate/u_latch/(RN|D) (tpiclk to clk)": 2,
+    "u_switch/quiet/(D|RN) (tpiclk to clk)": 1,
+    "program_memory/.* (tpiclk to clk)": 74,
+    "u_port_b/.*/(RN|D|SETN) (tpiclk to clk)": 16,
+    "u_core/.*/D (tpiclk to clk)": 19
+   }
+  },
+  "ff_n40C_3v60/high300": {
+   "paths": {
+    "c2.pin_to_port.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 1.7,
+     "slack_ns": 47.63
+    },
+    "c2.pin_to_port.min": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.1,
+     "slack_ns": 99.54
+    },
+    "c2.reply": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 2.0,
+     "slack_ns": 196.9
+    },
+    "c2.drive_from_rising": {
+     "from": "u_tpi/busy/Q",
+     "to": "pb_out[0]",
+     "delay_ns": 12.725
+    },
+    "c8.tx_to_pin_flops": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 1.533,
+     "slack_ns": 297.0
+    },
+    "c8.data_oe_back": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 1.7,
+     "slack_ns": 197.0
+    },
+    "c8.every_rise_to_fall.max": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 1.533,
+     "slack_ns": 297.0
+    },
+    "c8.every_rise_to_fall.min": {
+     "from": "u_tpi/u_phy/tx_shift/Q",
+     "to": "u_tpi/u_phy/data_oe/D",
+     "delay_ns": 0.083,
+     "slack_ns": 200.1
+    },
+    "c8.every_fall_to_rise.max": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 1.7,
+     "slack_ns": 197.0
+    },
+    "c8.every_fall_to_rise.min": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.2,
+     "slack_ns": 300.2
+    },
+    "c8.ld_arm_to_latch": {
+     "from": "u_switch/ld_arm/Q",
+     "to": "u_switch/u_ld_gate/u_latch/D",
+     "delay_ns": 0.2,
+     "slack_ns": 0.0
+    },
+    "c8.sys_arm_to_latch": {
+     "from": "u_switch/sys_arm/Q",
+     "to": "u_switch/u_sys_gate/u_latch/D",
+     "delay_ns": 0.21,
+     "slack_ns": 0.0
+    },
+    "c8.ld_latch_to_memory.max": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[1]",
+     "delay_ns": 1.9,
+     "slack_ns": 197.4
+    },
+    "c8.ld_latch_to_memory.min": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[0]",
+     "delay_ns": 1.0,
+     "slack_ns": 299.2
+    },
+    "c3.reset_pin_to_CEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 15.4
+    },
+    "c3.reset_pin_to_GWEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/GWEN",
+     "delay_ns": 12.4
+    },
+    "c3.session_end_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 16.151,
+     "slack_ns": 484.1
+    },
+    "c3.session_end_to_memory.min": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.453,
+     "slack_ns": -0.599
+    },
+    "c3.port_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 16.151,
+     "slack_ns": 484.1
+    },
+    "c3.port_to_memory.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.02,
+     "slack_ns": -1.018
+    },
+    "c4.sys_force_from_flop": {
+     "from": "u_switch/late/Q",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.291
+    },
+    "c4.sys_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.193
+    },
+    "c4.ld_force_from_flop": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 0.603
+    },
+    "c4.ld_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 0.418
+    },
+    "c5.quiet_recovery": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 1.821,
+     "slack_ns": 63.01
+    },
+    "c5.quiet_removal": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 1.818,
+     "slack_ns": 1.262
+    },
+    "c5.quiet_to_sync_reset.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 3.27,
+     "slack_ns": 62.1
+    },
+    "c5.quiet_to_sync_reset.min": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 1.818,
+     "slack_ns": 1.262
+    },
+    "c5.session_pin": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 15.4
+    },
+    "c5.session_flops": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 15.311
+    },
+    "c5.ld_loaded": {
+     "from": "u_tpi/loaded/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 3.243
+    },
+    "c5.por": {
+     "from": "por_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 5.492
+    },
+    "c6.session_pin_to_quiet": {
+     "from": "rst_pin_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 11.33
+    },
+    "c6.session_flops_to_quiet": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 12.081
+    },
+    "c6.turn_to_sys_flops": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/sys_meta/RN",
+     "delay_ns": 0.2
+    },
+    "c6.session_to_turn_late.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 10.115,
+     "slack_ns": 489.0
+    },
+    "c6.session_to_turn_late.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 9.613,
+     "slack_ns": 9.326
+    },
+    "c6.turn_to_ld_flops.max": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.241,
+     "slack_ns": 298.9
+    },
+    "c6.turn_to_ld_flops.min": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.241,
+     "slack_ns": 200.0
+    },
+    "c6.session_to_port.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_tpi/u_phy/prev_bit/RN",
+     "delay_ns": 10.385,
+     "slack_ns": 281.7
+    },
+    "c6.session_to_port.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 9.873,
+     "slack_ns": 7.101
+    },
+    "c6.session_pin_to_port": {
+     "from": "rst_pin_n",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 9.71
+    },
+    "c6.por_to_handover": {
+     "from": "por_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 0.428
+    },
+    "c7.bytes_to_core": {
+     "from": "u_tpi/u_regs/cal/Q",
+     "to": "u_core/u_fetch/nvm_byte/D",
+     "delay_ns": 0.714
+    },
+    "all.clk.max": {
+     "from": "u_port_b/pin_latched/Q",
+     "to": "u_port_b/pin/D",
+     "delay_ns": 0.0,
+     "slack_ns": 32.18
+    },
+    "all.clk.min": {
+     "from": "u_core/u_fetch/fetch_pc/Q",
+     "to": "program_memory/A[7]",
+     "delay_ns": 1.33,
+     "slack_ns": -0.636
+    },
+    "all.tpiclk.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 1.7,
+     "slack_ns": 47.63
+    },
+    "all.tpiclk.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.02,
+     "slack_ns": -1.018
+    },
+    "all.asynchronous.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 1.821,
+     "slack_ns": 63.01
+    },
+    "all.asynchronous.min": {
+     "from": "u_port_b/pin/Q",
+     "to": "u_port_b/pcif/SETN",
+     "delay_ns": 0.674,
+     "slack_ns": 0.652
+    }
+   },
+   "pulse": {
+    "sys_latch_E_high": {
+     "actual_ns": 33.35,
+     "tool_required_ns": 0.23,
+     "library_worst_ns": 0.347,
+     "slack_ns": 33.003
+    },
+    "ld_latch_E_high": {
+     "actual_ns": 200.0,
+     "tool_required_ns": 0.23,
+     "library_worst_ns": 0.347,
+     "slack_ns": 199.653
+    },
+    "memory_CLK_high": {
+     "actual_ns": 33.35,
+     "view_required_ns": 4.0
+    },
+    "memory_CLK_low": {
+     "actual_ns": 33.3,
+     "view_required_ns": 4.0
+    }
+   },
+   "RN_low_library_ns": 0.234,
+   "enable_settled": {
+    "sys": {
+     "low_time_ns": 33.35,
+     "settled_after_ns": 0.77,
+     "slack_ns": 32.08
+    },
+    "ld": {
+     "low_time_ns": 200.0,
+     "settled_after_ns": 0.89,
+     "slack_ns": 198.61
+    }
+   },
+   "missed": {
+    "hold program_memory/A[0]": -0.75,
+    "hold program_memory/A[1]": -0.75,
+    "hold program_memory/A[2]": -0.75,
+    "hold program_memory/A[3]": -0.75,
+    "hold program_memory/A[4]": -0.75,
+    "hold program_memory/A[5]": -0.75,
+    "hold program_memory/A[6]": -0.75,
+    "hold program_memory/A[7]": -0.75,
+    "hold program_memory/D[0]": -0.49,
+    "hold program_memory/D[10]": -0.49,
+    "hold program_memory/D[11]": -0.49,
+    "hold program_memory/D[12]": -0.49,
+    "hold program_memory/D[13]": -0.49,
+    "hold program_memory/D[14]": -0.49,
+    "hold program_memory/D[15]": -0.49,
+    "hold program_memory/D[16]": -0.49,
+    "hold program_memory/D[17]": -0.49,
+    "hold program_memory/D[18]": -0.49,
+    "hold program_memory/D[19]": -0.49,
+    "hold program_memory/D[1]": -0.49,
+    "hold program_memory/D[20]": -0.49,
+    "hold program_memory/D[21]": -0.49,
+    "hold program_memory/D[22]": -0.49,
+    "hold program_memory/D[23]": -0.49,
+    "hold program_memory/D[24]": -0.49,
+    "hold program_memory/D[25]": -0.49,
+    "hold program_memory/D[26]": -0.49,
+    "hold program_memory/D[27]": -0.49,
+    "hold program_memory/D[28]": -0.49,
+    "hold program_memory/D[29]": -0.49,
+    "hold program_memory/D[2]": -0.49,
+    "hold program_memory/D[30]": -0.49,
+    "hold program_memory/D[31]": -0.49,
+    "hold program_memory/D[3]": -0.49,
+    "hold program_memory/D[4]": -0.49,
+    "hold program_memory/D[5]": -0.49,
+    "hold program_memory/D[6]": -0.49,
+    "hold program_memory/D[7]": -0.49,
+    "hold program_memory/D[8]": -0.49,
+    "hold program_memory/D[9]": -0.49,
+    "hold program_memory/GWEN": -1.02,
+    "hold u_switch/ld_arm/D": -0.11,
+    "hold u_switch/sys_arm/D": -0.11
+   },
+   "electrical": [
+    "u_port_b/_207_/A1",
+    "u_port_b/_210_/A1",
+    "u_port_b/_211_/A1",
+    "u_port_b/_212_/I",
+    "u_port_b/_229_/A1",
+    "u_port_b/_232_/C",
+    "u_switch/_121_/A1",
+    "u_switch/_126_/A2",
+    "u_switch/_129_/A2",
+    "u_switch/_135_/A1",
+    "u_switch/_138_/A1",
+    "u_switch/_141_/A1",
+    "u_switch/_143_/A1",
+    "u_switch/_145_/A1",
+    "u_switch/_148_/A1",
+    "u_tpi/_0723_/ZN",
+    "u_tpi/cal_erase/RN",
+    "u_tpi/cal_write/RN",
+    "u_tpi/cfg_erase/RN",
+    "u_tpi/cfg_write/RN",
+    "u_tpi/erase_cnt/RN",
+    "u_tpi/guard/RN",
+    "u_tpi/have_low/RN",
+    "u_tpi/insn/RN",
+    "u_tpi/key_cnt/RN",
+    "u_tpi/key_ok/RN",
+    "u_tpi/low_byte/RN",
+    "u_tpi/mem_a/RN",
+    "u_tpi/mem_d/RN",
+    "u_tpi/mem_rd/RN",
+    "u_tpi/mem_wmask/SETN",
+    "u_tpi/mem_wr/RN",
+    "u_tpi/nvmcmd/RN",
+    "u_tpi/pr/RN",
+    "u_tpi/read_cnt/RN",
+    "u_tpi/read_lane/RN",
+    "u_tpi/state/RN",
+    "u_tpi/state/SETN",
+    "u_tpi/touched/RN",
+    "u_tpi/tx_byte/RN",
+    "u_tpi/tx_mem/RN",
+    "u_tpi/tx_start/RN",
+    "u_tpi/u_phy/_231_/A1",
+    "u_tpi/u_phy/_302_/B",
+    "u_tpi/u_phy/_333_/I",
+    "u_tpi/u_phy/bit_cnt/RN",
+    "u_tpi/u_phy/collision/RN",
+    "u_tpi/u_phy/data_oe/RN",
+    "u_tpi/u_phy/data_out/SETN",
+    "u_tpi/u_phy/in_break/RN",
+    "u_tpi/u_phy/in_frame/RN",
+    "u_tpi/u_phy/prev_bit/RN",
+    "u_tpi/u_phy/rx_break/RN",
+    "u_tpi/u_phy/rx_done/RN",
+    "u_tpi/u_phy/rx_error/RN",
+    "u_tpi/u_phy/since_start/RN",
+    "u_tpi/u_phy/tx_bit/RN",
+    "u_tpi/u_phy/tx_shift/SETN",
+    "u_tpi/u_phy/tx_state/RN"
+   ],
+   "crossings": {
+    "u_switch/ld_meta/D (clk to tpiclk)": 1,
+    "u_switch/u_ld_gate/u_latch/RN (clk to tpiclk)": 1,
+    "program_memory/.* (clk to tpiclk)": 9,
+    "u_tpi/tx_byte/D (clk to tpiclk)": 1,
+    "pb_(out|oe)\\[0\\] (clk to tpiclk)": 2,
+    "u_switch/(sys_meta/(D|RN)|sys_arm/RN) (tpiclk to clk)": 3,
+    "u_switch/u_sys_gate/u_latch/(RN|D) (tpiclk to clk)": 2,
+    "u_switch/quiet/(D|RN) (tpiclk to clk)": 1,
+    "program_memory/.* (tpiclk to clk)": 74,
+    "u_port_b/.*/(RN|D|SETN) (tpiclk to clk)": 16,
+    "u_core/.*/D (tpiclk to clk)": 19
+   }
+  },
+  "ff_125C_3v60/high200": {
+   "paths": {
+    "c2.pin_to_port.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 2.5,
+     "slack_ns": 46.71
+    },
+    "c2.pin_to_port.min": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.1,
+     "slack_ns": 99.55
+    },
+    "c2.reply": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 2.9,
+     "slack_ns": 195.7
+    },
+    "c2.drive_from_rising": {
+     "from": "u_tpi/busy/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 19.061
+    },
+    "c8.tx_to_pin_flops": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 2.112,
+     "slack_ns": 196.0
+    },
+    "c8.data_oe_back": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 2.5,
+     "slack_ns": 295.8
+    },
+    "c8.every_rise_to_fall.max": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 2.112,
+     "slack_ns": 196.0
+    },
+    "c8.every_rise_to_fall.min": {
+     "from": "u_tpi/u_phy/tx_shift/Q",
+     "to": "u_tpi/u_phy/data_oe/D",
+     "delay_ns": 0.12,
+     "slack_ns": 300.3
+    },
+    "c8.every_fall_to_rise.max": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 2.5,
+     "slack_ns": 295.8
+    },
+    "c8.every_fall_to_rise.min": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.2,
+     "slack_ns": 200.6
+    },
+    "c8.ld_arm_to_latch": {
+     "from": "u_switch/ld_arm/Q",
+     "to": "u_switch/u_ld_gate/u_latch/D",
+     "delay_ns": 0.3,
+     "slack_ns": 0.0
+    },
+    "c8.sys_arm_to_latch": {
+     "from": "u_switch/sys_arm/Q",
+     "to": "u_switch/u_sys_gate/u_latch/D",
+     "delay_ns": 0.32,
+     "slack_ns": 0.0
+    },
+    "c8.ld_latch_to_memory.max": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 3.0,
+     "slack_ns": 296.4
+    },
+    "c8.ld_latch_to_memory.min": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[0]",
+     "delay_ns": 1.4,
+     "slack_ns": 199.5
+    },
+    "c3.reset_pin_to_CEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 23.79
+    },
+    "c3.reset_pin_to_GWEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/GWEN",
+     "delay_ns": 18.89
+    },
+    "c3.session_end_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 24.8,
+     "slack_ns": 475.7
+    },
+    "c3.session_end_to_memory.min": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 2.015,
+     "slack_ns": -0.273
+    },
+    "c3.port_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 24.8,
+     "slack_ns": 475.7
+    },
+    "c3.port_to_memory.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.437,
+     "slack_ns": -0.834
+    },
+    "c4.sys_force_from_flop": {
+     "from": "u_switch/late/Q",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.338
+    },
+    "c4.sys_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.301
+    },
+    "c4.ld_force_from_flop": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 0.915
+    },
+    "c4.ld_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 0.641
+    },
+    "c5.quiet_recovery": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.523,
+     "slack_ns": 61.62
+    },
+    "c5.quiet_removal": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.517,
+     "slack_ns": 1.966
+    },
+    "c5.quiet_to_sync_reset.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 4.702,
+     "slack_ns": 60.27
+    },
+    "c5.quiet_to_sync_reset.min": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.517,
+     "slack_ns": 1.966
+    },
+    "c5.session_pin": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 23.79
+    },
+    "c5.session_flops": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 23.561
+    },
+    "c5.ld_loaded": {
+     "from": "u_tpi/loaded/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 4.67
+    },
+    "c5.por": {
+     "from": "por_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 8.171
+    },
+    "c6.session_pin_to_quiet": {
+     "from": "rst_pin_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 17.98
+    },
+    "c6.session_flops_to_quiet": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 18.991
+    },
+    "c6.turn_to_sys_flops": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/sys_meta/RN",
+     "delay_ns": 0.3
+    },
+    "c6.session_to_turn_late.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 13.598,
+     "slack_ns": 485.3
+    },
+    "c6.session_to_turn_late.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 12.945,
+     "slack_ns": 12.77
+    },
+    "c6.turn_to_ld_flops.max": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.346,
+     "slack_ns": 198.6
+    },
+    "c6.turn_to_ld_flops.min": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.346,
+     "slack_ns": 300.2
+    },
+    "c6.session_to_port.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_tpi/u_phy/prev_bit/RN",
+     "delay_ns": 13.908,
+     "slack_ns": 174.8
+    },
+    "c6.session_to_port.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 13.245,
+     "slack_ns": 9.532
+    },
+    "c6.session_pin_to_port": {
+     "from": "rst_pin_n",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 12.93
+    },
+    "c6.por_to_handover": {
+     "from": "por_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 0.615
+    },
+    "c7.bytes_to_core": {
+     "from": "u_tpi/u_regs/cal/Q",
+     "to": "u_core/u_fetch/nvm_byte/D",
+     "delay_ns": 1.057
+    },
+    "all.clk.max": {
+     "from": "u_port_b/pin_latched/Q",
+     "to": "u_port_b/pin/D",
+     "delay_ns": 0.0,
+     "slack_ns": 31.88
+    },
+    "all.clk.min": {
+     "from": "u_core/u_fetch/fetch_pc/Q",
+     "to": "program_memory/A[7]",
+     "delay_ns": 1.901,
+     "slack_ns": -0.291
+    },
+    "all.tpiclk.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 2.5,
+     "slack_ns": 46.71
+    },
+    "all.tpiclk.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.437,
+     "slack_ns": -0.834
+    },
+    "all.asynchronous.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.523,
+     "slack_ns": 61.62
+    },
+    "all.asynchronous.min": {
+     "from": "u_port_b/pin/Q",
+     "to": "u_port_b/pcif/SETN",
+     "delay_ns": 1.003,
+     "slack_ns": 1.204
+    }
+   },
+   "pulse": {
+    "sys_latch_E_high": {
+     "actual_ns": 33.36,
+     "tool_required_ns": 0.36,
+     "library_worst_ns": 0.509,
+     "slack_ns": 32.851
+    },
+    "ld_latch_E_high": {
+     "actual_ns": 300.01,
+     "tool_required_ns": 0.36,
+     "library_worst_ns": 0.509,
+     "slack_ns": 299.501
+    },
+    "memory_CLK_high": {
+     "actual_ns": 33.39,
+     "view_required_ns": 6.0
+    },
+    "memory_CLK_low": {
+     "actual_ns": 33.24,
+     "view_required_ns": 4.0
+    }
+   },
+   "RN_low_library_ns": 0.319,
+   "enable_settled": {
+    "sys": {
+     "low_time_ns": 33.35,
+     "settled_after_ns": 1.14,
+     "slack_ns": 31.71
+    },
+    "ld": {
+     "low_time_ns": 300.0,
+     "settled_after_ns": 1.3,
+     "slack_ns": 298.2
+    }
+   },
+   "missed": {
+    "hold program_memory/A[0]": -0.47,
+    "hold program_memory/A[1]": -0.47,
+    "hold program_memory/A[2]": -0.47,
+    "hold program_memory/A[3]": -0.47,
+    "hold program_memory/A[4]": -0.47,
+    "hold program_memory/A[5]": -0.47,
+    "hold program_memory/A[6]": -0.47,
+    "hold program_memory/A[7]": -0.47,
+    "hold program_memory/D[0]": -0.42,
+    "hold program_memory/D[10]": -0.42,
+    "hold program_memory/D[11]": -0.42,
+    "hold program_memory/D[12]": -0.42,
+    "hold program_memory/D[13]": -0.42,
+    "hold program_memory/D[14]": -0.42,
+    "hold program_memory/D[15]": -0.42,
+    "hold program_memory/D[16]": -0.42,
+    "hold program_memory/D[17]": -0.42,
+    "hold program_memory/D[18]": -0.42,
+    "hold program_memory/D[19]": -0.42,
+    "hold program_memory/D[1]": -0.42,
+    "hold program_memory/D[20]": -0.42,
+    "hold program_memory/D[21]": -0.42,
+    "hold program_memory/D[22]": -0.42,
+    "hold program_memory/D[23]": -0.42,
+    "hold program_memory/D[24]": -0.42,
+    "hold program_memory/D[25]": -0.42,
+    "hold program_memory/D[26]": -0.42,
+    "hold program_memory/D[27]": -0.42,
+    "hold program_memory/D[28]": -0.42,
+    "hold program_memory/D[29]": -0.42,
+    "hold program_memory/D[2]": -0.42,
+    "hold program_memory/D[30]": -0.42,
+    "hold program_memory/D[31]": -0.42,
+    "hold program_memory/D[3]": -0.42,
+    "hold program_memory/D[4]": -0.42,
+    "hold program_memory/D[5]": -0.42,
+    "hold program_memory/D[6]": -0.42,
+    "hold program_memory/D[7]": -0.42,
+    "hold program_memory/D[8]": -0.42,
+    "hold program_memory/D[9]": -0.42,
+    "hold program_memory/GWEN": -0.83
+   },
+   "electrical": [
+    "u_port_b/_207_/A1",
+    "u_port_b/_210_/A1",
+    "u_port_b/_211_/A1",
+    "u_port_b/_212_/I",
+    "u_port_b/_229_/A1",
+    "u_port_b/_232_/C",
+    "u_port_b/_232_/ZN",
+    "u_switch/_121_/A1",
+    "u_switch/_126_/A2",
+    "u_switch/_129_/A2",
+    "u_switch/_130_/ZN",
+    "u_switch/_135_/A1",
+    "u_switch/_138_/A1",
+    "u_switch/_141_/A1",
+    "u_switch/_143_/A1",
+    "u_switch/_145_/A1",
+    "u_switch/_148_/A1",
+    "u_tpi/_0723_/ZN",
+    "u_tpi/cal_erase/RN",
+    "u_tpi/cal_write/RN",
+    "u_tpi/cfg_erase/RN",
+    "u_tpi/cfg_write/RN",
+    "u_tpi/erase_cnt/RN",
+    "u_tpi/guard/RN",
+    "u_tpi/have_low/RN",
+    "u_tpi/insn/RN",
+    "u_tpi/key_cnt/RN",
+    "u_tpi/key_ok/RN",
+    "u_tpi/low_byte/RN",
+    "u_tpi/mem_a/RN",
+    "u_tpi/mem_d/RN",
+    "u_tpi/mem_rd/RN",
+    "u_tpi/mem_wmask/SETN",
+    "u_tpi/mem_wr/RN",
+    "u_tpi/nvmcmd/RN",
+    "u_tpi/pr/RN",
+    "u_tpi/read_cnt/RN",
+    "u_tpi/read_lane/RN",
+    "u_tpi/state/RN",
+    "u_tpi/state/SETN",
+    "u_tpi/touched/RN",
+    "u_tpi/tx_byte/RN",
+    "u_tpi/tx_mem/RN",
+    "u_tpi/tx_start/RN",
+    "u_tpi/u_phy/_231_/A1",
+    "u_tpi/u_phy/_302_/B",
+    "u_tpi/u_phy/_333_/I",
+    "u_tpi/u_phy/bit_cnt/RN",
+    "u_tpi/u_phy/collision/RN",
+    "u_tpi/u_phy/data_oe/RN",
+    "u_tpi/u_phy/data_out/SETN",
+    "u_tpi/u_phy/in_break/RN",
+    "u_tpi/u_phy/in_frame/RN",
+    "u_tpi/u_phy/prev_bit/RN",
+    "u_tpi/u_phy/rx_break/RN",
+    "u_tpi/u_phy/rx_done/RN",
+    "u_tpi/u_phy/rx_error/RN",
+    "u_tpi/u_phy/since_start/RN",
+    "u_tpi/u_phy/tx_bit/RN",
+    "u_tpi/u_phy/tx_shift/SETN",
+    "u_tpi/u_phy/tx_state/RN"
+   ],
+   "crossings": {
+    "u_switch/ld_meta/D (clk to tpiclk)": 1,
+    "u_switch/u_ld_gate/u_latch/RN (clk to tpiclk)": 1,
+    "program_memory/.* (clk to tpiclk)": 9,
+    "u_tpi/tx_byte/D (clk to tpiclk)": 1,
+    "pb_(out|oe)\\[0\\] (clk to tpiclk)": 2,
+    "u_switch/(sys_meta/(D|RN)|sys_arm/RN) (tpiclk to clk)": 3,
+    "u_switch/u_sys_gate/u_latch/(RN|D) (tpiclk to clk)": 2,
+    "u_switch/quiet/(D|RN) (tpiclk to clk)": 1,
+    "program_memory/.* (tpiclk to clk)": 74,
+    "u_port_b/.*/(RN|D|SETN) (tpiclk to clk)": 16,
+    "u_core/.*/D (tpiclk to clk)": 19
+   }
+  },
+  "ff_125C_3v60/high300": {
+   "paths": {
+    "c2.pin_to_port.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 2.5,
+     "slack_ns": 46.71
+    },
+    "c2.pin_to_port.min": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.1,
+     "slack_ns": 99.55
+    },
+    "c2.reply": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 2.9,
+     "slack_ns": 195.7
+    },
+    "c2.drive_from_rising": {
+     "from": "u_tpi/busy/Q",
+     "to": "pb_oe[0]",
+     "delay_ns": 19.061
+    },
+    "c8.tx_to_pin_flops": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 2.112,
+     "slack_ns": 296.0
+    },
+    "c8.data_oe_back": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 2.5,
+     "slack_ns": 195.8
+    },
+    "c8.every_rise_to_fall.max": {
+     "from": "u_tpi/u_phy/tx_state/Q",
+     "to": "u_tpi/u_phy/prev_bit/D",
+     "delay_ns": 2.112,
+     "slack_ns": 296.0
+    },
+    "c8.every_rise_to_fall.min": {
+     "from": "u_tpi/u_phy/tx_shift/Q",
+     "to": "u_tpi/u_phy/data_oe/D",
+     "delay_ns": 0.12,
+     "slack_ns": 200.3
+    },
+    "c8.every_fall_to_rise.max": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/tx_bit/D",
+     "delay_ns": 2.5,
+     "slack_ns": 195.8
+    },
+    "c8.every_fall_to_rise.min": {
+     "from": "u_tpi/u_phy/data_oe/Q",
+     "to": "u_tpi/u_phy/collision/D",
+     "delay_ns": 0.2,
+     "slack_ns": 300.6
+    },
+    "c8.ld_arm_to_latch": {
+     "from": "u_switch/ld_arm/Q",
+     "to": "u_switch/u_ld_gate/u_latch/D",
+     "delay_ns": 0.3,
+     "slack_ns": 0.0
+    },
+    "c8.sys_arm_to_latch": {
+     "from": "u_switch/sys_arm/Q",
+     "to": "u_switch/u_sys_gate/u_latch/D",
+     "delay_ns": 0.32,
+     "slack_ns": 0.0
+    },
+    "c8.ld_latch_to_memory.max": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 3.0,
+     "slack_ns": 196.4
+    },
+    "c8.ld_latch_to_memory.min": {
+     "from": "u_switch/u_ld_gate/u_latch/Q",
+     "to": "program_memory/A[0]",
+     "delay_ns": 1.4,
+     "slack_ns": 299.5
+    },
+    "c3.reset_pin_to_CEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 23.79
+    },
+    "c3.reset_pin_to_GWEN": {
+     "from": "rst_pin_n",
+     "to": "program_memory/GWEN",
+     "delay_ns": 18.89
+    },
+    "c3.session_end_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 24.8,
+     "slack_ns": 475.7
+    },
+    "c3.session_end_to_memory.min": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 2.015,
+     "slack_ns": -0.273
+    },
+    "c3.port_to_memory.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "program_memory/CEN",
+     "delay_ns": 24.8,
+     "slack_ns": 475.7
+    },
+    "c3.port_to_memory.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.437,
+     "slack_ns": -0.834
+    },
+    "c4.sys_force_from_flop": {
+     "from": "u_switch/late/Q",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.338
+    },
+    "c4.sys_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_sys_gate/u_latch/RN",
+     "delay_ns": 0.301
+    },
+    "c4.ld_force_from_flop": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 0.915
+    },
+    "c4.ld_force_from_por": {
+     "from": "por_n",
+     "to": "u_switch/u_ld_gate/u_latch/RN",
+     "delay_ns": 0.641
+    },
+    "c5.quiet_recovery": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.523,
+     "slack_ns": 61.62
+    },
+    "c5.quiet_removal": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.517,
+     "slack_ns": 1.966
+    },
+    "c5.quiet_to_sync_reset.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 4.702,
+     "slack_ns": 60.27
+    },
+    "c5.quiet_to_sync_reset.min": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.517,
+     "slack_ns": 1.966
+    },
+    "c5.session_pin": {
+     "from": "rst_pin_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 23.79
+    },
+    "c5.session_flops": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 23.561
+    },
+    "c5.ld_loaded": {
+     "from": "u_tpi/loaded/Q",
+     "to": "u_core/u_fetch/instr_pc/D",
+     "delay_ns": 4.67
+    },
+    "c5.por": {
+     "from": "por_n",
+     "to": "program_memory/CEN",
+     "delay_ns": 8.171
+    },
+    "c6.session_pin_to_quiet": {
+     "from": "rst_pin_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 17.98
+    },
+    "c6.session_flops_to_quiet": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 18.991
+    },
+    "c6.turn_to_sys_flops": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/sys_meta/RN",
+     "delay_ns": 0.3
+    },
+    "c6.session_to_turn_late.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 13.598,
+     "slack_ns": 485.3
+    },
+    "c6.session_to_turn_late.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_switch/turn/RN",
+     "delay_ns": 12.945,
+     "slack_ns": 12.77
+    },
+    "c6.turn_to_ld_flops.max": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.346,
+     "slack_ns": 298.6
+    },
+    "c6.turn_to_ld_flops.min": {
+     "from": "u_switch/turn/Q",
+     "to": "u_switch/ld_meta/RN",
+     "delay_ns": 0.346,
+     "slack_ns": 200.2
+    },
+    "c6.session_to_port.max": {
+     "from": "u_tpi/busy/Q",
+     "to": "u_tpi/u_phy/prev_bit/RN",
+     "delay_ns": 13.908,
+     "slack_ns": 274.8
+    },
+    "c6.session_to_port.min": {
+     "from": "u_tpi/erase_tail/Q",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 13.245,
+     "slack_ns": 9.532
+    },
+    "c6.session_pin_to_port": {
+     "from": "rst_pin_n",
+     "to": "u_tpi/low_byte/RN",
+     "delay_ns": 12.93
+    },
+    "c6.por_to_handover": {
+     "from": "por_n",
+     "to": "u_switch/quiet/RN",
+     "delay_ns": 0.615
+    },
+    "c7.bytes_to_core": {
+     "from": "u_tpi/u_regs/cal/Q",
+     "to": "u_core/u_fetch/nvm_byte/D",
+     "delay_ns": 1.057
+    },
+    "all.clk.max": {
+     "from": "u_port_b/pin_latched/Q",
+     "to": "u_port_b/pin/D",
+     "delay_ns": 0.0,
+     "slack_ns": 31.88
+    },
+    "all.clk.min": {
+     "from": "u_core/u_fetch/fetch_pc/Q",
+     "to": "program_memory/A[7]",
+     "delay_ns": 1.901,
+     "slack_ns": -0.291
+    },
+    "all.tpiclk.max": {
+     "from": "tpidata_in",
+     "to": "u_tpi/u_phy/shreg/D",
+     "delay_ns": 2.5,
+     "slack_ns": 46.71
+    },
+    "all.tpiclk.min": {
+     "from": "u_tpi/mem_wr/Q",
+     "to": "program_memory/GWEN",
+     "delay_ns": 1.437,
+     "slack_ns": -0.834
+    },
+    "all.asynchronous.max": {
+     "from": "u_switch/quiet/Q",
+     "to": "u_port_b/pue/RN",
+     "delay_ns": 2.523,
+     "slack_ns": 61.62
+    },
+    "all.asynchronous.min": {
+     "from": "u_port_b/pin/Q",
+     "to": "u_port_b/pcif/SETN",
+     "delay_ns": 1.003,
+     "slack_ns": 1.204
+    }
+   },
+   "pulse": {
+    "sys_latch_E_high": {
+     "actual_ns": 33.36,
+     "tool_required_ns": 0.36,
+     "library_worst_ns": 0.509,
+     "slack_ns": 32.851
+    },
+    "ld_latch_E_high": {
+     "actual_ns": 200.01,
+     "tool_required_ns": 0.36,
+     "library_worst_ns": 0.509,
+     "slack_ns": 199.501
+    },
+    "memory_CLK_high": {
+     "actual_ns": 33.39,
+     "view_required_ns": 6.0
+    },
+    "memory_CLK_low": {
+     "actual_ns": 33.24,
+     "view_required_ns": 4.0
+    }
+   },
+   "RN_low_library_ns": 0.319,
+   "enable_settled": {
+    "sys": {
+     "low_time_ns": 33.35,
+     "settled_after_ns": 1.14,
+     "slack_ns": 31.71
+    },
+    "ld": {
+     "low_time_ns": 200.0,
+     "settled_after_ns": 1.3,
+     "slack_ns": 198.2
+    }
+   },
+   "missed": {
+    "hold program_memory/A[0]": -0.47,
+    "hold program_memory/A[1]": -0.47,
+    "hold program_memory/A[2]": -0.47,
+    "hold program_memory/A[3]": -0.47,
+    "hold program_memory/A[4]": -0.47,
+    "hold program_memory/A[5]": -0.47,
+    "hold program_memory/A[6]": -0.47,
+    "hold program_memory/A[7]": -0.47,
+    "hold program_memory/D[0]": -0.42,
+    "hold program_memory/D[10]": -0.42,
+    "hold program_memory/D[11]": -0.42,
+    "hold program_memory/D[12]": -0.42,
+    "hold program_memory/D[13]": -0.42,
+    "hold program_memory/D[14]": -0.42,
+    "hold program_memory/D[15]": -0.42,
+    "hold program_memory/D[16]": -0.42,
+    "hold program_memory/D[17]": -0.42,
+    "hold program_memory/D[18]": -0.42,
+    "hold program_memory/D[19]": -0.42,
+    "hold program_memory/D[1]": -0.42,
+    "hold program_memory/D[20]": -0.42,
+    "hold program_memory/D[21]": -0.42,
+    "hold program_memory/D[22]": -0.42,
+    "hold program_memory/D[23]": -0.42,
+    "hold program_memory/D[24]": -0.42,
+    "hold program_memory/D[25]": -0.42,
+    "hold program_memory/D[26]": -0.42,
+    "hold program_memory/D[27]": -0.42,
+    "hold program_memory/D[28]": -0.42,
+    "hold program_memory/D[29]": -0.42,
+    "hold program_memory/D[2]": -0.42,
+    "hold program_memory/D[30]": -0.42,
+    "hold program_memory/D[31]": -0.42,
+    "hold program_memory/D[3]": -0.42,
+    "hold program_memory/D[4]": -0.42,
+    "hold program_memory/D[5]": -0.42,
+    "hold program_memory/D[6]": -0.42,
+    "hold program_memory/D[7]": -0.42,
+    "hold program_memory/D[8]": -0.42,
+    "hold program_memory/D[9]": -0.42,
+    "hold program_memory/GWEN": -0.83
+   },
+   "electrical": [
+    "u_port_b/_207_/A1",
+    "u_port_b/_210_/A1",
+    "u_port_b/_211_/A1",
+    "u_port_b/_212_/I",
+    "u_port_b/_229_/A1",
+    "u_port_b/_232_/C",
+    "u_port_b/_232_/ZN",
+    "u_switch/_121_/A1",
+    "u_switch/_126_/A2",
+    "u_switch/_129_/A2",
+    "u_switch/_130_/ZN",
+    "u_switch/_135_/A1",
+    "u_switch/_138_/A1",
+    "u_switch/_141_/A1",
+    "u_switch/_143_/A1",
+    "u_switch/_145_/A1",
+    "u_switch/_148_/A1",
+    "u_tpi/_0723_/ZN",
+    "u_tpi/cal_erase/RN",
+    "u_tpi/cal_write/RN",
+    "u_tpi/cfg_erase/RN",
+    "u_tpi/cfg_write/RN",
+    "u_tpi/erase_cnt/RN",
+    "u_tpi/guard/RN",
+    "u_tpi/have_low/RN",
+    "u_tpi/insn/RN",
+    "u_tpi/key_cnt/RN",
+    "u_tpi/key_ok/RN",
+    "u_tpi/low_byte/RN",
+    "u_tpi/mem_a/RN",
+    "u_tpi/mem_d/RN",
+    "u_tpi/mem_rd/RN",
+    "u_tpi/mem_wmask/SETN",
+    "u_tpi/mem_wr/RN",
+    "u_tpi/nvmcmd/RN",
+    "u_tpi/pr/RN",
+    "u_tpi/read_cnt/RN",
+    "u_tpi/read_lane/RN",
+    "u_tpi/state/RN",
+    "u_tpi/state/SETN",
+    "u_tpi/touched/RN",
+    "u_tpi/tx_byte/RN",
+    "u_tpi/tx_mem/RN",
+    "u_tpi/tx_start/RN",
+    "u_tpi/u_phy/_231_/A1",
+    "u_tpi/u_phy/_302_/B",
+    "u_tpi/u_phy/_333_/I",
+    "u_tpi/u_phy/bit_cnt/RN",
+    "u_tpi/u_phy/collision/RN",
+    "u_tpi/u_phy/data_oe/RN",
+    "u_tpi/u_phy/data_out/SETN",
+    "u_tpi/u_phy/in_break/RN",
+    "u_tpi/u_phy/in_frame/RN",
+    "u_tpi/u_phy/prev_bit/RN",
+    "u_tpi/u_phy/rx_break/RN",
+    "u_tpi/u_phy/rx_done/RN",
+    "u_tpi/u_phy/rx_error/RN",
+    "u_tpi/u_phy/since_start/RN",
+    "u_tpi/u_phy/tx_bit/RN",
+    "u_tpi/u_phy/tx_shift/SETN",
+    "u_tpi/u_phy/tx_state/RN"
+   ],
+   "crossings": {
+    "u_switch/ld_meta/D (clk to tpiclk)": 1,
+    "u_switch/u_ld_gate/u_latch/RN (clk to tpiclk)": 1,
+    "program_memory/.* (clk to tpiclk)": 9,
+    "u_tpi/tx_byte/D (clk to tpiclk)": 1,
+    "pb_(out|oe)\\[0\\] (clk to tpiclk)": 2,
+    "u_switch/(sys_meta/(D|RN)|sys_arm/RN) (tpiclk to clk)": 3,
+    "u_switch/u_sys_gate/u_latch/(RN|D) (tpiclk to clk)": 2,
+    "u_switch/quiet/(D|RN) (tpiclk to clk)": 1,
+    "program_memory/.* (tpiclk to clk)": 74,
+    "u_port_b/.*/(RN|D|SETN) (tpiclk to clk)": 16,
+    "u_core/.*/D (tpiclk to clk)": 19
+   }
+  }
+ },
+ "worst": {
+  "c2.pin_to_port.max": {
+   "from": "tpidata_in",
+   "to": "u_tpi/u_phy/tx_bit/D",
+   "delay_ns": 5.6,
+   "slack_ns": 42.97,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c2.pin_to_port.min": {
+   "from": "tpidata_in",
+   "to": "u_tpi/u_phy/collision/D",
+   "delay_ns": 0.1,
+   "slack_ns": 99.54,
+   "at": "ff_n40C_3v60/high200"
+  },
+  "c2.reply": {
+   "from": "u_tpi/u_phy/data_oe/Q",
+   "to": "pb_oe[0]",
+   "delay_ns": 5.8,
+   "slack_ns": 191.5,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c2.drive_from_rising": {
+   "from": "u_tpi/busy/Q",
+   "to": "pb_oe[0]",
+   "delay_ns": 40.215,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c8.tx_to_pin_flops": {
+   "from": "u_tpi/u_phy/tx_state/Q",
+   "to": "u_tpi/u_phy/prev_bit/D",
+   "delay_ns": 5.036,
+   "slack_ns": 191.3,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c8.data_oe_back": {
+   "from": "u_tpi/u_phy/data_oe/Q",
+   "to": "u_tpi/u_phy/tx_bit/D",
+   "delay_ns": 5.9,
+   "slack_ns": 190.5,
+   "at": "ss_125C_3v00/high300"
+  },
+  "c8.every_rise_to_fall.max": {
+   "from": "u_tpi/u_phy/tx_state/Q",
+   "to": "u_tpi/u_phy/prev_bit/D",
+   "delay_ns": 5.036,
+   "slack_ns": 191.3,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c8.every_rise_to_fall.min": {
+   "from": "u_tpi/u_phy/tx_shift/Q",
+   "to": "u_tpi/u_phy/data_oe/D",
+   "delay_ns": 0.083,
+   "slack_ns": 200.1,
+   "at": "ff_n40C_3v60/high300"
+  },
+  "c8.every_fall_to_rise.max": {
+   "from": "u_tpi/u_phy/data_oe/Q",
+   "to": "u_tpi/u_phy/tx_bit/D",
+   "delay_ns": 5.9,
+   "slack_ns": 190.5,
+   "at": "ss_125C_3v00/high300"
+  },
+  "c8.every_fall_to_rise.min": {
+   "from": "u_tpi/u_phy/data_oe/Q",
+   "to": "u_tpi/u_phy/collision/D",
+   "delay_ns": 0.2,
+   "slack_ns": 200.2,
+   "at": "ff_n40C_3v60/high200"
+  },
+  "c8.ld_arm_to_latch": {
+   "from": "u_switch/ld_arm/Q",
+   "to": "u_switch/u_ld_gate/u_latch/D",
+   "delay_ns": 0.4,
+   "slack_ns": 0.0,
+   "at": "ss_n40C_3v00/high200"
+  },
+  "c8.sys_arm_to_latch": {
+   "from": "u_switch/sys_arm/Q",
+   "to": "u_switch/u_sys_gate/u_latch/D",
+   "delay_ns": 0.5,
+   "slack_ns": 0.0,
+   "at": "ss_n40C_3v00/high200"
+  },
+  "c8.ld_latch_to_memory.max": {
+   "from": "u_switch/u_ld_gate/u_latch/Q",
+   "to": "program_memory/A[1]",
+   "delay_ns": 5.9,
+   "slack_ns": 192.4,
+   "at": "ss_125C_3v00/high300"
+  },
+  "c8.ld_latch_to_memory.min": {
+   "from": "u_switch/u_ld_gate/u_latch/Q",
+   "to": "program_memory/A[0]",
+   "delay_ns": 1.0,
+   "slack_ns": 199.2,
+   "at": "ff_n40C_3v60/high200"
+  },
+  "c3.reset_pin_to_CEN": {
+   "from": "rst_pin_n",
+   "to": "program_memory/CEN",
+   "delay_ns": 48.81,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c3.reset_pin_to_GWEN": {
+   "from": "rst_pin_n",
+   "to": "program_memory/GWEN",
+   "delay_ns": 39.15,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c3.session_end_to_memory.max": {
+   "from": "u_tpi/busy/Q",
+   "to": "program_memory/CEN",
+   "delay_ns": 51.255,
+   "slack_ns": 450.2,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c3.session_end_to_memory.min": {
+   "from": "u_tpi/busy/Q",
+   "to": "program_memory/GWEN",
+   "delay_ns": 1.453,
+   "slack_ns": -0.599,
+   "at": "ff_n40C_3v60/high200"
+  },
+  "c3.port_to_memory.max": {
+   "from": "u_tpi/busy/Q",
+   "to": "program_memory/CEN",
+   "delay_ns": 51.255,
+   "slack_ns": 450.2,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c3.port_to_memory.min": {
+   "from": "u_tpi/mem_wr/Q",
+   "to": "program_memory/GWEN",
+   "delay_ns": 1.02,
+   "slack_ns": -1.018,
+   "at": "ff_n40C_3v60/high200"
+  },
+  "c4.sys_force_from_flop": {
+   "from": "u_switch/late/Q",
+   "to": "u_switch/u_sys_gate/u_latch/RN",
+   "delay_ns": 1.066,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c4.sys_force_from_por": {
+   "from": "por_n",
+   "to": "u_switch/u_sys_gate/u_latch/RN",
+   "delay_ns": 0.611,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c4.ld_force_from_flop": {
+   "from": "u_switch/quiet/Q",
+   "to": "u_switch/u_ld_gate/u_latch/RN",
+   "delay_ns": 1.986,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c4.ld_force_from_por": {
+   "from": "por_n",
+   "to": "u_switch/u_ld_gate/u_latch/RN",
+   "delay_ns": 1.32,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c5.quiet_recovery": {
+   "from": "u_switch/quiet/Q",
+   "to": "u_port_b/pue/RN",
+   "delay_ns": 5.672,
+   "slack_ns": 55.9,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c5.quiet_removal": {
+   "from": "u_switch/quiet/Q",
+   "to": "u_port_b/pue/RN",
+   "delay_ns": 1.818,
+   "slack_ns": 1.262,
+   "at": "ff_n40C_3v60/high200"
+  },
+  "c5.quiet_to_sync_reset.max": {
+   "from": "u_switch/quiet/Q",
+   "to": "u_core/u_fetch/instr_pc/D",
+   "delay_ns": 10.648,
+   "slack_ns": 52.66,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c5.quiet_to_sync_reset.min": {
+   "from": "u_switch/quiet/Q",
+   "to": "u_port_b/pue/RN",
+   "delay_ns": 1.818,
+   "slack_ns": 1.262,
+   "at": "ff_n40C_3v60/high200"
+  },
+  "c5.session_pin": {
+   "from": "rst_pin_n",
+   "to": "program_memory/CEN",
+   "delay_ns": 48.81,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c5.session_flops": {
+   "from": "u_tpi/busy/Q",
+   "to": "u_core/u_fetch/instr_pc/D",
+   "delay_ns": 48.915,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c5.ld_loaded": {
+   "from": "u_tpi/loaded/Q",
+   "to": "u_core/u_fetch/instr_pc/D",
+   "delay_ns": 10.552,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c5.por": {
+   "from": "por_n",
+   "to": "program_memory/CEN",
+   "delay_ns": 17.07,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c6.session_pin_to_quiet": {
+   "from": "rst_pin_n",
+   "to": "u_switch/quiet/RN",
+   "delay_ns": 35.78,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c6.session_flops_to_quiet": {
+   "from": "u_tpi/busy/Q",
+   "to": "u_switch/quiet/RN",
+   "delay_ns": 38.235,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c6.turn_to_sys_flops": {
+   "from": "u_switch/turn/Q",
+   "to": "u_switch/sys_meta/RN",
+   "delay_ns": 0.702,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c6.session_to_turn_late.max": {
+   "from": "u_tpi/busy/Q",
+   "to": "u_switch/turn/RN",
+   "delay_ns": 31.296,
+   "slack_ns": 466.9,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c6.session_to_turn_late.min": {
+   "from": "u_tpi/erase_tail/Q",
+   "to": "u_switch/turn/RN",
+   "delay_ns": 9.613,
+   "slack_ns": 9.326,
+   "at": "ff_n40C_3v60/high200"
+  },
+  "c6.turn_to_ld_flops.max": {
+   "from": "u_switch/turn/Q",
+   "to": "u_switch/ld_meta/RN",
+   "delay_ns": 0.842,
+   "slack_ns": 197.4,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c6.turn_to_ld_flops.min": {
+   "from": "u_switch/turn/Q",
+   "to": "u_switch/ld_meta/RN",
+   "delay_ns": 0.241,
+   "slack_ns": 200.0,
+   "at": "ff_n40C_3v60/high300"
+  },
+  "c6.session_to_port.max": {
+   "from": "u_tpi/busy/Q",
+   "to": "u_tpi/u_phy/prev_bit/RN",
+   "delay_ns": 31.186,
+   "slack_ns": 142.4,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c6.session_to_port.min": {
+   "from": "u_tpi/erase_tail/Q",
+   "to": "u_tpi/low_byte/RN",
+   "delay_ns": 9.873,
+   "slack_ns": 7.101,
+   "at": "ff_n40C_3v60/high200"
+  },
+  "c6.session_pin_to_port": {
+   "from": "rst_pin_n",
+   "to": "u_tpi/low_byte/RN",
+   "delay_ns": 28.79,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c6.por_to_handover": {
+   "from": "por_n",
+   "to": "u_switch/quiet/RN",
+   "delay_ns": 1.363,
+   "at": "ss_125C_3v00/high200"
+  },
+  "c7.bytes_to_core": {
+   "from": "u_tpi/u_regs/cal/Q",
+   "to": "u_core/u_fetch/nvm_byte/D",
+   "delay_ns": 2.582,
+   "at": "ss_125C_3v00/high200"
+  },
+  "all.clk.max": {
+   "from": "program_memory/Q[1]",
+   "to": "u_core/u_fetch/fetch_pc/D",
+   "delay_ns": 58.418,
+   "slack_ns": 3.257,
+   "at": "ss_125C_3v00/high200"
+  },
+  "all.clk.min": {
+   "from": "u_core/u_fetch/fetch_pc/Q",
+   "to": "program_memory/A[7]",
+   "delay_ns": 1.33,
+   "slack_ns": -0.636,
+   "at": "ff_n40C_3v60/high200"
+  },
+  "all.tpiclk.max": {
+   "from": "tpidata_in",
+   "to": "u_tpi/u_phy/tx_bit/D",
+   "delay_ns": 5.6,
+   "slack_ns": 42.97,
+   "at": "ss_125C_3v00/high200"
+  },
+  "all.tpiclk.min": {
+   "from": "u_tpi/mem_wr/Q",
+   "to": "program_memory/GWEN",
+   "delay_ns": 1.02,
+   "slack_ns": -1.018,
+   "at": "ff_n40C_3v60/high200"
+  },
+  "all.asynchronous.max": {
+   "from": "u_switch/quiet/Q",
+   "to": "u_port_b/pue/RN",
+   "delay_ns": 5.672,
+   "slack_ns": 55.9,
+   "at": "ss_125C_3v00/high200"
+  },
+  "all.asynchronous.min": {
+   "from": "u_port_b/pin/Q",
+   "to": "u_port_b/pcif/SETN",
+   "delay_ns": 0.674,
+   "slack_ns": 0.652,
+   "at": "ff_n40C_3v60/high200"
+  }
+ }
+}

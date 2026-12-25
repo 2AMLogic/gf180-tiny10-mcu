@@ -29,15 +29,27 @@ output goes to `flow/build/`, which Git ignores.
   out and gets its own request, as below. Adding such a file to `rtl/` changes neither this
   request nor the core's number.
 
-[`verification/records/core-area-2.md`](../verification/records/core-area-2.md) has the
-recorded result. It replaces [`core-area.md`](../verification/records/core-area.md).
+[`verification/records/core-area-3.md`](../verification/records/core-area-3.md) has the
+recorded result. It replaces the core figure of
+[`core-area-2.md`](../verification/records/core-area-2.md).
 
 ## Synthesis of a peripheral alone
 
 ```
-klt synthesize flow/request-synth-port-b.json --check verification/records/core-area-2-port-b.json --rerun
+klt synthesize flow/request-synth-port-b.json --check verification/records/sysctrl-area-port-b.json --rerun
 klt synthesize flow/request-synth-timer.json --check verification/records/core-area-2-timer.json --rerun
+klt synthesize flow/request-synth-sram-port.json --check verification/records/core-area-3-sram-port.json --rerun
+klt synthesize flow/request-synth-sysctrl.json --check verification/records/sysctrl-area.json --rerun
 ```
+
+The `sram-port` one maps the handover of the program memory clock. Its request takes
+`gate_latch_latrnq.v`, next to this file, in place of `rtl/gate_latch.v`: each of the two
+gates is one latch of the library, which synthesis would not infer.
+
+The `sysctrl` one maps clock control, reset, sleep, protected writes, the watchdog and the
+supply monitor logic. The block has several clocks, so the single clock target is not a
+timing result. [`verification/records/sysctrl-area.md`](../verification/records/sysctrl-area.md)
+has its result and the sum against the digital allowance.
 
 Each request maps one module of `rtl/` that `core` does not instantiate, alone, on the same
 library, corner and clock target as the core. It needs what synthesis of the core needs.
@@ -47,17 +59,42 @@ otherwise. For a first mapping, without a report to check against, run
 `klt synthesize <request> --format json`. It writes to `flow/build/<module>/`, which must
 not exist: `klt` refuses a directory with old output.
 
-## Timing of the ADC's clock gate
+## Timing of the ADC's clock gate and sequencer
 
 ```
-klt synthesize flow/request-synth-adc.json
-klt sta flow/request-sta-adc.json --format json
+python3 flow/sta_adc.py
 ```
 
-The first maps `rtl/adc_ctrl.v` with `rtl/clk_gate.v`, without the sequencer, into
-`flow/build/adc_ctrl/`, which must not exist. The second times that netlist at 66.7 ns at
-the five corners of DR-0001. It is an estimate, with no wires and an ideal clock.
-[`adc-gate-timing-3.md`](../verification/records/adc-gate-timing-3.md) has the recorded result.
+This maps `adc_top.v`, next to this file (`rtl/adc_ctrl.v` wired to the sequencer), on
+`request-synth-adc.json` into `flow/build/adc_top/`, and times the netlist with OpenSTA at
+66.7 ns at the five corners of DR-0001, with the clock propagated through the gate. It needs
+`klt`, `openroad` and the PDK, so CI does not run it. It is an estimate, with no wires and no
+clock tree. [`adc-gate-timing-4.md`](../verification/records/adc-gate-timing-4.md) has the
+recorded result: **hold into the sequencer is not met before layout** (#33).
+
+## Static timing of the programming logic and the handover
+
+```
+layout/fetch-sram-views.sh
+python3 flow/sta_program.py --check verification/records/program-timing-2.json
+```
+
+This maps `program_top.v`, next to this file, on `request-synth-program.json`: the
+programming port, the switch of the program memory clock, port B, the core and one
+`sram_256x32`. It then times that netlist with OpenSTA inside `openroad` at the five corner
+pairs of DR-0001, with TPICLK 200 ns high and 300 ns high, and both clocks constrained. It
+writes `flow/build/program-sta.json`. It needs `klt`, `yosys`, `openroad` and the PDK, so CI
+does not run it. It takes under two minutes.
+
+- **What fails it:** a tool error, a query that finds no path, a difference from the report
+  given to `--check`, or a path between the two clocks that its `CROSSINGS` table does not
+  explain. That table is the list of timing exceptions, each with its reason. A missed
+  timing path is a result, and does not change the exit status.
+- **What the figures are:** pre-layout, with no wire load, ideal clock nets, unbuffered
+  reset nets and no pad. [`verification/records/program-timing.md`](../verification/records/program-timing.md)
+  has the recorded result and what it does not cover.
+- **Not `klt sta`:** it cannot declare TPICLK's two shapes
+  ([klayout-tools#11012](https://github.com/2AMLogic/klayout-tools/issues/11012)).
 
 ## Place and route of the core beside the program SRAM
 
