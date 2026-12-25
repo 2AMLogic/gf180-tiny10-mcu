@@ -7,7 +7,7 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-25T06:31:05Z (snapshot; compare against live labels)_
+_Generated: 2026-12-25T12:00:39Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
@@ -26,14 +26,14 @@ _None._
 
 - **#24**: Close core timing at 15 MHz: the built core misses by 1.8 ns
 - **#29**: First layout: core and program SRAM through DRC and LVS *(held)*
-- **#32**: Build the programming port and settle the SRAM clock handover
+- **#32**: Build the programming port and settle the SRAM clock handover *(held)*
 - **#59**: Re-run the core_sram layout with carry_add.v: flow/par.py cannot synthesize the core *(held)*
 
 ## Ready
 
 Human-approved issues (`loom:issue`) ready for implementation — excluding held (`loom:blocked`/`loom:operator`/`loom:frozen`), `loom:building`, and issues with an open linked PR (native admission `OPEN_PR`; listed under Issues with Open PRs).
 
-- **#32**: Build the programming port and settle the SRAM clock handover
+- **#78**: Run the conformance programs on the routed core_sram netlist
 
 ## Issues with Open PRs (Not Dispatchable)
 
@@ -48,19 +48,20 @@ Issues currently being built (`loom:building`).
 - **#23**: Plan the OTP into the part: antifuse program memory with an on-chip charge pump
 - **#24**: Close core timing at 15 MHz: the built core misses by 1.8 ns
 - **#34**: Build the ADC and comparator control logic
+- **#77**: Map sysctrl to gates: its area, flip-flop kinds, latches and loops are in no record
+- **#82**: Remove the never-called expect_error_then_break helper from the programming-port tests
 
 ## PRs Awaiting Review
 
 PRs waiting on Judge (`loom:review-requested`).
 
-- **#27**: docs: plan the OTP in and report its area and package shortfall *(held)*
-- **#38**: perf: shorten the core's late timing paths toward 15 MHz
+- **#83**: test(tpi): remove the never-called expect_error_then_break helper
 
 ## Approved (Awaiting Merge)
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides).
 
-_None._
+- **#81**: docs(verification): map sysctrl to gates: area, flip-flop kinds, latches and loops — closes #77
 
 ## Proposed
 
@@ -69,12 +70,13 @@ Issues carrying `loom:curated`.
 - **#23**: Plan the OTP into the part: antifuse program memory with an on-chip charge pump *(curated)*
 - **#24**: Close core timing at 15 MHz: the built core misses by 1.8 ns *(curated)*
 - **#29**: First layout: core and program SRAM through DRC and LVS *(curated)* *(held)*
-- **#32**: Build the programming port and settle the SRAM clock handover *(curated)*
+- **#32**: Build the programming port and settle the SRAM clock handover *(curated)* *(held)*
 - **#34**: Build the ADC and comparator control logic *(curated)*
 - **#50**: Floorplan PNGs: the scale bar's µ renders as a missing-glyph box *(curated)*
 - **#59**: Re-run the core_sram layout with carry_add.v: flow/par.py cannot synthesize the core *(curated)* *(held)*
 - **#69**: port_b: compare the DIDR0-gated level in the asynchronous pin-change wake *(curated)* *(held)*
 - **#77**: Map sysctrl to gates: its area, flip-flop kinds, latches and loops are in no record *(curated)*
+- **#78**: Run the conformance programs on the routed core_sram netlist *(curated)*
 
 ## Proposed (Architect / Hermit)
 
@@ -92,11 +94,11 @@ _None._
 | Very important | 0 |
 | Important | 4 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 1 |
-| In Progress (`loom:building`) | 3 |
-| Held, no other bucket | 2 |
-| PRs awaiting review | 2 |
-| Approved PRs awaiting merge | 0 |
-| Curated | 9 |
+| In Progress (`loom:building`) | 5 |
+| Held, no other bucket | 3 |
+| PRs awaiting review | 1 |
+| Approved PRs awaiting merge | 1 |
+| Curated | 10 |
 | Architect / Hermit proposals | 1 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
