@@ -40,7 +40,7 @@ module adc_ctrl (
     output wire        sar_start,    // the first clock of a pass: it restarts at phase 0
     output wire        sar_clk,      // the sequencer's clock, from u_sar_gate
     output wire        cmp_clk,      // the comparator strobe of the analog block
-    input  wire [9:2]  sar_c         // the result: the top 8 of the sequencer's 10 bits
+    input  wire [9:1]  sar_c         // the sequencer's 10-bit code; bit 0 does not reach the result
 );
     localparam [5:0] DIDR0 = 6'h17, ADCL = 6'h19, ADMUX = 6'h1B, ADCSRB = 6'h1C,
                       ADCSRA = 6'h1D;  // DS p. 157
@@ -213,12 +213,16 @@ module adc_ctrl (
     // is a new event, as in timer.v.
     wire clear_adif = write_sra && ones[4];
 
+    // The result is the 10-bit code rounded to 8 bits, held at 0xFF at the top (DR-0008).
+    // Adding 2 to the code before dropping its two low bits is adding bit 1 to the top 8.
+    wire [7:0] rounded = sar_c[9:2] + {7'd0, sar_c[1] && sar_c[9:2] != 8'hFF};
+
     always @(posedge clk)
         if (!rst_n) begin
             adcl <= 8'd0;  channel_now <= 2'd0;  adif <= 1'b0;
         end else begin
             if (conv_end) begin
-                adcl <= sar_c;
+                adcl <= rounded;
                 channel_now <= mux;
                 adif <= 1'b1;
             end else begin

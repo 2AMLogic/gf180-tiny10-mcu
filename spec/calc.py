@@ -78,15 +78,28 @@ C_IN = 18.254e-12
 check("10 kohm source: time constants in 1.5 ADC cycles", 7.5e-6 / (10e3 * (C_IN + 3e-12)), "tau", low=SETTLE)
 check("highest V_CM source resistance, half a converter clock", window_us / 12 / 2 * 1e-6 / (SETTLE * 2 * C_IN) / 1e3, "kohm")
 # The sequencer's shortest phase is half an ADC cycle, not a twelfth of the window.
-check("the same, in the sequencer's shortest phase", 0.5 / 0.2 / 2 * 1e-6 / (SETTLE * 2 * C_IN) / 1e3, "kohm")
+# V_CM settles for that phase less half a clkI/O period, so it depends on the
+# ADC prescale: 2 (clkI/O at 400 kHz) is the worst, 32 is 6.4 MHz on CLKI.
+for scale in 2, 32:
+    check(f"the same, shortest phase at prescale {scale}",
+          0.5 / 0.2 * (1 - 1 / scale) * 1e-6 / (SETTLE * 2 * C_IN) / 1e3, "kohm")
 # 10-bit LSBs divided by 4. INL measured (extracted); offset and gain are the
-# sibling's limits, not results. The last term is the offset of the result being
-# the top 8 bits, not rounded (DR-0008).
-check("absolute error, 8-bit", 0.5 + 0.5175 / 4 + 2 / 4 + 1.0 / 4 + 0.5, "LSB", high=2)
+# sibling's limits, not results. The result is rounded to 8 bits (DR-0008), so
+# the quantization term is half an LSB with no systematic offset.
+check("absolute error, 8-bit", 0.5 + 0.5175 / 4 + 2 / 4 + 1.0 / 4, "LSB", high=2)
 
-# Not in that sum: the sampled charge leaks away between bit trials. The sibling
-# records at least 0.136 LSB (10 bit, 125 C) at 62.5 ns per clock. Scaled linearly:
-check("hold droop at our clock, 125 C, 8-bit", 0.136 * (window_us / 12) / 0.0625 / 4, "LSB")
+# Not in that sum: the sampled charge leaks away between bit trials. Our deck
+# (verification/records/adc-hold-droop.md: ff, 125 C, 3.6 V, channel leakage
+# only) gives the change by 76 us, which bounds the 42.5 us at 200 kHz from
+# above. It depends on the voltage the plate is held at.
+step_mv = 3.6 / 256 * 1e3
+check("hold droop, plate at 0.3 to 3.3 V", 0.03 / step_mv, "LSB")
+check("hold droop, plate at 3.6 V", 3.9 / step_mv, "LSB")
+check("hold droop, plate at 0 V", 20.6 / step_mv, "LSB")
+# The sibling's 0.136 LSB (10 bit, 3.3 V, 125 C) is a net leakage of 1.096 nA
+# for one 1 us hold on 2.5 pF, not a figure per converter clock. The same
+# current over our hold on our array:
+check("sibling's leakage over our hold", 1.096e-9 * (window_us * 1e-6) / C_IN * 1e3 / step_mv, "LSB")
 
 print("# Supply monitor (DR-0002)")
 # Limits sit 1 mV under the intended 40 and 70 mV to absorb floating-point error.

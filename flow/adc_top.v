@@ -79,7 +79,7 @@ module adc_top (
     output wire        lo_1_n
 );
     wire        start;
-    wire [9:2]  c;
+    wire [9:1]  c;
 
     adc_ctrl u_adc (
         .clk(clk), .rst_n(rst_n),
@@ -93,12 +93,12 @@ module adc_top (
     );
 
     // Single ended: mode is 0, the n-side switches stay released, and the result is the
-    // top 8 bits of c9..c0 (DR-0002).
+    // 10 bits of c9..c0, rounded to 8 in adc_ctrl.v (DR-0008).
     sar_ctrl_a u_sar (
         .clk(sar_clk), .start(start), .mode(1'b0), .cmp(dout),
         .samp_tp_n(tp_gn), .sel_in_n(sel_in), .drdy(),
         .c9(c[9]), .c8(c[8]), .c7(c[7]), .c6(c[6]), .c5(c[5]), .c4(c[4]), .c3(c[3]), .c2(c[2]),
-        .c1(), .c0(),
+        .c1(c[1]), .c0(),
         .rel_n_256p(rel_256_p), .sel_hi_n_256p(hi_256_p), .sel_lo_n_256p(lo_256_p),
         .rel_n_128p(rel_128_p), .sel_hi_n_128p(hi_128_p), .sel_lo_n_128p(lo_128_p),
         .rel_n_64p(rel_64_p), .sel_hi_n_64p(hi_64_p), .sel_lo_n_64p(lo_64_p),

@@ -28,11 +28,12 @@
    **A second condition is on hold.** `sar_start` and the other signals from flip-flops on
    clkI/O into the sequencer are captured by `sar_clk`, the same edge delayed by the gate
    and its clock tree. That skew must not exceed clock-to-output plus logic delay, less
-   the hold time and the uncertainty: 0.72 ns on the worst path at the ff, -40 C corner.
+   the hold time and the uncertainty: 0.74 ns on the worst path at the ff, -40 C corner.
 
-   **The library's clock gating cell (`icgtp`) is not used.** `cmp_clk` rises at the
-   falling edge and takes the enable, so the enable has to settle in half a period with
-   that cell too: it would not lengthen the 33.35 ns. Its output is also a delayed edge
+   **The library's clock gating cell (`icgtp`) is not used.** A latch-based cell would leave the
+   enable of the gated clock nearly a full period. The strobe is made beside it: `cmp_clk`
+   rises at the falling edge and takes the enable, so the enable would still have to settle
+   in half a period, and the 33.35 ns would not lengthen. Its output is also a delayed edge
    that the clock tree has to balance, so it does not remove the hold condition. Against
    that, it would need a second model for simulation and a stand-in at synthesis, as
    `gate_latch.v` has, or would change all the other gates of `clk_gate.v` with it. The
@@ -72,29 +73,47 @@
    one file above. The ADC model leaves out four of the block's 70 pins, the internal
    nodes it brings out: `XCMP_pon`, `XCMP_pop`, `topn` and `topp`.
 
-4. **The 8-bit result is the top 8 bits of the sequencer's 10, not rounded.** If
-   the sequencer's code is the input rounded down to 10 bits, the result is the
-   input rounded down to 8, so its first transition is at 1 LSB. An ideal
-   converter as offset error is usually defined has it at half an LSB. Read that
-   way, the result carries an error of 0 to -1 LSB: half an LSB of quantization
-   and a systematic offset of half an LSB. DR-0002's estimate of 1.4 LSB has only
-   the first, so with the offset it is 1.9 LSB (*est.*) against the 2 LSB of row
-   A3, before droop. Row A3 now says 1.9, and row O3 has to include it.
+4. **The 8-bit result is the sequencer's 10 bits rounded to 8**, held at 0xFF at
+   the top. `adc_ctrl.v` adds bit 1 of the code to its top 8 bits, which is adding 2
+   to the code before dropping the two low bits. This changes one detail of DR-0002,
+   which says to use the top 8 bits. If the sequencer's code is the input rounded
+   down to 10 bits, the top 8 alone are the input rounded down to 8, an error of 0 to
+   -1 LSB. Rounded, the error is within half an LSB either way, with the first
+   transition at half an LSB, where offset error is usually measured from. The other
+   terms of the estimate can have either sign, so this lowers the worst case by half
+   an LSB: from 1.9 to 1.4 LSB (*est.*) against the 2 LSB of row A3, before droop.
+   The cost is one 8-bit incrementer. O3 has to confirm that the converter's 10-bit
+   code is the rounded-down one in our conditions.
 
-   **Not taken now: rounding in logic.** Adding 2 to the 10-bit code before the slice,
-   saturating at 0x3FF, would round the result and remove the half LSB for one small
-   incrementer. It is left to O3 rather than refused. The offset and gain terms of the
-   estimate are the sibling's limits, not results in our conditions, so the sign and size
-   of the total offset are not known, and a fixed correction could add to it instead. O3
-   chooses the correction from its post-layout simulation, before tape-out.
+   **The droop of the held charge is not in that estimate.** The sibling records
+   0.136 LSB (10 bit, 125 C). That is its net switch leakage, 1.096 nA, over one
+   **1 us hold** on a 2.5 pF array
+   ([device report](https://github.com/2AMLogic/gf180-sar-adc/blob/7a03c75e8bce3952aa057e756a40f12f5ac3b6f0/sim/device-characterization-report.md),
+   section 2.3), not a figure per converter clock. The same current over our 42.5 us
+   on our 18.254 pF is 0.18 LSB at 8 bits (*est.*). **The figures O3 has to beat are
+   our own**, from our block's switch sizes and array, which show that the leakage
+   depends strongly on the plate voltage. At one corner (ff, 125 C, 3.6 V), by 76 us,
+   which bounds the 42.5 us of a 200 kHz ADC clock
+   ([`adc-hold-droop.md`](../../verification/records/adc-hold-droop.md)):
+
+   | Plate held at | Droop, LSB at 8 bits |
+   |---|---|
+   | 0.3 to 3.3 V | at most 0.002 |
+   | 3.6 V | 0.28 |
+   | 0 V | 1.5 |
+
+   The estimate has 0.62 LSB of margin, so **A3 is not shown for a plate held near
+   0 V**. These are channel leakage only, a lower bound, because the PDK models no
+   junction leakage. The CDAC's trials, which move the plate during a conversion,
+   are not simulated. A slower ADC clock holds longer (below).
 
    **DR-0002's other ADC estimates.** It counts 9.5 ADC clocks after sampling; this
-   sequencer has 8.5 to the last decision. `spec/calc.py` now uses 8.5: the droop estimate
-   goes from about 2.1 to 1.9 LSB at 8 bits, and the highest V_CM source from 8.7 to
-   7.8 kohm (*est.*). Those still spread the time evenly over 12 converter clocks, and the
-   sequencer does not: its shortest phase is half an ADC clock, 2.5 us at 200 kHz. By the
-   same rule V_CM then needs a source below 5.5 kohm (*est.*). O3 has to use the real
-   phases.
+   sequencer has 8.5 to the last decision. `spec/calc.py` now uses 8.5: the highest
+   V_CM source goes from 8.7 to 7.8 kohm (*est.*). That still spreads the time evenly
+   over 12 converter clocks, and the sequencer does not: its shortest phase is half an
+   ADC clock, 2.5 us at 200 kHz, and V_CM settles for that less half a clkI/O period.
+   The source then has to be below 5.5 kohm at prescale 2 (clkI/O 400 kHz), or
+   10.6 kohm at prescale 32 (6.4 MHz on CLKI) (*est.*). O3 has to use the real phases.
 
 ## What this imposes on the pinned comparator
 
@@ -139,13 +158,13 @@ rate is shown. Row O4 has to close at every clkI/O rate up to that of T1.
   none of which a 6-pin part has. They are not evidence for this part until row O3
   is closed with its own source, reference and V_CM.
 - **The gate's enable path.** A netlist estimate of `adc_ctrl.v` with the sequencer, at
-  a 66.7 ns clock, has 20.0 ns of setup slack on the half-cycle path at the worst
+  a 66.7 ns clock, has 19.0 ns of setup slack on the half-cycle path at the worst
   of the five corners (ss, 125 C):
-  [`adc-gate-timing-5.md`](../../verification/records/adc-gate-timing-5.md). It has no
+  [`adc-gate-timing-6.md`](../../verification/records/adc-gate-timing-6.md). It has no
   wires and no clock tree. The condition is to be met again on the routed layout
   (#33).
-- **Hold into the sequencer is not met before layout.** The same record has -0.55 to
-  -0.66 ns on the paths from clkI/O to `sar_clk`, because the gate drives every sequencer
+- **Hold into the sequencer is not met before layout.** The same record has -0.50 to
+  -0.64 ns on the paths from clkI/O to `sar_clk`, because the gate drives every sequencer
   flip-flop with no clock tree. Setup is met. #33 has to balance `sar_clk` against clkI/O
   and show hold on the routed layout, with delay buffers on the data paths if balancing
   is not enough; until then it is **not shown**.

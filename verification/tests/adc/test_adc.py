@@ -13,7 +13,7 @@ ADEN. The top-plate switch opens 3.5 ADC clocks after the start, or 16.5 for the
 (Table 14-1, DS p. 93).
 
 The input is a code in units of V_REF / 4096 (models/adc_block.v); the n side is on V_CM,
-which is 2048. The sequencer truncates, so the result is the code over 16.
+which is 2048. The sequencer truncates to 10 bits and adc_ctrl.v rounds that to 8 (DR-0008): `result`.
 """
 
 from functools import partial
@@ -56,6 +56,11 @@ async def count(dut):
     while True:
         await RisingEdge(dut.clk)
         edges += 1
+
+
+def result(code):
+    """The ADCL of an input code: the 10-bit code rounded to 8 bits, at most 0xFF."""
+    return min((code // 4 + 2) // 4, 255)
 
 
 async def start(dut, code=0):
@@ -212,9 +217,9 @@ async def test_the_first_conversion_takes_25_clocks(dut):
     for adps in 0, 1, 2, 4, 7:
         code = 1000 + 311 * adps
         await start(dut, code)
-        assert (await convert(dut, adps, FIRST, code))[3] == code // 16
+        assert (await convert(dut, adps, FIRST, code))[3] == result(code)
         await start(dut, code)
-        assert (await convert(dut, adps, FIRST, code, together=True))[3] == code // 16
+        assert (await convert(dut, adps, FIRST, code, together=True))[3] == result(code)
     await start(dut, 2048)
     assert (await convert(dut, 3, FIRST, 2048))[3] == 128
 
@@ -228,7 +233,8 @@ async def test_a_conversion_takes_13_clocks(dut):
         await start(dut, 0)
         enabled = (await convert(dut, adps, FIRST, 0))[0]
         await store(dut, ADCSRA, ADEN | ADIF | adps)
-        for waits, code in ((0, 4095), (0, 123), (1, 2047), (2, 2048), (0, 16), (0, 15)):
+        for waits, code in ((0, 4095), (0, 123), (1, 2047), (2, 2048), (0, 16), (0, 15),
+                        (0, 7), (0, 8), (0, 4071), (0, 4072), (0, 4088)):
             for _ in range(waits):
                 await settled(dut)
             dut.vinp_code.value = code
@@ -243,7 +249,7 @@ async def test_a_conversion_takes_13_clocks(dut):
             assert opening.result() == start_edge + 3 * div + div // 2, (
                 "the sampling instant, 3.5 ADC clocks after the start"
             )
-            assert await read(dut, ADCL) == code // 16
+            assert await read(dut, ADCL) == result(code)
             await store(dut, ADCSRA, ADEN | ADIF | adps)
 
 
@@ -262,7 +268,7 @@ async def test_each_channel(dut):
         dut.vinp_code.value = code  # what is on that channel when it is sampled
         await until(dut, lambda: adif(dut))
         idle(dut)
-        assert await read(dut, ADCL) == code // 16
+        assert await read(dut, ADCL) == result(code)
         assert int(dut.channel.value) == channel
         await store(dut, ADCSRA, ADEN | ADIF | 3)
 
@@ -285,7 +291,7 @@ async def test_the_channel_is_locked_during_a_conversion(dut):
     await until(dut, lambda: adif(dut))
     idle(dut)
     assert int(dut.channel.value) == 0 and await read(dut, ADMUX) == 0
-    assert await read(dut, ADCL) == 2600 // 16
+    assert await read(dut, ADCL) == result(2600)
 
 
 @cocotb.test()
@@ -302,7 +308,7 @@ async def test_aden_off_ends_the_conversion(dut):
     for _ in range(FIRST * 2 + 8):
         await settled(dut)
         assert await read(dut, ADCSRA) == 0 and await read(dut, ADCL) == 0
-    assert (await convert(dut, 0, FIRST, 777))[3] == 777 // 16
+    assert (await convert(dut, 0, FIRST, 777))[3] == result(777)
 
 
 @cocotb.test()
@@ -364,7 +370,7 @@ async def test_each_trigger_source(dut):
         fell, ended, sampled, div = await triggered(dut, adts, signal, value, 2)
         assert sampled - fell == SYNC + 4 * div, f"source {adts}"
         assert ended - fell == SYNC + NORMAL * div + div // 2, f"source {adts}"
-        assert await read(dut, ADCL) == 1500 // 16
+        assert await read(dut, ADCL) == result(1500)
     await store(dut, ADCSRA, ADEN | ADATE | ADIF | 2)
     await store(dut, ADCSRB, COMPA)
     for adts, signal, value in SOURCES:
@@ -429,7 +435,7 @@ async def test_free_running(dut):
     start_edge = adc_edge_after(enabled, div, edges)
     await until(dut, lambda: adif(dut))
     idle(dut)
-    assert edges == start_edge + NORMAL * div and await read(dut, ADCL) == 3000 // 16
+    assert edges == start_edge + NORMAL * div and await read(dut, ADCL) == result(3000)
     ends = [edges]
     dut.vinp_code.value = 700
     for _ in range(3):
@@ -439,7 +445,7 @@ async def test_free_running(dut):
         idle(dut)
         ends.append(edges)
     assert [b - a for a, b in zip(ends, ends[1:])] == [NORMAL * div] * 3
-    assert await read(dut, ADCL) == 700 // 16
+    assert await read(dut, ADCL) == result(700)
     await store(dut, ADCSRA, ADATE | ADIF)  # ADEN off: they stop
     assert await read(dut, ADCSRA) == ADATE
     for _ in range(NORMAL * 2):
@@ -475,7 +481,7 @@ async def test_the_input_is_taken_at_the_sampling_instant(dut):
     dut.vinp_code.value = 700
     await until(dut, lambda: adif(dut))
     idle(dut)
-    assert await read(dut, ADCL) == 3000 // 16
+    assert await read(dut, ADCL) == result(3000)
 
 
 @cocotb.test()
@@ -495,7 +501,7 @@ async def test_adsc_reads_1_from_the_write_to_the_end(dut):
             idle(dut)
             assert edges > written + DIVISION[adps]
             assert await read(dut, ADCSRA) == ADEN | ADIF | adps
-            assert await read(dut, ADCL) == code // 16
+            assert await read(dut, ADCL) == result(code)
 
 
 @cocotb.test()

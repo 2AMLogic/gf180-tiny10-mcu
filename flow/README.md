@@ -72,9 +72,8 @@ This maps `adc_top.v`, next to this file (`rtl/adc_ctrl.v` wired to the sequence
 `request-synth-adc.json` into `flow/build/adc_top/`, and times the netlist with OpenSTA at
 66.7 ns at the five corners of DR-0001, with the clock propagated through the gate. It needs
 `klt`, `openroad` and the PDK, so CI does not run it. It is an estimate, with no wires and no
-clock tree. [`adc-gate-timing-5.md`](../verification/records/adc-gate-timing-5.md) has the
-latest result, and [`adc-gate-timing-4.md`](../verification/records/adc-gate-timing-4.md) the
-table of slacks: **hold into the sequencer is not met before layout** (#33).
+clock tree. [`adc-gate-timing-6.md`](../verification/records/adc-gate-timing-6.md) has the
+latest table of slacks: **hold into the sequencer is not met before layout** (#33).
 
 ## Static timing of the programming logic and the handover
 

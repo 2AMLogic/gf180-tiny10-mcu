@@ -467,8 +467,8 @@ The other bits read 0, and writing them changes nothing. `ADCL` cannot be writte
 | By a trigger | 0.5, and three clkI/O clocks after the trigger | 4 | 13.5 |
 
 In ADC clocks after the edge that starts it (Table 14-1, DS p. 93). At the end `ADCL` takes
-the top 8 bits of the sequencer's 10 (DR-0002), `ADIF` is set, and `ADSC` reads 0. The result is
-not rounded, which is half an LSB of offset for row O3 to count (DR-0008).
+the sequencer's 10 bits rounded to 8 and held at 0xFF at the top (DR-0008), `ADIF` is set, and
+`ADSC` reads 0.
 
 ### The sequencer's clock
 
@@ -551,7 +551,7 @@ enable was high at the falling edge before, and no other. It cannot glitch on on
 the enable comes from flip-flops on `clk`, which change just after a rising edge, through
 logic that settles within half a period, before the falling edge takes it. Static timing
 has to show that for each instance. For `u_sar_gate` there is a
-[netlist estimate](../verification/records/adc-gate-timing-5.md). It meets that condition
+[netlist estimate](../verification/records/adc-gate-timing-6.md). It meets that condition
 and **does not meet hold** on the paths from clk into the sequencer before a clock tree
 balances `sar_clk`; the routed check is #33's. The paths from `sar_clk` to `sar_clk` meet hold
 by only 0.025 ns at the worst corner, with no skew inside `sar_clk` modelled, so #33 has to
