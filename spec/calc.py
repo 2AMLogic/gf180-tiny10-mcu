@@ -45,9 +45,9 @@ check("15 MHz logic timing (T1) over the T4 upper bound", 15 / 14, "x", low=1.05
 HOT_85_TO_125 = 1 / (1 - 1200e-6 * (125 - 85))
 check("15 MHz over the extracted fastest point at 125 C", 15 / (EXTRACTED_MAX / 6 * HOT_85_TO_125), "x", low=1.1)
 check("stacked: extracted fastest point as a centre, 125 C", EXTRACTED_MAX / 6 * FAST * HOT_125 * SUPPLY_HIGH, "MHz", high=14.0)
-# T1 is open (O13): run 3 of spec/timing-estimate (run-core.sh), ss, 125 C.
+# T1 is open (O13): run 8 of spec/timing-estimate (run-core.sh), ss, 125 C.
 # Printed, not checked, because no ratified bound rests on it.
-print("note T1 NOT MET: worst setup slack at 15 MHz is -1.80 ns (7-track), -0.76 ns (9-track)")
+print("note T1 NOT SHOWN: read loop slack at 15 MHz is -1.52 ns (7-track), -0.33 ns (9-track)")
 
 # Watchdog oscillator: no sibling exists. Assume the same resistor and
 # capacitor spread, untrimmed, and take the resistor to 125 C (98 K, -1200 ppm/K).

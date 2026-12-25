@@ -151,6 +151,11 @@ interrupt entry move the return address first, one byte in each clock:
 | `RET` | SP moves up | high byte read, SP moves up | low byte read | target fetched |
 | Interrupt entry | I cleared, `irq_ack` | low byte stored | high byte stored | vector fetched |
 
+`control.v` tells the stack clocks apart by `waited` alone, without comparing it with
+the last clock of the instruction, to shorten the timing paths. It relies on `waited`
+never passing that clock. A new source of holds must not count in `waited`, or a held
+call or return would move the stack again.
+
 - **A skip is a jump to PC + 2.** The skipped instruction never reaches the rest of
   the core. It therefore has no effect, and costs one clock whatever it would have
   taken. No instruction of this core has two words, so there is no 3-clock skip.

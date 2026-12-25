@@ -33,11 +33,15 @@ run 7.
 
 - **Setup.** `klt sta` gives 1.92 ns (7-track) and 3.06 ns (9-track) of worst
   setup slack at ss, 125 °C, against 0.95 and 2.08 ns in the flow's log. The
-  difference is still not explained. With 7-track cells the worst path starts at
+  difference is still not explained. Both tools report the same start and end
+  points (`stall` to `_5310_/D` with 7-track cells, `program_memory` to
+  `_5315_/D` with 9-track cells), so it is not in which path is picked. The
+  `klt sta` reports hold no arrival for each stage. With 7-track cells the worst path starts at
   the port `stall`, so it rests on the assumed 3 ns there. On that path 5.75 ns
   is `hold81`, a delay cell that the repair added for hold against the assumed
-  earliest arrival of 0.4 ns. A 5 % derate would be
-  about 3 ns, and the 0.5 ns of clock uncertainty is assumed.
+  earliest arrival of 0.4 ns. A 5 % derate on
+  about 63 ns of data delay would be about 3.2 ns, more than any of these
+  figures, and the 0.5 ns of clock uncertainty is assumed.
 - **The read loop.** `io_addr` is valid 41.63 ns (7-track) and 39.81 ns
   (9-track) after the edge at ss, 125 °C. That leaves a peripheral 8.52 ns and
   9.71 ns from `io_addr` to `io_rdata`, against the assumed 10.04 ns. The 12 ns
@@ -53,7 +57,12 @@ run 7.
 - **The estimate moves by several ns between layouts.** The loop slack was −2.53
   and 2.27 ns in run 7. We have not separated what the RTL changes did from what
   placement did.
-- **Hold** is met at all five corner pairs in both tools.
+- **Hold** is met at all five corner pairs in both tools, on an assumption: no
+  input changes earlier than 0.4 ns after the clock edge arrives at the core's
+  flip-flops. No clock skew between the core and a peripheral is allowed for. At
+  ff, −40 °C the slack in the flow is 0.49 ns (7-track) and 0.50 ns (9-track),
+  about the 0.5 ns that the last repair is told to keep, while the logs report
+  0.64 and 0.59 ns of setup skew.
 - **Area and limits.** The placed standard cells, `nvm_regs` included, take
   115,419 µm² (7-track) and 144,134 µm² (9-track). At 60 % cell use these are
   0.192 and 0.240 mm², **77 % and 96 %** of DR-0005's 0.250 mm². That leaves
