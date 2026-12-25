@@ -2,9 +2,9 @@
 
 - **Status**: RATIFIED
 - **Date**: 2026-12-24
-- **Rows**: none. A process record: it changes no spec row or bound. It says how
-  rows A1, A2 and A6 are built, which DR-0002 already decided. It adds to what
-  the open rows O3 and O4 have to show.
+- **Rows**: no bound changes. It says how rows A1, A2 and A6 are built, which
+  DR-0002 already decided. It edits the estimate in row A3, which stays open
+  (O3), and adds to what the open rows O3 and O4 have to show.
 - **Issue**: #34
 
 ## Decision
@@ -39,6 +39,15 @@
    price of the hand-built gate is that the tools do not know it as a clock cell: the
    timing and clock tree set-up of #33 has to treat `u_sar_gate` as one.
 
+   [gf180-riscv-soc](https://github.com/2AMLogic/gf180-riscv-soc/blob/20539a967f81820a9665ec384b6d74aac8c7af5c/spec/clock-gate-decision.md)
+   decided for `icgtp_2`. Its case differs: the gate is a latch inside a core it keeps
+   unmodified, the latch would not map to a library cell and blocked place and route, and
+   it needs a gated clock only. Here the gate is our own, is built from a flip-flop and
+   gates that all map, and also makes the strobe. Its other argument applies here too:
+   clock tree synthesis and timing treat a library clock gating cell more cleanly. That is
+   the cost #33 takes on, and if #33 cannot meet timing with this gate, the cell is the
+   first thing to try again.
+
    **This departs from the wording of the sibling's
    [DR-0008](https://github.com/2AMLogic/gf180-sar-adc/blob/7a03c75e8bce3952aa057e756a40f12f5ac3b6f0/spec/decision-records/DR-0008-sar-logic-synchronous.md)**,
    which the copied file's header gives as one clock, rising edges only, no gated
@@ -60,7 +69,8 @@
    ([gf180-comparator](https://github.com/2AMLogic/gf180-comparator) at
    `bfcd2ce2c658bad514c4267cf86b67f51d5f8969`, also Apache 2.0). The macros take
    their place at the top level; nothing of either repository is copied beyond the
-   one file above.
+   one file above. The ADC model leaves out four of the block's 70 pins, the internal
+   nodes it brings out: `XCMP_pon`, `XCMP_pop`, `topn` and `topp`.
 
 4. **The 8-bit result is the top 8 bits of the sequencer's 10, not rounded.** If
    the sequencer's code is the input rounded down to 10 bits, the result is the
@@ -69,7 +79,22 @@
    way, the result carries an error of 0 to -1 LSB: half an LSB of quantization
    and a systematic offset of half an LSB. DR-0002's estimate of 1.4 LSB has only
    the first, so with the offset it is 1.9 LSB (*est.*) against the 2 LSB of row
-   A3, before droop. Row O3 has to include it.
+   A3, before droop. Row A3 now says 1.9, and row O3 has to include it.
+
+   **Not taken now: rounding in logic.** Adding 2 to the 10-bit code before the slice,
+   saturating at 0x3FF, would round the result and remove the half LSB for one small
+   incrementer. It is left to O3 rather than refused. The offset and gain terms of the
+   estimate are the sibling's limits, not results in our conditions, so the sign and size
+   of the total offset are not known, and a fixed correction could add to it instead. O3
+   chooses the correction from its post-layout simulation, before tape-out.
+
+   **DR-0002's other ADC estimates.** It counts 9.5 ADC clocks after sampling; this
+   sequencer has 8.5 to the last decision. `spec/calc.py` now uses 8.5: the droop estimate
+   goes from about 2.1 to 1.9 LSB at 8 bits, and the highest V_CM source from 8.7 to
+   7.8 kohm (*est.*). Those still spread the time evenly over 12 converter clocks, and the
+   sequencer does not: its shortest phase is half an ADC clock, 2.5 us at 200 kHz. By the
+   same rule V_CM then needs a source below 5.5 kohm (*est.*). O3 has to use the real
+   phases.
 
 ## What this imposes on the pinned comparator
 
@@ -92,13 +117,20 @@ rate is shown. Row O4 has to close at every clkI/O rate up to that of T1.
   sequencer edge, and the comparator has that half period. The shortest of each,
   at prescale 2:
 
+  These are nominal figures, with no delay in the gate:
+
   | clkI/O | Shortest phase | CDAC settling | Comparator |
   |---|---|---|---|
   | 8 MHz (rating) | 125 ns | 62.5 ns | 62.5 ns |
   | 15 MHz (T1) | 66.7 ns | 33.3 ns | 33.3 ns |
 
-  The sibling allocates 31.25 ns to each, so the margin is 2x at 8 MHz and only
-  1.07x at 15 MHz; nothing is claimed above 15 MHz. A larger prescale lengthens
+  The sibling allocates 31.25 ns to each. At 8 MHz the margin is about 2x. **At 15 MHz
+  no margin is shown.** With the gate's delays the comparator has 33.3 to 33.7 ns as
+  mapped, but 29.5 to 31.9 ns if `sar_clk` is balanced against clkI/O, which hold asks
+  for: under 31.25 ns at three of the five corners
+  ([`adc-gate-timing-5.md`](../../verification/records/adc-gate-timing-5.md)). #33 sets
+  the skew and O4 has to close the comparator in the time left. Nothing is claimed above
+  15 MHz. A larger prescale lengthens
   the settling time, not the comparator's half period. The sibling's timing budget
   memo at the same commit has a worst CDAC settling of 9.59 ns (derived) and a
   worst comparator regeneration of 863 ps (measured there). **Both figures are
@@ -109,13 +141,14 @@ rate is shown. Row O4 has to close at every clkI/O rate up to that of T1.
 - **The gate's enable path.** A netlist estimate of `adc_ctrl.v` with the sequencer, at
   a 66.7 ns clock, has 20.0 ns of setup slack on the half-cycle path at the worst
   of the five corners (ss, 125 C):
-  [`adc-gate-timing-4.md`](../../verification/records/adc-gate-timing-4.md). It has no
+  [`adc-gate-timing-5.md`](../../verification/records/adc-gate-timing-5.md). It has no
   wires and no clock tree. The condition is to be met again on the routed layout
   (#33).
 - **Hold into the sequencer is not met before layout.** The same record has -0.55 to
   -0.66 ns on the paths from clkI/O to `sar_clk`, because the gate drives every sequencer
   flip-flop with no clock tree. Setup is met. #33 has to balance `sar_clk` against clkI/O
-  and show hold on the routed layout; until then it is **not shown**.
+  and show hold on the routed layout, with delay buffers on the data paths if balancing
+  is not enough; until then it is **not shown**.
 - **Hold inside the sequencer has almost no margin.** The worst path from `sar_clk`
   to `sar_clk` in the same record has 0.025 ns of hold slack, at ff, -40 C, with no
   skew inside `sar_clk` modelled: one unbuffered gate drives every flip-flop. A real

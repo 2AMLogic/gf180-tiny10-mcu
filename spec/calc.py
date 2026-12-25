@@ -67,19 +67,22 @@ check("rate at 200 kHz ADC clock, 13 cycles", 200 / 13, "kSPS", low=15)
 check("8 MHz, prescale 64: ADC clock", 8000 / 64, "kHz", high=200)
 check("rate from an 8 MHz system clock", 8000 / 64 / 13, "kSPS", low=9.6)
 check("8 MHz, prescale 32: ADC clock, above the 200 kHz limit", 8000 / 32, "kHz", low=200)
-# After sampling at cycle 3.5, 9.5 ADC cycles remain for the converter's
-# 10 bit trials and 2 reset/output clocks.
-window_us = 9.5 / 0.2
+# Sampling is at cycle 3.5 and the last decision 8.5 ADC cycles later (DR-0008;
+# DR-0002 counted 9.5). Spread evenly over the converter's 12 clocks.
+window_us = 8.5 / 0.2
 check("time per converter clock", window_us / 12, "us")
-check("system clocks in that window at the smallest ADC prescale (2)", 9.5 * 2, "clocks", low=12)
+check("system clocks in that window at the smallest ADC prescale (2)", 8.5 * 2, "clocks", low=12)
 # Settling to half an 8-bit LSB takes ln(512) time constants.
 SETTLE = 6.24
 C_IN = 18.254e-12
 check("10 kohm source: time constants in 1.5 ADC cycles", 7.5e-6 / (10e3 * (C_IN + 3e-12)), "tau", low=SETTLE)
 check("highest V_CM source resistance, half a converter clock", window_us / 12 / 2 * 1e-6 / (SETTLE * 2 * C_IN) / 1e3, "kohm")
+# The sequencer's shortest phase is half an ADC cycle, not a twelfth of the window.
+check("the same, in the sequencer's shortest phase", 0.5 / 0.2 / 2 * 1e-6 / (SETTLE * 2 * C_IN) / 1e3, "kohm")
 # 10-bit LSBs divided by 4. INL measured (extracted); offset and gain are the
-# sibling's limits, not results.
-check("absolute error, 8-bit", 0.5 + 0.5175 / 4 + 2 / 4 + 1.0 / 4, "LSB", high=2)
+# sibling's limits, not results. The last term is the offset of the result being
+# the top 8 bits, not rounded (DR-0008).
+check("absolute error, 8-bit", 0.5 + 0.5175 / 4 + 2 / 4 + 1.0 / 4 + 0.5, "LSB", high=2)
 
 # Not in that sum: the sampled charge leaks away between bit trials. The sibling
 # records at least 0.136 LSB (10 bit, 125 C) at 62.5 ns per clock. Scaled linearly:

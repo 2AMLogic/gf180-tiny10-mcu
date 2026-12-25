@@ -551,11 +551,12 @@ enable was high at the falling edge before, and no other. It cannot glitch on on
 the enable comes from flip-flops on `clk`, which change just after a rising edge, through
 logic that settles within half a period, before the falling edge takes it. Static timing
 has to show that for each instance. For `u_sar_gate` there is a
-[netlist estimate](../verification/records/adc-gate-timing-4.md). It meets that condition
+[netlist estimate](../verification/records/adc-gate-timing-5.md). It meets that condition
 and **does not meet hold** on the paths from clk into the sequencer before a clock tree
 balances `sar_clk`; the routed check is #33's. The paths from `sar_clk` to `sar_clk` meet hold
 by only 0.025 ns at the worst corner, with no skew inside `sar_clk` modelled, so #33 has to
-limit that skew as well.
+limit that skew as well. At 15 MHz the comparator's time from the rise of `cmp_clk`
+is under the 31.25 ns its owner allocates at three corners once `sar_clk` is balanced.
 
 | Instance | Clock it makes | For |
 |---|---|---|
