@@ -36,14 +36,20 @@ recorded result. It replaces the core figure of
 ## Synthesis of a peripheral alone
 
 ```
-klt synthesize flow/request-synth-port-b.json --check verification/records/core-area-2-port-b.json --rerun
+klt synthesize flow/request-synth-port-b.json --check verification/records/sysctrl-area-port-b.json --rerun
 klt synthesize flow/request-synth-timer.json --check verification/records/core-area-2-timer.json --rerun
 klt synthesize flow/request-synth-sram-port.json --check verification/records/core-area-3-sram-port.json --rerun
+klt synthesize flow/request-synth-sysctrl.json --check verification/records/sysctrl-area.json --rerun
 ```
 
-The last one maps the handover of the program memory clock. Its request takes
+The `sram-port` one maps the handover of the program memory clock. Its request takes
 `gate_latch_latrnq.v`, next to this file, in place of `rtl/gate_latch.v`: each of the two
 gates is one latch of the library, which synthesis would not infer.
+
+The `sysctrl` one maps clock control, reset, sleep, protected writes, the watchdog and the
+supply monitor logic. The block has several clocks, so the single clock target is not a
+timing result. [`verification/records/sysctrl-area.md`](../verification/records/sysctrl-area.md)
+has its result and the sum against the digital allowance.
 
 Each request maps one module of `rtl/` that `core` does not instantiate, alone, on the same
 library, corner and clock target as the core. It needs what synthesis of the core needs.
