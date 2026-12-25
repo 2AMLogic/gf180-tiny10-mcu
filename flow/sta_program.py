@@ -3,7 +3,7 @@
 
     layout/fetch-sram-views.sh
     python3 flow/sta_program.py                  # synthesize, time, print, write build/
-    python3 flow/sta_program.py --check verification/records/program-timing.json
+    python3 flow/sta_program.py --check verification/records/program-timing-2.json
                                                  # the same, and compare with that record
 
 It maps program_top.v with `klt synthesize` (request-synth-program.json) and times that

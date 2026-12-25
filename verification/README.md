@@ -14,6 +14,7 @@ scripts/check.sh compat-core     run the same programs on rtl/ with cocotb and I
 scripts/check.sh cocotb          the cocotb tests of rtl/ on Icarus Verilog, and their coverage
 scripts/check.sh lint            shellcheck, a byte-compile of the Python, and spec/calc.py, the arithmetic
                                   behind spec/target-spec.md (fails when a bound stops covering its estimate)
+                                  It also checks that rtl/sar_ctrl.v is still the pinned file (DR-0008)
 ```
 
 `scripts/check.sh` installs nothing. It first checks every tool against the
@@ -229,7 +230,8 @@ The instruction chunks and the C programs run with the PDK's cell models and zer
 
 - `tests/gates/tb_gates.v` joins the netlist's one-bit ports to the signals of `tb_core.v`, and
   puts `models/prog_sram.v` in place of the SRAM macro. `tb_gates_mcu.v` adds the port logic and
-  the timer of `rtl/`, which are not in the netlist.
+  the timer of `rtl/`, which are not in the netlist. It shares their wiring with `tb_mcu.v`
+  (`tests/ports/mcu_wiring.vh`).
 - Only the ports are observed: the I/O bus, `irq_ack` and the trace. For that the programs put
   what they have to show on the bus, on every run. An instruction case saves SREG and its
   registers to I/O addresses from 0x20 up. A case that expects a byte in RAM writes the
@@ -389,6 +391,36 @@ temporary byte. Input capture on both edges, with the timer stopped and running,
 noise canceler on pulses of one to four clocks. Each interrupt, its enable, its two
 clears, and a set in the clock of a clear. `rtl/README.md` has the behaviour and the
 readings.
+
+## The ADC
+
+`make -C verification adc` runs `tests/adc/test_adc.py` on `tb_adc.v`, which wires
+`rtl/adc_ctrl.v`, the sequencer `rtl/sar_ctrl.v` and `verification/models/adc_block.v` as
+the chip does. The model has the pin names of gf180-sar-adc's `ADC_BLOCK` and makes the
+decision its own ideal shadow makes, from the sequencer's switches; the input comes in as a
+code on a test-only port, since Icarus has no analog nets (DR-0008).
+
+The tests count clkI/O clocks from the edge that starts a conversion, for every prescaler
+and with `ADSC` written at several phases of the free-running prescaler: 25 ADC clocks for
+the first after `ADEN` and 13 after that (row A2), with the sampling instant at 16.5 and
+3.5 where Table 14-1 of DS40002060A puts it. The result against the input for each channel
+and at the boundaries of the code, the channel locked during a conversion, `ADEN` cleared
+in mid-conversion, the flag and its clears, and the interrupt. Free running mode: one
+conversion every 13 ADC clocks. Every auto trigger source of Table 14-4, with the prescaler
+restart and the three clocks of synchronisation, and the cases where a trigger does
+nothing. `rtl/README.md` has the behaviour and the readings.
+
+## The analog comparator
+
+`make -C verification acomp` runs `tests/acomp/test_acomp.py` on `tb_acomp.v`: `rtl/acomp.v`,
+`verification/models/comparator_dut.v` with the pin names of gf180-comparator's block, and
+the timer, whose input capture the comparator can trigger. `above` on the bench is the
+decision the comparator makes at each rising edge; ACO has it one clock later and an event
+is in ACI at the next, which is the 1 to 2 clocks of DS p. 89 and row A6, open as O4.
+
+The output and its delay, the register, a test per interrupt mode and the reserved one,
+the request and its two clears, the comparator switched off, and the capture on both
+edges with and without the noise canceler.
 
 ## Clock control, reset, sleep and the watchdog
 

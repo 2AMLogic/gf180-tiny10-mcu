@@ -103,6 +103,7 @@ module tb_tpi (
         .io_addr(io_addr), .io_wmask(to_port ? io_wmask : 8'h00), .io_wdata(io_wdata),
         .io_rdata(port_rdata),
         .irq(port_irq), .irq_ack(2'b00), .sleep(1'b0),
+        .din_dis(4'd0), .events(),
         .pvoe(4'd0), .pvov(4'd0),
         .tpi_session(session), .tpi_tx_oe(data_oe), .tpi_tx_data(data_out),
         .pb_out(pb_out), .pb_oe(pb_oe), .pb_pue(pb_pue), .pb_in(pin)

@@ -21,6 +21,9 @@ Verilog sources for synthesis. Simulation models are in `verification/models/`.
 | `vlm.v` | The supply monitor's control and flag, `VLMCSR` |
 | `sysctrl.v` | Clock control, reset, sleep, the watchdog and the monitor, joined and put on the peripheral bus |
 | `timer.v` | The 16-bit timer: the counter with its prescaler and external clock, two compare outputs, and the input capture unit |
+| `adc_ctrl.v` | The ADC's registers, prescaler, conversion timing, auto trigger and interrupt. The conversion itself is the next file's |
+| `sar_ctrl.v` | The ADC's successive-approximation sequencer, `sar_ctrl_a`: gf180-sar-adc's file at `7a03c75`, verbatim ([DR-0008](../spec/decision-records/DR-0008-adc-sequencer-source.md)) |
+| `acomp.v` | The analog comparator's register, the output sampled on the I/O clock, its three interrupt modes, and the level the timer captures on |
 | `nvm_regs.v` | The configuration and calibration bytes, as registers that only a power-on reset clears, the lock bits and the signature, for a program at 0x3F00 to 0x3FC3 and for the programming port |
 | `tpi_phy.v` | The physical layer of the programming port, on the programmer's clock ([DR-0007](../spec/decision-records/DR-0007-programming-port.md)) |
 | `tpi.v` | The access layer of the port and the memory controller, on the programmer's clock |
@@ -188,8 +191,9 @@ in the last clock of the first one and still is in the next clock. So:
 - A request that stays up is served again after the return, such as the low level of
   INT0 (DS p. 46). It needs no flag, so its peripheral can ignore `irq_ack`.
 
-The requests of INT0 and of the pin change interrupt come from `port_b.v`, and those of
-the timer from `timer.v`.
+The requests of INT0 and of the pin change interrupt come from `port_b.v`, those of the
+timer from `timer.v`, that of the analog comparator (`irq[7]`) from `acomp.v` and that of
+the ADC (`irq[10]`) from `adc_ctrl.v` (DS p. 45).
 
 After an instruction that writes 1 to I, one more instruction runs first. DS pp. 20
 and 21 say so for `SEI` and `RETI`.
@@ -245,6 +249,14 @@ No pad cell is chosen (O6). The port logic gives a pad what it needs:
 | `pb_in` | in | the level on the pin |
 | `pvoe` | in | an alternate function overrides `PORTB` on this pin |
 | `pvov` | in | and puts this level there |
+| `din_dis` | in | DIDR0 bits 3:0 of the ADC, from `adc_ctrl.v`: a 1 switches that pin's digital input buffer off |
+| `events` | out | for the ADC's auto trigger (#34): one clock in which `INTF0` (bit 0) or `PCIF0` (bit 1) rises |
+
+- **A pin whose digital input buffer is off is 0 to the whole port.** `PINB` reads 0 for it,
+  neither interrupt sees a change on it, and the level mode of INT0 reads it low. The data
+  sheet promises only the `PINB` bit (DS pp. 89-90); the buffer is upstream of all three.
+  The timer's `t0` and `icp0` come from the pads through the top level, which has to mask
+  them with the same bits: `port_b.v` does not see them.
 
 The compare outputs of the timer override `PORTB` on PB0 and PB1 through `pvoe` and
 `pvov`, and `DDRB` keeps the direction: see [The 16-bit timer](#the-16-bit-timer).
@@ -252,7 +264,7 @@ The clock input CLKI on PB1 and the RESET pin on PB3 are inputs of `sysctrl.v`
 ([The signals to the chip top](#the-signals-to-the-chip-top)); the port does not override
 anything for them. The programming port's override is built: during a session `port_b.v`
 gives PB0 to the port and makes PB1 and PB3 inputs, through `tpi_session`. The clock
-output and the reset override are not built, nor is the digital input disable (#34).
+output and the reset override are not built.
 
 A fifth input, `sleep`, says that the I/O clock is stopped: [The interrupts](#the-interrupts_1).
 
@@ -393,14 +405,162 @@ the port.
 | `oc0a`, `oc0b` | out | the level of OC0A and OC0B, which are on PB0 and PB1 (DS p. 8) |
 | `oc0a_over`, `oc0b_over` | out | the output overrides the port: `COM0x1:0` is not 00, save 01 in a PWM mode with WGM03 clear |
 | `t0`, `icp0` | in | the levels on PB2 and PB1, as the pads give them |
-| `events[2:0]` | out | for the ADC (#34): one clock after the edge that set `ICF0`, `TOV0` or `OCF0A` |
+| `acic`, `aco` | in | from `acomp.v`: while `acic` (ACSR bit 2) is set the capture logic takes `aco`, the comparator's synchronised output, instead of the pin |
+| `events[3:0]` | out | for the ADC (#34): one clock in which `ICF0` (bit 0), `TOV0` (1), `OCF0A` (2) or `OCF0B` (3) rises |
 
 `port_b.v` takes `oc0a_over` and `oc0b_over` as `pvoe` on PB0 and PB1, and the levels as
 `pvov`. `DDRB` still decides whether the pin is driven (DS p. 70). A pin that is an output
-still clocks the counter through T0 when it changes (DS p. 84). The comparator as a capture
-source, with its select bit in ACSR, is not built: it comes with #34.
+still clocks the counter through T0 when it changes (DS p. 84).
+
+With `ACIC` set the comparator is the capture source (DS pp. 66-67, 89). Its output has
+been sampled on the I/O clock already ([The analog comparator](#the-analog-comparator)), so
+it goes straight to the noise canceler and the edge detector: a change of the output
+captures at the second rising edge after the comparator decided it, four clocks later with
+`ICNC0` set. A change of `ACIC` changes the level the edge detector sees, so it can capture,
+as a change of trigger source can (DS p. 67).
+
+`events` is for the ADC's auto trigger, which is a rising edge of a flag (DS p. 93). So an
+event whose flag is set already gives nothing.
 
 `verification/tests/timer/` has a test per mode and per unit.
+
+## The ADC
+
+`adc_ctrl.v` is the control of the ADC of DS pp. 91-97. The conversion is made by the
+sequencer `sar_ctrl_a` ([`sar_ctrl.v`](#the-sequencers-clock)) and by the analog block
+behind it, `ADC_BLOCK` of gf180-sar-adc, which are outside `adc_ctrl.v`: the top level
+wires them as `verification/tests/adc/tb_adc.v` does (DR-0008). The block is single ended
+here: the sequencer's `mode` is 0, its input switch is `sel_in`, its top-plate switch
+`tp_gn`, and its 54 switch legs are the sequencer's legs under the block's names
+(`rel_n_256p` is `rel_256_p`, and so on). The pins that carry voltages are the analog
+multiplexer's and the supply's: `pinp` is the channel, and `pinn` is V_CM. The multiplexer
+is not built; `channel` is what it selects.
+
+It answers these addresses (DS p. 157):
+
+| Address | Register | Bits | Reset |
+|---|---|---|---|
+| 0x17 | `DIDR0` | 3:0 `ADC3D` to `ADC0D` | 0 |
+| 0x19 | `ADCL` | 7:0, the result | 0 |
+| 0x1B | `ADMUX` | 1:0 `MUX1:0` | 0 |
+| 0x1C | `ADCSRB` | 2:0 `ADTS2:0` | 0 |
+| 0x1D | `ADCSRA` | 7 `ADEN`, 6 `ADSC`, 5 `ADATE`, 4 `ADIF`, 3 `ADIE`, 2:0 `ADPS2:0` | 0 |
+
+The other bits read 0, and writing them changes nothing. `ADCL` cannot be written.
+
+### The ADC clock
+
+- `ADPS2:0` divides clkI/O by 2, 2, 4, 8, 16, 32, 64 or 128 (DS p. 96).
+- The prescaler counts from where `ADEN` was set for as long as it is set, and is held at
+  0 while the ADC is off (DS p. 92). So a conversion starts at the first ADC clock edge
+  after `ADSC` is written, which is up to one ADC clock later.
+- Clearing `ADEN` ends a conversion in progress, and the next conversion after `ADEN` is
+  set again is a first one (DS p. 96). Writing 1 to `ADSC` in the same write as `ADEN`
+  starts one.
+
+### A conversion
+
+| Conversion | Starts | Sampling instant | Ends |
+|---|---|---|---|
+| The first after `ADEN` | 0 | 16.5 | 25 |
+| Any other, by `ADSC` | 0 | 3.5 | 13 |
+| By a trigger | 0.5, and three clkI/O clocks after the trigger | 4 | 13.5 |
+
+In ADC clocks after the edge that starts it (Table 14-1, DS p. 93). At the end `ADCL` takes
+the sequencer's 10 bits rounded to 8 and held at 0xFF at the top (DR-0008), `ADIF` is set, and
+`ADSC` reads 0.
+
+### The sequencer's clock
+
+`sar_ctrl_a` is a ring of 16 phases with no clock enable: 4 to sample, 10 bit trials, one
+to take the result, and the last for `drdy`. Its clock therefore cannot be the ADC clock.
+`adc_ctrl.v` makes it from the clkI/O cycles the conversion needs, through the gate
+`u_sar_gate` of [`clk_gate.v`](#clock-gates), and starts the ring at each conversion. The
+sampling instant is where it opens the top-plate switch, 3.5 ADC clocks after the start.
+
+| Phase | 0 | 1 | 2 | 3 | 4 to 9 | 10 to 15 |
+|---|---|---|---|---|---|---|
+| Half ADC clocks | 2 | 2 | 3 | 1 | 2 each | 1 each |
+
+That is 26: 13 ADC clocks. The comparator of the block is strobed by the other half of the
+same cycles (`cmp_clk`), so it decides after the switches have moved and before the ring
+takes its decision (as in the sibling's own decks).
+
+- **The first conversion runs the ring twice.** Its 13 extra clocks are the initialisation
+  the data sheet describes. The sequencer's registers have no reset, so the ring is run once
+  through before the conversion: 16 phases in 13 clocks. That leaves them defined, and the
+  conversion that follows, 12 clocks, samples at 16.5 and ends at 25.
+- **`ADSC` reads 1 from the write that starts a conversion to its end**, including the
+  wait for the ADC clock edge (DS p. 96), so a program may poll it straight after the
+  write. For a trigger it reads 1 from when the synchronised trigger is taken. A trigger
+  that comes while it reads 1 is ignored.
+- **The channel is locked during a conversion.** `channel` follows `MUX1:0` while the ADC
+  is idle and keeps the channel a conversion started with until it ends, when it takes
+  what `ADMUX` holds then (DS p. 94).
+- **Free running mode** is `ADATE` with `ADTS2:0` of 0. The end of a conversion starts the
+  next at the same edge, so they are 13 ADC clocks apart, and `ADSC` reads 1 throughout.
+  The first is started by `ADSC`. `ADTS2:0` of 0 selects no flag, so no source's event starts
+  a conversion.
+- **The auto trigger** is a rising edge of a flag (DS pp. 92-93, Table 14-4). The sources
+  are `timer_events`, `port_events` and `acomp_event`, one clock for each rising edge: 1
+  the comparator's `ACI`, 2 `INTF0`, 3 `OCF0A`, 4 `TOV0`, 5 `OCF0B`, 6 `PCIF0` and 7
+  `ICF0`. A trigger passes two flip-flops, which with the register that gives the event
+  its clock is the three clkI/O clocks of synchronisation the data sheet counts, and
+  restarts the prescaler half a clock in. A trigger during a conversion is dropped.
+
+`verification/tests/adc/` has the cycle counts.
+
+## The analog comparator
+
+`acomp.v` is the control of the comparator of DS pp. 89-90. The comparator is
+`comparator_dut` of gf180-comparator, strobed by clkI/O itself: `ac_en` says its bias is
+on, and `ac_out` is its `dout`, the decision of the last strobe. It answers 0x1F (DS p.
+157):
+
+| Address | Register | Bits | Reset |
+|---|---|---|---|
+| 0x1F | `ACSR` | 7 `ACD`, 5 `ACO`, 4 `ACI`, 3 `ACIE`, 2 `ACIC`, 1:0 `ACIS1:0` | 0 |
+
+Bit 6 and the other bits read 0; `ACO` cannot be written.
+
+- **The output is sampled on every I/O clock.** The comparator decides at each rising edge
+  and holds its decision; its latch is the first synchroniser stage (DR-0002). `ACO` is the
+  second, so it holds the decision of the edge before, and the input reaches it one to two
+  clocks after it changed, as DS p. 89 says. This is row A6, which is open (O4): the tests
+  show it and no more.
+- **The flag.** `ACIS1:0` selects what sets `ACI`: 00 a change of `ACO`, 10 a fall, 11 a
+  rise (DS pp. 89-90). The flag is cleared when the request is served or by writing 1 to it,
+  and an event in the clock of a clear is a new one. `ACIE` lets the request through and
+  does not gate the flag.
+- **`ACIC`** gives the comparator's output to the timer's input capture instead of ICP0
+  ([The 16-bit timer](#the-input-capture)).
+- **`ACD`** switches the comparator off: `ac_en` goes low and `ACO` reads 0. That change
+  is a fall, which the modes that count a fall see: the data sheet warns of an interrupt
+  when the bit is changed (DS p. 89).
+- `events` is for the ADC's auto trigger: one clock in which `ACI` rises.
+
+`verification/tests/acomp/` has a test per interrupt mode, and one for the capture.
+
+## Clock gates
+
+Every gated clock of the design, except the handover of the memory clock (`sram_port.v`), is
+made by `clk_gate.v`, and each instance is named, so
+that the timing constraints can find the clock it makes (#33). The gate takes its enable
+while the clock is low, so the gated clock passes the rising edges of `clk` for which the
+enable was high at the falling edge before, and no other. It cannot glitch on one condition:
+the enable comes from flip-flops on `clk`, which change just after a rising edge, through
+logic that settles within half a period, before the falling edge takes it. Static timing
+has to show that for each instance. For `u_sar_gate` there is a
+[netlist estimate](../verification/records/adc-gate-timing-6.md). It meets that condition
+and **does not meet hold** on the paths from clk into the sequencer before a clock tree
+balances `sar_clk`; the routed check is #33's. The paths from `sar_clk` to `sar_clk` meet hold
+by only 0.025 ns at the worst corner, with no skew inside `sar_clk` modelled, so #33 has to
+limit that skew as well. At 15 MHz the comparator's time from the rise of `cmp_clk`
+is under the 31.25 ns its owner allocates at three corners once `sar_clk` is balanced.
+
+| Instance | Clock it makes | For |
+|---|---|---|
+| `u_sar_gate` in `adc_ctrl.v` | `sar_clk`: the ADC sequencer's 16 rising edges in 13 ADC clocks | `sar_ctrl_a` |
 
 ## Clock control
 
@@ -661,6 +821,9 @@ I/O addresses 0x00 to 0x3C go to the peripherals. A read or a write takes one cl
   effect, and its `io_rdata` is the byte at `io_addr` whether or not `io_read` is high.
 - `timer.v` answers 0x22 to 0x2F in the same way, save that a read of `TCNT0L` or
   `ICR0L` copies the high byte into its temporary byte, and only when `io_read` is high.
+- `adc_ctrl.v` answers 0x17 and 0x19 to 0x1D, and `acomp.v` answers 0x1F, as `port_b.v`
+  does: `io_rdata` is the byte at `io_addr`, whether or not `io_read` is high, and a read
+  has no side effect.
 - `sysctrl.v` answers 0x31, 0x34 to 0x37 and 0x3A to 0x3C. Its reads have no side
   effect. `CLKMSR`, `CLKPSR` and `WDTCSR` take a write only as [CCP](#configuration-change-protection-ccp) says.
 
@@ -871,6 +1034,24 @@ Here `byte_req` is raised while the instruction at address *p* executes:
   once for a program that selects rising edges in its first clock, and T0 high then counts
   once for one that selects rising edges just as early. DS pp. 67-68 tell a program to clear
   ICF0 after a change, which covers the capture. The data sheet does not say.
+- **The first conversion's extra 13 clocks are an initialisation pass.** DS p. 92 says the
+  first conversion initialises the analog circuitry and Table 14-1 puts its sampling
+  instant at 16.5. We run the sequencer once through in those 13 clocks, and give the
+  conversion that follows 3.5 clocks of sampling like any other. The data sheet does not
+  say what goes on in them.
+- **An auto-triggered conversion restarts the prescaler half a clock in.** Table 14-1 gives
+  it 4 clocks to the sampling instant and 13.5 to the end, against 3.5 and 13. The half
+  clock is that restart; the three clkI/O clocks of synchronisation come before it. The
+  text next to the table says two clocks to the sampling instant, which disagrees with
+  its own table; we follow the table.
+- **Selecting a trigger source whose flag is already set starts nothing.** DS p. 134 says
+  it is a trigger edge. The sources here are the events of the flags, not their levels, so
+  a set flag has no edge to give. A program that relies on it sees one conversion fewer.
+- **`ACIS1:0` of 01 sets no flag.** The data sheet calls it reserved (DS pp. 89-90).
+- **A change of `ACIS1:0` or of `ACD` is not an event by itself.** An event is a change of
+  `ACO` between two clocks. The data sheet warns of an interrupt when the bits are changed
+  (DS pp. 89-90); with the comparator off the output changes, which is such an event.
+- **With the comparator off, `ACO` reads 0.** The data sheet does not say what it reads.
 - **TSM holds the prescaler, not the counter.** DS p. 87 says that TSM halts the timer. What
   it keeps is the prescaler reset (DS p. 88), so a timer on undivided `clkI/O` or on T0 goes
   on counting. The data sheet does not say for those.
