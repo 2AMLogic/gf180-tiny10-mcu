@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "file": "layout/out/core_sram.gds",
+  "output_dir": "layout/out/render",
+  "width": 900,
+  "height": 1100,
+  "background": "#ffffff",
+  "overview": "layout/out/render/overview.png",
+  "layer_count": 27,
+  "rendered_count": 0,
+  "requested_layers": null,
+  "requested_bbox": null,
+  "actual_extent": {
+    "left": 0.0,
+    "bottom": -22.2,
+    "right": 740.0,
+    "top": 882.2444444444444
+  },
+  "labels": false,
+  "fit": "geometry",
+  "oversampling": 2,
+  "margin_um": 0.0,
+  "preset": "showcase",
+  "pdk": "gf180mcu",
+  "exclude_cells": [],
+  "exclude_datatypes": [],
+  "layers": [
+    {
+      "layer": 0,
+      "datatype": 0,
+      "name": null,
+      "shapes": 83,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 21,
+      "datatype": 0,
+      "name": null,
+      "shapes": 168,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 21,
+      "datatype": 10,
+      "name": null,
+      "shapes": 80,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 22,
+      "datatype": 0,
+      "name": null,
+      "shapes": 725,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 30,
+      "datatype": 0,
+      "name": null,
+      "shapes": 988,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 31,
+      "datatype": 0,
+      "name": null,
+      "shapes": 260,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 32,
+      "datatype": 0,
+      "name": null,
+      "shapes": 256,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 33,
+      "datatype": 0,
+      "name": null,
+      "shapes": 8683,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 34,
+      "datatype": 0,
+      "name": null,
+      "shapes": 2163,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 34,
+      "datatype": 10,
+      "name": null,
+      "shapes": 445,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 35,
+      "datatype": 0,
+      "name": null,
+      "shapes": 1237,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 36,
+      "datatype": 0,
+      "name": null,
+      "shapes": 25061,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 36,
+      "datatype": 10,
+      "name": null,
+      "shapes": 233,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 38,
+      "datatype": 0,
+      "name": null,
+      "shapes": 781,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 40,
+      "datatype": 0,
+      "name": null,
+      "shapes": 59,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 41,
+      "datatype": 0,
+      "name": null,
+      "shapes": 17,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 42,
+      "datatype": 0,
+      "name": null,
+      "shapes": 10239,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 42,
+      "datatype": 10,
+      "name": null,
+      "shapes": 2,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 46,
+      "datatype": 0,
+      "name": null,
+      "shapes": 1302,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 55,
+      "datatype": 0,
+      "name": null,
+      "shapes": 82,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 63,
+      "datatype": 63,
+      "name": null,
+      "shapes": 328,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 81,
+      "datatype": 0,
+      "name": null,
+      "shapes": 108,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 81,
+      "datatype": 10,
+      "name": null,
+      "shapes": 20,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 112,
+      "datatype": 1,
+      "name": null,
+      "shapes": 82,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 115,
+      "datatype": 5,
+      "name": null,
+      "shapes": 1,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 204,
+      "datatype": 0,
+      "name": null,
+      "shapes": 82,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    },
+    {
+      "layer": 204,
+      "datatype": 10,
+      "name": null,
+      "shapes": 80,
+      "annotation": false,
+      "path": null,
+      "rendered": false
+    }
+  ]
+}

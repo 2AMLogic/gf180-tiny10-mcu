@@ -49,10 +49,33 @@
     "                         (klayout-tools' own pyproject.toml pins a",
     "                         floor of its own; recorded here so a drift",
     "                         in *this* repo's pin is visible next to",
-    "                         klt's)."
+    "                         klt's).",
+    "2026-12-24, issue #29 (first layout): filled in. Verified against the worker install,",
+    "`klt --version` 0.10.11.dev996+gb83f9a0a2bd5, whose `klt version --format json` reports",
+    "git_commit b83f9a0a2bd558137907667a8c30c77c927b092c (clean, not a release tag) and",
+    "klayout 0.30.14 in its own environment. The worker provisioner moved klt from",
+    "e2af956e08450dcdc15b0d52f34a4d54c6999fd8 to that commit while issue #29 was being built;",
+    "the pin follows the provisioner, and every committed report of #29 is from b83f9a0a.",
+    "klt_required_commands grew from `drc` to every command the runners under flow/ and",
+    "layout/ call: synthesize and place-and-route (flow/par.py), sta, drc, lvs, erc and",
+    "render (layout/checks.py). klayout_package_min is klayout-tools' own floor at that",
+    "commit (klayout>=0.30, its package metadata). layout/toolchain_pin.py is the one",
+    "shared check.",
+    "2026-12-24, issue #30 (floorplan): klt_required_commands gained `cells`, which",
+    "layout/floorplan.py --measure calls to read each pinned GDS outline. The pin itself is",
+    "unchanged."
   ],
-  "klt_install": "<!-- FILL: git+https://github.com/2AMLogic/klayout-tools@<verified-commit-sha> -- the exact commit you verify klt drc (and extract/lvs, once those runners exist) against when this repo's layout/ harness first comes up -->",
-  "klt_required_commands": ["drc"],
-  "klt_last_verified_commit": "<!-- FILL: the same commit sha as klt_install, restated -->",
-  "klayout_package_min": "<!-- FILL: floor for the pip klayout package version -- check klayout-tools' current pyproject.toml for its own floor and record it here -->"
+  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@b83f9a0a2bd558137907667a8c30c77c927b092c",
+  "klt_required_commands": [
+    "synthesize",
+    "place-and-route",
+    "sta",
+    "drc",
+    "lvs",
+    "erc",
+    "render",
+    "cells"
+  ],
+  "klt_last_verified_commit": "b83f9a0a2bd558137907667a8c30c77c927b092c",
+  "klayout_package_min": "0.30"
 }

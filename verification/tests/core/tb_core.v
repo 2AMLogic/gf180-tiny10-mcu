@@ -15,18 +15,34 @@ module tb_core (
     output wire [255:0] ram,         // data RAM, 0x0040 in bits 7:0
     output wire [487:0] io           // the test registers, I/O address 0 in bits 7:0
 );
+    // This bench has no programming port and no separate power-on reset: the
+    // lock, configuration, calibration and signature bytes are the registers of
+    // nvm_regs.v, and rst_n clears them. A test sets them through u_nvm.
     wire        prog_cen;
     wire [7:0]  prog_addr;
     wire [31:0] prog_q;
     wire [7:0]  io_rdata, io_wdata;
+    wire [9:0]  nvm_addr;
+    wire [7:0]  nvm_rdata;
 
     core u_core (
         .clk(clk), .rst_n(rst_n),
         .prog_cen(prog_cen), .prog_addr(prog_addr), .prog_q(prog_q),
+        .nvm_addr(nvm_addr), .nvm_rdata(nvm_rdata),
         .io_addr(io_addr), .io_read(io_read), .io_rdata(io_rdata),
         .io_wmask(io_wmask), .io_wdata(io_wdata),
         .irq(irq), .irq_ack(irq_ack),
-        .trace_valid(trace_valid), .trace_pc(trace_pc)
+        .trace_valid(trace_valid), .trace_pc(trace_pc),
+        .stall(1'b0), .sleep(), .wdr()
+    );
+
+    nvm_regs u_nvm (
+        .por_n(rst_n), .ld_clk(clk),
+        .cfg_write(1'b0), .cfg_data(8'hFF), .cfg_erase(1'b0),
+        .cal_write(1'b0), .cal_data(8'hFF), .cal_erase(1'b0),
+        .cfg_byte(), .calibration(), .cal_valid(),
+        .core_addr(nvm_addr), .core_byte(nvm_rdata),
+        .ld_addr(10'd0), .ld_byte()
     );
 
     prog_sram u_prog (
@@ -48,6 +64,36 @@ module tb_core (
             assign io[8*i +: 8] = u_port.mem[i];
         end
     endgenerate
+
+    // Calls, returns and interrupt entry move a return address one byte in each
+    // clock, by comparing `waited` with their own clock count (control.v). That
+    // is right only while nothing but the instruction itself holds it: a stall in
+    // the jump clock takes `waited` past its count, and a return address is then
+    // stored, read or left on the stack wrongly. No other source of `hold` is
+    // active during them, so `waited` reaches 1 in a call of 3 clocks and 2 in a
+    // return or an entry of 4. `call` and `ret` are decoder outputs, so they
+    // count only while the instruction executes. An entry drops at its jump clock
+    // whatever holds it, so a stall in that clock shows in the clock after, with
+    // only entry_before high.
+    reg  entry_before;   // an entry was in progress in the clock before
+
+    wire       call_exec = u_core.u_control.execute && u_core.u_control.call;
+    wire       ret_exec  = u_core.u_control.execute && u_core.u_control.ret;
+    wire       in_entry  = u_core.u_control.entry || entry_before;
+    wire [2:0] waited    = u_core.u_control.waited;
+
+    always @(posedge clk)
+        if (!rst_n) entry_before <= 1'b0;
+        else        entry_before <= u_core.u_control.entry;
+
+    always @(posedge clk)
+        if (rst_n) begin
+            if (call_exec && waited > 3'd1)
+                $fatal(1, "a call is held beyond its own clocks: waited = %0d", waited);
+            if ((ret_exec || in_entry) && waited > 3'd2)
+                $fatal(1, "a return or an entry is held beyond its own clocks: waited = %0d",
+                       waited);
+        end
 endmodule
 
 // A byte at each I/O address from 0x00 to 0x3C. The one at FLAGS holds flags that

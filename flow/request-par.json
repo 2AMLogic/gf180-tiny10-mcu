@@ -1,36 +1,89 @@
 {
   "schema": "klt.place_and_route.request/1",
   "engine": "openroad",
-  "netlist": "<!-- FILL: path to the synthesized netlist this request reads, e.g. .klt/synthesize/gf180-tiny10-mcu_synth_tied.v -->",
-  "hdl_toplevel": "<!-- FILL: top-level module name -->",
-  "pdk": { "cell_library": "gf180mcu_fd_sc_mcu9t5v0", "corner": "tt_025C_3v30" },
+  "netlist": "build/core-sram/core_sram_synth.v",
+  "hdl_toplevel": "core_sram",
+  "pdk": {
+    "cell_library": "gf180mcu_fd_sc_mcu9t5v0",
+    "corner": "ss_125C_3v00",
+    "sweep_corners": [
+      "ss_125C_3v00",
+      "ss_n40C_3v00",
+      "tt_025C_3v30",
+      "ff_n40C_3v60",
+      "ff_125C_3v60"
+    ]
+  },
   "floorplan": {
-    "method": "utilization",
-    "utilization_pct": "<!-- FILL: target core utilization percent, e.g. 35 -->",
-    "aspect_ratio": 1,
-    "core_margin_um": "<!-- FILL: core margin in um, e.g. 4 -->",
+    "method": "explicit",
+    "die_area_um": [
+      0,
+      0,
+      740,
+      860
+    ],
+    "core_area_um": [
+      10,
+      10,
+      730,
+      850
+    ],
     "site": "GF018hv5v_green_sc9"
   },
   "io": {
-    "layer_h": "<!-- FILL: horizontal IO routing layer -->",
-    "layer_v": "<!-- FILL: vertical IO routing layer -->"
+    "layer_h": "Metal3",
+    "layer_v": "Metal2"
   },
-  "power": {
-    "power_net": "VDD",
-    "ground_net": "VSS",
-    "straps": [
-      { "layer": "Metal1", "width_um": 0.9, "pitch_um": 5.04, "offset_um": 0, "followpins": true },
-      { "layer": "Metal4", "width_um": 4.48, "pitch_um": 44.8, "offset_um": 22.4, "spacing_um": 0.56 },
-      { "layer": "Metal5", "width_um": 4.48, "pitch_um": 89.6, "offset_um": 44.8 }
-    ],
-    "connects": [
-      { "layers": ["Metal1", "Metal4"], "max_columns": 5, "ongrid": ["Metal2", "Metal3", "Metal4"], "split_cuts": { "layer": "Metal3", "width_um": 0.128 } }
+  "macros": [
+    {
+      "instance": "program_memory",
+      "lef": "../build/sram/sram_256x32.lef",
+      "gds": "../build/sram/sram_256x32.gds",
+      "x_um": 31.735,
+      "y_um": 235.095,
+      "orientation": "R0",
+      "halo": 2,
+      "keepout": 10,
+      "lib": {
+        "ss_125C_3v00": "../build/sram/lib/sram_256x32__ss_125C_2v97.lib",
+        "ss_n40C_3v00": "../build/sram/lib/sram_256x32__ss_n40C_2v97.lib",
+        "tt_025C_3v30": "../build/sram/lib/sram_256x32__tt_025C_3v30.lib",
+        "ff_n40C_3v60": "../build/sram/lib/sram_256x32__ff_n40C_3v63.lib",
+        "ff_125C_3v60": "../build/sram/lib/sram_256x32__ff_125C_3v63.lib"
+      }
+    }
+  ],
+  "_comment": {
+    "library.dont_use": "The eight masters of this library wider than the 28.00 um gap between the tap cells that tapcell -distance 15 leaves (29.12 um pitch less the 1.12 um tap). None is in the synthesized netlist, but repair and CTS pick clkbuf_20 and buf_20, which then cannot be legalized: OpenROAD ends the place stage with DPL-0701 and overlaps with a tap cell. gf180-riscv-soc found the same for the 7-track library (layout/lvs-repair-dont-use.txt there).",
+    "floorplan": "The die is 40 um wider than the SRAM on each side, so 17 um row pieces remain beside the macro; without them (a die as wide as the macro, or a tapcell row_cut_halo that removes them) OpenROAD's legalizer does not converge at this klt pin (DPL-0701, about 2,500 cells). The top of the core is the SRAM's, the rest is the core's logic.",
+    "max_antenna_repair_iterations": "Passes of repair_antennas and a re-route. The pinned klt defaults to 1, which left one net of the first layout violating the antenna rule (issue #45). Two passes clear this route; the other two are margin for OpenROAD's run-to-run variation, and a pass that finds nothing costs about 25 seconds. The request accepts 0 to 8."
+  },
+  "library": {
+    "dont_use": [
+      "gf180mcu_fd_sc_mcu9t5v0__buf_20",
+      "gf180mcu_fd_sc_mcu9t5v0__bufz_16",
+      "gf180mcu_fd_sc_mcu9t5v0__clkbuf_20",
+      "gf180mcu_fd_sc_mcu9t5v0__invz_12",
+      "gf180mcu_fd_sc_mcu9t5v0__invz_16",
+      "gf180mcu_fd_sc_mcu9t5v0__oai222_4",
+      "gf180mcu_fd_sc_mcu9t5v0__oai33_4",
+      "gf180mcu_fd_sc_mcu9t5v0__sdffrsnq_4"
     ]
   },
-  "constraints": {
-    "clock_port": "<!-- FILL: clock port name -->",
-    "clock_period_ns": "<!-- FILL: target clock period in ns -->"
+  "power": {
+    "preset": "gf180mcu_9t_6M",
+    "power_net": "VDD",
+    "ground_net": "VSS"
   },
+  "constraints": {
+    "clock_port": "clk",
+    "clock_period_ns": 66.7,
+    "input_delay_ns": 20,
+    "output_delay_ns": 20
+  },
+  "post_route_spef": true,
+  "max_antenna_repair_iterations": 4,
+  "portable_paths": true,
   "seed": 1,
   "target_stage": "route"
 }

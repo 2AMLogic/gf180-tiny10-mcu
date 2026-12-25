@@ -176,10 +176,45 @@ class Programs(unittest.TestCase):
         self.assertEqual(
             report.failures,
             [
-                f"interrupts entry: the core served 1 of the {raised} requests "
-                "the testbench raised"
+                f"interrupts entry: the core served 1 of the {raised} requests made by the "
+                "falling edges the testbench put on PB2"
             ],
         )
+
+    def test_wrong_waveform(self):
+        """S5 is judged on the pin, in clocks. A high time or a period that is one clock off
+        fails, and so does a pin that does not move, is high at the start, or was not recorded.
+        The second run of the record is the first high one, the third the low one after it."""
+
+        def lengthen(run, clocks):
+            def apply(record):
+                record["waveform"][run][1] += clocks
+
+            return apply
+
+        def move_edge(run, clocks):
+            """The period stays: one run grows by `clocks` and the next shrinks."""
+
+            def apply(record):
+                record["waveform"][run][1] += clocks
+                record["waveform"][run + 1][1] -= clocks
+
+            return apply
+
+        for name, change in {
+            "a high time one clock longer": move_edge(1, 1),
+            "a high time one clock shorter": move_edge(1, -1),
+            "a period one clock longer": lengthen(2, 1),
+            "a period one clock shorter": lengthen(2, -1),
+            "one low time missing": lambda record: record["waveform"].pop(2),
+            "the pin does not move": lambda record: record["waveform"].__setitem__(
+                slice(None), [[0, sum(run[1] for run in record["waveform"])]]
+            ),
+            "the pin is high at the start": lambda record: record["waveform"][0].__setitem__(0, 1),
+            "no waveform": lambda record: record.update(waveform=None),
+        }.items():
+            with self.subTest(name):
+                self.check_fails("pwm", change)
 
 
 if __name__ == "__main__":

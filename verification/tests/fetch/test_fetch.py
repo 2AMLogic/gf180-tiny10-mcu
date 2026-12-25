@@ -20,20 +20,28 @@ assert len(set(IMAGE)) == WORDS
 assert all(len(set(BYTES[n : n + 4])) == 4 for n in range(0, len(BYTES), 4))
 
 
-async def clock(dut, rst_n=1, read=None, hold=0, jump=None):
-    """Run one clock. Inputs change after its rising edge; the caller sees it at mid-clock."""
+async def clock(dut, rst_n=1, read=None, hold=0, jump=None, register=None):
+    """Run one clock. Inputs change after its rising edge; the caller sees it at mid-clock.
+
+    `read` asks for program byte `n`. `register` asks for byte `value` of the lock,
+    configuration, calibration and signature registers instead: the core asks for
+    them the same way, and the memory is left alone.
+    """
     await RisingEdge(dut.clk)
     dut.rst_n.value = rst_n
     dut.hold.value = hold
-    dut.byte_req.value = int(read is not None)
+    dut.byte_req.value = int(read is not None or register is not None)
     dut.byte_addr.value = read or 0
+    dut.byte_nvm.value = int(register is not None)
+    dut.nvm_rdata.value = register or 0
     dut.jump.value = int(jump is not None)
     dut.target.value = jump or 0
     await FallingEdge(dut.clk)
 
 
-def expect(dut, pc=None, byte=None):
-    """This clock executes the instruction at `pc` and returns program byte `byte`; None is neither."""
+def expect(dut, pc=None, byte=None, value=None):
+    """This clock executes the instruction at `pc` and returns byte `byte`: a program byte, or
+    `value` from the registers; None is neither."""
     assert dut.instr_valid.value == int(pc is not None), (
         f"instr_valid, expected pc {pc}"
     )
@@ -45,7 +53,8 @@ def expect(dut, pc=None, byte=None):
         f"byte_valid, expected byte {byte}"
     )
     if byte is not None:
-        assert dut.byte_data.value == BYTES[byte], f"program byte {byte:#05x}"
+        expected = BYTES[byte] if value is None else value
+        assert dut.byte_data.value == expected, f"byte {byte:#05x}"
 
 
 async def reset(dut, clocks=1):
@@ -126,6 +135,45 @@ async def test_byte_read_delays_fetch_one_clock(dut, pc, first, reads):
         expect(dut, byte=first + n)
     # The next instruction is `reads` clocks late. None is lost or repeated.
     for n in range(pc + 1, pc + 5):
+        await clock(dut)
+        expect(dut, pc=n)
+
+
+@cocotb.test()
+@cocotb.parametrize(pc=[4, 5])
+async def test_register_byte_read_leaves_the_memory_idle(dut, pc):
+    """A byte at data 0x3F00 to 0x3FC3 is in registers, not in the memory (DS pp. 25, 115-118).
+
+    The request keeps the chip enable high. The byte on nvm_rdata in the clock of the
+    request comes back in the next clock, and the fetch waits that clock, as it does for
+    a byte of the program: the data sheet delays the CPU for any byte of the non-volatile
+    memory.
+    """
+    await start(dut)
+    for n in range(pc):
+        await clock(dut)
+        expect(dut, pc=n)
+
+    await clock(dut, register=0xA5)
+    expect(dut, pc=pc)
+    assert dut.mem_cen.value == 1, "the request must not read the memory"
+    await clock(dut)
+    assert dut.mem_cen.value == 0, "the clock after the request fetches again"
+    expect(dut, byte=0, value=0xA5)
+    for n in range(pc + 1, pc + 4):
+        await clock(dut)
+        expect(dut, pc=n)
+
+    # Two in a row, as the core asks when a program reads the three signature bytes.
+    await clock(dut, register=0x10)
+    expect(dut, pc=pc + 4)
+    assert dut.mem_cen.value == 1
+    await clock(dut, register=0x54)
+    expect(dut, byte=0, value=0x10)
+    assert dut.mem_cen.value == 1
+    await clock(dut)
+    expect(dut, byte=0, value=0x54)
+    for n in range(pc + 5, pc + 8):
         await clock(dut)
         expect(dut, pc=n)
 

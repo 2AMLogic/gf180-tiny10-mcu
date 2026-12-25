@@ -136,6 +136,119 @@ operator wants one:
    without a closed ring (O6).
 4. The minimum order and the price per part at that die size.
 
+### Operator direction on package and area (#23)
+
+The operator's direction of 2026-12-23,
+[recorded on #23](https://github.com/2AMLogic/gf180-tiny10-mcu/issues/23), is to
+"focus on the design and layout and not so much on the package for now". It is
+the answer on package and area for the OTP plan:
+
+- **Package fit (O8) stays open.** It does not hold up design work, and nobody
+  needs to look for an assembler's rule now. The questions above are kept for
+  later. No package is chosen or changed.
+- **Area is reported as a result**, not used to stop the work. No die with the
+  OTP is laid out, so what can be reported today is the estimate above (4.1 mm²,
+  or 4.6 mm² with check bits) and the drawn floorplan below (4.739 mm² without
+  check bits, at least 4.825 mm² with the width its straps need).
+- **The 2.0 mm² bound (A14, O5) does not change.** The die with the OTP does not
+  meet it.
+
+### Floorplan evidence (#30)
+
+Drawn on 2026-12-24 with [`layout/floorplan.py`](../../layout/floorplan.py). It places the
+outline of every block, taken from the sibling's pinned LEF or GDS, or a labelled placeholder
+with the area allowed above. The record, the pictures, the power routing plan and the
+high-voltage plan are in [`layout/README.md`](../../layout/README.md#floorplan). This
+subsection is evidence only: no figure above is changed.
+
+| Variant | Die | Area, mm² | Digital at 0.19 to 0.36 mm² | Estimate above, mm² | Row A14, 2.0 mm² (open, O5) |
+|---|---|---|---|---|---|
+| Without OTP | 1102.63 × 1797.49 µm | 1.982 | 1.982 to 2.128 | 1.91 | not settled; outside with the routed core: see below |
+| With OTP | 1102.63 × 4298.05 µm | 4.739 | 4.739 to 4.885 | 4.13, pull request #27 | outside by 2.739 |
+
+- The digital allowance governs the area conclusion. At the 0.36 mm² estimate the die is
+  1929.90 µm high, 2.128 mm², outside A14 and 0.08 mm² over the 2.05 mm² above. At 0.19 and
+  0.24 mm² it stays 1.982 mm², because the reset column then sets the height.
+- Whether the die without OTP fits A14 is not settled. It is 0.018 mm² under the bound as
+  drawn, 16.4 µm of die height, and four assumptions each move it by more:
+  - the digital footprint. The die is drawn with the digital block as wide as the SRAM,
+    676.53 µm. The routed `core_sram`
+    ([record](../../verification/records/core-sram-layout-antenna.md)) holds core and SRAM in
+    740 × 860 µm. Drawn in place of the two, it makes the die 2.096 mm² with the reset column's
+    width held, or 2.249 mm² with the die's width held, both outside A14 (with OTP 4.925 or
+    5.006 mm²). It lacks the RTL added after it, and a band as narrow as the SRAM is not shown to
+    be routable;
+  - the three channels and the north margin in the column that sets the height, 30 µm *est.*
+    each: at 20 or 40 µm the die is 1.938 or 2.026 mm² (with OTP 4.695 or 4.783). That moves
+    the height only. With the east and west die margins at 20 or 40 µm too, it is 1.903 or
+    2.063 mm² (with OTP 4.610 or 4.870), from the outer dimensions, the other channels held;
+  - a seal ring, which is not drawn and has no room reserved, because the analog straps use
+    the east margin: 30 µm *est.* outside the die makes it 2.160 mm² (with OTP 5.067);
+  - the reset column, 336.10 µm, which is narrower than the sibling's three cells need
+    ([gf180-temp-por#836](https://github.com/2AMLogic/gf180-temp-por/issues/836)): widening it
+    by 10 µm without lowering the die uses the whole 0.018 mm². At a constant 0.350 mm² a
+    wider column would also be shorter, but no reset-only layout exists to say which.
+- The OTP die is also understated in two ways. The east margin is drawn at 30 µm and the two
+  strap pairs need more than 50 µm: at least 20 µm more width makes the die at least
+  4.825 mm², and no other OTP figure here includes it. With check bits the array would be
+  1.872 mm² (pull request #27), 0.51 mm² more; that is not drawn.
+- The power plan of the OTP die does not yet work. The pump's 10 µm strap pair is about 48 Ω
+  (*est.*), 0.76 V at the pump's 15.8 mA zero-load input current and 1.16 V at 24.0 mA
+  (`gf180-charge-pump` `spec/hv-variant.md` section 5 at `581d6ea`, earlier output divider),
+  and both currents exceed the strap's 15 mA DC limit. Straps wide enough do not fit the drawn
+  corridor, and their area is in no figure here. The analog pair is about 30 Ω (*est.*); its
+  drop is not estimated for want of collected currents. The digital branch's IR drop and
+  electromigration are not analysed
+  ([power routing plan](../../layout/README.md#power-routing-plan)).
+- The OTP die is 2.37 times A14. The OTP is a stretch goal
+  ([DR-0004](DR-0004-program-storage.md) decision 5, not ratified, O9) and does not fit under
+  A14 as written; neither record says which gives, and this evidence does not choose. Its
+  dominant block, the 1.362 mm² array, is a placeholder from the unmerged pull request #27.
+- For O8, the first drawn die outlines, beside the SOT-23-6 body of 2.90 × 1.60 mm nominal
+  (DS p. 161):
+  - With the OTP, 1.10 × 4.30 mm: the die does not fit. Its long edge exceeds both body
+    dimensions. A version with the OTP as drawn cannot use this package.
+  - Without the OTP, 1.10 × 1.80 mm: not decided. The long edge exceeds the body width, so it
+    can only lie along the 2.90 mm length, with 0.25 mm of body on each side, before a seal
+    ring. That is only an upper bound on the room. The body outline is the outside of the
+    encapsulation; what O8 needs is the die size the die paddle and the lead-to-die clearances
+    allow, which is smaller. No assembler figure for it is in hand.
+- Every drawn outline matches the area in the table to three decimals, but one. The
+  comparator's GDS cell is 326.1 × 88.2 µm, 0.0288 mm². The 0.021 mm² above is the sibling's
+  placement envelope, 325.68 × 63.24 µm; the cell draws pin stubs 12 µm below it and 13 µm
+  above ([gf180-comparator#559](https://github.com/2AMLogic/gf180-comparator/issues/559)). With
+  that the blocks come to 1.410 mm², and the six pads are 0.1575 mm².
+- The die is the drawn one: 30 µm channels between blocks and 30 µm to the die edge, both
+  *est.*, and 0.414 mm² of channels, margin and two unused pockets. That is 0.07 mm² over the
+  80 % estimate, which models none of the three. Counting the pads as used area the die is
+  79.1 % filled. The estimate applies its 80 % to the blocks alone; on that basis, blocks over
+  the die less the pads, the drawn die is 77.3 % filled, looser than the estimate assumes.
+- The ADC is `ADC_BLOCK` in `adc-top/adc_block.gds`: 671.7 × 174.8 µm, 0.1174 mm². `adc_top.gds`
+  at the same commit has no comparator in it and is 653.3 × 174.8 µm.
+- The pump is read at `581d6ea`, the commit pull request #27 reads: 831.31 × 1034.25 µm. At
+  `1a0d608`, where the record's other pump figures were read, its LEF says 831.31 × 1014.03 µm.
+  Sources lists both.
+- With the OTP the die is 0.61 mm² over the figure of pull request #27, which adds the two
+  outlines to the die without OTP and counts no channel or keep-out. Here the array is
+  1042.6 × 1306.3 µm, the gap between it and the 3.3 V blocks is 100 µm and the channel that
+  carries the programming voltage is 60 µm (both *est.*), and 0.219 mm² beside the pump is unused
+  because its pins are at one end.
+- The outlines were measured with `klt cells` (`klt 0.10.11.dev996`) on the files at the
+  commits in Sources, the pump at its floorplan commit. `python3 layout/floorplan.py --measure
+  --siblings <dir>` repeats that from a directory of sibling checkouts and compares the sha256
+  of every file.
+- Not in either die: decoupling capacitance, a bias source for the `ibias` pins of the ADC and
+  the comparator, the ADC's sequencer (`sar_ctrl`, 0.008 mm², counted in the digital allowance),
+  and edge structures. The channels are reserved, not routed, and how far a neighbour's wells
+  must stay away is known for the SRAM only. Row A14 stays open.
+
+The floorplan evidence was written before the OTP revision above joined this
+record. Where it cites pull request #27 or calls the array figure unmerged, it
+means the subsection "With the OTP planned in". Where it calls the OTP a stretch
+goal, that is decision 5 of DR-0004 as it stood then; the OTP is now planned and
+still not ratified. Its figures are unchanged.
+
+
 ## Sources
 
 DS is Microchip DS40002060A. Sibling repositories, all under
@@ -152,6 +265,6 @@ Run 3 commits were read again for #23; the others are unchanged:
 | gf180-io-ring | `179331021e81dae036028bfbb7b07fff08a055b3` |
 | gf180-efuse-otp | `a8a20fbb1d771760669c7cca3ea32adddbc5cd5f` |
 | gf180-antifuse | `e7a8b4d24e084cdb6b8bff4fa92c750d17cb80a3` (was `b9652551981a2de4d1c9aee6f0faefd1ddd348e1`); the Run 3 bench plan's ramp-rate decision at `325ec3a5f2a6cd44627af1e4812e5523b8a09085` |
-| gf180-charge-pump | `581d6ea9f355a268dacbd9512e71e932113ad9b3` (was `1a0d6087ef4a334893b9c7605f6dab86d19a4148`) |
+| gf180-charge-pump | `581d6ea9f355a268dacbd9512e71e932113ad9b3` (was `1a0d6087ef4a334893b9c7605f6dab86d19a4148`); the floorplan evidence (#30) reads the same commit |
 | gf180-ws-run3 | `1bdfa572e215694726884569aab39ba5130793ea` (release `A.5`) |
 | gf180-riscv-soc | `adf5eed5f50526a1cc32e42be418412edff06b34` |

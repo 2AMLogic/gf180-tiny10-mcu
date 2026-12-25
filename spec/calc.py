@@ -400,6 +400,14 @@ for rate in (1e-3, 1e-4, 1e-5):
     word = 1 - (1 - rate) ** (WORD + 6) - (WORD + 6) * rate * (1 - rate) ** (WORD + 5)
     check(f"parts with a bad bit, 1 bad bit in {1 / rate:.0e}, no check bits", 1 - (1 - rate) ** BITS, "x")
     check(f"parts with an uncorrectable word, 1 bad bit in {1 / rate:.0e}, six check bits", 1 - (1 - word) ** WORDS, "x")
+# The programming check reads raw bits. Pass rule: at most one wrong bit per word.
+rate = 1e-4
+n = WORD + 6
+spent = WORDS * n * rate * (1 - rate) ** (n - 1)
+check("words per part with their correction used, 1 bad bit in 1e+04", spent, "words")
+check("chance one later bad bit lands in such a word", spent * (n - 1) / ECC_BITS, "x")
+for rate in (1e-4, 1e-5):
+    check(f"parts rejected if any raw bit is wrong, 1 bad bit in {1 / rate:.0e}", 1 - (1 - rate) ** ECC_BITS, "x")
 # The valid flag has no check bits. It counts only if all its cells read blown.
 for cells in (1, 2):
     check(f"parts with the flag set unasked, 1 bad bit in 1e+03, {cells} independent cell(s)", 1e-3 ** cells, "x")

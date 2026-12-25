@@ -42,8 +42,24 @@ Design stage: spec
 
 **Early digital design.** The CPU core is written in [`rtl/`](rtl/) and runs the
 [compatibility programs](verification/README.md) in logic simulation. Its mapped
-cell area is [estimated before layout](verification/records/core-area.md).
+cell area, with that of the port logic and the timer, is
+[estimated before layout](verification/records/core-area-2.md).
 Nothing has been taped out, and nothing has been measured on silicon.
+
+**The first layout exists**: the core beside the program SRAM, placed and routed
+through the open flow ([`layout/`](layout/README.md)). It takes 0.636 mm², of which
+0.414 mm² is the SRAM, and meets 66.7 ns at all five corner pairs of DR-0001 under the
+assumptions [the record](verification/records/core-sram-layout-antenna.md) states. It matches its
+netlist in LVS, its two supplies are each one island, and no net violates the antenna rule. It
+is not yet clean on the stock DRC deck: 123 implant-spacing violations remain, all between tap
+cells and end caps beside the SRAM. The status line above counts a layout only once it is
+DRC-clean, so it stays where it is.
+
+[![The first layout: the program SRAM above, the core's standard cells below](layout/out/render/overview.png)](layout/out/core_sram.gds)
+
+The program SRAM is the block above; below it are the core's standard cells, its clock tree
+and its wiring, on a power grid of Metal1 rails and Metal4 and Metal5 straps. The GDS is
+[`layout/out/core_sram.gds`](layout/out/core_sram.gds).
 
 **What the first version is for:** development, teaching, and boards with a host
 processor. The program is lost at power-off, so something on the board has to
@@ -146,7 +162,7 @@ starts the reviews over.
 ```
 design/        schematics (xschem)
 flow/          synthesis + place-and-route (Yosys, OpenROAD)
-layout/        physical verification (DRC/LVS) + its tooling; artifact locations set by the adopted flow
+layout/        the first layout (core and program SRAM): the pinned klt, its checks, and the published GDS in layout/out/
 measurements/  silicon characterization (empty until tape-out)
 rtl/           Verilog sources
 scripts/       environment setup, checks and reference-simulator fetch

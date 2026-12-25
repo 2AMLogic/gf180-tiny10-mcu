@@ -38,8 +38,12 @@ module data_access (
     output wire        sreg_write,
     output reg  [7:0]  wdata,
 
-    // Program byte read: request in one clock, data in the next
+    // Program byte read: request in one clock, data in the next. byte_nvm says
+    // the byte is one of the lock, configuration, calibration and signature
+    // bytes, which are registers: the memory is left alone and the byte comes
+    // back on nvm_rdata.
     output wire        byte_req,
+    output wire        byte_nvm,
     output wire [9:0]  byte_addr,
     input  wire        byte_valid,
     input  wire [7:0]  byte_data,
@@ -72,10 +76,14 @@ module data_access (
     reg [15:0] addr;
     reg [7:0]  wmask;                // bits to store; only I/O uses less than all
 
-    // ---- the data space (DS p. 25) ----
+    // ---- the data space (DS pp. 25, 115-118) ----
     wire in_io   = addr[15:6]  == 10'h000;  // 0x0000 to 0x003F
     wire in_ram  = addr[15:5]  == 11'h002;  // 0x0040 to 0x005F
+    wire in_nvm  = addr[15:8]  == 8'h3F;    // 0x3F00 to 0x3FFF: lock bits, configuration,
+                                            // calibration and signature bytes
     wire in_prog = addr[15:10] == 6'h10;    // 0x4000 to 0x43FF
+    wire in_flash = in_prog || in_nvm;      // read first, like any non-volatile byte: one
+                                            // clock more, whichever of the two it is
 
     // These three registers belong to the CPU and stay off the peripheral bus.
     wire at_spl  = in_io && addr[5:0] == SPL;
@@ -91,7 +99,8 @@ module data_access (
     wire write  = (access && store) || push;
 
     assign hold     = active && waited != waits;
-    assign byte_req = to_reg && in_prog;
+    assign byte_req = to_reg && in_flash;
+    assign byte_nvm = byte_req && in_nvm;
     assign done     = (access && !byte_req && !test) || byte_valid;
 
     // ---- loads ----
@@ -103,7 +112,7 @@ module data_access (
                    at_sreg ? sreg      : 8'h00;  // reserved addresses read as 0
 
     assign byte_addr = addr[9:0];
-    assign load      = (to_reg && !in_prog) || byte_valid;
+    assign load      = (to_reg && !in_flash) || byte_valid;
     assign load_num  = byte_valid ? byte_num  : instr[7:4];
     assign load_data = byte_valid ? byte_data : rdata;
 
@@ -159,7 +168,7 @@ module data_access (
             16'b1001_00??_????_1101,
             16'b1001_00??_????_?001: begin
                 post = 1;
-                if (!store) waits = in_prog ? LD_POST_PROG_CLOCKS - 3'd2 : 3'd1;
+                if (!store) waits = in_flash ? LD_POST_PROG_CLOCKS - 3'd2 : 3'd1;
             end
             // LD, ST: -X, -Y, -Z
             16'b1001_00??_????_1110,

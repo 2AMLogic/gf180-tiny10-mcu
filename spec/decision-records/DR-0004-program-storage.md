@@ -285,11 +285,11 @@ All *model*.
   3 to 4 (*model*). A heavier pump load, a slower variant B ramp, a 10.2 nm film
   (9.0 to 1100 s with the nominal `E0`), a positive `V_off` or the 1/E law each
   make it longer (*model*).
-- The first, production pulse is at most 1 s. The programmer reads each word back
-  and repeats the pulse, ten times longer, on bits that have not taken, at most
-  twice. So we propose to design the pulse generator for up to 100 s. A part that
-  still fails is rejected. The production width is chosen from the Run 3
-  breakdown data, without a redesign.
+- The first, production pulse is at most 1 s. The programmer reads each word back,
+  raw (below), and repeats the pulse, ten times longer, on bits that have not
+  taken, at most twice. So we propose to design the pulse generator for up to
+  100 s. A part that then has a word with two or more wrong bits is rejected. The
+  production width is chosen from the Run 3 breakdown data, without a redesign.
 - What the 100 s reach covers in the `E0` + 2 case at 8 nm, with `V_off` 0 (a
   negative `V_off` only helps) (*model*):
 
@@ -345,6 +345,24 @@ line. The failure that remains: if both break down unasked, the part copies
 whatever the array holds and runs it instead of waiting for a load. On a blank
 array that is all zeros, which is `NOP`. No area is counted for the two cells,
 and the array request does not ask for them yet.
+
+*The programming check reads raw bits (proposed).* It reads all 22 cells of each
+word, data and check bits, as sensed and before correction. A corrected read
+would hide a bit that did not take, so it would get no second pulse and its word
+would ship with its correction already used. The chip must offer this read to
+the programmer beside the corrected copy into SRAM. Neither it nor its path over
+the pins is designed.
+
+A part passes if no word has more than one wrong bit after the last pulse, in
+either direction. So a word can still ship with its one correction used, but the
+programmer sees it and can count it. With 1 bad bit in 10,000, a part holds 1.1
+such words on average, and one later bad bit, anywhere in the array, has a 0.21 %
+chance of landing in one of them, which the code cannot then correct (*est.*:
+bad bits independent). The uncorrectable figures below are for as-programmed
+bits and do not include later failures. The stricter rule, rejecting any wrong
+raw bit, would ship no used word but would reject 68 % of parts at that rate and
+11 % at 1 bad bit in 100,000, against 0.12 % and about 0.001 % (*est.*). We do not
+propose it.
 
 | | Bits | Array area | What it covers |
 |---|---|---|---|
@@ -508,8 +526,11 @@ Every board needs something to load the program at power-up. That limits the
 first version to development, teaching and boards with a host processor. The OTP
 plan would lift that, and until it is built the limit stands. It also stands for
 any part whose array is blank or failed. As sized, the plan puts the die at about
-2.3 times the area bound and at the size of the whole SOT-23-6 body, so it needs
-a larger package, or the operator drops it.
+2.3 times the area bound and at the size of the whole SOT-23-6 body, so it does
+not fit that package as sized. By the operator's direction on
+[#23](https://github.com/2AMLogic/gf180-tiny10-mcu/issues/23), package fit stays
+open, area is reported and the 2.0 mm² bound does not change
+([DR-0005](DR-0005-supply-area-sources.md)).
 
 **A mask ROM is not an alternative here.** Its contents are fixed when the die is
 made, so each new program would need a new mask set. The part is meant to take a

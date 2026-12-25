@@ -6,10 +6,13 @@
 Runs `klt synthesize` on request-synth.json, next to this file, and leaves its report in
 build/core.json and its other output in build/core/. The exit status is not 0 if klt fails
 or finds a latch, a combinational loop or a net with two drivers, or if the request does
-not name exactly the files of rtl/, which are the ones that the compiled programs run on.
+not name exactly the files of rtl/ that the top module uses. Those are the files that the
+compiled programs run on. A file of rtl/ that nothing under the top uses is not named: it
+adds no cell to the total, and it is printed as a NOTE. It is measured by its own request.
 """
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -23,9 +26,10 @@ MEMORIES = {"data_ram": "data RAM, 32 x 8", "regfile": "registers R16 to R31, 16
 
 def main():
     request = json.loads(REQUEST.read_text())
+    rtl = set((FLOW.parent / "rtl").glob("*.v"))
     sources = {(FLOW / source).resolve() for source in request["sources"]}
-    if sources != set((FLOW.parent / "rtl").glob("*.v")):
-        print("FAIL   request-synth.json does not name exactly the files of rtl/")
+    if not sources <= rtl:
+        print("FAIL   request-synth.json names a file outside rtl/, or one that is missing")
         return 1
     run_dir = FLOW / request["outputs"]["dir"]
     shutil.rmtree(run_dir, ignore_errors=True)  # klt refuses a directory with old output
@@ -42,6 +46,16 @@ def main():
     stats = json.loads((run_dir / f"{top}_stats.json").read_text())["modules"]
     # The report has one total. The area of each module is only in the statistics of Yosys.
     areas = {name.lstrip("\\"): module["area"] for name, module in stats.items()}
+    # Yosys drops a module that nothing under the top uses before it writes the statistics,
+    # so the statistics say which files of rtl/ the top uses: each declares one module.
+    declared = {path: re.findall(r"^\s*module\s+(\w+)", path.read_text(), re.MULTILINE) for path in rtl}
+    used = {path for path, modules in declared.items() if areas.keys() & modules}
+    unused = sorted(path.name for path in sources - used)
+    if unused:
+        print(f"FAIL   request-synth.json names {', '.join(unused)}, which nothing under {top} uses")
+        return 1
+    for path in sorted(rtl - sources):
+        print(f"NOTE   rtl/{path.name} is not under {top}: it is not in the total")
     built = {m["module"]: m["status"] for m in report["memory_mapping"]["modules"]}
     rest = report["area_um2"] - sum(areas[name] for name in MEMORIES)
     provenance = report["provenance"]

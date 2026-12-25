@@ -4,13 +4,28 @@ Verilog sources for synthesis. Simulation models are in `verification/models/`.
 
 | File | What it is |
 |---|---|
-| `core.v` | The CPU core and the status register. It executes `NOP` and the instructions of `alu.v`, `data_access.v` and `control.v`. |
+| `core.v` | The CPU core and the status register. It executes `NOP` and the instructions of `alu.v`, `data_access.v` and `control.v`, asks `sysctrl.v` for sleep and a watchdog restart, and can be held after a wake. |
 | `alu.v` | Decode, result and flags of the 28 register, ALU and status-bit encodings |
 | `data_access.v` | Decode, clocks and addresses of the 26 load, store, stack and I/O encodings, and the stack pointer |
-| `control.v` | Decode, clocks and targets of the 16 jump, branch, skip, call, return and MCU control encodings, and interrupt entry |
+| `control.v` | Decode, clocks and targets of the 16 jump, branch, skip, call, return and MCU control encodings, and interrupt entry. `SLEEP` and `WDR` say so here. |
 | `data_ram.v` | The 32 bytes of data memory |
 | `regfile.v` | The registers R16 to R31, of which the last six are also the pointers X, Y and Z |
 | `core_fetch.v` | Instruction fetch, jumps to a new address, and byte reads of the program image |
+| `port_b.v` | Port B: the four pins with their registers, and the pin interrupts INT0 and PCINT0, which can wake the core |
+| `clk_gate.v` | The one clock gate of the design: it cannot glitch. Every gated clock is made here. |
+| `clock_gen.v` | The clocks: the divide by 6 from the oscillator, the select of `CLKMSR`, the prescaler of `CLKPSR`, the gates of the sleep modes and of `PRR` |
+| `reset_ctrl.v` | Reset: the sources, the start-up time, and the flags of `RSTFLR` |
+| `ccp.v` | The CCP register: the signature that opens the protected registers for four clocks |
+| `sleep_ctrl.v` | `SMCR`, the sleep that `SLEEP` asks for, what wakes each mode, and the hold after a wake |
+| `watchdog.v` | The watchdog: `WDTCSR`, its counter on the 128 kHz clock, and its interrupt and reset |
+| `vlm.v` | The supply monitor's control and flag, `VLMCSR` |
+| `sysctrl.v` | Clock control, reset, sleep, the watchdog and the monitor, joined and put on the peripheral bus |
+| `timer.v` | The 16-bit timer: the counter with its prescaler and external clock, two compare outputs, and the input capture unit |
+| `nvm_regs.v` | The configuration and calibration bytes, as registers that only a power-on reset clears, the lock bits and the signature, for a program at 0x3F00 to 0x3FC3 and for the programming port |
+| `tpi_phy.v` | The physical layer of the programming port, on the programmer's clock ([DR-0007](../spec/decision-records/DR-0007-programming-port.md)) |
+| `tpi.v` | The access layer of the port and the memory controller, on the programmer's clock |
+| `sram_port.v` | The one port of the program memory between the core and the loader, and the hold that keeps the core off it ([DR-0007](../spec/decision-records/DR-0007-programming-port.md)). The handover has its own test, and the port's tests load and run a program through it |
+| `gate_latch.v` | The latch of one gate of that handover. Synthesis takes `flow/gate_latch_latrnq.v`, a library latch, in its place |
 
 "DS" is Microchip data sheet DS40002060A. "ISM" is the AVR Instruction Set
 Manual, DS40002198B.
@@ -68,8 +83,14 @@ changes nothing and is not reported on `trace_valid`.
 `LD` and `ST` reach all of it. `LDS` and `STS` reach 0x40 to 0xBF, `IN` and `OUT`
 reach 0x00 to 0x3F, and `SBI` and `CBI` reach 0x00 to 0x1F (DS pp. 24, 26).
 
-The lock, configuration, calibration and device ID bytes at 0x3F00 to 0x3FC3 are
-not built and read as reserved. Where they are stored is a question for issue #1.
+The bytes at 0x3F00 to 0x3FFF are read like the program, one clock more, although
+they are registers and not in the memory (DS p. 115): the core asks for them as it
+asks for a program byte, with `byte_nvm`, and the memory stays idle. The reserved
+bytes between them read 0. What a program sees there follows DR-0004: the lock bits
+read unlocked, the configuration and calibration bytes are whatever a session
+wrote, and the signature is a parameter of `nvm_regs.v` whose value waits for O12.
+I/O 0x32 and 0x33, the controller's status and command registers, read 0 for a
+program ([DR-0007](../spec/decision-records/DR-0007-programming-port.md)).
 
 RAM is made of flip-flops. It answers in the clock that gives the address, which a
 one-clock `LD` needs. Reset does not change it.
@@ -135,13 +156,15 @@ interrupt entry move the return address first, one byte in each clock:
 - **The stack has to be in RAM,** as DS p. 19 requires. Calls and returns with SP
   anywhere else are not tested.
 
-`SLEEP`, `BREAK` and `WDR` take their clock and change nothing. What is missing:
+`SLEEP` and `WDR` take their clock and change nothing in the core. They say so on two
+outputs, and `sysctrl.v` does the rest: [Sleep](#sleep) and [The watchdog](#the-watchdog).
+`BREAK` does nothing: it would stop the CPU for a debugger, and without one there is
+nothing to do (ISM p. 36).
 
-| Instruction | Still needed |
-|---|---|
-| `SLEEP` | The sleep modes: something that stops the clock and starts it again. Until then the program goes straight on. |
-| `WDR` | The watchdog, and a signal that restarts it |
-| `BREAK` | Nothing for a program. It would stop the CPU for a debugger, and without one it does nothing (ISM p. 36). |
+The core has a `stall` input. While it is high, the instruction that is fetched does not
+execute, no request is served, and `core_fetch.v` moves nothing: the hold is not counted
+in `waited`. The requests are still seen, so one that is up is served in the first clock
+after the hold. `sysctrl.v` raises it for the four clocks after a wake from sleep.
 
 ## Interrupts
 
@@ -165,11 +188,452 @@ in the last clock of the first one and still is in the next clock. So:
 - A request that stays up is served again after the return, such as the low level of
   INT0 (DS p. 46). It needs no flag, so its peripheral can ignore `irq_ack`.
 
+The requests of INT0 and of the pin change interrupt come from `port_b.v`, and those of
+the timer from `timer.v`.
+
 After an instruction that writes 1 to I, one more instruction runs first. DS pp. 20
 and 21 say so for `SEI` and `RETI`.
 
-The interrupts that the CPU ignores after a write to the CCP register (DS p. 21) are
-not built. They belong with the registers that CCP protects.
+The requests that the CPU ignores after a write to the CCP register (DS p. 21) are
+taken away in `sysctrl.v`, in [Configuration change protection](#configuration-change-protection-ccp).
+
+## Port B and the pin interrupts
+
+`port_b.v` holds the four pins PB0 to PB3 and the two interrupts that watch them:
+INT0, on PB2, and the pin change interrupt (DS pp. 45-61). It sits on the peripheral
+bus and answers these addresses (DS p. 157):
+
+| Address | Register | Bits | Reset |
+|---|---|---|---|
+| 0x00 | `PINB` | 3:0 | follows the pins |
+| 0x01 | `DDRB` | 3:0 | 0 |
+| 0x02 | `PORTB` | 3:0 | 0 |
+| 0x03 | `PUEB` | 3:0 | 0 |
+| 0x0C | `PORTCR` | 1, `BBMB` | 0 |
+| 0x10 | `PCMSK` | 3:0 | 0 |
+| 0x11 | `PCIFR` | 0, `PCIF0` | 0 |
+| 0x12 | `PCICR` | 0, `PCIE0` | 0 |
+| 0x13 | `EIMSK` | 0, `INT0` | 0 |
+| 0x14 | `EIFR` | 0, `INTF0` | 0 |
+| 0x15 | `EICRA` | 1:0, `ISC01` and `ISC00` | 0 |
+
+The other bits read 0, and writing them changes nothing. Nor does a write to any
+other address.
+
+### The pins
+
+- A 1 in `DDRB` makes the pin an output that drives `PORTB`. Otherwise it is an input.
+- A 1 in `PUEB` enables the pull-up, whatever `DDRB` says (DS p. 52).
+- Writing 1 to a bit of `PINB` toggles that bit of `PORTB`, and writes nothing to
+  `PINB`. So `SBI` toggles one bit and `CBI` does nothing (DS p. 52).
+- With `BBMB` set, a pin that turns into an output is tri-stated for one clock first
+  (DS p. 52). A pin that stops being an output, or stays one, changes at once.
+- `PINB` is the pins, one clock behind. The synchroniser is a latch that is open while
+  the clock is high, then a flip-flop (DS p. 53). A change from outside reaches `PINB`
+  after half a clock to one and a half. A value the program drives reaches it after
+  one clock, so one `NOP` between the store and the load is enough (DS p. 54).
+
+### The signals to the pads
+
+No pad cell is chosen (O6). The port logic gives a pad what it needs:
+
+| Signal | Way | Meaning |
+|---|---|---|
+| `pb_out` | out | the value to drive, which is `PORTB` |
+| `pb_oe` | out | drive it; low is tri-state |
+| `pb_pue` | out | enable the pull-up |
+| `pb_in` | in | the level on the pin |
+| `pvoe` | in | an alternate function overrides `PORTB` on this pin |
+| `pvov` | in | and puts this level there |
+
+The compare outputs of the timer override `PORTB` on PB0 and PB1 through `pvoe` and
+`pvov`, and `DDRB` keeps the direction: see [The 16-bit timer](#the-16-bit-timer). The
+The clock input CLKI on PB1 and the RESET pin on PB3 are inputs of `sysctrl.v`
+([The signals to the chip top](#the-signals-to-the-chip-top)); the port does not override
+anything for them. The clock output, the reset and programming overrides of the port on
+PB1 to PB3 are not built (#32), nor is the digital input disable (#34).
+
+A fifth input, `sleep`, says that the I/O clock is stopped: [The interrupts](#the-interrupts_1).
+
+### The interrupts
+
+| Request | Vector | Raised by | Ended by |
+|---|---|---|---|
+| `irq[1]` | 1 | In the edge modes, a flag set by an edge on PB2: any change, falling or rising, as `ISC01:ISC00` says 01, 10 or 11. In the level mode, the low level of the pin: it wakes the core from every sleep mode | The flag is cleared when the request is served, or by writing 1 to `INTF0` |
+| `irq[1]` | 1 | In the level mode, 00: the low level of the pin itself | Nothing. It goes when the pin goes high |
+| `irq[2]` | 2 | A flag set by a change on any pin whose `PCINTn` is in `PCMSK`, with a clock or, while `sleep` is high, without one | The flag is cleared when the request is served, or by writing 1 to `PCIF0` |
+
+- `EIMSK` and `PCICR` let a request through. They do not gate the flags (DS pp. 48, 49).
+- In the level mode `INTF0` is 0 (DS p. 48).
+- Both watch the pin, so a pin that is an output asks too (DS p. 46).
+- An edge is found from `PINB`, one clock after it changed. A pulse that no falling
+  edge of the clock sees is not seen (DS pp. 47-48).
+
+`verification/tests/ports/` has a test per pin and per interrupt mode.
+
+## The 16-bit timer
+
+`timer.v` is the timer of DS pp. 62-88: a 16-bit counter with a prescaler and an external
+clock, two compare units whose outputs go to the port, an input capture unit with its
+noise canceler, and four interrupt flags. It sits on the peripheral bus and answers these
+addresses (DS p. 157):
+
+| Address | Register | Bits | Reset |
+|---|---|---|---|
+| 0x22, 0x23 | `ICR0L`, `ICR0H` | the input capture register, 16 bits | 0 |
+| 0x24, 0x25 | `OCR0BL`, `OCR0BH` | the compare register of channel B, 16 bits | 0 |
+| 0x26, 0x27 | `OCR0AL`, `OCR0AH` | the compare register of channel A, 16 bits | 0 |
+| 0x28, 0x29 | `TCNT0L`, `TCNT0H` | the counter, 16 bits | 0 |
+| 0x2A | `TIFR0` | 5 `ICF0`, 2 `OCF0B`, 1 `OCF0A`, 0 `TOV0` | 0 |
+| 0x2B | `TIMSK0` | 5 `ICIE0`, 2 `OCIE0B`, 1 `OCIE0A`, 0 `TOIE0` | 0 |
+| 0x2C | `TCCR0C` | 7 `FOC0A`, 6 `FOC0B` | 0 |
+| 0x2D | `TCCR0B` | 7 `ICNC0`, 6 `ICES0`, 4:3 `WGM03:2`, 2:0 `CS02:0` | 0 |
+| 0x2E | `TCCR0A` | 7:6 `COM0A1:0`, 5:4 `COM0B1:0`, 1:0 `WGM01:0` | 0 |
+| 0x2F | `GTCCR` | 7 `TSM`, 0 `PSR` | 0 |
+
+The other bits read 0, and writing them changes nothing. Nor does a write to any other
+address. `FOC0A` and `FOC0B` are strobes: a 1 written to them acts at once and reads 0 (DS
+p. 84).
+
+### The counter and its clock
+
+- `CS02:0` selects the clock (DS p. 84): none, `clkI/O` divided by 1, 8, 64, 256 or 1024, or
+  the edges of T0, falling at 6 and rising at 7. The prescaler is free running: it does not
+  restart with the clock select (DS p. 64). A prescaler reset makes the first count come half
+  a divisor later.
+- `WGM03:0` selects the mode (DS p. 83):
+
+  | Modes | The counter | TOP | OCR0x is taken from its buffer | TOV0 is set | ICF0 or OCF0A is set |
+  |---|---|---|---|---|---|
+  | 0 | 0xFFFF is followed by 0 | | never | at 0xFFFF | |
+  | 4, 12 | cleared at TOP | OCR0A, or ICR0 | never | at 0xFFFF | OCF0A, or ICF0, at TOP |
+  | 5, 6, 7, 14, 15 | BOTTOM to TOP, then BOTTOM at the next clock | 0xFF, 0x1FF, 0x3FF, ICR0, or OCR0A | at TOP | at TOP | OCF0A, or ICF0, at TOP |
+  | 1, 2, 3, 10, 11 | BOTTOM to TOP and back, TOP and BOTTOM held for one clock | 0xFF, 0x1FF, 0x3FF, ICR0, or OCR0A | at TOP | at BOTTOM | OCF0A, or ICF0, at TOP |
+  | 8, 9 | as 10 and 11 | ICR0, or OCR0A | at BOTTOM | at BOTTOM | OCF0A, or ICF0, at TOP |
+
+- With a fixed TOP, the bits of an OCR0x above TOP read 0 after a write (DS p. 73). In the
+  PWM modes, 1 to 11 and 14 to 15, the CPU reads and writes the OCR0x buffer, and the compare
+  register takes it at the clock of the table. Elsewhere the CPU reaches the compare register
+  itself (DS p. 69). So an OCR0x written in a PWM mode waits for that clock, also while the
+  timer is stopped, and a TOP for mode 9, 11 or 15 is written before the mode.
+- A write to `TCNT0L` puts the new 16 bits into the counter before any count or clear (DS
+  p. 66), and blocks the compare matches of the next timer clock: no flag, no output change
+  and no clear (DS pp. 69-70). The block ends with the first timer clock after the write,
+  also when the timer was stopped in between.
+- A flag, an output or the buffer copy of a compare changes at the end of the cycle of its
+  event, which is the clock edge that changes the counter. So a flag set by a compare match
+  reads 1 in the cycle after the match (DS p. 68), TOV0 reads 1 in the cycle after the one
+  the table names, and so on.
+- `TSM` keeps `PSR` set, which holds the prescaler reset. Clearing `TSM` clears `PSR`. A timer
+  on an external clock or on undivided `clkI/O` is not held (DS pp. 87-88).
+
+### The 16-bit registers
+
+One temporary byte, TEMP, serves `TCNT0`, `OCR0A`, `OCR0B` and `ICR0` (DS pp. 66, 79-81).
+
+- A write to a high byte goes to TEMP. A write to a low byte writes the 16-bit register from
+  TEMP and the byte, in that clock. So the high byte is written first, and one high byte
+  serves several registers.
+- A read of `TCNT0L` or `ICR0L`, made with `io_read`, copies the high byte into TEMP in that
+  clock. `TCNT0H` and `ICR0H` read TEMP. So the low byte is read first.
+- The OCR0x are not read through TEMP: their high bytes read the register.
+- `ICR0` takes a write only in the modes where it is TOP (DS p. 67). A capture writes it in
+  any other mode.
+
+### The compare outputs
+
+`COM0x1:0` says what a match does with OC0x (DS p. 82). 00 does nothing and leaves the pin to
+the port.
+
+| `COM0x1:0` | Non-PWM modes | Fast PWM | Phase correct and phase and frequency correct |
+|---|---|---|---|
+| 01 | toggle at the match | WGM03 = 0: nothing; WGM03 = 1: toggle at the match | the same |
+| 10 | clear at the match | clear at the match, set at BOTTOM | up: clear at the match; down: set at the match |
+| 11 | set at the match | set at the match, clear at BOTTOM | up: set at the match; down: clear at the match |
+
+- In the fast PWM modes a match with OCR0x = TOP is left out in the 10 and 11 rows, so the
+  level of BOTTOM stays (DS p. 82). In mode 15, OCR0A is the TOP, so OC0A is constant there.
+- In the dual-slope modes the cycle at TOP counts as one made while down, and the cycle at
+  BOTTOM as one made while up. So OCR0x = TOP gives a constant level and OCR0x = BOTTOM the
+  other one (DS pp. 76, 78).
+- A change of `COM0x1:0` acts at the next match. The level of OC0x is kept from mode to mode,
+  and is 0 after a reset (DS pp. 70-71).
+- `FOC0x` acts in the non-PWM modes only: OC0x changes as at a match, at once, with no flag
+  and no clear of the counter (DS p. 84).
+
+### The input capture
+
+- A change of ICP0 to the level `ICES0` selects, 0 for falling and 1 for rising, copies the
+  counter into `ICR0` and sets `ICF0` (DS pp. 66-67, 83). It works with the timer stopped.
+- ICP0 and T0 are sampled like T0 in Figure 12-3: a latch that is open while the clock is
+  high, two flip-flops, then the edge detector (DS p. 65). An edge on a pin acts at the third
+  rising clock edge after it: 2.5 to 3.5 clocks.
+- With `ICNC0` set, the level at the edge detector changes only after four samples of the pin
+  that are equal. So a pulse of up to three clocks captures nothing, and the capture comes
+  four clocks later than without the canceler, on `clkI/O` whatever the prescaler says (DS
+  pp. 67-68).
+- ICP0 is disconnected in the modes where ICR0 is TOP (DS p. 83). There `ICF0` is set at TOP.
+
+### The interrupts
+
+| Request | Vector | Raised by | Ended by |
+|---|---|---|---|
+| `irq[3]` | 3 | `ICF0`: a capture, or TOP where ICR0 is TOP | The flag is cleared when the request is served, or by writing 1 to `ICF0` |
+| `irq[4]` | 4 | `TOV0` | The same for `TOV0` |
+| `irq[5]` | 5 | `OCF0A`: a match on OCR0A | The same for `OCF0A` |
+| `irq[6]` | 6 | `OCF0B`: a match on OCR0B | The same for `OCF0B` |
+
+`TIMSK0` lets the requests through. It does not gate the flags (DS p. 86).
+
+### The signals to the port, the pins and the ADC
+
+| Signal | Way | Meaning |
+|---|---|---|
+| `oc0a`, `oc0b` | out | the level of OC0A and OC0B, which are on PB0 and PB1 (DS p. 8) |
+| `oc0a_over`, `oc0b_over` | out | the output overrides the port: `COM0x1:0` is not 00, save 01 in a PWM mode with WGM03 clear |
+| `t0`, `icp0` | in | the levels on PB2 and PB1, as the pads give them |
+| `events[2:0]` | out | for the ADC (#34): one clock after the edge that set `ICF0`, `TOV0` or `OCF0A` |
+
+`port_b.v` takes `oc0a_over` and `oc0b_over` as `pvoe` on PB0 and PB1, and the levels as
+`pvov`. `DDRB` still decides whether the pin is driven (DS p. 70). A pin that is an output
+still clocks the counter through T0 when it changes (DS p. 84). The comparator as a capture
+source, with its select bit in ACSR, is not built: it comes with #34.
+
+`verification/tests/timer/` has a test per mode and per unit.
+
+## Clock control
+
+`clock_gen.v` makes the system clock and the clocks the sleep modes stop. Its registers
+are the three of DS pp. 29, 31 and 36:
+
+| Address | Register | Bits | Reset |
+|---|---|---|---|
+| 0x35 | `PRR` | 1 `PRADC`, 0 `PRTIM0` | 0 |
+| 0x36 | `CLKPSR` | 3:0 `CLKPS` | 3 |
+| 0x37 | `CLKMSR` | 1:0 `CLKMS` | 0 |
+
+The other bits read 0, and writing them changes nothing. Nor does a write to any other
+address.
+
+### The system clock
+
+- **Divide by 6.** The main oscillator is `gf180-rcosc` at 48 MHz (DR-0001, decision 1,
+  not ratified). Three, then two, give the 8 MHz clock of DS p. 28.
+- **Select** (DS p. 28). `CLKMS` (DS p. 31) is 0 for that clock, 1 for the 128 kHz clock and
+  2 for CLKI on PB1. 3 is reserved, and a write of it is ignored. Each source is let through by its own enable, which is taken at a
+  falling edge of that source, and only when no other source is let through. So one clock
+  is stopped at a falling edge and the next starts at its own rising edge: no pulse is
+  shorter than half a period of the fastest source. Only power-on puts the select back to
+  the oscillator without a clock.
+- **Prescaler** (DS p. 29). The system clock is divided by 2 to the power of `CLKPS`, from
+  1 to 256; 9 and above divide by 256. Divide by one is the selected clock itself; the
+  others are bits of a counter that never stops. The tap changes at a falling edge of the
+  selected clock, when the old tap and the new one are both low, so the switch makes no
+  edge and no pulse is shorter than half a period of the selected clock, which is the
+  shortest the clock itself has. The switch waits for such an edge, so it takes up to
+  about one period of the slower of the two taps. After a reset the clock is divided by 8.
+- `clk_sys` is the system clock. It always runs: every control register of these blocks
+  is clocked by it.
+
+### The gates
+
+Table 8-1 (DS p. 33) says which clock each sleep mode stops, and `PRR` (DS p. 36) stops
+two more. Each gate is one `clk_gate` of `clk_gate.v`, by name:
+
+| Gate | Clock | Stopped by | Goes to |
+|---|---|---|---|
+| `u_cpu_gate` | `clk_cpu` | every sleep mode | the core |
+| `u_flash_gate` | `clk_flash` | every sleep mode | the program store |
+| `u_io_gate` | `clk_io` | every sleep mode but idle | the port, and what else runs on clkI/O |
+| `u_adc_gate` | `clk_adc` | standby and power-down | the ADC's clock domain |
+| `u_timer_gate` | `clk_timer` | as `clk_io`, and by `PRTIM0` | `timer.v` |
+| `u_conv_gate` | `clk_conv` | as `clk_adc`, and by `PRADC` | the ADC |
+
+A gate takes its enable while the clock is low and passes the rising edges for which it
+was high. The enables come from registers on `clk_sys`, so each is stable half a period
+before the gate takes it: a timing condition, which static timing has to check. A
+register behind a stopped gate keeps its value: a read shows it, a write is lost.
+
+The 128 kHz clock is not gated: the watchdog needs it in every mode (T5).
+
+## Reset
+
+`reset_ctrl.v` joins the sources of DS pp. 37-39 and releases the reset after the
+start-up time of p. 30.
+
+| Source | Input of `sysctrl.v` | Flag in `RSTFLR` (0x3B) |
+|---|---|---|
+| Power-on | `por_n`, from the analog block, asynchronous | `PORF`, bit 0; it also clears the other two |
+| The RESET pin, PB3 | `reset_pin_n`, unless `rst_disbl` is set | `EXTRF`, bit 1 |
+| The watchdog | a time-out with its reset enabled | `WDRF`, bit 3 |
+| The supply monitor at level 1 | `vlm_trip[0]` with `VLM2:0` 1 or 2 | `PORF`; it clears `WDRF`, and `EXTRF` unless the pin is low |
+
+A flag is cleared by writing 0 to it; a 1 written sets nothing. A source that is active
+sets its flag whatever is written (DS p. 44).
+
+- **`rst_n` is a register on `clk_sys`.** It changes just after a rising edge of the system
+  clock, as the SRAM needs ([Readings](#readings-of-the-data-sheet)), and only when that
+  clock runs. It falls at once at power-on: there is no program in the SRAM to protect then.
+- **Start-up** (DS p. 30, Table 7-1). After the last source lets go, the reset is held
+  for 8192 clocks of the 128 kHz clock, which is 64 ms at its nominal rate (T6, open),
+  and then for 21 clocks of `clk_sys`. The time-out is counted on the watchdog clock, so
+  it runs with the system clock stopped, as after power-on. The six oscillator cycles of
+  the table are inside the 21 system clocks: each of them holds at least one oscillator
+  cycle. A source that comes back inside the time starts it again, however short: the count
+  and the flags of the crossing are cleared without a clock while the reset is asserted, so
+  nothing left from power-up or from an earlier time-out can release it.
+- **The pin with the clock stopped.** In power-down `osc_enable` is low. A reset on the
+  pin raises it at once, without a clock, and `rst_n` falls at the first rising edge of
+  `clk_sys` after that. The reset also ends the sleep, one clock later: the gates open, the core is in
+  reset and nothing is held.
+
+`rst_n` is the reset of the core and of every peripheral, and of the registers of these
+blocks. `wdrf` goes to the watchdog, which it forces into the reset mode.
+
+## Configuration change protection (CCP)
+
+`ccp.v` is the CCP register at 0x3C (DS p. 21). It reads 0x01: bit 0 is 1 and nothing else
+is there. A write of the whole byte 0xD8 opens the protected registers, `CLKMSR`,
+`CLKPSR` and `WDTCSR`, for the four clocks after the clock of the write. A write of part
+of the byte is not the signature.
+
+- `ccp_ok` says that a write to a protected register is taken in this clock.
+- In the same four clocks the core sees no request: `sysctrl.v` gives it `irq` as 0. A
+  request that is up then is seen again in the clock after, and served at the first
+  instruction boundary the core's rule allows, so the earliest is five clocks after the
+  signature.
+- A second signature inside the window opens it again.
+
+`OSCCAL` (0x39) is not built: the calibration byte comes with #32.
+
+## Sleep
+
+`sleep_ctrl.v` holds `SMCR` at 0x3A: bit 0 `SE`, bits 3:1 `SM2:0` (DS p. 35). `SLEEP` asks for sleep
+through the core's `sleep` output, and nothing happens unless `SE` is set (DS p. 35).
+`SE` stays set after a wake: a program clears it.
+
+| `SM2:0` | Mode | `clk_cpu`, `clk_flash` | `clk_io` | `clk_adc` | `osc_enable` |
+|---|---|---|---|---|---|
+| 0 | Idle | stopped | runs | runs | 1 |
+| 1 | ADC noise reduction | stopped | stopped | runs | 1 |
+| 4 | Standby | stopped | stopped | stopped | 1 |
+| 2 | Power-down | stopped | stopped | stopped | 0 |
+
+`osc_enable` is the request to stop the main oscillator in power-down (O11: `gf180-rcosc`
+has no enable, so no current is saved by it yet). A reset source raises it again.
+
+With any other `SM2:0`, which DS p. 35 reserves, `SLEEP` does nothing.
+
+**Waking** (Table 8-1, DS p. 33). A request that is up wakes the core:
+
+| Mode | Requests that wake |
+|---|---|
+| Idle | every one: every clock an interrupt needs runs |
+| ADC noise reduction | INT0 (1), the pin change (2), the watchdog (8), the monitor (9) and the ADC (10) |
+| Standby, power-down | the watchdog (8), the low level of INT0 (1) and the pin change (2) |
+
+- A request is caught without a clock while the core sleeps, so that none is missed
+  between two clocks of a stopped domain. The level of INT0 and the pin change are made
+  without a clock in `port_b.v`, and the watchdog and the monitor run on clocks that are
+  not stopped.
+- A request that is up in the clock of `SLEEP` wakes the core at once. The clock is not
+  stopped then, and the four clocks below are added all the same.
+- **After a wake** (DS p. 21) the gates open, and the core is held by `stall` for four
+  clocks of `clk_cpu`. Then an interrupt entry takes its four, or, with I clear, the
+  instruction after `SLEEP` runs. From the wake to the first instruction of a handler
+  are therefore nine clocks of the core: one to take the wake, four held, four of the
+  entry. The watchdog and the monitor wake from standby and power-down, and stopping the
+  oscillator, are open rows (D9; O2, O5, O11): the tests show the logic, not the rows.
+- A level of INT0 that is gone before the core runs again wakes it, and no vector is
+  served (DS pp. 46, 54). A pin change that is over by then wakes it with the flag set
+  ([Port B](#the-interrupts_1)).
+
+Waking from power-down takes up to 10 µs more than on the ATtiny10 (K7), for the
+oscillator's start-up, which is not modelled here.
+
+## The watchdog
+
+`watchdog.v` is the watchdog of DS pp. 40-43. Its counter runs on the 128 kHz clock, which
+comes from outside this logic (O2) and is not stopped by any sleep mode. `WDTCSR` is at
+0x31 (DS p. 157): bit 7 `WDIF`, 6 `WDIE`, 5 `WDP3`, 3 `WDE`, 2:0 `WDP2:0` (DS p. 42).
+
+| `WDP3:0` | Clocks of 128 kHz | At the nominal rate |
+|---|---|---|
+| 0 to 9 | 2K to 1024K, doubling | 16 ms to 8 s |
+| 10 to 15 | reserved: 1024K | |
+
+- **Protection** (DS p. 41). `WDIE` and `WDIF` are written without the signature, and `WDE`
+  is set without it. At safety level 1 (`WDTON` clear) clearing `WDE` takes the CCP
+  signature and `WDP` is free. At level 2 (`WDTON` set) `WDE` always reads 1 and a new
+  `WDP` takes the signature.
+- **Disabled,** with `WDE` and `WDIE` both clear, the counter is held at 0 (DS p. 40).
+- **Reset mode.** With `WDTON` set every time-out resets, whatever `WDIE` says (DS p. 42).
+  Otherwise, with `WDE` set a time-out resets the part. `WDTON`, a configuration bit
+  of #32, forces it, and so does `WDRF`: `WDE` reads 1 while `WDRF` is set, and the
+  program has to clear `WDRF` before it can turn the watchdog off.
+- **Interrupt mode.** With `WDE` clear and `WDIE` set, a time-out sets `WDIF` and gives
+  `irq[8]`. `WDIF` is cleared by writing 1 to it and by serving the vector. The counter
+  starts again at every time-out, so without a `WDR` the interrupt comes back every period.
+- **Interrupt-and-reset mode.** With both set, the first time-out is the interrupt. The
+  next one resets, unless the vector was served, which clears `WDIE` and leaves the mode
+  at System Reset, or `WDIF` was cleared and `WDIE` set again. A time-out with `WDIF`
+  still set resets.
+- **`WDR`** restarts the counter. The instruction gives one clock on `clk_cpu`; a
+  flip-flop changes at every one, the watchdog clock sees the change, and the counter
+  starts again. Two `WDR` inside one clock of 128 kHz are one restart.
+- **Between the clocks.** `WDE`, `WDTON`, `WDRF` and `WDP` change seldom and go through
+  two flip-flops each, so for a clock of 128 kHz they may disagree. Every time-out comes
+  back as a change of a flip-flop, and sets `WDIF` or the reset on `clk_sys`.
+- **A reset clears the counter,** so the first time-out comes a full period after the
+  reset ends. `WDTCSR` is reset too, save that `WDRF` keeps the reset mode on.
+
+## The supply monitor
+
+`vlm.v` is `VLMCSR` at 0x34 (DS pp. 43-44): bit 7 `VLMF`, 6 `VLMIE`, 2:0 `VLM2:0`. The
+thresholds are analog and come from outside (O5): `vlm_trip[n]` is high when the supply is
+below level *n* + 1.
+
+| `VLM2:0` | Level | When its output is high |
+|---|---|---|
+| 0 | off | nothing |
+| 1, 2 | the two settings of level 1, both on `vlm_trip[0]` | a power-on reset; `VLMF` is not set |
+| 3 | 2 (`vlm_trip[1]`) | `VLMF` |
+| 4 | 3 (`vlm_trip[2]`) | `VLMF` |
+| 5 to 7 | not allowed | nothing |
+
+- `VLMF` follows the output of level 2 or 3 one clock behind. A 0 written to it clears it;
+  with the supply low it is set again in the next clock
+  ([Readings](#readings-of-the-data-sheet)).
+- `irq[9]` is `VLMIE` and `VLMF` both set.
+- The reset of level 1 is made from the input alone: it works with the clock stopped.
+- K13 at our supply: level 1 never trips before the reset does, and level 3 always reads
+  low. The logic shows what the analog block gives it; `vlm_trip` is three inputs so
+  that the levels can be three fixed thresholds.
+
+## The signals to the chip top
+
+`sysctrl.v` joins the blocks above and answers on the bus. A chip top gives it:
+
+| Signal | Way | Meaning |
+|---|---|---|
+| `clk_osc`, `clk_wdt`, `clki` | in | the main oscillator, the 128 kHz clock and CLKI on PB1 |
+| `por_n`, `reset_pin_n` | in | power-on reset from the analog block, and PB3 |
+| `rst_disbl`, `wdton` | in | configuration bits (#32) |
+| `vlm_trip[2:0]` | in | the supply monitor's output for each level (O5) |
+| `sleep_instr`, `wdr` | in | the core executes `SLEEP`, `WDR` |
+| `irq_in[10:1]` | in | the requests of vectors 1 to 7 and 10 |
+| `irq[10:1]`, `irq_ack[10:1]` | out, in | every request, with 8 and 9, and the ones the core serves |
+| `stall` | out | the core is held after a wake |
+| `clk_sys`, `clk_cpu`, `clk_flash`, `clk_io`, `clk_adc`, `clk_timer`, `clk_conv` | out | [The gates](#the-gates) |
+| `rst_n` | out | the reset of the core and the peripherals |
+| `osc_enable` | out | to the main oscillator |
+| `io_stopped` | out | clkI/O is stopped: `port_b.v` takes it as `sleep` |
+
+While `rst_disbl` is clear the chip top has to pull PB3 up, or the floating pin holds the
+part in reset. `port_b.v` does not do it.
+
+The program store is clocked by `clk_flash`, the core by `clk_cpu`, `port_b.v` by
+`clk_io` and `timer.v` by `clk_timer`. `tests/sleep/tb_sleep.v` wires them so.
 
 ## Peripheral bus
 
@@ -191,6 +655,12 @@ I/O addresses 0x00 to 0x3C go to the peripherals. A read or a write takes one cl
   by writing 1, so reading a register and writing it back would clear the others.
   The data sheet says that these two instructions change only the named bit (DS p. 26).
 - SPL, SPH and SREG never appear on the bus.
+- `port_b.v` answers 0x00 to 0x03, 0x0C and 0x10 to 0x15. Its reads have no side
+  effect, and its `io_rdata` is the byte at `io_addr` whether or not `io_read` is high.
+- `timer.v` answers 0x22 to 0x2F in the same way, save that a read of `TCNT0L` or
+  `ICR0L` copies the high byte into its temporary byte, and only when `io_read` is high.
+- `sysctrl.v` answers 0x31, 0x34 to 0x37 and 0x3A to 0x3C. Its reads have no side
+  effect. `CLKMSR`, `CLKPSR` and `WDTCSR` take a write only as [CCP](#configuration-change-protection-ccp) says.
 
 ## Byte reads share the port
 
@@ -288,7 +758,119 @@ Here `byte_req` is raised while the instruction at address *p* executes:
 - **Reset is synchronous here.** `rst_n` must change only after a rising clock
   edge, and the reset block has to ensure that. The SRAM holds the only copy of
   the program, and an address or chip enable that changes at the wrong moment
-  could disturb it. DS p. 37 says the I/O ports reset without a clock, so the
-  port logic will need its own path.
-- **Counting starts when `rst_n` rises.** The start-up delay of DS p. 30 belongs
-  to the reset block.
+  could disturb it. The port registers that reach the pads, `DDRB`, `PORTB` and
+  `PUEB`, are the exception: DS pp. 52 and 54 say a reset tri-states the pins and
+  takes the pull-ups away with no clock running, so they reset asynchronously in
+  `port_b.v`. No memory is behind them.
+- **`PORTCR` is at 0x0C.** p. 60 prints 0x03, which is the address of `PUEB`, and
+  the register summary (p. 157) prints 0x0C. We build the summary's address.
+- **The latch of the synchroniser is a register clocked on the falling edge.** DS
+  p. 53 describes a latch that is open while the clock is high and closes when it
+  falls. A register that takes the pin at the falling edge holds the same level
+  for the flip-flop to take at the next rising edge.
+- **An edge wins over a clear in the same clock.** The flags are cleared by
+  `irq_ack` and by writing 1 (DS pp. 48, 49). An edge that comes in the clock of a
+  clear is a new request, so the flag stays set. The data sheet does not say.
+- **`PCMSK` lets a change through, and never makes one.** Figure 10-1 (p. 47) draws
+  the detector before the mask: a pin is compared with the level the synchroniser
+  last held for it, and the `PCMSK` bit of that pin then lets the difference through.
+  The text says only that a change on a pin in `PCMSK` sets the flag, and nothing
+  about a write to `PCMSK` (pp. 46, 49). We take the figure as drawn, so both
+  directions of a write are alike: while PBn is steady, neither setting `PCINTn` nor
+  clearing it sets a flag. A pin that has just been masked in has to change again to
+  count, and one that has been masked off stops counting from that write.
+  `test_mask_on_a_high_pin` and `test_mask_off_a_high_pin` hold both directions.
+- **A pin change is found without a clock while the I/O clock is stopped.** DS pp. 46 and
+  54 say that the pin change interrupt wakes the core from every sleep mode, and the
+  detector above is clocked by clkI/O, which stops outside idle. While `sleep` is high,
+  a pin of `PCMSK` that differs from `pin`, the last level the clock saw, sets `PCIF0` at
+  once. The set wins over every clear, as a new request does. A pulse that is over before
+  the clock runs again wakes the core too and leaves the flag set: the change is what
+  counts. The data sheet does not say that.
+- **The low level is the pin itself, not `PINB`.** DS p. 46 says the level is
+  detected without a clock. `PINB` is a clock behind, so the level mode reads
+  `pb_in`.
+- **A flag does not survive a change to the level mode.** DS p. 48 says `INTF0` is
+  constantly zero there. It is cleared in the clock after `EICRA` selects the
+  level, and reads 0 from the clock of that write.
+- **A pulse is seen when a falling edge of the clock sees it.** DS pp. 47-48
+  promise an interrupt for a pulse longer than a clock and none for a shorter
+  one. With the latch, a pulse is seen exactly when it covers a falling edge.
+- **Counting starts when `rst_n` rises.** The start-up delay of DS p. 30 is in
+  `reset_ctrl.v`.
+- **CCP counts clocks of `clk_sys`.** DS p. 21 gives four cycles for the signature and
+  does not say what a cycle is. Every clock counts: those of an instruction of several
+  clocks, and those of the hold after a wake. A write to a protected register is taken
+  when its clock falls inside the window, so an instruction that starts inside it and
+  writes later is refused. The data sheet does not say.
+- **The core is held four clocks after a wake, and nothing is served inside the CCP
+  window.** DS p. 21 gives four cycles from sleep and four for the response. A request
+  that is up in the clock of `SLEEP` does not stop the clock, and the four clocks are
+  added anyway. The data sheet does not say.
+- **The monitor's level 1 is a power-on reset** (DS p. 44): `PORF` is set and the other
+  flags are cleared.
+- **`VLMF` can be written.** p. 38 says a 0 clears it and p. 43 calls it read-only. We
+  build p. 38: the flag follows the monitor, and a 0 clears it for the clock.
+- **`WDTCSR` resets to 0: the shortest period, and no watchdog unless `WDTON` is set.**
+  The register description (p. 42) leaves `WDE` to the reset source; here it reads 1
+  through `WDTON` or `WDRF`. After a watchdog reset the period is the shortest one.
+- **Serving the vector clears `WDIE` only in interrupt-and-reset mode.** That is the
+  paragraph of p. 41 that says so. In interrupt mode alone `WDIE` stays, as a program
+  that uses the watchdog as a timer needs.
+- **A reserved watchdog period never times out.** With `WDP3:0` from 10 to 15 (reserved,
+  DS p. 42) the counter runs and reaches no time-out, so neither the interrupt nor the reset
+  comes. The data sheet does not say.
+- **A write that clears `WDIF` wins over a time-out in the same clock.** Writing 1 to `WDIF`
+  in the very clock of a time-out leaves it clear. A write with 0 there does not touch a flag
+  the time-out sets. The data sheet does not say.
+- **A clock source that does not run stops the part.** Selecting it in `CLKMSR` closes the
+  old source, and the new one never opens. The RESET pin cannot recover from this, because
+  `rst_n` is a register on the system clock. Only power-on does.
+- **A reset clears the watchdog's counter.** The data sheet does not say. Without it a
+  part with the shortest period would time out again inside its own start-up time.
+- **A pin change that is over before the clock runs again sets `PCIF0` all the same.**
+  See [Port B](#the-interrupts_1). The set is asynchronous and made by combinational logic
+  from the pins and `PCMSK`, so a glitch there while `sleep` is high sets the flag too. While
+  a masked pin stays changed and `clkI/O` is stopped, the set holds: neither `irq_ack` nor a
+  write of 1 clears `PCIF0` until the clock has taken the new level.
+- **Mode 13 is built as mode 14.** Table 12-5 calls it reserved and gives nothing for it (DS
+  p. 83). Its bits are those of mode 14 with one changed, so that is what it does.
+- **"At TOP" and "at BOTTOM" are the ends of those cycles.** In the dual-slope modes a flag
+  set at TOP or at BOTTOM, and the copy from an OCR0x buffer, happen at the clock edge that
+  ends the TOP or the BOTTOM cycle, where the counter turns. The note under Figure 12-14 (DS
+  p. 79) says that the one timing diagram serves every mode, and in the single-slope modes
+  that edge is the one that clears the counter. So TOV0 reads 1 from the first clock after
+  BOTTOM, and ICF0 and OCF0A from the first clock after TOP. The data sheet does not give
+  the edge itself.
+- **A match at TOP or at BOTTOM counts as made in the direction the counter takes next.**
+  The data sheet leaves the match with OCR0x = TOP out (DS p. 82) and gives constant levels
+  for the extremes (DS pp. 74, 76, 78). Reading the cycle at TOP as one made while down, and
+  the cycle at BOTTOM as one made while up, gives both with no special case.
+- **The block after a write to TCNT0 covers the OCR0x compares.** In modes 9, 11 and 15 the
+  TOP is the compare on OCR0A, so there a blocked match also misses the TOP, as DS p. 70
+  says of a write onto TOP. Where ICR0 or a fixed value is TOP, the counter still turns or
+  clears, and only the flags and the outputs of a match are blocked. The data sheet does not
+  say.
+  *Superseded in part by
+  [DR-0006](../spec/decision-records/DR-0006-timer-known-differences.md) (K26):* the sentence
+  at p. 70 covers every PWM mode with a variable TOP by its wording, so in a PWM mode where ICR0
+  is TOP the data sheet does say, and this part differs from it. What this part does is as above.
+- **`COM0B1:0 = 01` with WGM03 set toggles OC0B.** The table calls it reserved (DS p. 82).
+  The two channels are built alike.
+- **The synchronisers of T0 and ICP0 always run,** whatever the clock select and the mode.
+  DS p. 65 warns of a false clock pulse when the clock input is enabled while T0 is moving.
+  With a synchroniser that always runs, an edge that is over before the select is written
+  cannot count. The data sheet does not say.
+- **A change of ICNC0 is not a capture.** The edge detector starts from the level it sees
+  after the change. DS p. 67 says that a change of trigger source can capture. For the
+  canceler the data sheet does not say.
+- **A pin that is high when the reset ends is one rising edge,** seen three clocks later,
+  because every synchroniser starts from 0. So ICP0 high at the end of the reset captures
+  once for a program that selects rising edges in its first clock, and T0 high then counts
+  once for one that selects rising edges just as early. DS pp. 67-68 tell a program to clear
+  ICF0 after a change, which covers the capture. The data sheet does not say.
+- **TSM holds the prescaler, not the counter.** DS p. 87 says that TSM halts the timer. What
+  it keeps is the prescaler reset (DS p. 88), so a timer on undivided `clkI/O` or on T0 goes
+  on counting. The data sheet does not say for those.
+- **A capture on a timer clock copies the counter before its own update.** The data sheet
+  does not say.

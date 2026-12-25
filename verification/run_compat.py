@@ -25,10 +25,12 @@ the same way. The exit status is 0 only when nothing failed.
                    byte at that flash address of the built program.
     interrupts     on the reference, built only and reported NOT MODELLED: it
                    simulates neither interrupts nor I/O. Never a pass. On the
-                   core, the testbench raises the request that INT0 would.
+                   core, the testbench puts falling edges on PB2, and the INT0
+                   logic of rtl/ makes each one a request.
     pwm            on the reference, built only, NOT MODELLED: it simulates no
-                   timer. On the core, INCOMPLETE: the CPU's part is checked,
-                   and there is no timer yet. Never a pass.
+                   timer. On the core, the program leaves the timer running in
+                   8-bit fast PWM on OC0A, which is PB0: the pin has to show a
+                   period of 256 clocks, 129 high and 127 low.
 
 How the reference is observed (avrtest-tiny at the pinned commit, measured
 on it): its instruction log prints, for each executed instruction, its
@@ -64,15 +66,23 @@ RUN_LIMIT = 200000
 # I/O registers, as in programs/regs.h
 DDRB, PORTB, EIMSK, EICRA = 0x01, 0x02, 0x13, 0x15
 OCR0AL, OCR0AH, TCCR0B, TCCR0A = 0x26, 0x27, 0x2D, 0x2E
+TIMER_REGISTERS = range(0x22, 0x30)  # ICR0L to GTCCR (DS p. 157)
 IO_REGISTERS = range(0x00, 0x3D)
 BLINK_WRITES = [(DDRB, 0x01)] + [(PORTB, 0x01), (PORTB, 0x00)] * 3
 INT0_WRITES = [(DDRB, 0x01), (EICRA, 0x02), (EIMSK, 0x01)]
 PWM_WRITES = [(DDRB, 0x01), (TCCR0A, 0x81), (OCR0AH, 0x00), (OCR0AL, 0x80), (TCCR0B, 0x09)]
+# pwm.c: 8-bit fast PWM with no prescaling, so TOP is 0xFF, and OCR0A = 0x80. A period is
+# TOP + 1 clocks. Non-inverted, OC0A is set at BOTTOM and cleared at the match: high for
+# OCR0A + 1 clocks (DS pp. 72-74).
+PWM_PERIOD, PWM_HIGH = 256, 129
+PWM_LOW = PWM_PERIOD - PWM_HIGH
+PWM_PERIODS = 3  # that the record of the pin has to show in full
 INT0_VECTOR = 1  # p.45
 ENTRY_CYCLES = 4  # p.21
 RJMP_CYCLES = 2  # p.159, the jump at the vector
 RETI_CYCLES = 4  # p.21
-# Clocks before each request of INT0. The main loop takes 3, so these are out of step with it.
+# Clocks before each falling edge that the testbench puts on PB2 for INT0. The main loop
+# takes 3, so these are out of step with it.
 INT0_GAPS = range(60, 66)
 CONSTANTS_BYTES = 8
 FLASH_MAPPING = 0x4000
@@ -185,10 +195,17 @@ class Core:
         self.records = {}
 
     def simulate(self):
-        """Run every program in build/ and leave a record of each."""
+        """Run every program in build/ and leave a record of each.
+
+        The instruction chunks run on tests/core/tb_core.v and the C programs on
+        tests/ports/tb_mcu.v, which has the port logic and the timer; see the Makefile.
+        """
         for old in BUILD.glob("*.core.json"):
             old.unlink()
-        run_tool(["make", "-C", str(HERE), "core_programs"], "running the programs on the core")
+        run_tool(
+            ["make", "-C", str(HERE), "core_programs", "mcu_programs"],
+            "running the programs on the core",
+        )
 
     def record(self, elf):
         if elf not in self.records:
@@ -633,7 +650,7 @@ def entry_faults(record, entry, names, follows):
 
 
 def check_interrupts(core, report):
-    """The testbench raises irq[1] as INT0 would. See int0() in test_programs.py."""
+    """The testbench puts falling edges on PB2, and the INT0 logic makes the requests. See int0()."""
     report.checks += 1
     elf = BUILD / "interrupts.elf"
     record, names = core.record(elf), symbols(elf)
@@ -642,7 +659,8 @@ def check_interrupts(core, report):
         report.fail(
             "interrupts",
             "entry",
-            f"the core served {served} of the {len(INT0_GAPS)} requests the testbench raised",
+            f"the core served {served} of the {len(INT0_GAPS)} requests made by the "
+            f"falling edges the testbench put on PB2",
         )
         return
     # Before the first request, the main loop shows which instruction follows which.
@@ -667,28 +685,62 @@ def check_interrupts(core, report):
     if not faults:
         report.passed += 1
         report.ok(
-            f"interrupts: {len(record['entries'])} requests served. Each time the handler wrote "
-            f"PORTB and returned, and the main loop went on. The testbench raised irq[1]: the pin "
-            f"logic of INT0 (the edge detector, EICRA, EIMSK and the flag) is not built yet"
+            f"interrupts: {len(record['entries'])} falling edges on PB2, and as many interrupts "
+            f"served. Each time the handler wrote PORTB and returned, and the main loop went on. "
+            f"The requests came from the INT0 logic: the edge detector, EICRA, EIMSK and the flag"
         )
 
 
+def pwm_faults(runs):
+    """What is wrong with the levels of OC0A that were recorded, against pwm.c.
+
+    `runs` is [[level, clocks], ...]. The record starts where the program ended, inside a low
+    time: OC0A is 0 until the counter first reaches BOTTOM. So the first run is the rest of
+    that low time, at most a period, and the last run may be cut by the end of the record.
+    """
+    if not runs:
+        return ["no waveform was recorded"]
+    faults = []
+    if runs[0][0] != 0 or runs[0][1] > PWM_PERIOD:
+        faults.append(
+            f"it starts with {runs[0][1]} clocks at {runs[0][0]}, expected the rest of a low time"
+        )
+    whole = runs[1:-1]
+    periods = len(whole) // 2
+    for number in range(periods):
+        pair = whole[2 * number : 2 * number + 2]
+        if pair != [[1, PWM_HIGH], [0, PWM_LOW]]:
+            faults.append(
+                f"period {number + 1} is {pair}, expected [[1, {PWM_HIGH}], [0, {PWM_LOW}]]"
+            )
+    if periods < PWM_PERIODS:
+        faults.append(f"it holds {periods} whole periods, expected at least {PWM_PERIODS}")
+    return faults
+
+
 def check_pwm(core, report):
+    """The program leaves the timer running in 8-bit fast PWM on OC0A, which is PB0. The
+    testbench records the pin for several periods after the program has stopped: see
+    waveform() in tests/core_programs/test_programs.py."""
     report.checks += 1
     run = core.run(BUILD / "pwm.elf")
     writes = io_writes(run["trace"], IO_REGISTERS)
     if run["status"] != 0:
         report.fail("pwm", "run", f"the core stopped with status {run['status']} ({run['reason']})")
-    elif writes != PWM_WRITES:
+        return
+    if writes != PWM_WRITES:
         report.fail(
             "pwm", "io", f"the I/O registers saw {listing(writes)}, expected {listing(PWM_WRITES)}"
         )
-    else:
-        report.incomplete += 1
-        print(
-            f"INCOMPLETE   pwm: needs the 16-bit timer and its output OC0A, which are not built, so "
-            f"nothing checks the waveform (not a pass). The CPU's part agrees: {listing(writes)}, "
-            f"then the final loop"
+        return
+    faults = pwm_faults(core.record(BUILD / "pwm.elf")["waveform"])
+    for fault in faults:
+        report.fail("pwm", "waveform", fault)
+    if not faults:
+        report.passed += 1
+        report.ok(
+            f"pwm: {listing(writes)}, and then OC0A on PB0 has a period of {PWM_PERIOD} clocks "
+            f"and is high for {PWM_HIGH} of them, over at least {PWM_PERIODS} periods"
         )
 
 

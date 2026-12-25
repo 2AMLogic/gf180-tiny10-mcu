@@ -10,6 +10,12 @@
 #   make -C verification prog_sram     the program store model
 #   make -C verification fetch         reset, instruction fetch and byte reads
 #   make -C verification core          instructions on the core
+#   make -C verification ports          port B and the pin interrupts of rtl/port_b.v
+#   make -C verification timer          the 16-bit timer of rtl/timer.v
+#   make -C verification sysctrl        clock control, reset, sleep, the watchdog and the monitor of rtl/sysctrl.v, alone
+#   make -C verification sleep          the same with the core: SLEEP, WDR and the wake-up
+#   make -C verification switch        the handover of the memory clock, rtl/sram_port.v alone
+#   make -C verification tpi            the programming port, the memory switch and a load through the pins
 #   make -C verification coverage    every row of the instruction summary has a test that ran in core
 #   make -C verification clean       remove build/ and sim_build/
 #
@@ -18,9 +24,8 @@
 # skipped.
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-TESTS := prog_sram fetch core
-
-.PHONY: all programs compat compat-core core_programs controls cocotb coverage clean $(TESTS)
+TESTS := prog_sram fetch core ports timer switch tpi sysctrl sleep
+.PHONY: all programs compat compat-core core_programs mcu_programs controls cocotb coverage clean $(TESTS)
 all: compat compat-core cocotb
 
 # ---- compatibility programs ----
@@ -71,31 +76,62 @@ controls:
 # ---- cocotb tests ----
 RTL := $(wildcard $(HERE)/../rtl/*.v)
 STORE := $(HERE)/models/prog_sram.v
+PINS := $(HERE)/models/pin_model.v
 
 cocotb: $(TESTS) coverage
 
 coverage: core
 	$(PYTHON_BIN) check_coverage.py $(HERE)/sim_build/core/results.xml
 
-# Each target compiles its own list of sources, so all of them can run at once.
+# Each target compiles its own list of sources, so all of them can run at once. DIR is
+# where its test modules are; the program runs share those of core_programs.
+prog_sram: DIR := prog_sram
 prog_sram: TOP := prog_sram
 prog_sram: SOURCES := $(STORE)
+fetch: DIR := fetch
 fetch: TOP := tb_fetch
 fetch: SOURCES := $(RTL) $(STORE) $(HERE)/tests/fetch/tb_fetch.v
+core: DIR := core
 core: TOP := tb_core
 core: SOURCES := $(RTL) $(STORE) $(HERE)/tests/core/tb_core.v
-# Not a test: run_compat.py --core calls it to run the programs in build/, and judges the records.
+ports: DIR := ports
+ports: TOP := tb_ports
+ports: SOURCES := $(RTL) $(PINS) $(HERE)/tests/ports/tb_ports.v
+timer: DIR := timer
+timer: TOP := timer
+timer: SOURCES := $(RTL)
+switch: DIR := switch
+switch: TOP := sram_port
+switch: SOURCES := $(HERE)/../rtl/sram_port.v $(HERE)/../rtl/gate_latch.v
+tpi: DIR := tpi
+tpi: TOP := tb_tpi
+tpi: SOURCES := $(RTL) $(STORE) $(PINS) $(HERE)/tests/tpi/tb_tpi.v
+sysctrl: DIR := sysctrl
+sysctrl: TOP := tb_sysctrl
+sysctrl: SOURCES := $(RTL) $(HERE)/tests/sysctrl/tb_sysctrl.v
+sleep: DIR := sleep
+sleep: TOP := tb_sleep
+sleep: SOURCES := $(RTL) $(STORE) $(PINS) $(HERE)/tests/core/tb_core.v $(HERE)/tests/sleep/tb_sleep.v
+# Not tests: run_compat.py --core calls these to run the programs in build/, and judges
+# the records. The instruction chunks want a test register at every I/O address, which
+# tb_core.v has. The C programs run with the port logic, which answers its own addresses.
+core_programs: DIR := core_programs
 core_programs: TOP := tb_core
 core_programs: SOURCES := $(RTL) $(STORE) $(HERE)/tests/core/tb_core.v
-core_programs: export COMPAT_PROGRAMS := $(C_PROGRAMS) $(INSTRUCTION_CHUNKS)
+core_programs: export COMPAT_PROGRAMS := $(INSTRUCTION_CHUNKS)
+mcu_programs: DIR := core_programs
+mcu_programs: TOP := tb_mcu
+mcu_programs: SOURCES := $(RTL) $(STORE) $(HERE)/tests/core/tb_core.v $(PINS) \
+	$(HERE)/tests/ports/tb_mcu.v
+mcu_programs: export COMPAT_PROGRAMS := $(C_PROGRAMS)
 
 comma := ,
 empty :=
-modules = $(subst $(empty) $(empty),$(comma),$(basename $(notdir $(wildcard $(HERE)/tests/$@/test_*.py))))
+modules = $(subst $(empty) $(empty),$(comma),$(basename $(notdir $(wildcard $(HERE)/tests/$(DIR)/test_*.py))))
 
-$(TESTS) core_programs:
+$(TESTS) core_programs mcu_programs:
 	@command -v cocotb-config >/dev/null || { echo "cocotb is not on PATH; see verification/README.md" >&2; exit 1; }
-	$(MAKE) -f $(HERE)/cocotb.mk TESTDIR=$(HERE)/tests/$@ SIM_BUILD=$(HERE)/sim_build/$@ \
+	$(MAKE) -f $(HERE)/cocotb.mk TESTDIR=$(HERE)/tests/$(DIR) SIM_BUILD=$(HERE)/sim_build/$@ \
 	    COCOTB_TOPLEVEL=$(TOP) COCOTB_TEST_MODULES=$(modules) VERILOG_SOURCES="$(SOURCES)"
 
 clean:

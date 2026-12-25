@@ -14,13 +14,18 @@
 #   scripts/check.sh cocotb   the cocotb tests of rtl/ on Icarus Verilog
 #                             (verification/tests), and that every row of the
 #                             instruction summary has one
-#   scripts/check.sh lint     shellcheck on scripts/, a byte-compile of the
-#                             Python, and spec/calc.py: the arithmetic behind
-#                             spec/target-spec.md, which fails when a bound
-#                             stops covering its estimate
+#   scripts/check.sh lint     shellcheck on scripts/ and layout/, a byte-compile
+#                             of the Python, spec/calc.py: the arithmetic
+#                             behind spec/target-spec.md, which fails when a
+#                             bound stops covering its estimate, the floorplan
+#                             (layout/floorplan.py): the tests of layout/, then
+#                             both variants checked against the recorded
+#                             outlines, and layout/check_layout.py: what the
+#                             committed layout reports say
 #   scripts/check.sh all      lint, compat, compat-core, cocotb
 #
-# Synthesis is not here, because CI has no PDK: see flow/README.md.
+# Synthesis, place and route and the layout checks are not here, because CI
+# has no PDK: see flow/README.md and layout/README.md.
 #
 # Behind `pnpm check:ci|check:all|test|lint`. Each group first checks the
 # pins in scripts/setup-env.sh. A missing tool fails the gate; it never
@@ -60,11 +65,16 @@ cocotb() {
 
 lint() {
     step shellcheck
-    shellcheck scripts/*.sh
+    shellcheck scripts/*.sh layout/*.sh
     step python-byte-compile
-    "$PY" -m compileall -q verification scripts flow spec
+    "$PY" -m compileall -q verification scripts flow spec layout
     step spec-arithmetic
     "$PY" spec/calc.py
+    step floorplan
+    "$PY" -m unittest discover -s layout -p 'test_*.py'
+    "$PY" layout/floorplan.py --check
+    step layout-reports
+    "$PY" -I layout/check_layout.py
 }
 
 case "${1:-}" in
