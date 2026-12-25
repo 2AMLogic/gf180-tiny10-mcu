@@ -87,7 +87,9 @@
   on about 63 ns of data delay would be about
   3.2 ns, more than any of these figures. It estimates the read loop through `io_addr` and
   `io_rdata` at −1.52 and −0.33 ns. The delays it assumes for the peripherals are
-  unverified requirements, and the 12 ns at `io_rdata` cannot be met for a read,
+  unverified requirements. Hold repair delay cells are on the worst paths, and
+  the multiplexer delay assumed for the read loop is optimistic (run 8). The
+  12 ns at `io_rdata` cannot be met for a read,
   because `io_addr` is valid only 39 to 42 ns after the edge. It does not time
   the system control or the gated clock. It replaces run 7, which timed the core
   before the NVM registers.
@@ -102,12 +104,16 @@
   does not fit DR-0005. The sibling `gf180-riscv-soc` names 7-track as its target and 9-track
   as its fallback on this PDK (its `spec/soc.md`, Part B, and
   `cell-library-decision.md`), with the same five corners. Leaving the choice open
-  here neither adopts nor rejects that. A decision record has to choose before
+  here neither adopts nor rejects that. The sibling takes 9-track only by a
+  decision record. The 9-track default here is not one, and this record does not
+  justify it. A decision record has to choose before
   row T1 is ratified, and has to say why if it differs.
 - **The 8 MHz rating and the logic bound.** 8 MHz is the compatibility part's
   published speed grade covering C1, the grade from 2.7 V (DS pp. 2, 126). It is
   kept for compatibility and does not state what the logic can do. Newer 8-pin AVR
-  parts are rated faster, and this rating does not claim to match them. No timing
+  parts are rated faster, and this rating does not claim to match them. Nor does
+  it match the compatibility part's own −40 to 125 °C grade, 10 MHz (DS p. 12).
+  No timing
   run is at 125 ns: that the logic meets 8 MHz is inferred from the runs at
   66.7 ns, not shown.
 - **Corners for the timing check.** The cell libraries and the SRAM macro were

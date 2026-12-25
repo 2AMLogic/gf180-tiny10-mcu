@@ -33,15 +33,27 @@ run 7.
 
 - **Setup.** `klt sta` gives 1.92 ns (7-track) and 3.06 ns (9-track) of worst
   setup slack at ss, 125 °C, against 0.95 and 2.08 ns in the flow's log. The
-  difference is still not explained. Both tools report the same start and end
+  difference is still not explained. It is 0.974 ns (7-track) and 0.977 ns
+  (9-track), equal to within the flow log's two decimals on two different
+  layouts, so it is a systematic offset. Both tools report the same start and end
   points (`stall` to `_5310_/D` with 7-track cells, `program_memory` to
   `_5315_/D` with 9-track cells), so it is not in which path is picked. The
-  `klt sta` reports hold no arrival for each stage. With 7-track cells the worst path starts at
+  `klt sta` reports hold no arrival for each stage, so the committed evidence
+  cannot resolve it. The request gives `klt sta` one clock latency figure in
+  place of a reference pin, but the 9-track path runs from the SRAM to a
+  flip-flop and uses no port delay, so that figure alone does not explain it.
+  With 7-track cells the worst path starts at
   the port `stall`, so it rests on the assumed 3 ns there. On that path 5.75 ns
   is `hold81`, a delay cell that the repair added for hold against the assumed
   earliest arrival of 0.4 ns. A 5 % derate on
   about 63 ns of data delay would be about 3.2 ns, more than any of these
   figures, and the 0.5 ns of clock uncertainty is assumed.
+- **Delay cells from the hold repair are on the worst paths of both libraries.**
+  With 9-track cells both setup figures (2.08 ns) and the read loop (−0.33 ns)
+  go through `hold108`, a 5.09 ns `dlyc_1` just before `_5315_/D`. With 7-track
+  cells the 0.95 ns path goes through `hold81`; the register-to-register path
+  (1.76 ns) and the read loop go through no such cell. So neither the 9-track
+  margin nor the 7-track worst setup figure is that of the logic alone.
 - **The read loop.** `io_addr` is valid 41.63 ns (7-track) and 39.81 ns
   (9-track) after the edge at ss, 125 °C. That leaves a peripheral 8.52 ns and
   9.71 ns from `io_addr` to `io_rdata`, against the assumed 10.04 ns. The 12 ns
@@ -52,22 +64,41 @@ run 7.
   for constraints that no read can meet. Constraining the loop before the repair
   is not done.
 - **The loop figure is optimistic on its own budget.** The 10.04 ns is six
-  `mux2_1` levels and 0.5 ns of wire. It has no fanout of `io_addr` to the 64
+  `mux2_1` levels of 1.59 ns, taken from the library table and not from this
+  layout, and 0.5 ns of wire. Single `mux2_1` stages in this run's own paths
+  take 2.03 ns (7-track) and 2.26 ns (9-track). Six of those and the wire would
+  be 12.7 and 14.1 ns, 2.6 and 4.0 ns more than assumed. That is arithmetic,
+  not timing, but it means that −0.33 ns is not a near miss. It has no fanout of `io_addr` to the 64
   peripherals, no select tree and no wire back.
+- **The two bus allowances cannot both hold.** `out_bus` lets `io_addr` be
+  valid as late as 56.7 ns after the edge (10 ns before the next). With 10.04 ns
+  in the peripheral, `io_rdata` would then arrive at 66.74 ns, after the next
+  edge, though an `IN` takes one clock. The path from `io_rdata` to the
+  capturing flip-flop takes a further 18.59 ns (7-track) and 19.05 ns (9-track)
+  in these layouts. One split of the cycle among `io_addr`, the multiplexer and
+  the capture has to be chosen before the next repair.
 - **The estimate moves by several ns between layouts.** The loop slack was −2.53
   and 2.27 ns in run 7. We have not separated what the RTL changes did from what
   placement did.
-- **Hold** is met at all five corner pairs in both tools, on an assumption: no
-  input changes earlier than 0.4 ns after the clock edge arrives at the core's
-  flip-flops. No clock skew between the core and a peripheral is allowed for. At
-  ff, −40 °C the slack in the flow is 0.49 ns (7-track) and 0.50 ns (9-track),
-  about the 0.5 ns that the last repair is told to keep, while the logs report
-  0.64 and 0.59 ns of setup skew.
+- **Hold** is met at all five corner pairs in both tools, but is not shown, as
+  setup is not. No timing derate is applied, and no clock skew between the core
+  and a peripheral is allowed for. The port paths assume that no input changes
+  earlier than 0.4 ns after the clock edge arrives at the core's flip-flops. The
+  smallest slack, at ff, −40 °C, is not on such a path: it is on a flip-flop's
+  path back to itself (`_5202_` with 7-track cells, `_5330_` with 9-track
+  cells), 0.49 and 0.50 ns in the flow and 0.48 and 0.49 ns in `klt sta`. It
+  has no delay cell, and follows from the cell delays and the assumed 0.5 ns of
+  clock uncertainty, not from the input assumption. It is about the 0.5 ns that
+  the last repair is told to keep, while the logs report 0.64 and 0.59 ns of
+  setup skew.
 - **Area and limits.** The placed standard cells, `nvm_regs` included, take
   115,419 µm² (7-track) and 144,134 µm² (9-track). At 60 % cell use these are
   0.192 and 0.240 mm², **77 % and 96 %** of DR-0005's 0.250 mm². That leaves
   0.058 mm² with 7-track cells and 0.010 mm² with 9-track cells for the timer,
-  port logic, programming port, clock, reset and watchdog logic. Neither log
+  port logic, programming port, clock, reset and watchdog logic. Much of the
+  area is added by the repair after global routing: the placed area goes from
+  90,256 to 115,419 µm² (7-track) and from 116,023 to 144,134 µm² (9-track).
+  Neither log
   lists a slew violator. The 9-track log lists one capacitance violator,
   `program_memory/Q[3]`, with a slack that prints as -0.00.
 - **Functional check, not timing.** `check.sh cocotb` passed on the same `rtl/`.
