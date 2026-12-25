@@ -29,15 +29,21 @@ output goes to `flow/build/`, which Git ignores.
   out and gets its own request, as below. Adding such a file to `rtl/` changes neither this
   request nor the core's number.
 
-[`verification/records/core-area-2.md`](../verification/records/core-area-2.md) has the
-recorded result. It replaces [`core-area.md`](../verification/records/core-area.md).
+[`verification/records/core-area-3.md`](../verification/records/core-area-3.md) has the
+recorded result. It replaces the core figure of
+[`core-area-2.md`](../verification/records/core-area-2.md).
 
 ## Synthesis of a peripheral alone
 
 ```
 klt synthesize flow/request-synth-port-b.json --check verification/records/core-area-2-port-b.json --rerun
 klt synthesize flow/request-synth-timer.json --check verification/records/core-area-2-timer.json --rerun
+klt synthesize flow/request-synth-sram-port.json --check verification/records/core-area-3-sram-port.json --rerun
 ```
+
+The last one maps the handover of the program memory clock. Its request takes
+`gate_latch_latrnq.v`, next to this file, in place of `rtl/gate_latch.v`: each of the two
+gates is one latch of the library, which synthesis would not infer.
 
 Each request maps one module of `rtl/` that `core` does not instantiate, alone, on the same
 library, corner and clock target as the core. It needs what synthesis of the core needs.

@@ -29,6 +29,12 @@ module port_b (
     // is the value (DS p. 56). DDRB keeps the direction (DS p. 70).
     input  wire [3:0]  pvoe,
     input  wire [3:0]  pvov,
+    // The programming port (#32): while tpi_session is high, PB0 is its data pin,
+    // driven only while tpi_tx_oe is high and pulled up otherwise, and PB1 and
+    // PB3 are inputs whatever DDRB says (DS pp. 104-105).
+    input  wire        tpi_session,
+    input  wire        tpi_tx_oe,
+    input  wire        tpi_tx_data,
 
     // The pads. No pad cell is chosen yet; these are what one needs.
     output wire [3:0]  pb_out,       // the value to drive
@@ -74,9 +80,14 @@ module port_b (
         if (!rst_n) ddr_then <= 4'd0;
         else        ddr_then <= ddr;
 
-    assign pb_out = (pvoe & pvov) | (~pvoe & port);  // pin by pin
-    assign pb_pue = pue;
-    assign pb_oe  = ddr & ~({4{bbmb}} & ~ddr_then);
+    wire [3:0] level = (pvoe & pvov) | (~pvoe & port);  // pin by pin
+    wire [3:0] drive = ddr & ~({4{bbmb}} & ~ddr_then);
+
+    // During a programming session the port lets the programming port have PB0,
+    // and PB1, its clock, and PB3, the enable, are inputs.
+    assign pb_out = tpi_session ? {level[3:2], 1'b0, tpi_tx_data} : level;
+    assign pb_oe  = tpi_session ? {1'b0, drive[2], 1'b0, tpi_tx_oe} : drive;
+    assign pb_pue = tpi_session ? {pue[3:2], 2'b01} : pue;
 
     always @(posedge clk)
         if (!rst_n) begin

@@ -17,9 +17,11 @@
 #   scripts/check.sh lint     shellcheck on scripts/ and layout/, a byte-compile
 #                             of the Python, spec/calc.py: the arithmetic
 #                             behind spec/target-spec.md, which fails when a
-#                             bound stops covering its estimate, and
-#                             layout/check_layout.py: what the committed
-#                             layout reports say
+#                             bound stops covering its estimate, the floorplan
+#                             (layout/floorplan.py): the tests of layout/, then
+#                             both variants checked against the recorded
+#                             outlines, and layout/check_layout.py: what the
+#                             committed layout reports say
 #   scripts/check.sh all      lint, compat, compat-core, cocotb
 #
 # Synthesis, place and route and the layout checks are not here, because CI
@@ -68,6 +70,9 @@ lint() {
     "$PY" -m compileall -q verification scripts flow spec layout
     step spec-arithmetic
     "$PY" spec/calc.py
+    step floorplan
+    "$PY" -m unittest discover -s layout -p 'test_*.py'
+    "$PY" layout/floorplan.py --check
     step layout-reports
     "$PY" -I layout/check_layout.py
 }

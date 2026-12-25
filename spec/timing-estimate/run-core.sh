@@ -116,8 +116,9 @@ set_input_delay $in_irq   $at [get_ports {irq[*]}]
 set_input_delay $in_rst   $at [get_ports rst_n]
 set_input_delay $in_rdata $at [get_ports {io_rdata[*]}]
 set_input_delay $in_stall $at [get_ports stall]
+set_input_delay $in_rst   $at [get_ports {nv_strobe[*] nv_data[*]}]
 # For hold: each input is driven by a flip-flop of this clock
-set_input_delay $in_early -min $at [get_ports {rst_n stall io_rdata[*] irq[*]}]
+set_input_delay $in_early -min $at [get_ports {rst_n stall io_rdata[*] irq[*] nv_strobe[*] nv_data[*]}]
 set_output_delay $out_bus   $at [get_ports {io_addr[*] io_read}]
 set_output_delay $out_write $at [get_ports {io_wmask[*] io_wdata[*]}]
 set_output_delay $out_ack   $at [get_ports {irq_ack[*]}]
@@ -207,7 +208,8 @@ import json, re, sys
 short, lib = sys.argv[1:3]
 period, unc, irq, early, rst, rdata, bus, write, ack, stall, sys_out = map(float, sys.argv[3:14])
 corner, mem, lat = sys.argv[14], sys.argv[15], float(sys.argv[16])
-late_in = {"irq": irq, "rst_n": rst, "io_rdata": rdata, "stall": stall}
+late_in = {"irq": irq, "rst_n": rst, "io_rdata": rdata, "stall": stall,
+           "nv_strobe": rst, "nv_data": rst}
 late_out = {"io_addr": bus, "io_read": bus, "io_wmask": write, "io_wdata": write, "irq_ack": ack,
             "sleep": sys_out, "wdr": sys_out,
             "trace_valid": 0, "trace_pc": 0}

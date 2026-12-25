@@ -19,3 +19,4 @@
 | [DR-0004](decision-records/DR-0004-program-storage.md) | program loading, trim and signature bytes, OTP | load with the system clock running (O14), signature value (O12), OTP (O9) |
 | [DR-0005](decision-records/DR-0005-supply-area-sources.md) | supply, area, and the sibling commits used | area (O5), package fit (O8), 5 V |
 | [DR-0006](decision-records/DR-0006-timer-known-differences.md) | the timer's known differences (K24 to K28) | nothing, once pull request #63 is ratified and merged; all of it until then |
+| [DR-0007](decision-records/DR-0007-programming-port.md) | proposed, not ratified: the programming port and the switch of the memory clock | all of it, with O14 |

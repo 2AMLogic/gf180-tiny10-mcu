@@ -54,7 +54,7 @@ def toolchain():
     check(re.fullmatch(r"[0-9a-f]{40}", PIN), "klt_last_verified_commit is not a full sha")
     check(pin["klt_install"].endswith("@" + PIN), "klt_install does not name klt_last_verified_commit")
     check(not any("FILL" in str(value) for value in pin.values()), "layout/toolchain.json still has a placeholder")
-    runners = (ROOT / "flow" / "par.py").read_text() + (ROOT / "layout" / "checks.py").read_text()
+    runners = "".join((ROOT / path).read_text() for path in ("flow/par.py", "layout/checks.py", "layout/floorplan.py"))
     called = set(re.findall(r'\["klt", "([a-z-]+)"', runners)) | set(re.findall(r'klt\(\[?"([a-z-]+)"', runners))
     check(called <= set(pin["klt_required_commands"]),
           "klt_required_commands lacks a command a runner calls: " + ", ".join(sorted(called - set(pin["klt_required_commands"]))))
