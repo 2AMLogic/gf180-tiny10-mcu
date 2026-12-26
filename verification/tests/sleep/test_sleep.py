@@ -18,7 +18,6 @@ OSC, WDT = 240.0, 1100.0             # ns; clk_sys is 11.52 us after reset
 IDLE, ADC_NR, STANDBY, POWER_DOWN = 0b000, 0b001, 0b100, 0b010  # SM2:0, DS p. 35
 RESPONSE_CLOCKS, ENTRY_CLOCKS = 4, 4  # DS p. 21
 MAIN, HANDLER = 0x100, 0x140
-WDTIF, WDRF = 0x08, 0x08
 
 
 class Program:

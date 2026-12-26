@@ -10,7 +10,7 @@ import cocotb
 from cocotb.triggers import FallingEdge, RisingEdge, Timer
 from sysctrl_bench import RSTFLR, SYS, WDT, WDTCSR, bring_up, edges, read, seen, signature, store
 
-WDIF, WDIE, WDP3, WDE = 0x80, 0x40, 0x20, 0x08
+WDIF, WDE = 0x80, 0x08
 WDRF = 0x08
 
 
