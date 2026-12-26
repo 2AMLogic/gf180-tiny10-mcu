@@ -11,6 +11,13 @@ import hashlib
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
+
+try:
+    import PIL.Image
+    import PIL.ImageDraw
+except ImportError:
+    PIL = None
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import floorplan as fp
@@ -250,6 +257,21 @@ class FloorplanTests(unittest.TestCase):
                 self.assertIn("(placeholder)", placed.text())
         self.assertIn("µm", svg)
         self.assertIn(">VPP<", svg)
+
+    @unittest.skipUnless(PIL, "Pillow is not installed")
+    def test_the_png_draws_ascii_only_its_font_has_no_micro_sign(self):
+        written = []
+        text = PIL.ImageDraw.ImageDraw.text
+
+        def spy(pen, xy, line, *args, **kwargs):
+            written.append(line)
+            return text(pen, xy, line, *args, **kwargs)
+
+        with mock.patch.object(PIL.ImageDraw.ImageDraw, "text", spy), \
+                mock.patch.object(PIL.Image.Image, "save"):
+            fp.render_png(fp.build(OTP))
+        self.assertIn("100 um", written)
+        self.assertEqual([line for line in written if not line.isascii()], [])
 
 
 if __name__ == "__main__":
