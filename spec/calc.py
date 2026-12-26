@@ -20,6 +20,14 @@ def check(name, value, unit, low=None, high=None):
 
 
 print("# Clocks (DR-0001)")
+# Reference part at 125 °C. Interpolate the CPU limit from Atmel 8127D,
+# Appendix A, Figure 1-1 (p. 3) and check the two C1 endpoints in DR-0001.
+cpu_mhz_per_volt = (10 - 4) / (4.5 - 1.8)
+for supply_v, expected_mhz in ((3.0, 6.7), (3.6, 8.0)):
+    cpu_mhz = 4 + (supply_v - 1.8) * cpu_mhz_per_volt
+    check(f"reference CPU limit at {supply_v} V, 125 C", round(cpu_mhz, 1), "MHz",
+          low=expected_mhz, high=expected_mhz)
+
 # gf180-rcosc README: untrimmed -27.7/+47.6 % at fixed supply and temperature;
 # temperature -7.91 % at -40 C, +6.84 % at 85 C; supply -2.07/+1.17 %.
 SLOW, FAST = 1 - 0.277, 1 + 0.476

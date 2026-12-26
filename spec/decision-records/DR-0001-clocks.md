@@ -12,7 +12,7 @@
 
 1. The main clock is `gf180-rcosc` (48 MHz) divided by 6. After calibration it
    holds ± 3 % at 27 °C and ± 11 % from −40 to 85 °C, at 3.0 to 3.6 V.
-2. The part is rated at 8 MHz. Its logic must close timing at 15 MHz, up to 125 °C
+2. The proposed system clock rating is 8 MHz. Its logic must close timing at 15 MHz, up to 125 °C
    at the ss, tt and ff library corners,
    to outrun the clock of a part with no calibration byte. This figure is fixed.
    If the uncalibrated clock turns out faster, the oscillator or its default code
@@ -89,9 +89,10 @@
   `io_rdata` at −1.52 and −0.33 ns. The delays it assumes for the peripherals are
   unverified requirements. Hold repair delay cells are on the worst paths, and
   the multiplexer delay assumed for the read loop is optimistic (run 8). The
-  read loop figure is a composite, worst-case estimate (run 8). The 12 ns at
-  `io_rdata` cannot be guaranteed for all reads, because the latest `io_addr`
-  bit is valid only 39 to 42 ns after the edge. It does not time
+  read loop figure is a composite, worst-case estimate (run 8). The latest
+  `io_addr` bit arrives 39 to 42 ns after the top-level clock edge, already
+  too late to guarantee `io_rdata` within 12 ns of the reference flip-flop's
+  clock edge. The estimate does not time
   the system control or the gated clock. It replaces run 7, which timed the core
   before the NVM registers.
 - **Which cell library?** Open. `flow/` and the estimate use 9-track, which is
@@ -109,24 +110,26 @@
   decision record. The 9-track default here is not one, and this record does not
   justify it. A decision record has to choose before
   row T1 is ratified, and has to say why if it differs.
-- **The 8 MHz rating and the logic bound.** 8 MHz is the compatibility part's
-  published speed grade covering C1, the grade from 2.7 V (DS pp. 2, 126). It is
-  kept for compatibility and does not state what the logic can do. Newer 8-pin AVR
-  parts are rated faster: the ATtiny202-SSF is listed at 16 MHz from 2.7 V, −40 to
-  125 °C (ATtiny202/204/402/404/406 data sheet, online edition, ordering
-  information, §35.1). This rating does not claim to match them; the ATtiny10
-  stays the binary-compatibility reference. Nor does it match the compatibility
-  part's own −40 to 125 °C ordering grade, 10 MHz (DS p. 12), which needs more
-  supply than C1. That part's 125 °C appendix (Atmel 8127D, Appendix A,
-  <https://ww1.microchip.com/downloads/en/DeviceDoc/8127_125.pdf>) allows
-  8 MHz on CLKI from 2.7 V (Table 1-3, p. 4). Its separate limit on CPU frequency
-  against supply (Figure 1-1, p. 3) rises linearly from 4 MHz at 1.8 V to 10 MHz
-  at 4.5 V, which by our arithmetic is about 6.7 MHz at 3.0 V and reaches 8 MHz
-  only at 3.6 V. The two do not agree over C1; we rest the comparison on the CLKI
-  table and record the difference.
-  No timing
-  run is at 125 ns: that the logic meets 8 MHz is inferred from the runs at
-  66.7 ns, not shown.
+- **The 8 MHz rating and the logic bound.** The ATtiny10 is our binary-compatibility
+  reference. Its industrial grade (−40 to 85 °C) supports an 8 MHz CPU clock
+  throughout C1 (3.0 to 3.6 V). This is the basis for our proposed rating.
+  See Microchip DS40002060A, pp. 2 and 12 and Figure 17-1 on p. 125.
+
+  For the extended-temperature grade at 125 °C, the CPU limit is about 6.7 MHz
+  at 3.0 V and reaches 8 MHz at 3.6 V. Its 10 MHz ordering grade requires a
+  supply above C1. The external clock input (CLKI) accepts 8 MHz from 2.7 V.
+  The system prescaler can divide that input before it reaches the CPU
+  (DS40002060A, p. 29), so the pin can accept a faster clock than the CPU can
+  run. The CPU curve therefore governs the speed comparison. See Figure 1-1
+  on p. 3 (CPU) and Table 1-3 on p. 4 (CLKI) of
+  [Atmel 8127D, Appendix A](https://ww1.microchip.com/downloads/en/DeviceDoc/8127_125.pdf).
+
+  Running the logic at 8 MHz across all of C1 at 125 °C is this design's open
+  T1 target. Run 8 uses 66.7 ns for the separate 15 MHz logic requirement.
+  Verifying the proposed 8 MHz rating directly would require a 125 ns run.
+  For market context, the newer 8-pin ATtiny202-SSF is rated at 16 MHz from
+  2.7 V over −40 to 125 °C (ATtiny202/204/402/404/406 data sheet, online
+  edition, ordering information, §35.1).
 - **Corners for the timing check.** The cell libraries and the SRAM macro were
   characterised at slightly different supplies. We pair them as
   `gf180-riscv-soc` plans to: each macro view goes with the nearest library

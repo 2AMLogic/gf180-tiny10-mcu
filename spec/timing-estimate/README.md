@@ -36,7 +36,7 @@ run 7.
   gap of about 1 ns (0.97 ns with 7-track cells and 0.98 ns with 9-track cells,
   to the 0.01 ns the flow's log prints) is still not explained. Both tools report
   the same start and end points (`stall` to `_5310_/D` with 7-track cells,
-  `program_memory.Q[12]` to `_5315_/D` with 9-track cells). The flow's log lists
+  `program_memory/Q[12]` to `_5315_/D` with 9-track cells). The flow's log lists
   the pins and transitions between them; the `klt sta` reports do not, so the
   committed evidence cannot say whether the two tools take the same path. The
   request gives `klt sta` one clock latency figure in
@@ -58,12 +58,13 @@ run 7.
   arrival of any `io_addr` bit plus 10.04 ns is applied to every `io_rdata` bit,
   and the worst capture is reported. It shows a shortfall in the worst-case
   budget, not the timing of each read. The latest `io_addr` bit is valid 41.63 ns
-  (7-track) and 39.81 ns (9-track) after the edge at ss, 125 °C. That leaves a
+  (7-track) and 39.81 ns (9-track) after the top-level `clk` edge at ss, 125 °C. That leaves a
   peripheral 8.52 ns and 9.71 ns from `io_addr` to `io_rdata`, against the
-  assumed 10.04 ns. The 12 ns after the edge allowed at `io_rdata` still cannot
-  be guaranteed for all reads.
+  assumed 10.04 ns. A return within 12 ns of the clock edge at the reference
+  flip-flop cannot be guaranteed for all reads.
 - **The register figures depend on that unmet allowance.** `repair_timing` runs
-  with `io_rdata` at 12 ns after the edge, and the loop is timed only afterwards.
+  with `io_rdata` at 12 ns after the reference flip-flop's clock edge, and the
+  loop is timed only afterwards.
   The setup and register-to-register figures are therefore of a layout repaired
   for an arrival that is not guaranteed for all reads. Constraining the loop
   before the repair is not done.
@@ -74,10 +75,15 @@ run 7.
   be 12.7 and 14.1 ns, 2.6 and 4.0 ns more than assumed. That is arithmetic,
   not timing, but it means that −0.33 ns is not a near miss. It has no fanout of `io_addr` to the 64
   peripherals, no select tree and no wire back.
-- **The two bus allowances cannot both hold.** `out_bus` lets `io_addr` be
-  valid as late as 56.7 ns after the edge (10 ns before the next). With 10.04 ns
-  in the peripheral, `io_rdata` would then arrive at 66.74 ns, after the next
-  edge, though an `IN` takes one clock. The path from `io_rdata` to the
+- **The two bus allowances cannot both hold.** Before clock uncertainty,
+  `out_bus` allows 56.70 ns for `io_addr` after the rising edge at the
+  reference flip-flop (66.70 ns period less 10 ns). At ss, 125 °C that clock
+  edge follows the top-level `clk` edge by 3.3701 ns (7-track) or 2.8990 ns
+  (9-track). The nominal address deadlines measured from the top-level edge
+  are therefore 60.07 ns and 59.60 ns, respectively. If the address arrives at
+  its deadline, the assumed 10.04 ns in the peripheral puts `io_rdata` at
+  66.74 ns from the reference flip-flop's edge, already 0.04 ns past its next
+  edge. An `IN` takes one clock, and the path from `io_rdata` to the
   capturing flip-flop takes a further 18.59 ns (7-track) and 19.05 ns (9-track)
   in these layouts. One split of the cycle among `io_addr`, the multiplexer and
   the capture has to be chosen before the next repair.
