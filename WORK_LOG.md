@@ -10,8 +10,21 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-26
+
+- **PR #89**: chore(verification): drop the unused watchdog bit constants
+- **PR #88**: fix(layout): write the PNG scale bar as "um", which its font can draw (#50)
+- **Issue #86** (closed): Remove unused watchdog bit constants from the sleep and watchdog benches
+- **Issue #50** (closed): Floorplan PNGs: the scale bar's µ renders as a missing-glyph box
+
 ### 2026-12-25
 
+- **PR #85**: Run the conformance programs on the routed core_sram netlist
+- **PR #83**: test(tpi): remove the never-called expect_error_then_break helper
+- **PR #81**: docs(verification): map sysctrl to gates: area, flip-flop kinds, latches and loops
+- **Issue #78** (closed): Run the conformance programs on the routed core_sram netlist
+- **Issue #82** (closed): Remove the never-called expect_error_then_break helper from the programming-port tests
+- **Issue #77** (closed): Map sysctrl to gates: its area, flip-flop kinds, latches and loops are in no record
 - **PR #80**: feat(flow): pre-layout static timing of the programming port and handover (part of #32)
 - **PR #68**: feat(rtl): NVM bytes for a program and a proposed clock-handover record (part of #32)
 - **PR #37**: feat: draw the whole-chip floorplan, with and without the OTP
