@@ -3,6 +3,7 @@
   "engine": "yosys",
   "sources": [
     "../rtl/alu.v",
+    "../rtl/carry_add.v",
     "../rtl/control.v",
     "../rtl/core.v",
     "../rtl/core_fetch.v",
