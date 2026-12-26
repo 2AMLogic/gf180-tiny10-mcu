@@ -6,9 +6,10 @@
 Checks what can be checked without the PDK or klt, so CI can run it: the pin and
 the SRAM lock are complete, the place-and-route request is the one the record
 describes, and every committed report under layout/out/ says what
-verification/records/core-sram-layout-antenna.md records, names the pinned klt, and was
+verification/records/core-sram-layout-drc.md records, names the pinned klt, and was
 made from the published GDS, netlist, DEF and SPEF by content hash, that the
-route has no routing violation, unrouted net or antenna violation, and that the
+route has no routing violation, unrouted net or antenna violation, that the stock
+deck reports no DRC violation with no rule left out and no waiver, and that the
 synthesis request names the sources the committed synthesis read.
 """
 
@@ -143,14 +144,19 @@ def evidence():
           "the route was not made from the committed synthesized netlist")
 
     drc = load("layout/out/drc/core_sram.drc.report.json")
-    recorded = re.search(r"\| DRC violations, stock deck \| (\d+) \|", (ROOT / "verification/records/core-sram-layout-antenna.md").read_text())
-    check(recorded is not None, "core-sram-layout-antenna.md does not state the DRC violation count")
-    # The DRC is not clean yet: the record says how many violations there are, and this
-    # holds the committed report to that number.
+    recorded = re.search(r"\| DRC violations, stock deck \| (\d+) \|", (ROOT / "verification/records/core-sram-layout-drc.md").read_text())
+    check(recorded is not None, "core-sram-layout-drc.md does not state the DRC violation count")
+    check(drc["status"] == "clean" and drc["violation_count"] == 0,
+          f"the DRC is {drc['status']} with {drc['violation_count']} violations")
     check(recorded and drc["violation_count"] == int(recorded[1]),
           f"the record and the DRC report disagree: {drc['violation_count']} violations in the report")
-    check(drc["status"] == ("clean" if drc["violation_count"] == 0 else "violations"), "the DRC status and count disagree")
-    check(drc["provenance"]["deck"]["name"] == "gf180mcu", "DRC did not run the stock gf180mcu deck")
+    # The whole stock deck, nothing left out and nothing waived: `rule_selection` is
+    # written only for a `--rules` run, `waived` only for a `--waivers` one. The two
+    # implant rules the first layouts failed must still be among those checked.
+    check(drc["provenance"]["deck"]["name"] == "gf180mcu" and "rule_selection" not in drc
+          and "waived" not in drc and "waivers" not in drc["provenance"]
+          and {"nplus.space.1", "pplus.space.1"} <= set(drc["coverage"]["rules_checked"]),
+          "the DRC was not the whole stock gf180mcu deck, with no waiver")
 
     lvs = load("layout/out/lvs/core_sram.lvs.report.json")
     check(lvs["status"] == "match" and lvs["error_count"] == 0, f"LVS is {lvs['status']} with {lvs['error_count']} errors")
@@ -197,4 +203,4 @@ if fails:
     for fail in fails:
         print("  -", fail)
     sys.exit(1)
-print("check_layout: ok (pinned klt and SRAM views, one hard macro on a power grid, clean route; the reports match the published files and the record)")
+print("check_layout: ok (pinned klt and SRAM views, one hard macro on a power grid, clean route, clean on the stock deck; the reports match the published files and the record)")

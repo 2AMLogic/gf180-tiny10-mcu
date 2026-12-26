@@ -180,7 +180,7 @@ SEAL_RING = 30.0
 # not EDGE (README.md, power routing plan). The least extra die width that takes, um.
 OTP_CORRIDOR_SHORTFALL = 20.0
 # The routed core beside its SRAM (#29), die outline in um:
-# verification/records/core-sram-layout-antenna.md. report() draws it in place of the digital
+# verification/records/core-sram-layout-drc.md. report() draws it in place of the digital
 # allowance and the SRAM.
 ROUTED_CORE_SRAM = (740.0, 860.0)
 # Supply straps. Sheet resistance and DC current limit of Metal5 from gf180mcuD's 9-track
