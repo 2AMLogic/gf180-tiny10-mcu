@@ -63,9 +63,24 @@
     "shared check.",
     "2026-12-24, issue #30 (floorplan): klt_required_commands gained `cells`, which",
     "layout/floorplan.py --measure calls to read each pinned GDS outline. The pin itself is",
-    "unchanged."
+    "unchanged.",
+    "2026-12-26, issue #29 (DRC-clean layout): klt_install and klt_last_verified_commit moved",
+    "from b83f9a0a2bd5 to 65d6c66254ff7b5bbb2c665961a7113db6f43d4f, the merge commit of",
+    "2AMLogic/klayout-tools#11041, which closes klayout-tools#10894. Upstream, the route",
+    "stage now drops each macro keep-out blockage it wrote around its filler_placement call",
+    "and restores it, unchanged, right after: tapcell ignores the blockage and puts a tap",
+    "cell and an end cap inside a row piece beside a hard macro, filler_placement honoured",
+    "it and left the site between the two empty, and the stock gf180mcu deck reported 123",
+    "implant-spacing violations there on the first two layouts. The worker provisioner's",
+    "install at the time (30cb0af6b79c) is an ancestor of that merge and does not contain",
+    "the fix, so this pin does not follow it: the flow was run from a throwaway environment",
+    "of this commit (`uv venv .venv && uv pip install --python .venv/bin/python",
+    "klt_install`, then .venv/bin on PATH), where `klt --version` reports",
+    "0.10.13.dev226+g65d6c66254ff and klayout 0.30.14. klt_required_commands and",
+    "klayout_package_min (klayout>=0.30, klayout-tools' own floor at that commit) are",
+    "unchanged. Every committed report under layout/out/ is from 65d6c66254ff."
   ],
-  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@b83f9a0a2bd558137907667a8c30c77c927b092c",
+  "klt_install": "git+https://github.com/2AMLogic/klayout-tools@65d6c66254ff7b5bbb2c665961a7113db6f43d4f",
   "klt_required_commands": [
     "synthesize",
     "place-and-route",
@@ -76,6 +91,6 @@
     "render",
     "cells"
   ],
-  "klt_last_verified_commit": "b83f9a0a2bd558137907667a8c30c77c927b092c",
+  "klt_last_verified_commit": "65d6c66254ff7b5bbb2c665961a7113db6f43d4f",
   "klayout_package_min": "0.30"
 }
