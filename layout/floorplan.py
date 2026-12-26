@@ -733,7 +733,7 @@ def render_png(plan, pixels=900):
         write(lines, placed.rect(), max(7, round(size)), turned=placed.outline.kind == "pad")
     draw.line([(margin * scale, (margin + height) * scale + 8 * scale),
                ((margin + 100) * scale, (margin + height) * scale + 8 * scale)], fill="#000000", width=2)
-    write(["100 µm"], (0, -48, 100, -8), 16)
+    write(["100 um"], (0, -48, 100, -8), 16)
     image.save(plan_variant_path(plan.variant, "png"))
 
 

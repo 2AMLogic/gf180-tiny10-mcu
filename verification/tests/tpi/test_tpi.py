@@ -298,19 +298,6 @@ async def test_the_reply_on_the_pin(dut):
 # ---- errors ----
 
 
-async def expect_error_then_break(p, dut, then):
-    """After an exception the port is in its error state: nothing is answered or written until a BREAK."""
-    assert await then() is None, "no reply from the error state"
-    await p.io_write(NVMCMD, WORD_WRITE)
-    assert await p.css(TPISR) == 2, "the key survives an error (DR-0007)"
-    assert int(dut.u_tpi.nvmcmd.value) == NO_OPERATION, "nothing was written"
-    await p.break_()
-    assert await p.css(TPIIR) == 0x80, "one BREAK is the way back (DS p. 109)"
-    await p.break_()
-    await p.break_()
-    assert await p.css(TPIIR) == 0x80, "BREAKs in the default state change nothing"
-
-
 @cocotb.test()
 async def test_parity_and_frame_errors(dut):
     """A wrong parity bit, or a stop bit that is low, aborts the message (DS pp. 107, 109)."""

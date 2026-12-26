@@ -10,7 +10,8 @@ chunks, each built and run on its own:
 NAME.S is assembly for avr-gcc -mmcu=attiny10 (one word per instruction).
 NAME.json is the manifest run_compat.py checks the reference's trace against:
 per case the label of the instruction under test, the label where its results
-are saved, how many instructions that save takes, the expected state, and for
+are saved (on I/O addresses, so that they are
+seen at the ports of the core), how many instructions that save takes, the expected state, and for
 a control-flow case the label that must execute next.
 
 Layout of one chunk:
@@ -39,8 +40,13 @@ name them):
     v_<name>:
         <case "after" lines>
         in  r24, 0x3f              SREG after the instruction, then
-        sts 0x40, r24              to data address 0x40, and each watched
-        sts 0x41, r16 ...          register to 0x41, 0x42, ...
+        out 0x20, r24              to I/O address 0x20, and each watched
+        out 0x21, r16 ...          register to 0x21, 0x22, ...
+        [lds r24, <address>        and each expected byte of RAM, read back,
+         out 0x23, r24]            to the addresses after those
+
+A case that expects a byte in RAM also writes its complement there before the
+instruction under test.
 
 A control-flow case adds a marker instruction (ldi r23, 0x5A) that executes
 only when the instruction does not jump over it, so the trace shows which way
@@ -75,7 +81,10 @@ FLASH_CONST = (0xD5, 0x3A)
 FLASH_CONST_ADDR = 0x3F0
 MAX_WORDS = 480
 PROLOGUE = 3
-SLOT_SREG = 0x40
+SRAM_BASE = 0x40
+# Results are saved to I/O addresses, so that a run which sees only the ports of the core
+# sees them. No case uses these addresses.
+SLOT_SREG = 0x20
 MARKER = "ldi r23, 0x5A"
 Z = (30, 31)
 RESERVED = re.compile(r"\br2[45]\b")
@@ -137,6 +146,11 @@ def instruction(c):
     return c.insn
 
 
+def ram_bytes(c):
+    """The bytes the case expects in RAM, as (address, value)."""
+    return sorted((a, v) for a, v in c.mem.items() if a >= SRAM_BASE)
+
+
 def case_lines(c):
     """Return (labels, instruction) lines for one case; None marks a label-only line."""
     out = [(["c_" + c.name], f"ldi r25, 0x{c.sreg0:02X}"), ([], "out 0x3f, r25")]
@@ -161,6 +175,10 @@ def case_lines(c):
     if c.mnemonic == "IJMP":
         out += [([], s) for s in z_load("k_" + c.name)]
     out += [([], s) for s in c.setup]
+    # A byte of RAM that the case expects holds something else before the instruction,
+    # so that reading it back shows that this instruction stored it.
+    for address, value in ram_bytes(c):
+        out += [([], f"ldi r25, 0x{value ^ 0xFF:02X}"), ([], f"sts 0x{address:02X}, r25")]
     out.append((["t_" + c.name], instruction(c)))
     if c.flow == "branch":
         out += [(["f_" + c.name], MARKER), (["k_" + c.name], None)]
@@ -174,9 +192,12 @@ def case_lines(c):
     elif c.flow == "return":
         out += [(["f_" + c.name], MARKER), (["r_" + c.name], None)]
     verify = [([], s) for s in c.after]
-    verify += [([], "in r24, 0x3f"), ([], f"sts 0x{SLOT_SREG:02X}, r24")]
+    verify += [([], "in r24, 0x3f"), ([], f"out 0x{SLOT_SREG:02X}, r24")]
     for k, reg in enumerate(sorted(c.regs)):
-        verify.append(([], f"sts 0x{SLOT_SREG + 1 + k:02X}, r{reg}"))
+        verify.append(([], f"out 0x{SLOT_SREG + 1 + k:02X}, r{reg}"))
+    for k, (address, _) in enumerate(ram_bytes(c)):
+        slot = SLOT_SREG + 1 + len(c.regs) + k
+        verify += [([], f"lds r24, 0x{address:02X}"), ([], f"out 0x{slot:02X}, r24")]
     verify[0] = (["v_" + c.name], verify[0][1])
     return out + verify
 
@@ -215,8 +236,8 @@ def check_table():
             errors.append(f"{c.name}: r24 and r25 are reserved for the save protocol")
         if any(r in (24, 25) for r in c.regs):
             errors.append(f"{c.name}: r24 and r25 are reserved for the save protocol")
-        if any(SLOT_SREG <= a < SLOT_SREG + 1 + len(c.regs) for a in c.mem):
-            errors.append(f"{c.name}: a save slot (0x40 up) is also an expected write")
+        if any(SLOT_SREG <= a < SLOT_SREG + 1 + len(c.regs) + len(ram_bytes(c)) for a in c.mem):
+            errors.append(f"{c.name}: a save slot (0x20 up) is also an expected write")
     covered = {c.mnemonic for c in CASES}
     for page, mnemonic in SUMMARY:
         if mnemonic not in covered:
@@ -276,7 +297,12 @@ def manifest(name, body):
                 "cycles": c.cycles,
                 "test": "t_" + c.name,
                 "verify": "v_" + c.name,
-                "n_save": len(c.after) + 2 + len(c.regs),
+                "n_save": len(c.after) + 2 + len(c.regs) + 2 * len(ram_bytes(c)),
+                "sreg_slot": SLOT_SREG,
+                "readback": {
+                    str(SLOT_SREG + 1 + len(c.regs) + k): v
+                    for k, (_, v) in enumerate(ram_bytes(c))
+                },
                 "executed": len(insns) - case_skipped(c),
                 "next": case_next(c),
                 "sreg": c.sreg,

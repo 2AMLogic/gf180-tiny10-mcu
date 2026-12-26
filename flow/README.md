@@ -2,6 +2,9 @@
 
 Synthesis and place-and-route recipes (Yosys, OpenROAD), driven through klt.
 
+The programs are run on the routed netlist with `make -C verification gates`: see
+[verification/README.md](../verification/README.md#the-programs-on-a-gate-netlist).
+
 ## Synthesis of the CPU core
 
 ```
@@ -36,14 +39,20 @@ recorded result. It replaces the core figure of
 ## Synthesis of a peripheral alone
 
 ```
-klt synthesize flow/request-synth-port-b.json --check verification/records/core-area-2-port-b.json --rerun
+klt synthesize flow/request-synth-port-b.json --check verification/records/sysctrl-area-port-b.json --rerun
 klt synthesize flow/request-synth-timer.json --check verification/records/core-area-2-timer.json --rerun
 klt synthesize flow/request-synth-sram-port.json --check verification/records/core-area-3-sram-port.json --rerun
+klt synthesize flow/request-synth-sysctrl.json --check verification/records/sysctrl-area.json --rerun
 ```
 
-The last one maps the handover of the program memory clock. Its request takes
+The `sram-port` one maps the handover of the program memory clock. Its request takes
 `gate_latch_latrnq.v`, next to this file, in place of `rtl/gate_latch.v`: each of the two
 gates is one latch of the library, which synthesis would not infer.
+
+The `sysctrl` one maps clock control, reset, sleep, protected writes, the watchdog and the
+supply monitor logic. The block has several clocks, so the single clock target is not a
+timing result. [`verification/records/sysctrl-area.md`](../verification/records/sysctrl-area.md)
+has its result and the sum against the digital allowance.
 
 Each request maps one module of `rtl/` that `core` does not instantiate, alone, on the same
 library, corner and clock target as the core. It needs what synthesis of the core needs.
@@ -52,6 +61,30 @@ prints `status: match` and ends with 0 when nothing moved, and `status: drifted`
 otherwise. For a first mapping, without a report to check against, run
 `klt synthesize <request> --format json`. It writes to `flow/build/<module>/`, which must
 not exist: `klt` refuses a directory with old output.
+
+## Static timing of the programming logic and the handover
+
+```
+layout/fetch-sram-views.sh
+python3 flow/sta_program.py --check verification/records/program-timing.json
+```
+
+This maps `program_top.v`, next to this file, on `request-synth-program.json`: the
+programming port, the switch of the program memory clock, port B, the core and one
+`sram_256x32`. It then times that netlist with OpenSTA inside `openroad` at the five corner
+pairs of DR-0001, with TPICLK 200 ns high and 300 ns high, and both clocks constrained. It
+writes `flow/build/program-sta.json`. It needs `klt`, `yosys`, `openroad` and the PDK, so CI
+does not run it. It takes under two minutes.
+
+- **What fails it:** a tool error, a query that finds no path, a difference from the report
+  given to `--check`, or a path between the two clocks that its `CROSSINGS` table does not
+  explain. That table is the list of timing exceptions, each with its reason. A missed
+  timing path is a result, and does not change the exit status.
+- **What the figures are:** pre-layout, with no wire load, ideal clock nets, unbuffered
+  reset nets and no pad. [`verification/records/program-timing.md`](../verification/records/program-timing.md)
+  has the recorded result and what it does not cover.
+- **Not `klt sta`:** it cannot declare TPICLK's two shapes
+  ([klayout-tools#11012](https://github.com/2AMLogic/klayout-tools/issues/11012)).
 
 ## Place and route of the core beside the program SRAM
 

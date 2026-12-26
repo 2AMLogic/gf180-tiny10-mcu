@@ -124,7 +124,8 @@ class Programs(unittest.TestCase):
         for program, old, new in (
             ("blink", "(02)<-01", "(02)<-03"),
             ("blink", "(02)<-01", "(03)<-01"),
-            ("constants", "(4066)->80", "(4066)->00"),
+            ("constants", "(406a)->80", "(406a)->00"),
+            ("constants", "(30)<-80", "(30)<-00"),
             ("constants", "(42)<-80", "(42)<-00"),
             ("constants", "(42)<-80", "(52)<-80"),
             ("interrupts", "(15)<-02", "(15)<-03"),

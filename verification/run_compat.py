@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the compatibility programs on the reference or on the core, and compare.
 
-    python3 run_compat.py [--core] [--no-build] [--only NAME]...
+    python3 run_compat.py [--core | --gates NETLIST] [--no-build] [--only NAME]...
 
 Builds every program (make programs: avr-gcc -mmcu=attiny10), runs each on
 the reference instruction-set simulator at the commit pinned in
@@ -42,9 +42,15 @@ about any other instruction. A run without an instruction limit can spin
 forever on a runaway program, so every run carries one.
 
 How the core is observed: tests/core_programs/test_programs.py.
+
+With --gates NETLIST the programs run on that netlist, with the PDK's Verilog
+cell models (under $PDK_ROOT, by default ~/.ciel) and zero delay, and are
+judged in the same way on what its ports show. The assertions that need the
+inside of the core are printed as NOT ASSERTED ON GATES.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -52,7 +58,7 @@ import subprocess
 import sys
 from itertools import groupby
 from pathlib import Path
-from shutil import which
+from shutil import rmtree, which
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -85,6 +91,21 @@ RETI_CYCLES = 4  # p.21
 # takes 3, so these are out of step with it.
 INT0_GAPS = range(60, 66)
 CONSTANTS_BYTES = 8
+ECHO = 0x30  # a test register of the bench, as in programs/regs.h
+CELLS = "gf180mcuD/libs.ref/gf180mcu_fd_sc_mcu9t5v0/verilog"
+# What a run on a gate netlist cannot see at its ports, and so does not assert.
+NOT_ON_GATES = (
+    "instructions: the store into RAM by the instruction under test, in the cases that expect "
+    "a byte in RAM (st_*_sram, sts_sram): the RAM is inside the netlist. Each is judged on the "
+    "byte read back to an I/O address, which held its complement before",
+    "constants: the bytes loaded through 0x4000: the program store's output does not leave the "
+    "netlist. Judged on the bytes written to ECHO",
+    "constants: the bytes stored in the SRAM copy: the RAM is inside the netlist. Judged on the "
+    "bytes read from the copy and written to ECHO",
+    "interrupts: SREG inside the handler (I clear): the program does not put SREG on a port",
+    "interrupts: R16 to R31, SREG and the stack pointer after the return against those before "
+    "the entry: they are inside the netlist and the program does not put them on a port",
+)
 FLASH_MAPPING = 0x4000
 SRAM_BASE = 0x40
 RAM_TAG = 0x800000
@@ -129,6 +150,10 @@ def need(tool):
 class Reference:
     name = "reference"
     differences = "known"  # the key of its listed differences in a case
+    key = "reference"  # the key of its value in a listed difference
+    # What the trace shows: stores into RAM, loads from program memory, and the registers,
+    # SREG and stack pointer
+    sees_ram = sees_loads = sees_state = True
 
     def __init__(self, directory):
         self.tiny = directory / "avrtest-tiny"
@@ -188,8 +213,11 @@ class Reference:
 class Core:
     """rtl/ on Icarus Verilog, through the records of tests/core_programs/test_programs.py."""
 
-    name = "core"
+    name = key = "core"
     differences = "open"
+    sees_ram = sees_loads = sees_state = True
+    suffix = ".core.json"
+    targets = ("core_programs", "mcu_programs")
 
     def __init__(self):
         self.records = {}
@@ -200,18 +228,23 @@ class Core:
         The instruction chunks run on tests/core/tb_core.v and the C programs on
         tests/ports/tb_mcu.v, which has the port logic and the timer; see the Makefile.
         """
-        for old in BUILD.glob("*.core.json"):
+        for old in BUILD.glob("*" + self.suffix):
             old.unlink()
         run_tool(
-            ["make", "-C", str(HERE), "core_programs", "mcu_programs"],
-            "running the programs on the core",
+            ["make", "-C", str(HERE), *self.targets, *self.make_args()],
+            f"running the programs on the {self.name}",
         )
+
+    def make_args(self):
+        return []
 
     def record(self, elf):
         if elf not in self.records:
-            path = elf.with_suffix(".core.json")
+            path = elf.with_suffix(self.suffix)
             if not path.is_file():
-                raise CompatError(f"{path.name} is missing: {elf.name} did not run on the core")
+                raise CompatError(
+                    f"{path.name} is missing: {elf.name} did not run on the {self.name}"
+                )
             self.records[elf] = json.loads(path.read_text())
         return self.records[elf]
 
@@ -228,6 +261,62 @@ class Core:
 
     def cost(self, elf, position):
         return self.record(elf)["clocks"][position]
+
+
+class Gates(Core):
+    """A gate netlist of rtl/'s core beside its program memory, on Icarus Verilog with the
+    PDK's cell models and zero delay. Its records hold what its ports show and no more."""
+
+    name = "gate netlist"
+    sees_ram = sees_loads = sees_state = False
+    suffix = ".gates.json"
+    targets = ("gate_programs", "gate_mcu_programs")
+
+    def __init__(self, netlist, cells):
+        super().__init__()
+        self.netlist, self.cells = netlist, cells
+
+    def describe(self):
+        """Say what is simulated, for a record of the run."""
+        for what, path in (
+            ("netlist", self.netlist),
+            ("cell models", self.cells / "primitives.v"),
+            ("cell models", self.cells / "gf180mcu_fd_sc_mcu9t5v0.v"),
+        ):
+            print(f"{what}: {path} sha256 {hashlib.sha256(path.read_bytes()).hexdigest()}")
+
+    def make_args(self):
+        # make compares only times, so it would keep the build of another netlist
+        for target in self.targets:
+            rmtree(HERE / "sim_build" / target, ignore_errors=True)
+        return [f"NETLIST={self.netlist}", f"CELLS={self.cells}"]
+
+    def simulate(self):
+        super().simulate()
+        unknown = [
+            f"{path.name}: {what}"
+            for path in sorted(BUILD.glob("*" + self.suffix))
+            for what in json.loads(path.read_text())["unknown"]
+        ]
+        if unknown:
+            raise CompatError(
+                "FINDING: unknown values reached the ports of the netlist:\n" + "\n".join(unknown)
+            )
+
+
+def gate_inputs(netlist):
+    """The netlist and the directory of the cell models, or a CompatError that says what is missing."""
+    netlist = Path(netlist).resolve()
+    if not netlist.is_file():
+        raise CompatError(f"there is no netlist at {netlist}")
+    cells = Path(os.environ.get("PDK_ROOT") or Path.home() / ".ciel").resolve() / CELLS
+    missing = [n for n in ("primitives.v", "gf180mcu_fd_sc_mcu9t5v0.v") if not (cells / n).is_file()]
+    if missing:
+        raise CompatError(
+            f"the gf180mcu cell models are missing: no {' or '.join(missing)} in {cells}. "
+            f"Install the gf180mcuD PDK, or set PDK_ROOT to the directory that holds it"
+        )
+    return netlist, cells
 
 
 def trace_addresses(trace):
@@ -334,7 +423,7 @@ def judge(case, differences, simulator=Reference):
     lines, failed = [], False
     for aspect, expected, observed in differences:
         entry = listed.get(aspect)
-        if entry is not None and observed == entry[simulator.name]:
+        if entry is not None and observed == entry[simulator.key]:
             lines.append(
                 f"{tag:<6} {case['chunk']} {case['name']}: {aspect} is {shown(aspect, observed)}, "
                 f"the data sheet says {shown(aspect, expected)} (p.{case['page']}): {entry['why']}"
@@ -395,17 +484,23 @@ def check_case(case, addresses, names, replay, simulator):
     begin = addresses.index(start) if case["next"] else position
     replay.advance(position)
     for address, value in ((int(a), v) for a, v in case["mem"].items()):
+        if address >= SRAM_BASE and not simulator.sees_ram:
+            continue  # judged on the byte read back, below
         observed = replay.stored(address, begin)
         if observed != value:
             differences.append((f"data {hx(address)}", value, observed))
     replay.advance(first + case["n_save"] - 1)
-    observed = replay.stored(0x40, first)
+    observed = replay.stored(case["sreg_slot"], first)
     if observed != case["sreg"]:
         differences.append(("SREG", case["sreg"], observed))
     for slot, value in ((int(a), v) for a, v in case["regs"].items()):
         observed = replay.stored(slot, first)
         if observed != value:
             differences.append((f"the register saved at {hx(slot)}", value, observed))
+    for slot, value in ((int(a), v) for a, v in case.get("readback", {}).items()):
+        observed = replay.stored(slot, first)
+        if observed != value:
+            differences.append((f"the byte of RAM read back to {hx(slot)}", value, observed))
     cycles = simulator.cost(BUILD / (case["chunk"] + ".elf"), position)
     if cycles != case["cycles"]:
         differences.append(("cycles", case["cycles"], cycles))
@@ -572,6 +667,7 @@ def check_constants(simulator, report):
         )
         return
     loaded, stored = {}, {}
+    echoed = [value for _, value in io_writes(run["trace"], (ECHO,))]
     for line in run["trace"]:
         for who, direction, value in effects(line):
             if not DATA_ADDRESS.match(who):
@@ -583,7 +679,15 @@ def check_constants(simulator, report):
                 stored[address - copy] = byte
     expected = dict(enumerate(image))
     shown = " ".join(hx(expected[k]) for k in range(CONSTANTS_BYTES))
-    if loaded != expected:
+    if echoed != list(image):
+        report.fail(
+            "constants",
+            "echo",
+            f"the copy written to ECHO was {' '.join(map(hx, echoed)) or 'nothing'}, "
+            f"the flash image holds {shown}",
+        )
+        return
+    if simulator.sees_loads and loaded != expected:
         report.fail(
             "constants",
             "loads",
@@ -592,7 +696,7 @@ def check_constants(simulator, report):
             ),
         )
         return
-    if stored != expected:
+    if simulator.sees_ram and stored != expected:
         report.fail(
             "constants",
             "copy",
@@ -602,10 +706,13 @@ def check_constants(simulator, report):
         )
         return
     report.passed += 1
-    report.ok(
-        f"constants: {CONSTANTS_BYTES} bytes loaded from {hx(table)} up equal the flash "
-        f"image ({shown}) and were copied to SRAM"
-    )
+    if simulator.sees_loads:
+        report.ok(
+            f"constants: {CONSTANTS_BYTES} bytes loaded from {hx(table)} up equal the flash "
+            f"image ({shown}), were copied to SRAM and were read back to ECHO"
+        )
+    else:
+        report.ok(f"constants: ECHO saw the {CONSTANTS_BYTES} bytes of the table ({shown})")
 
 
 def check_built(report, name):
@@ -619,7 +726,7 @@ def check_built(report, name):
     )
 
 
-def entry_faults(record, entry, names, follows):
+def entry_faults(record, entry, names, follows, sees_state=True):
     """What is wrong with one service of INT0, from the entry to the instruction after RETI."""
     first, vector = entry
     addresses, clocks = trace_addresses(record["trace"]), record["clocks"]
@@ -629,21 +736,26 @@ def entry_faults(record, entry, names, follows):
     last = names_run.index("RETI", first)
     back = follows.get(addresses[first - 1])
     writes = io_writes(record["trace"][first : last + 1], IO_REGISTERS)
-    (_, sreg_before, _), (_, sreg_inside, _) = (
-        record["states"][n].split() for n in (first - 1, first)
-    )
+    state = []
+    if sees_state:
+        (_, sreg_before, _), (_, sreg_inside, _) = (
+            record["states"][n].split() for n in (first - 1, first)
+        )
+        state = [
+            ("SREG in the handler", int(sreg_inside, 16), int(sreg_before, 16) & 0x7F),
+            ("the state after the return", record["states"][last], record["states"][first - 1]),
+        ]
     return [
         f"{what} is {observed}, expected {expected}"
         for what, observed, expected in (
             ("the vector", vector, INT0_VECTOR),
             ("the first address", addresses[first], 2 * INT0_VECTOR),
             ("the entry and its jump, in cycles", clocks[first], ENTRY_CYCLES + RJMP_CYCLES),
-            ("SREG in the handler", int(sreg_inside, 16), int(sreg_before, 16) & 0x7F),
             ("the address of the handler", addresses[first + 1], names["__vector_1"]),
             ("what the handler writes to I/O", listing(writes), listing([(PORTB, 0x01)])),
             ("the return, in cycles", clocks[last], RETI_CYCLES),
             ("the address after the return", addresses[last + 1 : last + 2], [back]),
-            ("the state after the return", record["states"][last], record["states"][first - 1]),
+            *state,
         )
         if observed != expected
     ]
@@ -669,7 +781,7 @@ def check_interrupts(core, report):
     faults = [
         f"request {number}: {fault}"
         for number, entry in enumerate(record["entries"], start=1)
-        for fault in entry_faults(record, entry, names, follows)
+        for fault in entry_faults(record, entry, names, follows, core.sees_state)
     ]
     # The main loop drives PORTB low before the first request and after every one.
     writes = io_writes(record["trace"], IO_REGISTERS)
@@ -752,6 +864,12 @@ def main():
         "--core", action="store_true", help="run them on rtl/, not on the reference"
     )
     ap.add_argument(
+        "--gates",
+        metavar="NETLIST",
+        help="run them on a gate netlist of the core beside its program memory, on the PDK's "
+        "cell models, and judge them on what its ports show",
+    )
+    ap.add_argument(
         "--no-build", action="store_true", help="use the programs already in build/"
     )
     ap.add_argument(
@@ -771,14 +889,19 @@ def main():
     report = Report()
     report.verbose = args.verbose
     wanted = args.only or list(PROGRAMS)
-    simulator = Core if args.core else Reference
+    on_rtl_or_gates = args.core or args.gates is not None
+    simulator = Gates if args.gates is not None else Core if args.core else Reference
     try:
+        if args.gates is not None:
+            simulator = Gates(*gate_inputs(args.gates))
+            simulator.describe()
         need(AVR_NM)
         need(AVR_OBJCOPY)
-        simulator = Core() if args.core else Reference(REFERENCE)
+        if args.gates is None:
+            simulator = Core() if args.core else Reference(REFERENCE)
         if not args.no_build:
             build()
-        if args.core:
+        if on_rtl_or_gates:
             simulator.simulate()
         if "instructions" in wanted:
             check_instructions(simulator, report)
@@ -787,7 +910,7 @@ def main():
         if "constants" in wanted:
             check_constants(simulator, report)
         for name, check in (("interrupts", check_interrupts), ("pwm", check_pwm)):
-            if name in wanted and args.core:
+            if name in wanted and on_rtl_or_gates:
                 check(simulator, report)
             elif name in wanted:
                 check_built(report, name)
@@ -797,8 +920,11 @@ def main():
     print(
         f"compat on the {simulator.name}: {report.checks} checks: {report.passed} passed, "
         f"{report.listed} {simulator.differences} differences, {report.incomplete} "
-        f"{'incomplete' if args.core else 'not modelled'}, {len(report.failures)} failed"
+        f"{'incomplete' if on_rtl_or_gates else 'not modelled'}, {len(report.failures)} failed"
     )
+    if args.gates is not None and report.checks:
+        for dropped in NOT_ON_GATES:
+            print(f"NOT ASSERTED ON GATES   {dropped}")
     return 1 if report.failures else 0
 
 

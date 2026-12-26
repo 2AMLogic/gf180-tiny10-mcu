@@ -1,0 +1,43 @@
+{
+  "schema": "klt.synthesize.request/1",
+  "engine": "yosys",
+  "sources": [
+    "../rtl/alu.v",
+    "../rtl/control.v",
+    "../rtl/core.v",
+    "../rtl/core_fetch.v",
+    "../rtl/data_access.v",
+    "../rtl/data_ram.v",
+    "../rtl/regfile.v",
+    "../rtl/port_b.v",
+    "../rtl/tpi.v",
+    "../rtl/tpi_phy.v",
+    "../rtl/nvm_regs.v",
+    "../rtl/sram_port.v",
+    "gate_latch_latrnq.v",
+    "program_top.v"
+  ],
+  "hdl_toplevel": "program_top",
+  "pdk": {
+    "cell_library": "gf180mcu_fd_sc_mcu9t5v0",
+    "corner": "ss_125C_3v00"
+  },
+  "macros": [
+    {
+      "lef": "../build/sram/sram_256x32.lef",
+      "gds": "../build/sram/sram_256x32.gds",
+      "lib": {
+        "ss_125C_3v00": "../build/sram/lib/sram_256x32__ss_125C_2v97.lib"
+      }
+    }
+  ],
+  "constraints": {
+    "clock_period_ns": 66.7
+  },
+  "structural": {
+    "expected_latches": 0
+  },
+  "outputs": {
+    "dir": "build/program-top"
+  }
+}
