@@ -95,23 +95,31 @@
    0.136 LSB (10 bit, 125 C). That is its net switch leakage, 1.096 nA, over one
    **1 us hold** on a 2.5 pF array
    ([device report](https://github.com/2AMLogic/gf180-sar-adc/blob/7a03c75e8bce3952aa057e756a40f12f5ac3b6f0/sim/device-characterization-report.md),
-   section 2.3), not a figure per converter clock. The same current over our 42.5 us
-   on our 18.254 pF is 0.18 LSB at 8 bits (*est.*). **The figures O3 has to beat are
-   our own**, from our block's switch sizes and array, which show that the leakage
-   depends strongly on the plate voltage. At one corner (ff, 125 C, 3.6 V), by 76 us,
-   which bounds the 42.5 us of a 200 kHz ADC clock
-   ([`adc-hold-droop.md`](../../verification/records/adc-hold-droop.md)):
+   section 2.3), not a figure per converter clock, and by that report a lower bound.
+   The same current over our 42.5 us on our 18.254 pF is 0.18 LSB at 8 bits, and over
+   the 1.09 ms hold below about 4.7 LSB (*est.*).
 
-   | Plate held at | Droop, LSB at 8 bits |
+   **The table below covers one leakage path only**: the channel current of one side's
+   off top-plate switch, with its far side at V_CM (half the supply), at our block's
+   switch sizes and array. The input switch, the 54 bottom-plate legs and junction
+   leakage are not in it, so it is not the droop of the converter and sets no limit on
+   it. In particular its small figures from 0.3 to 3.3 V do not replace the sibling's
+   net switch current above, which gives more than 80 times as much in 42.5 us (a plate at
+   V_CM has no voltage across the one switch simulated). One corner (ff, 125 C,
+   3.6 V), no sweep, no Monte Carlo, by 76 us, which is past the 42.5 us hold of a
+   200 kHz ADC clock ([`adc-hold-droop.md`](../../verification/records/adc-hold-droop.md)):
+
+   | Plate held at | Change from this path, LSB at 8 bits |
    |---|---|
    | 0.3 to 3.3 V | at most 0.002 |
    | 3.6 V | 0.28 |
    | 0 V | 1.5 |
 
-   The estimate has 0.62 LSB of margin, so **A3 is not shown for a plate held near
-   0 V**. These are channel leakage only, a lower bound, because the PDK models no
-   junction leakage. The CDAC's trials, which move the plate during a conversion,
-   are not simulated. A slower ADC clock holds longer (below).
+   The estimate has 0.62 LSB of margin, and this one path alone exceeds it for a plate
+   held at 0 V. **A3 is not shown with droop at any plate voltage.** The CDAC's trials,
+   which move the plate during a conversion, are not simulated. A slower ADC clock
+   holds longer (below). O3 has to include every path onto the held plate, the input
+   switch's current among them.
 
    **DR-0002's other ADC estimates.** It counts 9.5 ADC clocks after sampling; this
    sequencer has 8.5 to the last decision. `spec/calc.py` now uses 8.5: the highest
@@ -192,12 +200,15 @@ rate is shown. Row O4 has to close at every clkI/O rate up to that of T1.
   from the slowest clkI/O, not the fastest: at prescale 128 it is 1.09 ms with `CLKPSR` as
   at reset (1 MHz), 34.8 ms at divide by 256 from 8 MHz, and 2.18 s from the 128 kHz
   clock. On CLKI, or with the ADC's clock stopped during a conversion, it has no bound.
-  At one corner (ff, 125 C, 3.6 V, chosen as the leakiest of the range; not swept, no
-  Monte Carlo) a plate between 0.3 and 3.3 V changes by under 0.5 mV in 1.09 ms, but by
-  up to 14.5 mV in 34.8 ms and by more than an 8-bit step (14 mV) at every voltage
-  tried in 2.18 s. Near a rail it is already 35 mV at 1.09 ms. **So the sample is not
-  shown to hold at the slow clocks the part allows, nor near a rail.** This record sets
-  no limit on the clock: row O3 (ADC accuracy) is open and has to settle it:
+  The one path simulated (the off top-plate switch's channel leakage, decision 4),
+  at one corner (ff, 125 C, 3.6 V, expected to be the leakiest but not shown to be; no
+  sweep, no Monte Carlo), changes a plate between 0.3 and 3.3 V by under 0.5 mV in
+  1.09 ms, by up to 14.5 mV in 34.8 ms and by more than an 8-bit step (14 mV) at every
+  voltage tried in 2.18 s. At 0 V and 3.6 V it is already 91 and 35 mV at 1.09 ms.
+  These are lower bounds on leakage: the small ones do not show that the sample holds.
+  **So the sample is not shown to hold at the slow clocks the part allows, at any
+  voltage.** This record sets no limit on the clock: row O3 (ADC accuracy) is open and
+  has to settle it:
   [`adc-hold-droop-2.md`](../../verification/records/adc-hold-droop-2.md).
 - **The first conversion.** Its 13 extra clocks run the ring once through before
   the conversion, which is the initialisation the data sheet describes and also
