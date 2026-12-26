@@ -89,8 +89,9 @@
   `io_rdata` at −1.52 and −0.33 ns. The delays it assumes for the peripherals are
   unverified requirements. Hold repair delay cells are on the worst paths, and
   the multiplexer delay assumed for the read loop is optimistic (run 8). The
-  12 ns at `io_rdata` cannot be met for a read,
-  because `io_addr` is valid only 39 to 42 ns after the edge. It does not time
+  read loop figure is a composite, worst-case estimate (run 8). The 12 ns at
+  `io_rdata` cannot be guaranteed for all reads, because the latest `io_addr`
+  bit is valid only 39 to 42 ns after the edge. It does not time
   the system control or the gated clock. It replaces run 7, which timed the core
   before the NVM registers.
 - **Which cell library?** Open. `flow/` and the estimate use 9-track, which is
@@ -111,8 +112,18 @@
 - **The 8 MHz rating and the logic bound.** 8 MHz is the compatibility part's
   published speed grade covering C1, the grade from 2.7 V (DS pp. 2, 126). It is
   kept for compatibility and does not state what the logic can do. Newer 8-pin AVR
-  parts are rated faster, and this rating does not claim to match them. Nor does
-  it match the compatibility part's own −40 to 125 °C grade, 10 MHz (DS p. 12).
+  parts are rated faster: the ATtiny202-SSF is listed at 16 MHz from 2.7 V, −40 to
+  125 °C (ATtiny202/204/402/404/406 data sheet, online edition, ordering
+  information, §35.1). This rating does not claim to match them; the ATtiny10
+  stays the binary-compatibility reference. Nor does it match the compatibility
+  part's own −40 to 125 °C ordering grade, 10 MHz (DS p. 12), which needs more
+  supply than C1. That part's 125 °C appendix (Atmel 8127D, Appendix A,
+  <https://ww1.microchip.com/downloads/en/DeviceDoc/8127_125.pdf>) allows
+  8 MHz on CLKI from 2.7 V (Table 1-3, p. 4). Its separate limit on CPU frequency
+  against supply (Figure 1-1, p. 3) rises linearly from 4 MHz at 1.8 V to 10 MHz
+  at 4.5 V, which by our arithmetic is about 6.7 MHz at 3.0 V and reaches 8 MHz
+  only at 3.6 V. The two do not agree over C1; we rest the comparison on the CLKI
+  table and record the difference.
   No timing
   run is at 125 ns: that the logic meets 8 MHz is inferred from the runs at
   66.7 ns, not shown.

@@ -30,7 +30,10 @@ twice from an empty `flow/build/` and matched.
 `49737e74`. `rtl/` has changed since and the request now also names `rtl/carry_add.v`, so
 the command above no longer matches: a trial run with the changed sources ended with status 3,
 drifted in `cells` (3,981 to 4,029) and `runs`. To repeat the recorded figures, run it at
-`49737e74`. This record was not re-measured.
+`488fa2517f6c534d9a3eae4a56aea81ed77d7e90`. That is the commit that added this record and its
+JSON, directly after `49737e74`, which lacks the JSON; only documentation and the record
+differ between the two, so `49737e74` remains the measured source revision. This record was
+not re-measured.
 
 **Pre-layout means:** no wire load, ideal clock nets with no tree, and no fanout buffers on
 reset nets. `session` leaves one gate for more than a hundred loads: 50 ns of slew at

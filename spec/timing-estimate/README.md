@@ -33,13 +33,13 @@ run 7.
 
 - **Setup.** `klt sta` gives 1.92 ns (7-track) and 3.06 ns (9-track) of worst
   setup slack at ss, 125 °C, against 0.95 and 2.08 ns in the flow's log. The
-  difference is still not explained. It is 0.974 ns (7-track) and 0.977 ns
-  (9-track), equal to within the flow log's two decimals on two different
-  layouts, so it is a systematic offset. Both tools report the same start and end
-  points (`stall` to `_5310_/D` with 7-track cells, `program_memory` to
-  `_5315_/D` with 9-track cells), so it is not in which path is picked. The
-  `klt sta` reports hold no arrival for each stage, so the committed evidence
-  cannot resolve it. The request gives `klt sta` one clock latency figure in
+  gap of about 1 ns (0.97 ns with 7-track cells and 0.98 ns with 9-track cells,
+  to the 0.01 ns the flow's log prints) is still not explained. Both tools report
+  the same start and end points (`stall` to `_5310_/D` with 7-track cells,
+  `program_memory.Q[12]` to `_5315_/D` with 9-track cells). The flow's log lists
+  the pins and transitions between them; the `klt sta` reports do not, so the
+  committed evidence cannot say whether the two tools take the same path. The
+  request gives `klt sta` one clock latency figure in
   place of a reference pin, but the 9-track path runs from the SRAM to a
   flip-flop and uses no port delay, so that figure alone does not explain it.
   With 7-track cells the worst path starts at
@@ -54,15 +54,19 @@ run 7.
   cells the 0.95 ns path goes through `hold81`; the register-to-register path
   (1.76 ns) and the read loop go through no such cell. So neither the 9-track
   margin nor the 7-track worst setup figure is that of the logic alone.
-- **The read loop.** `io_addr` is valid 41.63 ns (7-track) and 39.81 ns
-  (9-track) after the edge at ss, 125 °C. That leaves a peripheral 8.52 ns and
-  9.71 ns from `io_addr` to `io_rdata`, against the assumed 10.04 ns. The 12 ns
-  after the edge allowed at `io_rdata` still cannot be met for a read.
+- **The read loop.** This is a composite, worst-case estimate: the latest
+  arrival of any `io_addr` bit plus 10.04 ns is applied to every `io_rdata` bit,
+  and the worst capture is reported. It shows a shortfall in the worst-case
+  budget, not the timing of each read. The latest `io_addr` bit is valid 41.63 ns
+  (7-track) and 39.81 ns (9-track) after the edge at ss, 125 °C. That leaves a
+  peripheral 8.52 ns and 9.71 ns from `io_addr` to `io_rdata`, against the
+  assumed 10.04 ns. The 12 ns after the edge allowed at `io_rdata` still cannot
+  be guaranteed for all reads.
 - **The register figures depend on that unmet allowance.** `repair_timing` runs
   with `io_rdata` at 12 ns after the edge, and the loop is timed only afterwards.
   The setup and register-to-register figures are therefore of a layout repaired
-  for constraints that no read can meet. Constraining the loop before the repair
-  is not done.
+  for an arrival that is not guaranteed for all reads. Constraining the loop
+  before the repair is not done.
 - **The loop figure is optimistic on its own budget.** The 10.04 ns is six
   `mux2_1` levels of 1.59 ns, taken from the library table and not from this
   layout, and 0.5 ns of wire. Single `mux2_1` stages in this run's own paths
