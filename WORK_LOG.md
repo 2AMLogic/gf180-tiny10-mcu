@@ -12,6 +12,8 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ### 2026-12-26
 
+- **PR #92**: feat(layout): the first layout clean on the stock deck, at the klt pin with the fill fix
+- **Issue #29** (closed): First layout: core and program SRAM through DRC and LVS
 - **PR #89**: chore(verification): drop the unused watchdog bit constants
 - **PR #88**: fix(layout): write the PNG scale bar as "um", which its font can draw (#50)
 - **Issue #86** (closed): Remove unused watchdog bit constants from the sleep and watchdog benches
