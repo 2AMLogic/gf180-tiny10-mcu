@@ -40,10 +40,11 @@ Run on 2026-12-28 with the PDK, SRAM views, Yosys and OpenROAD of run 8, and
   `_5071_` to `_5083_/D` with 9-track cells). A 5 % derate would be about 3 ns,
   more than any of these figures, and the 0.5 ns of clock uncertainty is
   assumed.
-- **Delay cells from the hold repair are on every ss, 125 °C setup path above.**
-  The 7-track setup, register-to-register and read loop paths go through
-  `hold77`, a 5.91 ns `dlyc_1`; the 9-track ones go through `hold521`, a 5.01 ns
-  `dlyc_1`. None of these figures is that of the logic alone.
+- **Delay from hold repair.** At ss, 125 °C the flow logs show the same
+  `dlyc_1` on the worst setup path (also the worst register-to-register path)
+  and on the worst read-loop capture path within each library. The cell adds
+  5.91 ns (`hold77`) with 7-track cells and 5.01 ns (`hold521`) with 9-track
+  cells. The `klt sta` reports give only the endpoints of the worst setup path.
 - **The read loop.** Estimated as in run 8, with the same 10.04 ns for the
   peripheral. The latest `io_addr` bit is valid 38.07 ns (7-track) and 39.10 ns
   (9-track) after the top-level `clk` edge, and the loop leaves a peripheral

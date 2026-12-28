@@ -86,18 +86,27 @@
   no timing derate and assumes 0.5 ns of clock uncertainty, and a 5 % derate
   would be about 3 ns, more than any of these figures. It estimates the read loop
   through `io_addr` and `io_rdata` at −1.28 and −3.43 ns. The delays it assumes
-  for the peripherals are unverified requirements. Hold repair delay cells are
-  on the worst paths, and the multiplexer delay assumed for the read loop is
-  optimistic (run 9). The read loop figure is a composite, worst-case estimate.
+  for the peripherals are unverified requirements. The flow logs show hold repair
+  cells on the worst setup path and the worst read-loop capture path in each
+  library. The multiplexer delay assumed for the read loop is optimistic (run 9).
+  The read loop figure is a composite, worst-case estimate.
   The latest `io_addr` bit arrives 38 to 40 ns after the top-level clock edge,
   already too late to guarantee `io_rdata` within 12 ns of the reference
   flip-flop's clock edge. The estimate does not time the system control or the
   gated clock. It replaces run 8, which timed the core before a fix to the stack
   strobes.
-- **Which cell library?** Open. `flow/` and the estimate use 9-track, which is
-  not a decision for it. In run 9 neither library meets the read loop, and
-  7-track misses by less (−1.28 against −3.43 ns). In run 8 9-track did. These
-  figures have moved by several ns between runs. Area favours 7-track: at 60 % cell use the core and
+- **Which cell library?** Open. `flow/` and the estimate use 9-track. At 15 MHz
+  and ss, 125 °C, the 9-track read loop met its budget in run 7. Both libraries
+  missed in runs 8 and 9, with a smaller shortfall for 7-track in run 9.
+  The [flow logs](../timing-estimate/) give these slacks.
+
+  | Run | 7-track read-loop slack (ns) | 9-track read-loop slack (ns) |
+  |---|---:|---:|
+  | 7 | −2.53 | +2.27 |
+  | 8 | −1.52 | −0.33 |
+  | 9 | −1.28 | −3.43 |
+
+  Area favours 7-track. At 60 % cell use the core and
   NVM registers take 76 % of DR-0005's digital allowance with 7-track cells and
   94 % with 9-track cells, before the timer, ports, programming port and system
   control. That leaves 0.016 mm², about 9,700 µm² of 9-track cells, for those
