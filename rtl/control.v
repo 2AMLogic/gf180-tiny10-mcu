@@ -52,7 +52,8 @@ module control (
 );
     // Clock counts. DS and ISM disagree on RET and RETI: it is set here and
     // nowhere else. README.md gives both values and says why we build this one.
-    localparam [2:0] CALL_CLOCKS  = 3'd3,
+    // They are parameters so that a test can build the other counts.
+    parameter  [2:0] CALL_CLOCKS  = 3'd3,
                      RET_CLOCKS   = 3'd4,  // 4 or more: two bytes, and SP moves first
                      ENTRY_CLOCKS = 3'd4;  // DS p. 21
 
@@ -124,17 +125,20 @@ module control (
     // ---- the return address ----
     // Low byte first, so that it is at the higher address. An interrupt returns
     // to the instruction whose place it takes. The bytes go in the last two
-    // clocks before the jump, so the high one is in the clock next to it.
+    // clocks before the jump, so the high one is in the clock next to it. RET and
+    // RETI move SP one clock before they read. Each of these clocks is counted
+    // back from the jump, so a longer count only adds clocks in front of them.
     wire [8:0] back      = entry ? instr_pc : fetch_pc;
     wire       call_exec = execute && call;
     wire       ret_exec  = execute && ret;
     reg        pc8;                  // the top bit of a return address
 
-    assign push      = (entry && waited != 3'd0) || call_exec;
+    assign push      = (entry && (waited == ENTRY_CLOCKS - 3'd3 || waited == ENTRY_CLOCKS - 3'd2)) ||
+                       (call_exec && (waited == CALL_CLOCKS - 3'd3 || waited == CALL_CLOCKS - 3'd2));
     assign push_data = waited == (entry ? ENTRY_CLOCKS : CALL_CLOCKS) - 3'd2 ?
                        {7'd0, back[8]} : back[7:0];
-    assign pull      = ret_exec && waited != 3'd0;
-    assign sp_up     = ret_exec && waited != RET_CLOCKS - 3'd2;
+    assign pull      = ret_exec && (waited == RET_CLOCKS - 3'd3 || waited == RET_CLOCKS - 3'd2);
+    assign sp_up     = ret_exec && (waited == RET_CLOCKS - 3'd4 || waited == RET_CLOCKS - 3'd3);
     assign i_set     = jump && ret_exec && instr[4];  // RETI
 
     always @(posedge clk)

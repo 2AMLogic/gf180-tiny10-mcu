@@ -4,7 +4,7 @@
 7cb7c9cf87df7d59de9f1e85f9a0effbe4bf2af349348a7a05c623db297fe4b1  ../../rtl/ccp.v
 80f6eabd019354bb8778739c8ed2ed4c331ef20857b8046c060dd8f638505141  ../../rtl/clk_gate.v
 d9bd2f1cb196007050d2762a69ac0ab16c229c84b5fcc8a7fb8d1f4796d92406  ../../rtl/clock_gen.v
-c629a55b23d172d015fdd9a151f94bb6ef84e968b8c358d024731688d0728107  ../../rtl/control.v
+ed62fcaaa3c01a08b90271b74256d18a5a094902ec9d7c8c9e9ad65bbd34e6f9  ../../rtl/control.v
 4d262a6916a83f5c83c94df2d1fd9e0d675bf0227f9a31ac7949129ea86ab7c2  ../../rtl/core.v
 ff4e3436fb07559e271374987cf39b7e2fd56dce38f4501ad22c4f6af5b0acce  ../../rtl/core_fetch.v
 5f7e3a9750aced955c20843c2bac3e11d3a9d010bddab4214a3130c47726467b  ../../rtl/data_access.v

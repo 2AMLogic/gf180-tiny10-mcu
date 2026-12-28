@@ -24,6 +24,24 @@ REPORT = FLOW / "build" / "core.json"
 MEMORIES = {"data_ram": "data RAM, 32 x 8", "regfile": "registers R16 to R31, 16 x 8"}
 
 
+def declared_name(module):
+    """The name in the Verilog source of a module in the statistics of Yosys.
+
+    One built with parameters is `$paramod\\name\\P=value`, or `$paramod$hash\\name`
+    when that is long. The names here have had their leading backslash removed.
+    """
+    return module.split("\\")[1] if module.startswith("$paramod") else module
+
+
+def unused_sources(rtl, sources, modules):
+    """The names of the files in `sources` that declare none of `modules`, and in `rtl`
+    each file that does declare one."""
+    names = {declared_name(module) for module in modules}
+    declared = {path: re.findall(r"^\s*module\s+(\w+)", path.read_text(), re.MULTILINE) for path in rtl}
+    used = {path for path, found in declared.items() if names & set(found)}
+    return sorted(path.name for path in sources - used)
+
+
 def main():
     request = json.loads(REQUEST.read_text())
     rtl = set((FLOW.parent / "rtl").glob("*.v"))
@@ -48,9 +66,7 @@ def main():
     areas = {name.lstrip("\\"): module["area"] for name, module in stats.items()}
     # Yosys drops a module that nothing under the top uses before it writes the statistics,
     # so the statistics say which files of rtl/ the top uses: each declares one module.
-    declared = {path: re.findall(r"^\s*module\s+(\w+)", path.read_text(), re.MULTILINE) for path in rtl}
-    used = {path for path, modules in declared.items() if areas.keys() & modules}
-    unused = sorted(path.name for path in sources - used)
+    unused = unused_sources(rtl, sources, areas)
     if unused:
         print(f"FAIL   request-synth.json names {', '.join(unused)}, which nothing under {top} uses")
         return 1

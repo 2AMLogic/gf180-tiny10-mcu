@@ -79,29 +79,28 @@
   without the SRAM, wires or a clock tree, and mapped for 125 ns. The earlier
   stand-in runs showed margin; run 3 replaces them.
 - **Can the logic do 15 MHz now?** Not shown, so decision 2 and row T1 are
-  still not ready. Estimate run 8 of 2026-12-25, before detailed routing, has
-  1.76 ns (7-track) and 2.08 ns (9-track) of setup slack between registers at
-  ss, 125 °C in the flow, and a worst setup slack of 1.92 and 3.06 ns from
-  `klt sta` on the same layouts, against 0.95 and 2.08 ns in the flow. It applies
+  still not ready. Estimate run 9 of 2026-12-28, before detailed routing, has
+  0.96 ns (7-track) and 0.13 ns (9-track) of setup slack between registers at
+  ss, 125 °C in the flow, and a worst setup slack of 2.12 and 1.23 ns from
+  `klt sta` on the same layouts, against 0.96 and 0.13 ns in the flow. It applies
   no timing derate and assumes 0.5 ns of clock uncertainty, and a 5 % derate
-  on about 63 ns of data delay would be about
-  3.2 ns, more than any of these figures. It estimates the read loop through `io_addr` and
-  `io_rdata` at −1.52 and −0.33 ns. The delays it assumes for the peripherals are
-  unverified requirements. Hold repair delay cells are on the worst paths, and
-  the multiplexer delay assumed for the read loop is optimistic (run 8). The
-  read loop figure is a composite, worst-case estimate (run 8). The latest
-  `io_addr` bit arrives 39 to 42 ns after the top-level clock edge, already
-  too late to guarantee `io_rdata` within 12 ns of the reference flip-flop's
-  clock edge. The estimate does not time
-  the system control or the gated clock. It replaces run 7, which timed the core
-  before the NVM registers.
+  would be about 3 ns, more than any of these figures. It estimates the read loop
+  through `io_addr` and `io_rdata` at −1.28 and −3.43 ns. The delays it assumes
+  for the peripherals are unverified requirements. Hold repair delay cells are
+  on the worst paths, and the multiplexer delay assumed for the read loop is
+  optimistic (run 9). The read loop figure is a composite, worst-case estimate.
+  The latest `io_addr` bit arrives 38 to 40 ns after the top-level clock edge,
+  already too late to guarantee `io_rdata` within 12 ns of the reference
+  flip-flop's clock edge. The estimate does not time the system control or the
+  gated clock. It replaces run 8, which timed the core before a fix to the stack
+  strobes.
 - **Which cell library?** Open. `flow/` and the estimate use 9-track, which is
-  not a decision for it. In run 8 neither library meets the read loop, and
-  9-track misses by less (−0.33 against −1.52 ns). That figure has moved by
-  several ns between runs. Area favours 7-track: at 60 % cell use the core and
-  NVM registers take 77 % of DR-0005's digital allowance with 7-track cells and
-  96 % with 9-track cells, before the timer, ports, programming port and system
-  control. That leaves 0.010 mm², about 6,000 µm² of 9-track cells, for those
+  not a decision for it. In run 9 neither library meets the read loop, and
+  7-track misses by less (−1.28 against −3.43 ns). In run 8 9-track did. These
+  figures have moved by several ns between runs. Area favours 7-track: at 60 % cell use the core and
+  NVM registers take 76 % of DR-0005's digital allowance with 7-track cells and
+  94 % with 9-track cells, before the timer, ports, programming port and system
+  control. That leaves 0.016 mm², about 9,700 µm² of 9-track cells, for those
   blocks, which this figure does not measure; if they do not fit in it, 9-track
   does not fit DR-0005. The sibling `gf180-riscv-soc` names 7-track as its target and 9-track
   as its fallback on this PDK (its `spec/soc.md`, Part B, and

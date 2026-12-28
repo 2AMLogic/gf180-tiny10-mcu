@@ -3,6 +3,70 @@
 Estimates before layout, not timing closure. Results are not edited: a later run
 replaces an earlier one and says why.
 
+## Run 9: run 8 with the stack strobes counted back from the jump
+
+**The core is not shown to meet 15 MHz at ss, 125 °C.** Setup between registers
+is positive with no timing derate, by 0.13 ns with 9-track cells. The read
+through a peripheral misses with both libraries. This replaces run 8, because
+`rtl/control.v` changed.
+
+Review found that with `RET_CLOCKS` above 4, `RET` and `RETI` popped more than
+two bytes. `push`, `pull` and `sp_up` are now each asserted in two clocks counted
+back from the jump. At the counts we build, the core does the same in every
+clock. `CALL_CLOCKS`, `RET_CLOCKS` and `ENTRY_CLOCKS` became parameters, so that
+a test can build the other counts. What is timed is as in run 8.
+
+| Corner (cells / SRAM) | 7-track setup / register to register / hold / read loop | 9-track setup / register to register / hold / read loop |
+|---|---|---|
+| ss, 125 °C, 3.00 V / 2.97 V | 0.96 / 0.96 / 1.87 / **−1.28** ns | 0.13 / 0.13 / 1.83 / **−3.43** ns |
+| ss, −40 °C, 3.00 V / 2.97 V | 20.90 / 21.12 / 1.34 / 16.46 ns | 20.51 / 20.51 / 1.27 / 14.96 ns |
+| tt, 25 °C, 3.30 V / 3.30 V | 32.49 / 32.97 / 0.94 / 26.41 ns | 32.47 / 32.67 / 0.93 / 25.70 ns |
+| ff, −40 °C, 3.60 V / 3.63 V | 42.66 / 46.78 / 0.51 / 37.58 ns | 43.10 / 46.66 / 0.50 / 37.03 ns |
+| ff, 125 °C, 3.60 V / 3.63 V | 37.43 / 37.86 / 0.74 / 30.64 ns | 37.22 / 37.95 / 0.77 / 29.94 ns |
+
+Run on 2026-12-28 with the PDK, SRAM views, Yosys and OpenROAD of run 8, and
+`klt` 0.10.15.dev437+g99c35f732e61, which only times the finished layouts here.
+[`run-core.sources.sha256`](run-core.sources.sha256) identifies the sources.
+
+- **Against run 8.** At ss, 125 °C the 9-track read loop goes from −0.33 to
+  −3.43 ns and its register-to-register slack from 2.08 to 0.13 ns. The 7-track
+  read loop goes from −1.52 to −1.28 ns and its register-to-register slack from
+  1.76 to 0.96 ns. We have not separated what the RTL change did from what
+  placement and repair did.
+- **Setup.** `klt sta` gives 2.12 ns (7-track) and 1.23 ns (9-track) of worst
+  setup slack at ss, 125 °C, against 0.96 and 0.13 ns in the flow's log. The gap
+  of 1.16 and 1.10 ns is still not explained. Both tools report the same start
+  and end points (`program_memory/Q[14]` to `_5193_/D` with 7-track cells,
+  `_5071_` to `_5083_/D` with 9-track cells). A 5 % derate would be about 3 ns,
+  more than any of these figures, and the 0.5 ns of clock uncertainty is
+  assumed.
+- **Delay cells from the hold repair are on every ss, 125 °C setup path above.**
+  The 7-track setup, register-to-register and read loop paths go through
+  `hold77`, a 5.91 ns `dlyc_1`; the 9-track ones go through `hold521`, a 5.01 ns
+  `dlyc_1`. None of these figures is that of the logic alone.
+- **The read loop.** Estimated as in run 8, with the same 10.04 ns for the
+  peripheral. The latest `io_addr` bit is valid 38.07 ns (7-track) and 39.10 ns
+  (9-track) after the top-level `clk` edge, and the loop leaves a peripheral
+  8.76 and 6.61 ns. The path from `io_rdata` to the capturing flip-flop takes
+  21.80 and 22.87 ns. The limits of this estimate that run 8 lists still apply:
+  the repair runs before the loop is constrained, the 10.04 ns has no fanout or
+  return wire, and the allowances for `io_addr` and the multiplexer do not fit
+  in one clock together.
+- **Hold** is met at all five corner pairs in both tools, but is not shown, on
+  the assumptions of run 8. The smallest slack, at ff, −40 °C, is on a
+  flip-flop's path back to itself (`_5056_` and `_5100_`), 0.51 and 0.50 ns in
+  the flow and 0.50 and 0.49 ns in `klt sta`.
+- **Area and limits.** The placed standard cells, `nvm_regs` included, take
+  113,514 µm² (7-track) and 140,310 µm² (9-track). At 60 % cell use these are
+  0.189 and 0.234 mm², **76 % and 94 %** of DR-0005's 0.250 mm². That leaves
+  0.061 and 0.016 mm² for what is not in these figures. The 7-track layout has
+  one net, `_4301_/ZN`, over its slew limit (16.36 against 15.60 ns) and its
+  capacitance limit. The 9-track log lists one capacitance violator, `_2419_/Z`,
+  with a slack that prints as -0.00, and no slew violator.
+- **Functional check, not timing.** `check.sh cocotb` passed on the same `rtl/`.
+  No corner or SDF simulation was run.
+- **Evidence.** [`run-9/`](run-9/), laid out as `run-6/`.
+
 ## Run 8: run 7 on the core with the NVM registers
 
 **The core is not shown to meet 15 MHz at ss, 125 °C.** Setup between registers
