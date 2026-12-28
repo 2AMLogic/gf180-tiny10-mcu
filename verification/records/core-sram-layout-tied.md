@@ -16,8 +16,8 @@ routed again for it:
 
 **The layout is clean on the stock `gf180mcu` deck, with no waiver and no rule left out: 0
 violations.** It is LVS-matched, clean on the supply ERC, antenna-clean, and meets 66.7 ns at all
-five corner pairs of DR-0001. Every net of the routed netlist has a driver, which
-`layout/check_layout.py` now checks.
+five corner pairs of DR-0001. Every net read by a cell or assignment and every top-level
+output has a driver, which `layout/check_layout.py` now checks.
 
 **[`layout/out/core_sram.gds`](../../layout/out/core_sram.gds) holds 0.636 mm²: 0.414 mm² of
 program SRAM and 0.188 mm² of core area below it, in which the core's standard cells take
@@ -169,8 +169,8 @@ above.
 CI has no PDK, so `scripts/check.sh lint` runs `python3 layout/check_layout.py`: it holds the
 committed reports to this record, **0 DRC violations** included, checks that they were made by
 the pinned `klt` from the committed GDS, netlists, DEF and SPEF, that the DRC was the whole
-stock deck with no waiver, and that no net of the routed netlist is read while nothing drives
-it.
+stock deck with no waiver, and that the routed netlist drives every load and top-level output.
+The checker also flags a net driven by multiple cell outputs.
 
 ## What this does not cover
 

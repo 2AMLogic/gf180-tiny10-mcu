@@ -52,11 +52,10 @@ the netlist, and the fix is in the wrapper, not in the netlist.
 | `\u_core/nvm_rdata` tied to 0x00, `stall` open | the same |
 | `\u_core/stall` tied to 1, the core held for ever | fails: `the program that sets the registers did not end` |
 
-So `stall` is the cause, and `nvm_rdata` is not: with `stall` tied and `nvm_rdata` left open,
-all 196 checks come out as on `rtl/`, so the unknown bytes do not reach the ports of these
-programs. None of them shows a read of 0x3F00 to 0x3FC3, which is what selects `nvm_rdata` in
-the fetch. It is still an input that nothing drives, and a program that reads those addresses
-would see it, so the wrapper ties both.
+Tying `stall` restores the same 196 results as `rtl/`, even with `nvm_rdata` left open.
+These programs do not exercise the NVM read path. The RTL selects `nvm_rdata` for byte reads
+throughout 0x3F00–0x3FFF ([`rtl/data_access.v`](../../rtl/data_access.v)), so the wrapper
+ties both inputs.
 
 ## Results
 
@@ -88,7 +87,7 @@ As in the record of #78, and for the same reasons:
 ## Unknown values
 
 Unchanged from the record of #78, and shown again on this netlist: with the registers left as
-they power up, `GATES_REGISTERS_UNKNOWN=1 make -C verification gates` exits 1. `blink` ends at
+they power up, `GATES_REGISTERS_UNKNOWN=1 make -C verification gates` exits 2. `blink` ends at
 clock 38 after reset with `trace_valid is X`, `constants` at clock 55, and `instructions-00`
 stores unknown bytes at 0x20 and 0x21. The run therefore still has the core execute `IN Rd,
 SPL` and then `LDI` for R16 to R31 before each program, and resets it again. No internal net is
@@ -99,8 +98,8 @@ those of #78.
 
 `make -C verification gates-control` swaps `\u_core/u_alu/_369_`, a 2-input NAND of the ALU, for
 a 2-input NOR. The run exits 1 on what the programs did, and `gate_control.py` ends with 0:
-`swap_plain` gives SREG 0xB4 where the data sheet says 0xAA and 0x54 where it says 0x5A, and
-saves 0xE5 at 0x21 where it expects 0x21; a later chunk does not reach its stop loop at 0x03BE.
+`swap_plain` gives SREG 0xB4 instead of 0xAA and saves 0xE5 at 0x21 instead of 0x21.
+`cbi_low` gives SREG 0x54 instead of 0x5A. A later chunk does not reach its stop loop at 0x03BE.
 
 ## The same run before routing
 
@@ -112,9 +111,9 @@ saves 0xE5 at 0x21 where it expects 0x21; a later chunk does not reach its stop 
 
 - `flow/core_sram.v` connects every port of the core: the two inputs to constants, the three
   outputs it does not use left empty on purpose (`.nvm_addr()`, `.sleep()`, `.wdr()`).
-- `layout/check_layout.py`, which `scripts/check.sh lint` runs in CI, fails on a routed netlist
-  with a net that cells read and nothing drives. On the netlist of #92 it names the nine nets
-  above; on this one it finds none and no net with two output pins.
+- `layout/check_layout.py`, which `scripts/check.sh lint` runs in CI, requires a driver for
+  each net read by a cell or assignment and each top-level output. It also flags nets with
+  multiple cell outputs. It finds the nine undriven nets on #92 and passes on this netlist.
 - The gate run itself remains the functional check of the published netlist, and its
   unknown-value detection is unchanged. It is not in CI, which has no PDK.
 

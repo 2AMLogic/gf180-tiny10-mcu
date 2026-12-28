@@ -8,8 +8,8 @@ the SRAM lock are complete, the place-and-route request is the one the record
 describes, and every committed report under layout/out/ says what
 verification/records/core-sram-layout-tied.md records, names the pinned klt, and was
 made from the published GDS, netlist, DEF and SPEF by content hash, that the
-route has no routing violation, unrouted net or antenna violation, that no net of
-the routed netlist is read while nothing drives it, that the stock deck reports
+route has no routing violation, unrouted net or antenna violation, that every
+routed net read or exposed as an output has a driver, that the stock deck reports
 no DRC violation with no rule left out and no waiver, and that the
 synthesis request names the sources the committed synthesis read.
 """
@@ -18,6 +18,7 @@ import hashlib
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,57 +119,75 @@ def sources():
             notes.append(f"rtl/{path.name} is not in the layout")
 
 
-CONSTANT = re.compile(r"-?\d+'[bodh][0-9a-fx_]+|\d+")
+NAME = r"\\\S+|[a-zA-Z_][\w$]*"
+SELECT = r"\[\s*(-?\d+)\s*(?::\s*(-?\d+)\s*)?\]"
+CONSTANT = r"-?(?:\d[\d_]*'[sS]?[bBoOdDhH][0-9a-fA-FxXzZ?_]+|'[01xXzZ]|\d[\d_]*)"
+NET = re.compile(rf"{CONSTANT}|({NAME})(?:\s*{SELECT})?")
+DECLARATION = re.compile(rf"^\s*(input|output|wire)\s+(?:{SELECT}\s*)?([^;]+);", re.M)
+INSTANCE = re.compile(rf"^\s*(\w+)\s+(?:{NAME})\s*\(([^;]*)\)\s*;", re.M)
+CONNECTION = re.compile(r"\.(\w+)\s*\(((?:\\\S+|[^()\\])*)\)")
+ASSIGN = re.compile(r"^\s*assign\s+([^=]+)=([^;]+);", re.M)
 
 
-def nets(expression):
-    """The nets of a connection: a name, a bit of one, or a concatenation, with constants left out."""
-    return [net for net in (re.sub(r"\s+", "", item) for item in expression.strip("{}").split(",")) if net and not CONSTANT.match(net)]
+def bits(name, first, last):
+    low, high = sorted((int(first), int(last or first)))
+    # A space terminates the escaped name before the select. Without it,
+    # \name[0] is a single escaped scalar identifier.
+    stem = name + " " if name.startswith("\\") else name
+    return [f"{stem}[{bit}]" for bit in range(low, high + 1)]
+
+
+def nets(expression, vectors):
+    """Expand the flat netlist's references and concatenations, skipping literals."""
+    for name, first, last in NET.findall(expression):
+        if name:
+            yield from bits(name, first, last) if first else vectors.get(name, (name,))
 
 
 DRIVES = {"Z", "ZN", "Q", "CO"}  # how the gf180mcu cells, and the SRAM, name an output pin
+ADDER = re.compile(r"gf180mcu_fd_sc_mcu9t5v0__add[fh]_(?:\d+|func)")
 
 
 def undriven(text):
-    """Nets of the routed netlist that a cell or an assign reads and nothing drives (#94).
-
-    The netlist says which pins share a net, not which of them drive it, and neither the
-    synthesis nor the route nor LVS reports one left open: synthesis turns an input that the
-    top does not connect into a net with no driver, and the netlist reads it as unknown. A pin
-    drives its net when the library names an output: Z, ZN, Q or CO, and S on an adder, where
-    S is otherwise the select of a multiplexer. A net with no such pin is driven only by a
-    top-level input or an assign. Returned are the nets that are read and have no driver, and
-    the nets with more than one, which would mean a pin name read wrong here.
-    """
-    text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
+    """Return floating loads and nets driven by multiple cell outputs in a routed netlist."""
+    text = re.sub(r"\\\S+|/\*.*?\*/|//[^\n]*",
+                  lambda match: match[0] if match[0].startswith("\\") else " ", text, flags=re.S)
     body = text[text.index(")"):text.index("endmodule")]  # after the port list
-    driven, read, pins = set(), set(), {}
-    for port in re.finditer(r"\binput\s+(\[(\d+):(\d+)\])?\s*([^;]+);", body):
-        if port.group(1):
-            low, high = sorted((int(port.group(2)), int(port.group(3))))
-            driven |= {f"{name.strip()}[{bit}]" for name in port.group(4).split(",") for bit in range(low, high + 1)}
-        else:
-            driven |= {name.strip() for name in port.group(4).split(",")}
-    for instance in re.finditer(r"^\s*(\w+)\s+(\\\S+?\s|\w+)\s*\(([^;]*)\)\s*;", body, re.M):
-        for connection in re.finditer(r"\.(\w+)\s*\(\s*([^()]*?)\s*\)", instance.group(3)):
-            for net in nets(connection.group(2)):
-                pins.setdefault(net, set()).add((instance.group(1), connection.group(1)))
-    for assigned in re.finditer(r"\bassign\s+([^=]+)=\s*([^;]+);", body):
-        driven |= set(nets(assigned.group(1)))
-        read |= set(nets(assigned.group(2)))
-    adders = {cell for here in pins.values() for cell, pin in here if pin == "CO"}
+    vectors = {}
+    driven, loads = set(), set()
+    for kind, first, last, names in DECLARATION.findall(body):
+        for name in re.findall(NAME, names):
+            declared = bits(name, first, last) if first else (name,)
+            if first:
+                vectors[name] = declared
+            if kind == "input":
+                driven.update(declared)
+            elif kind == "output":
+                loads.update(declared)
 
-    def outputs(net):
-        return [pair for pair in pins.get(net, ()) if pair[1] in DRIVES or pair[1] == "S" and pair[0] in adders]
+    cell_drivers = Counter()
+    for cell, pins in INSTANCE.findall(body):
+        outputs = DRIVES | {"S"} if ADDER.fullmatch(cell) else DRIVES
+        for pin, expression in CONNECTION.findall(pins):
+            connected = nets(expression, vectors)
+            if pin in outputs:
+                # Count each pin connection, including those on identical cell types.
+                cell_drivers.update(connected)
+            else:
+                loads.update(connected)
 
-    floating = [net for net in pins.keys() | read if net not in driven and not outputs(net)]
-    return sorted(floating), sorted(net for net in pins if len(outputs(net)) > 1)
+    for lhs, rhs in ASSIGN.findall(body):
+        driven.update(nets(lhs, vectors))
+        loads.update(nets(rhs, vectors))
+    floating = sorted(loads - driven - cell_drivers.keys())
+    multiple = sorted(net for net, count in cell_drivers.items() if count > 1)
+    return floating, multiple
 
 
 def netlist():
-    """The routed netlist drives every net that is read: an open one is unknown on gates (#94)."""
+    """An open cell input or top-level output is unknown on gates (#94)."""
     floating, two_driven = undriven((OUT / "route" / "core_sram.v").read_text())
-    check(not floating, f"nets of the routed netlist that are read and driven by nothing: {', '.join(floating)}")
+    check(not floating, f"nets of the routed netlist read or output without a driver: {', '.join(floating)}")
     check(not two_driven, f"nets of the routed netlist with more than one output pin on them: {', '.join(two_driven)}")
 
 
