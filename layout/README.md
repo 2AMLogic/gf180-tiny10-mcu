@@ -2,7 +2,7 @@
 
 The first layout: the CPU core beside the program SRAM (`core_sram`), placed and routed
 through `klt` and checked here. The measured figures, and what they do not cover, are in
-[`verification/records/core-sram-layout-drc.md`](../verification/records/core-sram-layout-drc.md).
+[`verification/records/core-sram-layout-tied.md`](../verification/records/core-sram-layout-tied.md).
 
 | File | What |
 |---|---|
@@ -10,7 +10,7 @@ through `klt` and checked here. The measured figures, and what they do not cover
 | `macro-views.lock.json`, `fetch-sram-views.sh` | the SRAM's LEF, GDS, timing views and pin order at the `gf180-sram` commit the lock names, each hash-checked into `build/sram/` |
 | `request-drc.json`, `request-lvs.json`, `request-sta.json`, `erc-supply-spec.json` | the checks on the published layout |
 | `checks.py` | the runner: `collect`, `sta`, `drc`, `lvs`, `erc`, `render` |
-| `check_layout.py` | the same without `klt` or the PDK, for CI: what the committed reports say |
+| `check_layout.py` | the same without `klt` or the PDK, for CI: what the committed reports say, and that every net of the routed netlist has a driver (#94) |
 | `out/` | the published layout and its evidence |
 
 ## What is in `out/`
@@ -69,7 +69,7 @@ uncertainty of what was assumed:
 
 - **Digital footprint.** The die is drawn with the digital block as wide as the SRAM, 676.53 µm,
   and a 30 µm channel between them. The one routed layout of the two,
-  [`core_sram`](../verification/records/core-sram-layout-drc.md), is 740 × 860 µm: it is 40 µm
+  [`core_sram`](../verification/records/core-sram-layout-tied.md), is 740 × 860 µm: it is 40 µm
   wider than the SRAM on each side. Drawn in their place, with the reset column's width held, the
   die is 1166.10 µm wide and 2.096 mm²; with the die's width held, the column narrows to 272.63 µm
   and the die is 2.249 mm². Both are outside A14 (with OTP 4.925 and 5.006 mm²). The narrower band

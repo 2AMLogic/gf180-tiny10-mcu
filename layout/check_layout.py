@@ -6,10 +6,11 @@
 Checks what can be checked without the PDK or klt, so CI can run it: the pin and
 the SRAM lock are complete, the place-and-route request is the one the record
 describes, and every committed report under layout/out/ says what
-verification/records/core-sram-layout-drc.md records, names the pinned klt, and was
+verification/records/core-sram-layout-tied.md records, names the pinned klt, and was
 made from the published GDS, netlist, DEF and SPEF by content hash, that the
-route has no routing violation, unrouted net or antenna violation, that the stock
-deck reports no DRC violation with no rule left out and no waiver, and that the
+route has no routing violation, unrouted net or antenna violation, that no net of
+the routed netlist is read while nothing drives it, that the stock deck reports
+no DRC violation with no rule left out and no waiver, and that the
 synthesis request names the sources the committed synthesis read.
 """
 
@@ -117,6 +118,60 @@ def sources():
             notes.append(f"rtl/{path.name} is not in the layout")
 
 
+CONSTANT = re.compile(r"-?\d+'[bodh][0-9a-fx_]+|\d+")
+
+
+def nets(expression):
+    """The nets of a connection: a name, a bit of one, or a concatenation, with constants left out."""
+    return [net for net in (re.sub(r"\s+", "", item) for item in expression.strip("{}").split(",")) if net and not CONSTANT.match(net)]
+
+
+DRIVES = {"Z", "ZN", "Q", "CO"}  # how the gf180mcu cells, and the SRAM, name an output pin
+
+
+def undriven(text):
+    """Nets of the routed netlist that a cell or an assign reads and nothing drives (#94).
+
+    The netlist says which pins share a net, not which of them drive it, and neither the
+    synthesis nor the route nor LVS reports one left open: synthesis turns an input that the
+    top does not connect into a net with no driver, and the netlist reads it as unknown. A pin
+    drives its net when the library names an output: Z, ZN, Q or CO, and S on an adder, where
+    S is otherwise the select of a multiplexer. A net with no such pin is driven only by a
+    top-level input or an assign. Returned are the nets that are read and have no driver, and
+    the nets with more than one, which would mean a pin name read wrong here.
+    """
+    text = re.sub(r"/\*.*?\*/|//[^\n]*", "", text, flags=re.S)
+    body = text[text.index(")"):text.index("endmodule")]  # after the port list
+    driven, read, pins = set(), set(), {}
+    for port in re.finditer(r"\binput\s+(\[(\d+):(\d+)\])?\s*([^;]+);", body):
+        if port.group(1):
+            low, high = sorted((int(port.group(2)), int(port.group(3))))
+            driven |= {f"{name.strip()}[{bit}]" for name in port.group(4).split(",") for bit in range(low, high + 1)}
+        else:
+            driven |= {name.strip() for name in port.group(4).split(",")}
+    for instance in re.finditer(r"^\s*(\w+)\s+(\\\S+?\s|\w+)\s*\(([^;]*)\)\s*;", body, re.M):
+        for connection in re.finditer(r"\.(\w+)\s*\(\s*([^()]*?)\s*\)", instance.group(3)):
+            for net in nets(connection.group(2)):
+                pins.setdefault(net, set()).add((instance.group(1), connection.group(1)))
+    for assigned in re.finditer(r"\bassign\s+([^=]+)=\s*([^;]+);", body):
+        driven |= set(nets(assigned.group(1)))
+        read |= set(nets(assigned.group(2)))
+    adders = {cell for here in pins.values() for cell, pin in here if pin == "CO"}
+
+    def outputs(net):
+        return [pair for pair in pins.get(net, ()) if pair[1] in DRIVES or pair[1] == "S" and pair[0] in adders]
+
+    floating = [net for net in pins.keys() | read if net not in driven and not outputs(net)]
+    return sorted(floating), sorted(net for net in pins if len(outputs(net)) > 1)
+
+
+def netlist():
+    """The routed netlist drives every net that is read: an open one is unknown on gates (#94)."""
+    floating, two_driven = undriven((OUT / "route" / "core_sram.v").read_text())
+    check(not floating, f"nets of the routed netlist that are read and driven by nothing: {', '.join(floating)}")
+    check(not two_driven, f"nets of the routed netlist with more than one output pin on them: {', '.join(two_driven)}")
+
+
 def evidence():
     gds = OUT / "core_sram.gds"
     if not gds.is_file():
@@ -144,8 +199,8 @@ def evidence():
           "the route was not made from the committed synthesized netlist")
 
     drc = load("layout/out/drc/core_sram.drc.report.json")
-    recorded = re.search(r"\| DRC violations, stock deck \| (\d+) \|", (ROOT / "verification/records/core-sram-layout-drc.md").read_text())
-    check(recorded is not None, "core-sram-layout-drc.md does not state the DRC violation count")
+    recorded = re.search(r"\| DRC violations, stock deck \| (\d+) \|", (ROOT / "verification/records/core-sram-layout-tied.md").read_text())
+    check(recorded is not None, "core-sram-layout-tied.md does not state the DRC violation count")
     check(drc["status"] == "clean" and drc["violation_count"] == 0,
           f"the DRC is {drc['status']} with {drc['violation_count']} violations")
     check(recorded and drc["violation_count"] == int(recorded[1]),
@@ -192,15 +247,23 @@ def evidence():
     names(sta["spef_content_hash"], "route/core_sram.spef", "the timing report")
 
 
-toolchain()
-requests()
-sources()
-evidence()
-for note in notes:
-    print("check_layout: NOTE:", note)
-if fails:
-    print("check_layout: FAIL")
-    for fail in fails:
-        print("  -", fail)
-    sys.exit(1)
-print("check_layout: ok (pinned klt and SRAM views, one hard macro on a power grid, clean route, clean on the stock deck; the reports match the published files and the record)")
+def main():
+    toolchain()
+    requests()
+    sources()
+    netlist()
+    evidence()
+    for note in notes:
+        print("check_layout: NOTE:", note)
+    if fails:
+        print("check_layout: FAIL")
+        for fail in fails:
+            print("  -", fail)
+        return 1
+    print("check_layout: ok (pinned klt and SRAM views, one hard macro on a power grid, clean route, clean on the stock deck; "
+          "the reports match the published files and the record)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

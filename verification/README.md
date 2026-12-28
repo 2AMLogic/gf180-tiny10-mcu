@@ -242,9 +242,17 @@ The instruction chunks and the C programs run with the PDK's cell models and zer
 **Why the registers are set.** Without that, unknown values reach the ports and the run fails.
 `GATES_REGISTERS_UNKNOWN=1 make -C verification gates` shows it. In this netlist some bits of
 an `LDI` result are unknown while the old value of the register is, so a program cannot make
-its own registers known. The record below has the measurement behind this.
+its own registers known. The records below have the measurement behind this.
 
-The results of one netlist are in [records/core-sram-gates.md](records/core-sram-gates.md).
+**A run fails at once with unknown values at the ports when the netlist has a net that cells
+read and nothing drives.** That is what an input the top leaves unconnected becomes: synthesis,
+place and route and LVS pass it, and `trace_valid` is X from the first clock (#94). The top
+[`flow/core_sram.v`](../flow/core_sram.v) connects every port of the core, and
+`layout/check_layout.py` fails on a routed netlist with such a net.
+
+The results of the netlist of #78 are in [records/core-sram-gates.md](records/core-sram-gates.md);
+those of the published netlist, whose top connects every input of the core, in
+[records/core-sram-gates-restored.md](records/core-sram-gates-restored.md).
 
 ## The port logic
 

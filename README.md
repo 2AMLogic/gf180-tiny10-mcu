@@ -49,7 +49,7 @@ Nothing has been taped out, and nothing has been measured on silicon.
 **The first layout exists**: the core beside the program SRAM, placed and routed
 through the open flow ([`layout/`](layout/README.md)). It takes 0.636 mm², of which
 0.414 mm² is the SRAM, and meets 66.7 ns at all five corner pairs of DR-0001 under the
-assumptions [the record](verification/records/core-sram-layout-drc.md) states. It is clean on the
+assumptions [the record](verification/records/core-sram-layout-tied.md) states. It is clean on the
 stock DRC deck with no waiver, it matches its netlist in LVS, its two supplies are each one
 island, and no net violates the antenna rule. The status line above counts it: its area is this
 block's, the core and the program SRAM, with no pads, analog blocks or OTP.

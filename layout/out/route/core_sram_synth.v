@@ -6685,212 +6685,248 @@ module core_sram(clk, rst_n, io_rdata, irq, io_addr_0, io_addr_1, io_addr_2, io_
   wire _062_;
   wire _063_;
   wire _064_;
+  wire _065_;
+  wire _066_;
+  wire _067_;
+  wire _068_;
+  wire _069_;
+  wire _070_;
+  wire _071_;
+  wire _072_;
+  wire _073_;
   wire [7:0] addr;
   wire cen;
   wire [31:0] q;
-  gf180mcu_fd_sc_mcu9t5v0__tieh _065_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _074_ (
     .Z(_000_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _066_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _075_ (
     .Z(_001_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _067_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _076_ (
     .Z(_002_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _068_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _077_ (
     .Z(_003_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _069_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _078_ (
     .Z(_004_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _070_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _079_ (
     .Z(_005_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _071_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _080_ (
     .Z(_006_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _072_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _081_ (
     .Z(_007_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _073_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _082_ (
     .Z(_008_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _074_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _083_ (
     .Z(_009_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _075_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _084_ (
     .Z(_010_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _076_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _085_ (
     .Z(_011_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _077_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _086_ (
     .Z(_012_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _078_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _087_ (
     .Z(_013_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _079_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _088_ (
     .Z(_014_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _080_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _089_ (
     .Z(_015_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _081_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _090_ (
     .Z(_016_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _082_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _091_ (
     .Z(_017_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _083_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _092_ (
     .Z(_018_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _084_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _093_ (
     .Z(_019_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _085_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _094_ (
     .Z(_020_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _086_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _095_ (
     .Z(_021_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _087_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _096_ (
     .Z(_022_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _088_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _097_ (
     .Z(_023_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _089_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _098_ (
     .Z(_024_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _090_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _099_ (
     .Z(_025_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _091_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _100_ (
     .Z(_026_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _092_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _101_ (
     .Z(_027_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _093_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _102_ (
     .Z(_028_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _094_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _103_ (
     .Z(_029_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _095_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _104_ (
     .Z(_030_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _096_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _105_ (
     .Z(_031_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tieh _097_ (
+  gf180mcu_fd_sc_mcu9t5v0__tieh _106_ (
     .Z(_032_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _098_ (
-    .ZN(_033_)
+  gf180mcu_fd_sc_mcu9t5v0__tieh _107_ (
+    .Z(_033_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _099_ (
-    .ZN(_034_)
+  gf180mcu_fd_sc_mcu9t5v0__tieh _108_ (
+    .Z(_034_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _100_ (
-    .ZN(_035_)
+  gf180mcu_fd_sc_mcu9t5v0__tieh _109_ (
+    .Z(_035_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _101_ (
-    .ZN(_036_)
+  gf180mcu_fd_sc_mcu9t5v0__tieh _110_ (
+    .Z(_036_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _102_ (
-    .ZN(_037_)
+  gf180mcu_fd_sc_mcu9t5v0__tieh _111_ (
+    .Z(_037_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _103_ (
-    .ZN(_038_)
+  gf180mcu_fd_sc_mcu9t5v0__tieh _112_ (
+    .Z(_038_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _104_ (
-    .ZN(_039_)
+  gf180mcu_fd_sc_mcu9t5v0__tieh _113_ (
+    .Z(_039_)
   );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _105_ (
-    .ZN(_040_)
-  );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _106_ (
-    .ZN(_041_)
-  );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _107_ (
-    .ZN(_042_)
-  );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _108_ (
-    .ZN(_043_)
-  );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _109_ (
-    .ZN(_044_)
-  );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _110_ (
-    .ZN(_045_)
-  );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _111_ (
-    .ZN(_046_)
-  );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _112_ (
-    .ZN(_047_)
-  );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _113_ (
-    .ZN(_048_)
-  );
-  gf180mcu_fd_sc_mcu9t5v0__tiel _114_ (
-    .ZN(_049_)
+  gf180mcu_fd_sc_mcu9t5v0__tieh _114_ (
+    .Z(_040_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _115_ (
-    .ZN(_050_)
+    .ZN(_041_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _116_ (
-    .ZN(_051_)
+    .ZN(_042_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _117_ (
-    .ZN(_052_)
+    .ZN(_043_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _118_ (
-    .ZN(_053_)
+    .ZN(_044_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _119_ (
-    .ZN(_054_)
+    .ZN(_045_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _120_ (
-    .ZN(_055_)
+    .ZN(_046_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _121_ (
-    .ZN(_056_)
+    .ZN(_047_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _122_ (
-    .ZN(_057_)
+    .ZN(_048_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _123_ (
-    .ZN(_058_)
+    .ZN(_049_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _124_ (
-    .ZN(_059_)
+    .ZN(_050_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _125_ (
-    .ZN(_060_)
+    .ZN(_051_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _126_ (
-    .ZN(_061_)
+    .ZN(_052_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _127_ (
-    .ZN(_062_)
+    .ZN(_053_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _128_ (
-    .ZN(_063_)
+    .ZN(_054_)
   );
   gf180mcu_fd_sc_mcu9t5v0__tiel _129_ (
+    .ZN(_055_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _130_ (
+    .ZN(_056_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _131_ (
+    .ZN(_057_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _132_ (
+    .ZN(_058_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _133_ (
+    .ZN(_059_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _134_ (
+    .ZN(_060_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _135_ (
+    .ZN(_061_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _136_ (
+    .ZN(_062_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _137_ (
+    .ZN(_063_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _138_ (
     .ZN(_064_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _139_ (
+    .ZN(_065_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _140_ (
+    .ZN(_066_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _141_ (
+    .ZN(_067_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _142_ (
+    .ZN(_068_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _143_ (
+    .ZN(_069_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _144_ (
+    .ZN(_070_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _145_ (
+    .ZN(_071_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _146_ (
+    .ZN(_072_)
+  );
+  gf180mcu_fd_sc_mcu9t5v0__tiel _147_ (
+    .ZN(_073_)
   );
   sram_256x32 program_memory (
     .A(addr),
     .CEN(cen),
     .CLK(clk),
-    .D({ _064_, _063_, _062_, _061_, _060_, _059_, _058_, _057_, _056_, _055_, _054_, _053_, _052_, _051_, _050_, _049_, _048_, _047_, _046_, _045_, _044_, _043_, _042_, _041_, _040_, _039_, _038_, _037_, _036_, _035_, _034_, _033_ }),
-    .GWEN(_032_),
+    .D({ _073_, _072_, _071_, _070_, _069_, _068_, _067_, _066_, _065_, _064_, _063_, _062_, _061_, _060_, _059_, _058_, _057_, _056_, _055_, _054_, _053_, _052_, _051_, _050_, _049_, _048_, _047_, _046_, _045_, _044_, _043_, _042_ }),
+    .GWEN(_040_),
     .Q(q),
-    .WEN({ _031_, _030_, _029_, _028_, _027_, _026_, _025_, _024_, _023_, _022_, _021_, _020_, _019_, _018_, _017_, _016_, _015_, _014_, _013_, _012_, _011_, _010_, _009_, _008_, _007_, _006_, _005_, _004_, _003_, _002_, _001_, _000_ })
+    .WEN({ _039_, _038_, _037_, _036_, _035_, _034_, _033_, _032_, _031_, _030_, _029_, _028_, _027_, _026_, _025_, _024_, _023_, _022_, _021_, _020_, _019_, _018_, _017_, _016_, _015_, _014_, _013_, _012_, _011_, _010_, _009_, _008_ })
   );
   core u_core (
     .clk(clk),
@@ -6901,10 +6937,12 @@ module core_sram(clk, rst_n, io_rdata, irq, io_addr_0, io_addr_1, io_addr_2, io_
     .io_wmask({ io_wmask_7, io_wmask_6, io_wmask_5, io_wmask_4, io_wmask_3, io_wmask_2, io_wmask_1, io_wmask_0 }),
     .irq(irq),
     .irq_ack({ irq_ack_10, irq_ack_9, irq_ack_8, irq_ack_7, irq_ack_6, irq_ack_5, irq_ack_4, irq_ack_3, irq_ack_2, irq_ack_1 }),
+    .nvm_rdata({ _007_, _006_, _005_, _004_, _003_, _002_, _001_, _000_ }),
     .prog_addr(addr),
     .prog_cen(cen),
     .prog_q(q),
     .rst_n(rst_n),
+    .stall(_041_),
     .trace_pc({ trace_pc_8, trace_pc_7, trace_pc_6, trace_pc_5, trace_pc_4, trace_pc_3, trace_pc_2, trace_pc_1, trace_pc_0 }),
     .trace_valid(trace_valid)
   );

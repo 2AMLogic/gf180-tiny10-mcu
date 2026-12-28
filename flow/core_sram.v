@@ -11,6 +11,13 @@
 // with `verilog_port_bindings` and no GDS (klayout-tools#10885). The inputs
 // keep their buses: a buffer behind an input port leaves the port on the net
 // it was given, so its name does not change.
+//
+// Every input of the core is connected (#94). An input left out of the instance
+// is a wire that nothing drives: synthesis and place and route take it without a
+// word, LVS matches, and the netlist reads it as unknown, so the programs fail
+// on gates. This block has no sysctrl.v and no NVM bytes: nothing holds the
+// core after a wake, and the lock, configuration, calibration and signature
+// bytes are unprogrammed, which reads 0xFF (nvm_regs.v).
 `default_nettype none
 
 module core_sram (
@@ -74,6 +81,7 @@ module core_sram (
     core u_core (
         .clk(clk), .rst_n(rst_n),
         .prog_cen(cen), .prog_addr(addr), .prog_q(q),
+        .nvm_addr(), .nvm_rdata(8'hFF),
         .io_addr({io_addr_5, io_addr_4, io_addr_3, io_addr_2, io_addr_1, io_addr_0}),
         .io_read(io_read), .io_rdata(io_rdata),
         .io_wmask({io_wmask_7, io_wmask_6, io_wmask_5, io_wmask_4, io_wmask_3, io_wmask_2, io_wmask_1, io_wmask_0}),
@@ -81,7 +89,9 @@ module core_sram (
         .irq(irq),
         .irq_ack({irq_ack_10, irq_ack_9, irq_ack_8, irq_ack_7, irq_ack_6, irq_ack_5, irq_ack_4, irq_ack_3, irq_ack_2, irq_ack_1}),
         .trace_valid(trace_valid),
-        .trace_pc({trace_pc_8, trace_pc_7, trace_pc_6, trace_pc_5, trace_pc_4, trace_pc_3, trace_pc_2, trace_pc_1, trace_pc_0})
+        .trace_pc({trace_pc_8, trace_pc_7, trace_pc_6, trace_pc_5, trace_pc_4, trace_pc_3, trace_pc_2, trace_pc_1, trace_pc_0}),
+        .stall(1'b0),
+        .sleep(), .wdr()
     );
 endmodule
 
