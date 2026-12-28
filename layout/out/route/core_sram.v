@@ -158,14 +158,23 @@ module core_sram (clk,
  wire _062_;
  wire _063_;
  wire _064_;
+ wire _065_;
+ wire _066_;
+ wire _067_;
+ wire _068_;
+ wire _069_;
+ wire _070_;
+ wire _071_;
+ wire _072_;
+ wire _073_;
  wire cen;
- wire net51;
- wire net38;
- wire net52;
- wire net128;
+ wire net53;
+ wire net35;
  wire net54;
- wire net55;
- wire net81;
+ wire net136;
+ wire net56;
+ wire net57;
+ wire net84;
  wire \u_core/_000_ ;
  wire \u_core/_001_ ;
  wire \u_core/_002_ ;
@@ -196,7 +205,7 @@ module core_sram (clk,
  wire \u_core/_027_ ;
  wire \u_core/_028_ ;
  wire \u_core/_029_ ;
- wire clknet_leaf_17_clk_regs;
+ wire clknet_leaf_7_clk_regs;
  wire \u_core/_031_ ;
  wire \u_core/_032_ ;
  wire \u_core/_033_ ;
@@ -244,9 +253,8 @@ module core_sram (clk,
  wire \u_core/sleep ;
  wire \u_core/sp_up ;
  wire \u_core/sreg_write ;
- wire \u_core/stall ;
  wire \u_core/wdr ;
- wire \u_core/u_regs/net156 ;
+ wire \u_core/u_regs/net163 ;
  wire \u_core/u_alu/_001_ ;
  wire \u_core/u_alu/_002_ ;
  wire \u_core/u_alu/_003_ ;
@@ -265,7 +273,7 @@ module core_sram (clk,
  wire \u_core/u_alu/_016_ ;
  wire \u_core/u_alu/_017_ ;
  wire \u_core/u_alu/_018_ ;
- wire clk_regs;
+ wire \u_core/net179 ;
  wire \u_core/u_alu/_020_ ;
  wire \u_core/u_alu/_021_ ;
  wire \u_core/u_alu/_022_ ;
@@ -283,13 +291,13 @@ module core_sram (clk,
  wire \u_core/u_alu/_034_ ;
  wire \u_core/u_alu/_035_ ;
  wire \u_core/u_alu/_036_ ;
- wire clknet_leaf_5_clk_regs;
+ wire clk_regs;
  wire \u_core/u_alu/_038_ ;
  wire \u_core/u_alu/_039_ ;
  wire \u_core/u_alu/_040_ ;
  wire \u_core/u_alu/_041_ ;
  wire \u_core/u_alu/_042_ ;
- wire clknet_1_0__leaf_clk;
+ wire \u_core/u_control/net181 ;
  wire \u_core/u_alu/_044_ ;
  wire \u_core/u_alu/_045_ ;
  wire \u_core/u_alu/_046_ ;
@@ -337,7 +345,7 @@ module core_sram (clk,
  wire \u_core/u_alu/_088_ ;
  wire \u_core/u_alu/_089_ ;
  wire \u_core/u_alu/_090_ ;
- wire clknet_0_clk;
+ wire net180;
  wire \u_core/u_alu/_092_ ;
  wire \u_core/u_alu/_093_ ;
  wire \u_core/u_alu/_094_ ;
@@ -403,7 +411,7 @@ module core_sram (clk,
  wire \u_core/u_alu/_154_ ;
  wire \u_core/u_alu/_155_ ;
  wire \u_core/u_alu/_156_ ;
- wire clknet_leaf_4_clk_regs;
+ wire net186;
  wire \u_core/u_alu/_158_ ;
  wire \u_core/u_alu/_159_ ;
  wire \u_core/u_alu/_160_ ;
@@ -576,9 +584,9 @@ module core_sram (clk,
  wire \u_core/u_alu/_327_ ;
  wire \u_core/u_alu/_328_ ;
  wire \u_core/u_alu/_329_ ;
- wire clknet_leaf_3_clk_regs;
+ wire \u_core/u_data/u_ram/net185 ;
  wire \u_core/u_alu/_331_ ;
- wire \u_core/u_control/net142 ;
+ wire \u_core/u_control/net149 ;
  wire \u_core/u_alu/_333_ ;
  wire \u_core/u_alu/_334_ ;
  wire \u_core/u_alu/_335_ ;
@@ -588,7 +596,7 @@ module core_sram (clk,
  wire \u_core/u_alu/_339_ ;
  wire \u_core/u_alu/_340_ ;
  wire \u_core/u_alu/_341_ ;
- wire \u_core/u_control/net143 ;
+ wire \u_core/u_control/net150 ;
  wire \u_core/u_alu/_343_ ;
  wire \u_core/u_alu/_344_ ;
  wire \u_core/u_alu/_345_ ;
@@ -636,17 +644,17 @@ module core_sram (clk,
  wire \u_core/u_control/_027_ ;
  wire \u_core/u_control/_028_ ;
  wire \u_core/u_control/_029_ ;
- wire \u_core/u_regs/net157 ;
+ wire \u_core/u_regs/net164 ;
  wire \u_core/u_control/_031_ ;
  wire \u_core/u_control/_032_ ;
- wire \u_core/u_regs/net149 ;
+ wire \u_core/u_regs/net155 ;
  wire \u_core/u_control/_034_ ;
  wire \u_core/u_control/_035_ ;
  wire \u_core/u_control/_036_ ;
  wire \u_core/u_control/_037_ ;
  wire \u_core/u_control/_038_ ;
  wire \u_core/u_control/_039_ ;
- wire \u_core/u_control/net172 ;
+ wire \u_core/u_data/u_ram/net177 ;
  wire \u_core/u_control/_041_ ;
  wire \u_core/u_control/_042_ ;
  wire \u_core/u_control/_043_ ;
@@ -690,7 +698,7 @@ module core_sram (clk,
  wire \u_core/u_control/_081_ ;
  wire \u_core/u_control/_082_ ;
  wire \u_core/u_control/_083_ ;
- wire \u_core/u_control/net148 ;
+ wire \u_core/u_control/net154 ;
  wire \u_core/u_control/_085_ ;
  wire \u_core/u_control/_086_ ;
  wire \u_core/u_control/_087_ ;
@@ -735,10 +743,10 @@ module core_sram (clk,
  wire \u_core/u_control/_126_ ;
  wire \u_core/u_control/_127_ ;
  wire \u_core/u_control/_128_ ;
- wire clknet_leaf_6_clk_regs;
+ wire clknet_0_clk;
  wire \u_core/u_control/_130_ ;
  wire \u_core/u_control/_131_ ;
- wire \u_core/u_data/net145 ;
+ wire \u_core/u_control/net152 ;
  wire \u_core/u_control/_133_ ;
  wire \u_core/u_control/_134_ ;
  wire \u_core/u_control/_135_ ;
@@ -929,9 +937,9 @@ module core_sram (clk,
  wire \u_core/u_data/_032_ ;
  wire \u_core/u_data/_033_ ;
  wire \u_core/u_data/_034_ ;
- wire \u_core/u_data/net137 ;
+ wire \u_core/u_data/net144 ;
  wire \u_core/u_data/_036_ ;
- wire \u_core/u_data/net140 ;
+ wire \u_core/u_data/net147 ;
  wire \u_core/u_data/_038_ ;
  wire \u_core/u_data/_039_ ;
  wire \u_core/u_data/_040_ ;
@@ -940,15 +948,15 @@ module core_sram (clk,
  wire \u_core/u_data/_043_ ;
  wire \u_core/u_data/_044_ ;
  wire \u_core/u_data/_045_ ;
- wire \u_core/u_control/net144 ;
+ wire \u_core/u_control/net151 ;
  wire \u_core/u_data/_047_ ;
  wire \u_core/u_data/_048_ ;
  wire \u_core/u_data/_049_ ;
  wire \u_core/u_data/_050_ ;
  wire \u_core/u_data/_051_ ;
- wire \u_core/u_data/net135 ;
- wire \u_core/u_data/net133 ;
- wire \u_core/u_data/net132 ;
+ wire \u_core/u_data/net143 ;
+ wire \u_core/u_data/net141 ;
+ wire \u_core/u_data/net140 ;
  wire \u_core/u_data/_055_ ;
  wire \u_core/u_data/_056_ ;
  wire \u_core/u_data/_057_ ;
@@ -1042,7 +1050,7 @@ module core_sram (clk,
  wire \u_core/u_data/_145_ ;
  wire \u_core/u_data/_146_ ;
  wire \u_core/u_data/_147_ ;
- wire \u_core/u_control/net141 ;
+ wire \u_core/u_control/net148 ;
  wire \u_core/u_data/_149_ ;
  wire \u_core/u_data/_150_ ;
  wire \u_core/u_data/_151_ ;
@@ -1055,7 +1063,7 @@ module core_sram (clk,
  wire \u_core/u_data/_158_ ;
  wire \u_core/u_data/_159_ ;
  wire \u_core/u_data/_160_ ;
- wire clknet_leaf_0_clk_regs;
+ wire \u_core/u_data/u_ram/net182 ;
  wire \u_core/u_data/_162_ ;
  wire \u_core/u_data/_163_ ;
  wire \u_core/u_data/_164_ ;
@@ -1117,7 +1125,7 @@ module core_sram (clk,
  wire \u_core/u_data/_220_ ;
  wire \u_core/u_data/_221_ ;
  wire \u_core/u_data/_222_ ;
- wire \u_core/u_data/u_ram/net90 ;
+ wire \u_core/u_data/u_ram/net93 ;
  wire \u_core/u_data/_224_ ;
  wire \u_core/u_data/_225_ ;
  wire \u_core/u_data/_226_ ;
@@ -1125,7 +1133,7 @@ module core_sram (clk,
  wire \u_core/u_data/_228_ ;
  wire \u_core/u_data/_229_ ;
  wire \u_core/u_data/_230_ ;
- wire \u_core/u_data/net89 ;
+ wire \u_core/u_data/net92 ;
  wire \u_core/u_data/_232_ ;
  wire \u_core/u_data/_233_ ;
  wire \u_core/u_data/_234_ ;
@@ -1169,7 +1177,7 @@ module core_sram (clk,
  wire \u_core/u_data/_272_ ;
  wire \u_core/u_data/_273_ ;
  wire \u_core/u_data/_274_ ;
- wire \u_core/u_data/u_ram/net91 ;
+ wire \u_core/u_data/u_ram/net94 ;
  wire \u_core/u_data/_276_ ;
  wire \u_core/u_data/_277_ ;
  wire \u_core/u_data/_278_ ;
@@ -1177,7 +1185,7 @@ module core_sram (clk,
  wire \u_core/u_data/_280_ ;
  wire \u_core/u_data/_281_ ;
  wire \u_core/u_data/_282_ ;
- wire \u_core/u_data/u_ram/net116 ;
+ wire \u_core/u_data/u_ram/net119 ;
  wire \u_core/u_data/_284_ ;
  wire \u_core/u_data/_285_ ;
  wire \u_core/u_data/_286_ ;
@@ -1476,50 +1484,50 @@ module core_sram (clk,
  wire \u_core/u_data/u_ram/_0254_ ;
  wire \u_core/u_data/u_ram/_0255_ ;
  wire \u_core/u_data/u_ram/_0256_ ;
- wire \u_core/u_data/u_ram/net124 ;
- wire clknet_leaf_9_clk_regs;
- wire clknet_leaf_7_clk_regs;
- wire \u_core/u_control/net150 ;
- wire \u_core/u_data/net134 ;
+ wire \u_core/u_data/u_ram/net126 ;
+ wire clknet_leaf_0_clk_regs;
+ wire \u_core/net158 ;
+ wire \u_core/net156 ;
+ wire \u_core/u_data/net142 ;
  wire \u_core/u_data/u_ram/_0262_ ;
  wire \u_core/u_data/u_ram/_0263_ ;
  wire \u_core/u_data/u_ram/_0264_ ;
- wire \u_core/net99 ;
- wire \u_core/u_control/net146 ;
- wire \u_core/u_data/net131 ;
+ wire \u_core/net100 ;
+ wire \u_core/u_data/net146 ;
+ wire \u_core/u_data/net139 ;
  wire \u_core/u_data/u_ram/_0268_ ;
  wire \u_core/u_data/u_ram/_0269_ ;
  wire \u_core/u_data/u_ram/_0270_ ;
  wire \u_core/u_data/u_ram/_0271_ ;
- wire \u_core/net98 ;
- wire \u_core/u_data/net136 ;
- wire io_addr_5130;
+ wire \u_core/net99 ;
+ wire io_addr_2135;
+ wire io_addr_5138;
  wire \u_core/u_data/u_ram/_0275_ ;
  wire \u_core/u_data/u_ram/_0276_ ;
  wire io_addr_1110;
- wire clknet_leaf_8_clk_regs;
- wire \u_core/u_data/net138 ;
+ wire clknet_1_0__leaf_clk;
+ wire \u_core/u_data/net145 ;
  wire \u_core/u_data/u_ram/_0280_ ;
  wire \u_core/u_data/u_ram/_0281_ ;
- wire \u_core/u_data/u_ram/net96 ;
+ wire \u_core/u_data/u_ram/net98 ;
  wire \u_core/u_data/u_ram/_0283_ ;
  wire \u_core/u_data/u_ram/_0284_ ;
  wire \u_core/u_data/u_ram/_0285_ ;
- wire \u_core/u_data/u_ram/net94 ;
+ wire \u_core/u_data/u_ram/net97 ;
  wire \u_core/u_data/u_ram/_0287_ ;
  wire \u_core/u_data/u_ram/_0288_ ;
- wire \u_core/u_data/u_ram/net93 ;
+ wire \u_core/u_data/u_ram/net96 ;
  wire \u_core/u_data/u_ram/_0290_ ;
  wire \u_core/u_data/u_ram/_0291_ ;
- wire \u_core/u_data/u_ram/net92 ;
+ wire \u_core/u_data/u_ram/net95 ;
  wire \u_core/u_data/u_ram/_0293_ ;
  wire \u_core/u_data/u_ram/_0294_ ;
  wire \u_core/u_data/u_ram/_0295_ ;
  wire \u_core/u_data/u_ram/_0296_ ;
  wire \u_core/u_data/u_ram/_0297_ ;
  wire \u_core/u_data/u_ram/_0298_ ;
- wire io_addr_2127;
- wire io_addr_4129;
+ wire \u_core/u_data/u_ram/net134 ;
+ wire io_addr_4137;
  wire \u_core/u_data/u_ram/_0301_ ;
  wire \u_core/u_data/u_ram/_0302_ ;
  wire \u_core/u_data/u_ram/_0303_ ;
@@ -1532,7 +1540,7 @@ module core_sram (clk,
  wire \u_core/u_data/u_ram/_0310_ ;
  wire \u_core/u_data/u_ram/_0311_ ;
  wire \u_core/u_data/u_ram/_0312_ ;
- wire io_addr_0120;
+ wire io_addr_0124;
  wire \u_core/u_data/u_ram/_0315_ ;
  wire \u_core/u_data/u_ram/_0316_ ;
  wire \u_core/u_data/u_ram/_0317_ ;
@@ -1597,36 +1605,36 @@ module core_sram (clk,
  wire \u_core/u_data/u_ram/_0376_ ;
  wire \u_core/u_data/u_ram/_0377_ ;
  wire \u_core/u_data/u_ram/_0378_ ;
- wire \u_core/net159 ;
+ wire \u_core/u_data/u_ram/net130 ;
  wire \u_core/u_data/u_ram/_0380_ ;
  wire \u_core/u_data/u_ram/_0381_ ;
  wire \u_core/u_data/u_ram/_0382_ ;
- wire \u_core/u_data/net84 ;
+ wire \u_core/u_data/net87 ;
  wire \u_core/u_data/u_ram/_0384_ ;
- wire clknet_leaf_10_clk_regs;
- wire clknet_leaf_12_clk_regs;
- wire \u_core/net152 ;
- wire \u_core/u_data/net88 ;
+ wire trace_pc_0171;
+ wire clknet_leaf_2_clk_regs;
+ wire \u_core/net159 ;
+ wire \u_core/u_data/net91 ;
  wire \u_core/u_data/u_ram/_0389_ ;
  wire \u_core/u_data/u_ram/_0390_ ;
- wire \u_core/u_data/u_ram/net123 ;
  wire \u_core/u_data/u_ram/net125 ;
- wire \u_core/u_data/u_ram/net121 ;
+ wire \u_core/u_data/u_ram/net127 ;
+ wire \u_core/u_data/u_ram/net129 ;
  wire \u_core/u_data/u_ram/_0394_ ;
  wire \u_core/u_data/u_ram/_0395_ ;
- wire \u_core/u_data/u_ram/net122 ;
+ wire \u_core/u_data/net123 ;
  wire \u_core/u_data/u_ram/_0397_ ;
- wire \u_core/u_data/net85 ;
+ wire \u_core/u_data/net88 ;
  wire \u_core/u_data/u_ram/_0399_ ;
- wire clknet_leaf_18_clk_regs;
- wire \u_core/u_data/u_ram/net108 ;
- wire \u_core/u_data/net139 ;
- wire net126;
- wire \u_core/u_data/net119 ;
- wire trace_pc_0164;
- wire clknet_leaf_11_clk_regs;
+ wire clknet_leaf_8_clk_regs;
+ wire \u_core/u_data/u_ram/net109 ;
+ wire net133;
+ wire \u_core/u_data/u_ram/net132 ;
+ wire \u_core/net128 ;
+ wire \u_core/u_data/u_ram/net131 ;
+ wire clknet_leaf_1_clk_regs;
  wire \u_core/u_data/u_ram/_0407_ ;
- wire clknet_leaf_19_clk_regs;
+ wire clknet_leaf_9_clk_regs;
  wire \u_core/u_data/u_ram/_0409_ ;
  wire \u_core/u_data/u_ram/_0410_ ;
  wire \u_core/u_data/u_ram/_0411_ ;
@@ -1634,46 +1642,46 @@ module core_sram (clk,
  wire \u_core/u_data/u_ram/_0413_ ;
  wire \u_core/u_data/u_ram/_0414_ ;
  wire \u_core/u_data/u_ram/_0415_ ;
- wire clknet_leaf_20_clk_regs;
+ wire clknet_leaf_10_clk_regs;
  wire \u_core/u_data/u_ram/_0417_ ;
  wire \u_core/u_data/u_ram/_0418_ ;
  wire \u_core/u_data/u_ram/_0419_ ;
- wire clknet_leaf_21_clk_regs;
+ wire clknet_leaf_11_clk_regs;
  wire \u_core/u_data/u_ram/_0421_ ;
  wire \u_core/u_data/u_ram/_0422_ ;
  wire \u_core/u_data/u_ram/_0423_ ;
  wire \u_core/u_data/u_ram/_0424_ ;
  wire \u_core/u_data/u_ram/_0425_ ;
+ wire \u_core/net104 ;
  wire \u_core/net103 ;
  wire \u_core/net102 ;
- wire \u_core/net101 ;
- wire \u_core/u_data/net106 ;
+ wire \u_core/u_data/net107 ;
  wire \u_core/u_data/u_ram/_0430_ ;
- wire \u_core/u_data/u_ram/net107 ;
+ wire \u_core/u_data/u_ram/net108 ;
+ wire \u_core/net106 ;
  wire \u_core/net105 ;
- wire \u_core/net104 ;
  wire \u_core/u_data/u_ram/_0434_ ;
  wire \u_core/u_data/u_ram/_0435_ ;
  wire \u_core/u_data/u_ram/_0436_ ;
  wire \u_core/u_data/u_ram/_0437_ ;
- wire \u_core/u_fetch/net86 ;
+ wire \u_core/u_fetch/net89 ;
  wire \u_core/u_data/u_ram/_0439_ ;
- wire \u_core/u_data/net87 ;
+ wire \u_core/u_data/net90 ;
  wire \u_core/u_data/u_ram/_0441_ ;
  wire \u_core/u_data/u_ram/_0442_ ;
  wire \u_core/u_data/u_ram/_0443_ ;
  wire \u_core/u_data/u_ram/_0444_ ;
  wire \u_core/u_data/u_ram/_0445_ ;
- wire clknet_leaf_22_clk_regs;
+ wire clknet_leaf_12_clk_regs;
  wire \u_core/u_data/u_ram/_0447_ ;
- wire clknet_leaf_23_clk_regs;
+ wire clknet_leaf_13_clk_regs;
  wire \u_core/u_data/u_ram/_0449_ ;
  wire \u_core/u_data/u_ram/_0450_ ;
  wire \u_core/u_data/u_ram/_0451_ ;
  wire \u_core/u_data/u_ram/_0452_ ;
- wire clknet_leaf_14_clk_regs;
- wire clknet_leaf_13_clk_regs;
- wire \u_core/net100 ;
+ wire clknet_leaf_4_clk_regs;
+ wire clknet_leaf_3_clk_regs;
+ wire \u_core/net101 ;
  wire \u_core/u_fetch/_000_ ;
  wire \u_core/u_fetch/_001_ ;
  wire \u_core/u_fetch/_002_ ;
@@ -1715,7 +1723,7 @@ module core_sram (clk,
  wire \u_core/u_fetch/_038_ ;
  wire \u_core/u_fetch/_039_ ;
  wire \u_core/u_fetch/_040_ ;
- wire \u_core/u_data/u_ram/net117 ;
+ wire \u_core/u_data/u_ram/net120 ;
  wire \u_core/u_fetch/_042_ ;
  wire \u_core/u_fetch/_043_ ;
  wire \u_core/u_fetch/_044_ ;
@@ -1729,6 +1737,7 @@ module core_sram (clk,
  wire \u_core/u_fetch/_052_ ;
  wire \u_core/u_fetch/_053_ ;
  wire \u_core/u_fetch/_054_ ;
+ wire clknet_leaf_25_clk_regs;
  wire \u_core/u_fetch/_056_ ;
  wire \u_core/u_fetch/_057_ ;
  wire \u_core/u_fetch/_058_ ;
@@ -1910,13 +1919,13 @@ module core_sram (clk,
  wire \u_core/u_regs/_126_ ;
  wire \u_core/u_regs/_127_ ;
  wire \u_core/u_regs/_128_ ;
- wire \u_core/net153 ;
+ wire \u_core/net160 ;
  wire \u_core/u_regs/_130_ ;
  wire \u_core/u_regs/_131_ ;
- wire \u_core/net155 ;
- wire \u_core/net154 ;
+ wire \u_core/net162 ;
+ wire \u_core/net161 ;
  wire \u_core/u_regs/_134_ ;
- wire \u_core/net151 ;
+ wire \u_core/net157 ;
  wire \u_core/u_regs/_136_ ;
  wire \u_core/u_regs/_137_ ;
  wire \u_core/u_regs/_138_ ;
@@ -1948,29 +1957,29 @@ module core_sram (clk,
  wire \u_core/u_regs/_164_ ;
  wire \u_core/u_regs/_165_ ;
  wire \u_core/u_regs/_166_ ;
- wire clknet_leaf_1_clk_regs;
- wire \u_core/u_control/net171 ;
- wire net169;
+ wire net183;
+ wire \u_core/u_data/u_ram/net176 ;
+ wire net174;
  wire \u_core/u_regs/_170_ ;
  wire \u_core/u_regs/_171_ ;
- wire \u_core/u_control/net147 ;
+ wire \u_core/u_control/net153 ;
  wire \u_core/u_regs/_173_ ;
  wire \u_core/u_regs/_174_ ;
  wire \u_core/u_regs/_175_ ;
- wire \u_core/u_control/net173 ;
+ wire net178;
  wire \u_core/u_regs/_177_ ;
  wire \u_core/u_regs/_178_ ;
- wire clknet_leaf_2_clk_regs;
+ wire net184;
  wire \u_core/u_regs/_180_ ;
  wire \u_core/u_regs/_181_ ;
- wire net168;
- wire \u_core/u_control/net170 ;
+ wire \u_core/net167 ;
+ wire net175;
  wire \u_core/u_regs/_184_ ;
- wire \u_core/net160 ;
+ wire \u_core/net165 ;
  wire \u_core/u_regs/_186_ ;
  wire \u_core/u_regs/_187_ ;
  wire \u_core/u_regs/_188_ ;
- wire \u_core/net158 ;
+ wire \u_core/net166 ;
  wire \u_core/u_regs/_190_ ;
  wire \u_core/u_regs/_191_ ;
  wire \u_core/u_regs/_192_ ;
@@ -2003,18 +2012,18 @@ module core_sram (clk,
  wire \u_core/u_regs/_219_ ;
  wire \u_core/u_regs/_220_ ;
  wire \u_core/u_regs/_221_ ;
- wire net167;
- wire net118;
+ wire \u_core/net173 ;
+ wire \u_core/u_data/u_ram/net121 ;
  wire \u_core/u_regs/_224_ ;
- wire \u_core/u_data/u_ram/net166 ;
- wire net165;
+ wire net122;
+ wire net172;
  wire \u_core/u_regs/_227_ ;
  wire \u_core/u_regs/_228_ ;
  wire \u_core/u_regs/_229_ ;
- wire \u_core/net162 ;
- wire \u_core/net161 ;
+ wire \u_core/net169 ;
+ wire \u_core/net168 ;
  wire \u_core/u_regs/_232_ ;
- wire \u_core/u_control/net163 ;
+ wire \u_core/u_control/net170 ;
  wire \u_core/u_regs/_234_ ;
  wire \u_core/u_regs/_235_ ;
  wire \u_core/u_regs/_236_ ;
@@ -2056,27 +2065,27 @@ module core_sram (clk,
  wire \u_core/u_regs/_272_ ;
  wire \u_core/u_regs/_273_ ;
  wire \u_core/u_regs/_274_ ;
- wire clknet_1_1__leaf_clk_regs;
+ wire clknet_leaf_19_clk_regs;
  wire \u_core/u_regs/_276_ ;
- wire \u_core/u_data/u_ram/net97 ;
+ wire \u_core/u_data/u_ram/net112 ;
  wire \u_core/u_regs/_278_ ;
- wire clknet_leaf_16_clk_regs;
+ wire clknet_leaf_6_clk_regs;
  wire \u_core/u_regs/_280_ ;
  wire \u_core/u_regs/_281_ ;
  wire \u_core/u_regs/_282_ ;
  wire \u_core/u_regs/_283_ ;
- wire delaynet_0_clk;
+ wire clknet_leaf_20_clk_regs;
  wire \u_core/u_regs/_285_ ;
- wire delaynet_1_clk;
+ wire clknet_leaf_21_clk_regs;
  wire \u_core/u_regs/_287_ ;
- wire delaynet_2_clk;
+ wire clknet_leaf_22_clk_regs;
  wire \u_core/u_regs/_289_ ;
- wire delaynet_3_clk;
+ wire clknet_leaf_23_clk_regs;
  wire \u_core/u_regs/_291_ ;
- wire clknet_0_clk_regs;
+ wire clknet_leaf_17_clk_regs;
  wire \u_core/u_regs/_293_ ;
  wire \u_core/u_regs/_294_ ;
- wire clknet_1_0__leaf_clk_regs;
+ wire clknet_leaf_18_clk_regs;
  wire \u_core/u_regs/_296_ ;
  wire \u_core/u_regs/_297_ ;
  wire \u_core/u_regs/_298_ ;
@@ -2084,15 +2093,15 @@ module core_sram (clk,
  wire \u_core/u_regs/_300_ ;
  wire \u_core/u_regs/_301_ ;
  wire \u_core/u_regs/_302_ ;
- wire clknet_leaf_24_clk_regs;
+ wire clknet_leaf_14_clk_regs;
  wire \u_core/u_regs/_304_ ;
- wire clknet_leaf_25_clk_regs;
+ wire clknet_leaf_15_clk_regs;
  wire \u_core/u_regs/_306_ ;
  wire \u_core/u_regs/_307_ ;
  wire \u_core/u_regs/_308_ ;
- wire clknet_leaf_26_clk_regs;
+ wire clknet_leaf_16_clk_regs;
  wire \u_core/u_regs/_310_ ;
- wire \u_core/u_data/u_ram/net109 ;
+ wire \u_core/u_data/u_ram/net111 ;
  wire \u_core/u_regs/_312_ ;
  wire \u_core/u_regs/_313_ ;
  wire \u_core/u_regs/_314_ ;
@@ -2111,7 +2120,7 @@ module core_sram (clk,
  wire \u_core/u_regs/_327_ ;
  wire \u_core/u_regs/_328_ ;
  wire \u_core/u_regs/_329_ ;
- wire clknet_leaf_15_clk_regs;
+ wire clknet_leaf_5_clk_regs;
  wire \u_core/u_regs/_331_ ;
  wire \u_core/u_regs/_332_ ;
  wire \u_core/u_regs/_333_ ;
@@ -2133,7 +2142,7 @@ module core_sram (clk,
  wire \u_core/u_regs/_349_ ;
  wire \u_core/u_regs/_350_ ;
  wire \u_core/u_regs/_351_ ;
- wire \u_core/u_data/net199 ;
+ wire clknet_leaf_24_clk_regs;
  wire \u_core/u_regs/_353_ ;
  wire \u_core/u_regs/_354_ ;
  wire \u_core/u_regs/_355_ ;
@@ -2145,14 +2154,22 @@ module core_sram (clk,
  wire \u_core/u_regs/_361_ ;
  wire \u_core/u_regs/_362_ ;
  wire \u_core/u_regs/_363_ ;
- wire \u_core/u_fetch/net82 ;
+ wire \u_core/net118 ;
+ wire \u_core/u_data/u_ram/net117 ;
+ wire \u_core/u_data/u_ram/net116 ;
  wire \u_core/u_data/u_ram/net115 ;
  wire \u_core/u_data/u_ram/net114 ;
  wire \u_core/u_data/u_ram/net113 ;
- wire \u_core/net112 ;
- wire \u_core/u_data/u_ram/net111 ;
- wire \u_core/u_fetch/net83 ;
- wire \u_core/u_data/u_ram/net95 ;
+ wire \u_core/u_fetch/net85 ;
+ wire \u_core/net86 ;
+ wire clknet_leaf_26_clk_regs;
+ wire clknet_0_clk_regs;
+ wire clknet_1_0__leaf_clk_regs;
+ wire clknet_1_1__leaf_clk_regs;
+ wire delaynet_0_clk;
+ wire delaynet_1_clk;
+ wire delaynet_2_clk;
+ wire delaynet_3_clk;
  wire [7:0] addr;
  wire [31:0] q;
  wire [7:0] \u_core/alu_result ;
@@ -2163,7 +2180,6 @@ module core_sram (clk,
  wire [15:0] \u_core/instr ;
  wire [7:0] \u_core/load_data ;
  wire [3:0] \u_core/load_num ;
- wire [7:0] \u_core/nvm_rdata ;
  wire [15:0] \u_core/pointer ;
  wire [15:0] \u_core/pointer_next ;
  wire [7:0] \u_core/push_data ;
@@ -2230,73 +2246,82 @@ module core_sram (clk,
  wire [2:0] \u_core/waited ;
  wire [8:0] \u_core/z ;
 
- gf180mcu_fd_sc_mcu9t5v0__antenna ANTENNA_1 (.I(\u_core/net104 ));
- gf180mcu_fd_sc_mcu9t5v0__antenna ANTENNA_2 (.I(\u_core/u_regs/_053_ ));
- gf180mcu_fd_sc_mcu9t5v0__tieh _065_ (.Z(_000_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _066_ (.Z(_001_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _067_ (.Z(_002_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _068_ (.Z(_003_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _069_ (.Z(_004_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _070_ (.Z(_005_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _071_ (.Z(_006_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _072_ (.Z(_007_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _073_ (.Z(_008_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _074_ (.Z(_009_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _075_ (.Z(_010_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _076_ (.Z(_011_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _077_ (.Z(_012_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _078_ (.Z(_013_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _079_ (.Z(_014_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _080_ (.Z(_015_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _081_ (.Z(_016_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _082_ (.Z(_017_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _083_ (.Z(_018_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _084_ (.Z(_019_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _085_ (.Z(_020_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _086_ (.Z(_021_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _087_ (.Z(_022_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _088_ (.Z(_023_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _089_ (.Z(_024_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _090_ (.Z(_025_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _091_ (.Z(_026_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _092_ (.Z(_027_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _093_ (.Z(_028_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _094_ (.Z(_029_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _095_ (.Z(_030_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _096_ (.Z(_031_));
- gf180mcu_fd_sc_mcu9t5v0__tieh _097_ (.Z(_032_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _098_ (.ZN(_033_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _099_ (.ZN(_034_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _100_ (.ZN(_035_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _101_ (.ZN(_036_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _102_ (.ZN(_037_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _103_ (.ZN(_038_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _104_ (.ZN(_039_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _105_ (.ZN(_040_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _106_ (.ZN(_041_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _107_ (.ZN(_042_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _108_ (.ZN(_043_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _109_ (.ZN(_044_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _110_ (.ZN(_045_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _111_ (.ZN(_046_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _112_ (.ZN(_047_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _113_ (.ZN(_048_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _114_ (.ZN(_049_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _115_ (.ZN(_050_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _116_ (.ZN(_051_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _117_ (.ZN(_052_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _118_ (.ZN(_053_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _119_ (.ZN(_054_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _120_ (.ZN(_055_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _121_ (.ZN(_056_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _122_ (.ZN(_057_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _123_ (.ZN(_058_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _124_ (.ZN(_059_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _125_ (.ZN(_060_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _126_ (.ZN(_061_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _127_ (.ZN(_062_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _128_ (.ZN(_063_));
- gf180mcu_fd_sc_mcu9t5v0__tiel _129_ (.ZN(_064_));
+ gf180mcu_fd_sc_mcu9t5v0__antenna ANTENNA_1 (.I(\u_core/u_data/u_ram/mem[8] [1]));
+ gf180mcu_fd_sc_mcu9t5v0__antenna ANTENNA_2 (.I(\u_core/u_regs/regs[5] [5]));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _074_ (.Z(_000_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _075_ (.Z(_001_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _076_ (.Z(_002_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _077_ (.Z(_003_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _078_ (.Z(_004_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _079_ (.Z(_005_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _080_ (.Z(_006_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _081_ (.Z(_007_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _082_ (.Z(_008_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _083_ (.Z(_009_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _084_ (.Z(_010_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _085_ (.Z(_011_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _086_ (.Z(_012_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _087_ (.Z(_013_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _088_ (.Z(_014_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _089_ (.Z(_015_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _090_ (.Z(_016_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _091_ (.Z(_017_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _092_ (.Z(_018_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _093_ (.Z(_019_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _094_ (.Z(_020_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _095_ (.Z(_021_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _096_ (.Z(_022_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _097_ (.Z(_023_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _098_ (.Z(_024_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _099_ (.Z(_025_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _100_ (.Z(_026_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _101_ (.Z(_027_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _102_ (.Z(_028_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _103_ (.Z(_029_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _104_ (.Z(_030_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _105_ (.Z(_031_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _106_ (.Z(_032_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _107_ (.Z(_033_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _108_ (.Z(_034_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _109_ (.Z(_035_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _110_ (.Z(_036_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _111_ (.Z(_037_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _112_ (.Z(_038_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _113_ (.Z(_039_));
+ gf180mcu_fd_sc_mcu9t5v0__tieh _114_ (.Z(_040_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _115_ (.ZN(_041_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _116_ (.ZN(_042_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _117_ (.ZN(_043_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _118_ (.ZN(_044_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _119_ (.ZN(_045_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _120_ (.ZN(_046_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _121_ (.ZN(_047_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _122_ (.ZN(_048_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _123_ (.ZN(_049_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _124_ (.ZN(_050_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _125_ (.ZN(_051_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _126_ (.ZN(_052_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _127_ (.ZN(_053_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _128_ (.ZN(_054_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _129_ (.ZN(_055_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _130_ (.ZN(_056_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _131_ (.ZN(_057_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _132_ (.ZN(_058_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _133_ (.ZN(_059_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _134_ (.ZN(_060_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _135_ (.ZN(_061_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _136_ (.ZN(_062_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _137_ (.ZN(_063_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _138_ (.ZN(_064_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _139_ (.ZN(_065_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _140_ (.ZN(_066_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _141_ (.ZN(_067_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _142_ (.ZN(_068_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _143_ (.ZN(_069_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _144_ (.ZN(_070_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _145_ (.ZN(_071_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _146_ (.ZN(_072_));
+ gf180mcu_fd_sc_mcu9t5v0__tiel _147_ (.ZN(_073_));
  gf180mcu_fd_sc_mcu9t5v0__buf_4 clkbuf_0_clk (.I(delaynet_3_clk),
     .Z(clknet_0_clk));
  gf180mcu_fd_sc_mcu9t5v0__buf_4 clkbuf_0_clk_regs (.I(clk_regs),
@@ -2364,34 +2389,41 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__buf_4 clkbuf_regs_0_clk (.I(clk),
     .Z(clk_regs));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_12 clkload0 (.I(clknet_1_0__leaf_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__inv_3 clkload1 (.I(clknet_leaf_1_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__inv_3 clkload10 (.I(clknet_leaf_6_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_2 clkload11 (.I(clknet_leaf_7_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 clkload12 (.I(clknet_leaf_8_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 clkload13 (.I(clknet_leaf_9_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 clkload14 (.I(clknet_leaf_11_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 clkload15 (.I(clknet_leaf_12_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__inv_3 clkload16 (.I(clknet_leaf_13_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 clkload17 (.I(clknet_leaf_14_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__inv_3 clkload18 (.I(clknet_leaf_15_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_2 clkload19 (.I(clknet_leaf_16_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_2 clkload2 (.I(clknet_leaf_2_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 clkload20 (.I(clknet_leaf_19_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 clkload21 (.I(clknet_leaf_20_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_2 clkload22 (.I(clknet_leaf_21_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 clkload3 (.I(clknet_leaf_4_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__inv_4 clkload4 (.I(clknet_leaf_5_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__inv_4 clkload5 (.I(clknet_leaf_22_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__inv_4 clkload6 (.I(clknet_leaf_23_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 clkload7 (.I(clknet_leaf_24_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_2 clkload8 (.I(clknet_leaf_25_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 clkload9 (.I(clknet_leaf_26_clk_regs));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 clone165 (.I(net169),
-    .Z(net165));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 clone167 (.I(net38),
-    .Z(net167));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 clone168 (.I(net169),
-    .Z(net168));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 clkload1 (.I(clknet_leaf_0_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_2 clkload10 (.I(clknet_leaf_25_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__inv_4 clkload11 (.I(clknet_leaf_6_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 clkload12 (.I(clknet_leaf_7_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 clkload13 (.I(clknet_leaf_8_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_2 clkload14 (.I(clknet_leaf_9_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_2 clkload15 (.I(clknet_leaf_11_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 clkload16 (.I(clknet_leaf_12_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_2 clkload17 (.I(clknet_leaf_13_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__inv_3 clkload18 (.I(clknet_leaf_14_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 clkload19 (.I(clknet_leaf_15_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__inv_4 clkload2 (.I(clknet_leaf_1_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__inv_4 clkload20 (.I(clknet_leaf_16_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_2 clkload21 (.I(clknet_leaf_17_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_2 clkload22 (.I(clknet_leaf_18_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 clkload23 (.I(clknet_leaf_19_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_2 clkload24 (.I(clknet_leaf_20_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__inv_3 clkload25 (.I(clknet_leaf_21_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_2 clkload3 (.I(clknet_leaf_2_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 clkload4 (.I(clknet_leaf_3_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 clkload5 (.I(clknet_leaf_4_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__inv_3 clkload6 (.I(clknet_leaf_5_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 clkload7 (.I(clknet_leaf_22_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__inv_3 clkload8 (.I(clknet_leaf_23_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 clkload9 (.I(clknet_leaf_24_clk_regs));
+ gf180mcu_fd_sc_mcu9t5v0__buf_8 clone172 (.I(net180),
+    .Z(net172));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 clone178 (.I(net180),
+    .Z(net178));
+ gf180mcu_fd_sc_mcu9t5v0__clkbuf_4 clone183 (.I(net54),
+    .Z(net183));
+ gf180mcu_fd_sc_mcu9t5v0__buf_2 clone184 (.I(\u_core/u_data/u_ram/_0271_ ),
+    .Z(net184));
+ gf180mcu_fd_sc_mcu9t5v0__buf_2 clone186 (.I(\u_core/u_data/u_ram/_0281_ ),
+    .Z(net186));
  gf180mcu_fd_sc_mcu9t5v0__buf_4 delaybuf_0_clk (.I(clk),
     .Z(delaynet_0_clk));
  gf180mcu_fd_sc_mcu9t5v0__buf_4 delaybuf_1_clk (.I(delaynet_0_clk),
@@ -2400,27 +2432,27 @@ module core_sram (clk,
     .Z(delaynet_2_clk));
  gf180mcu_fd_sc_mcu9t5v0__buf_4 delaybuf_3_clk (.I(delaynet_2_clk),
     .Z(delaynet_3_clk));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 place110 (.I(net167),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 place110 (.I(net174),
     .Z(io_addr_1110));
- gf180mcu_fd_sc_mcu9t5v0__clkbuf_8 place118 (.I(net38),
-    .Z(net118));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 place120 (.I(net165),
-    .Z(io_addr_0120));
- gf180mcu_fd_sc_mcu9t5v0__clkbuf_8 place126 (.I(net51),
-    .Z(net126));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 place127 (.I(net52),
-    .Z(io_addr_2127));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 place128 (.I(net128),
+ gf180mcu_fd_sc_mcu9t5v0__clkbuf_8 place122 (.I(net35),
+    .Z(net122));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 place124 (.I(net172),
+    .Z(io_addr_0124));
+ gf180mcu_fd_sc_mcu9t5v0__clkbuf_8 place133 (.I(net53),
+    .Z(net133));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 place135 (.I(net54),
+    .Z(io_addr_2135));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 place136 (.I(net136),
     .Z(io_addr_3));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 place129 (.I(net54),
-    .Z(io_addr_4129));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 place130 (.I(net55),
-    .Z(io_addr_5130));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 place164 (.I(net81),
-    .Z(trace_pc_0164));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 place137 (.I(net56),
+    .Z(io_addr_4137));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 place138 (.I(net57),
+    .Z(io_addr_5138));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 place171 (.I(net84),
+    .Z(trace_pc_0171));
  sram_256x32 program_memory (.CEN(cen),
     .CLK(clknet_1_0__leaf_clk),
-    .GWEN(_032_),
+    .GWEN(_040_),
     .A({addr[7],
     addr[6],
     addr[5],
@@ -2429,7 +2461,16 @@ module core_sram (clk,
     addr[2],
     addr[1],
     addr[0]}),
-    .D({_064_,
+    .D({_073_,
+    _072_,
+    _071_,
+    _070_,
+    _069_,
+    _068_,
+    _067_,
+    _066_,
+    _065_,
+    _064_,
     _063_,
     _062_,
     _061_,
@@ -2451,16 +2492,7 @@ module core_sram (clk,
     _045_,
     _044_,
     _043_,
-    _042_,
-    _041_,
-    _040_,
-    _039_,
-    _038_,
-    _037_,
-    _036_,
-    _035_,
-    _034_,
-    _033_}),
+    _042_}),
     .Q({q[31],
     q[30],
     q[29],
@@ -2493,7 +2525,15 @@ module core_sram (clk,
     q[2],
     q[1],
     q[0]}),
-    .WEN({_031_,
+    .WEN({_039_,
+    _038_,
+    _037_,
+    _036_,
+    _035_,
+    _034_,
+    _033_,
+    _032_,
+    _031_,
     _030_,
     _029_,
     _028_,
@@ -2516,17 +2556,13 @@ module core_sram (clk,
     _011_,
     _010_,
     _009_,
-    _008_,
-    _007_,
-    _006_,
-    _005_,
-    _004_,
-    _003_,
-    _002_,
-    _001_,
-    _000_}));
- gf180mcu_fd_sc_mcu9t5v0__buf_8 rebuffer169 (.I(net51),
-    .Z(net169));
+    _008_}));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 rebuffer174 (.I(net175),
+    .Z(net174));
+ gf180mcu_fd_sc_mcu9t5v0__buf_8 rebuffer175 (.I(net122),
+    .Z(net175));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 rebuffer180 (.I(net53),
+    .Z(net180));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/_057_  (.I0(\u_core/alu_result [6]),
     .I1(\u_core/load_data [6]),
     .S(\u_core/load ),
@@ -2556,7 +2592,7 @@ module core_sram (clk,
     .S(\u_core/load ),
     .Z(\u_core/_003_ ));
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/_064_  (.A1(\u_core/sreg_write ),
-    .A2(\u_core/net98 ),
+    .A2(\u_core/net99 ),
     .Z(\u_core/_000_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/_065_  (.I0(\u_core/alu_result [7]),
     .I1(\u_core/load_data [7]),
@@ -2570,27 +2606,27 @@ module core_sram (clk,
     .ZN(\u_core/_002_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/_068_  (.I(\u_core/instr [14]),
     .ZN(\u_core/_019_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/_069_  (.A1(\u_core/net158 ),
-    .A2(\u_core/net154 ),
-    .A3(\u_core/net155 ),
-    .A4(\u_core/net152 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/_069_  (.A1(\u_core/net165 ),
+    .A2(\u_core/net161 ),
+    .A3(\u_core/net162 ),
+    .A4(\u_core/net159 ),
     .ZN(\u_core/_020_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/_070_  (.A1(\u_core/execute ),
     .A2(\u_core/_019_ ),
     .A3(\u_core/_020_ ),
     .ZN(\u_core/_021_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/_071_  (.A1(\u_core/net151 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/_071_  (.A1(\u_core/net158 ),
     .A2(\u_core/instr [6]),
     .A3(\u_core/instr [7]),
     .ZN(\u_core/_022_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/_072_  (.A1(\u_core/instr [5]),
-    .A2(\u_core/net161 ),
-    .A3(\u_core/net162 ),
-    .A4(\u_core/instr [8]),
+    .A2(\u_core/net168 ),
+    .A3(\u_core/net169 ),
+    .A4(\u_core/net157 ),
     .ZN(\u_core/_023_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/_073_  (.A1(\u_core/net153 ),
-    .A2(\u_core/net159 ),
-    .A3(\u_core/net160 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/_073_  (.A1(\u_core/net160 ),
+    .A2(\u_core/net166 ),
+    .A3(\u_core/net167 ),
     .A4(\u_core/instr [4]),
     .ZN(\u_core/_024_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/_074_  (.A1(\u_core/_022_ ),
@@ -2600,9 +2636,9 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/_075_  (.A1(\u_core/execute ),
     .A2(\u_core/alu_known ),
     .Z(\u_core/_026_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/_076_  (.A1(\u_core/flow_done ),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/_076_  (.A1(\u_core/_026_ ),
     .A2(\u_core/data_done ),
-    .A3(\u_core/_026_ ),
+    .A3(\u_core/flow_done ),
     .ZN(\u_core/_027_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/_077_  (.A1(\u_core/_021_ ),
     .A2(\u_core/_025_ ),
@@ -2618,7 +2654,7 @@ module core_sram (clk,
     .B(\u_core/sreg_write ),
     .ZN(\u_core/_029_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/_082_  (.I0(\u_core/sreg_next [4]),
-    .I1(\u_core/net103 ),
+    .I1(\u_core/net104 ),
     .S(\u_core/sreg_write ),
     .Z(\u_core/_031_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/_083_  (.A1(\u_core/_029_ ),
@@ -2634,7 +2670,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/_086_  (.I(\u_core/sreg [3]),
     .ZN(\u_core/_034_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/_087_  (.I0(\u_core/sreg_next [3]),
-    .I1(\u_core/net102 ),
+    .I1(\u_core/net103 ),
     .S(\u_core/sreg_write ),
     .Z(\u_core/_035_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/_088_  (.A1(\u_core/_029_ ),
@@ -2648,7 +2684,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/_090_  (.I(\u_core/sreg [2]),
     .ZN(\u_core/_037_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/_091_  (.I0(\u_core/sreg_next [2]),
-    .I1(\u_core/net101 ),
+    .I1(\u_core/net102 ),
     .S(\u_core/sreg_write ),
     .Z(\u_core/_038_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/_092_  (.A1(\u_core/_029_ ),
@@ -2662,7 +2698,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/_094_  (.I(\u_core/sreg [1]),
     .ZN(\u_core/_040_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/_095_  (.I0(\u_core/sreg_next [1]),
-    .I1(\u_core/net100 ),
+    .I1(\u_core/net101 ),
     .S(\u_core/sreg_write ),
     .Z(\u_core/_041_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/_096_  (.A1(\u_core/_029_ ),
@@ -2676,7 +2712,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/_098_  (.I(\u_core/sreg [0]),
     .ZN(\u_core/_043_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/_099_  (.I0(\u_core/sreg_next [0]),
-    .I1(\u_core/net99 ),
+    .I1(\u_core/net100 ),
     .S(\u_core/sreg_write ),
     .Z(\u_core/_044_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/_100_  (.A1(\u_core/_029_ ),
@@ -2690,7 +2726,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/_102_  (.I(\u_core/sreg [5]),
     .ZN(\u_core/_046_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/_103_  (.I0(\u_core/sreg_next [5]),
-    .I1(\u_core/net105 ),
+    .I1(\u_core/net106 ),
     .S(\u_core/sreg_write ),
     .Z(\u_core/_047_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/_104_  (.A1(\u_core/_029_ ),
@@ -2704,7 +2740,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/_106_  (.I(\u_core/sreg [6]),
     .ZN(\u_core/_049_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/_107_  (.I0(\u_core/sreg_next [6]),
-    .I1(\u_core/net104 ),
+    .I1(\u_core/net105 ),
     .S(\u_core/sreg_write ),
     .Z(\u_core/_050_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/_108_  (.A1(\u_core/_029_ ),
@@ -2716,13 +2752,13 @@ module core_sram (clk,
     .C(\u_core/_033_ ),
     .ZN(\u_core/_017_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/_110_  (.A1(\u_core/sreg [7]),
-    .A2(\u_core/i_clear ),
+    .A2(\u_core/net156 ),
     .A3(\u_core/i_set ),
     .ZN(\u_core/_052_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/_111_  (.I(\u_core/i_clear ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/_111_  (.I(\u_core/net156 ),
     .ZN(\u_core/_053_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/_112_  (.I0(\u_core/sreg_next [7]),
-    .I1(\u_core/net98 ),
+    .I1(\u_core/net99 ),
     .S(\u_core/sreg_write ),
     .Z(\u_core/_054_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai32_1 \u_core/_113_  (.A1(\u_core/_053_ ),
@@ -2740,10 +2776,10 @@ module core_sram (clk,
     .CLK(clknet_leaf_5_clk_regs),
     .Q(\u_core/sreg [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/_116_  (.D(\u_core/_014_ ),
-    .CLK(clknet_leaf_2_clk_regs),
+    .CLK(clknet_leaf_5_clk_regs),
     .Q(\u_core/sreg [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/_117_  (.D(\u_core/_013_ ),
-    .CLK(clknet_leaf_2_clk_regs),
+    .CLK(clknet_leaf_5_clk_regs),
     .Q(\u_core/sreg [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/_118_  (.D(\u_core/_012_ ),
     .CLK(clknet_leaf_5_clk_regs),
@@ -2760,74 +2796,86 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/_122_  (.D(\u_core/_018_ ),
     .CLK(clknet_leaf_5_clk_regs),
     .Q(\u_core/sreg [7]));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place100  (.I(io_wdata_1),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place100  (.I(io_wdata_0),
     .Z(\u_core/net100 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place101  (.I(io_wdata_2),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place101  (.I(io_wdata_1),
     .Z(\u_core/net101 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place102  (.I(io_wdata_3),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place102  (.I(io_wdata_2),
     .Z(\u_core/net102 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place103  (.I(io_wdata_4),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place103  (.I(io_wdata_3),
     .Z(\u_core/net103 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place104  (.I(io_wdata_6),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place104  (.I(io_wdata_4),
     .Z(\u_core/net104 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place105  (.I(io_wdata_5),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place105  (.I(io_wdata_6),
     .Z(\u_core/net105 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_12 \u_core/place112  (.I(net118),
-    .Z(\u_core/net112 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place151  (.I(\u_core/instr [9]),
-    .Z(\u_core/net151 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place152  (.I(\u_core/instr [10]),
-    .Z(\u_core/net152 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place153  (.I(\u_core/instr [11]),
-    .Z(\u_core/net153 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place154  (.I(\u_core/instr [12]),
-    .Z(\u_core/net154 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place155  (.I(\u_core/instr [13]),
-    .Z(\u_core/net155 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place158  (.I(\u_core/instr [15]),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place106  (.I(io_wdata_5),
+    .Z(\u_core/net106 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place118  (.I(\u_core/net179 ),
+    .Z(\u_core/net118 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place128  (.I(\u_core/net173 ),
+    .Z(\u_core/net128 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place156  (.I(\u_core/i_clear ),
+    .Z(\u_core/net156 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place157  (.I(\u_core/instr [8]),
+    .Z(\u_core/net157 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place158  (.I(\u_core/instr [9]),
     .Z(\u_core/net158 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place159  (.I(\u_core/instr [0]),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place159  (.I(\u_core/instr [10]),
     .Z(\u_core/net159 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place160  (.I(\u_core/instr [1]),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place160  (.I(\u_core/instr [11]),
     .Z(\u_core/net160 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place161  (.I(\u_core/instr [2]),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place161  (.I(\u_core/instr [12]),
     .Z(\u_core/net161 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place162  (.I(\u_core/instr [3]),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place162  (.I(\u_core/instr [13]),
     .Z(\u_core/net162 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place98  (.I(io_wdata_7),
-    .Z(\u_core/net98 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place99  (.I(io_wdata_0),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place165  (.I(\u_core/instr [15]),
+    .Z(\u_core/net165 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place166  (.I(\u_core/instr [0]),
+    .Z(\u_core/net166 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place167  (.I(\u_core/instr [1]),
+    .Z(\u_core/net167 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place168  (.I(\u_core/instr [2]),
+    .Z(\u_core/net168 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place169  (.I(\u_core/instr [3]),
+    .Z(\u_core/net169 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place86  (.I(\u_core/data [0]),
+    .Z(\u_core/net86 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/place99  (.I(io_wdata_7),
     .Z(\u_core/net99 ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_360_  (.I(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/rebuffer173  (.I(net133),
+    .Z(\u_core/net173 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_8 \u_core/rebuffer179  (.I(net122),
+    .Z(\u_core/net179 ));
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_360_  (.I(\u_core/net169 ),
     .ZN(\u_core/u_alu/_319_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_361_  (.I(\u_core/instr [14]),
     .ZN(\u_core/u_alu/_320_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_362_  (.I(\u_core/net155 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_362_  (.I(\u_core/net162 ),
     .ZN(\u_core/u_alu/_321_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_alu/_363_  (.A1(\u_core/net158 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_alu/_363_  (.A1(\u_core/net165 ),
     .A2(\u_core/u_alu/_320_ ),
     .A3(\u_core/u_alu/_321_ ),
     .ZN(\u_core/u_alu/_322_ ));
  gf180mcu_fd_sc_mcu9t5v0__or3_1 \u_core/u_alu/_364_  (.A1(\u_core/u_alu/_319_ ),
-    .A2(\u_core/net161 ),
+    .A2(\u_core/net168 ),
     .A3(\u_core/u_alu/_322_ ),
     .Z(\u_core/u_alu/_323_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_365_  (.A1(\u_core/net159 ),
-    .A2(\u_core/net160 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_365_  (.A1(\u_core/net166 ),
+    .A2(\u_core/net167 ),
     .ZN(\u_core/u_alu/_324_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_366_  (.I(\u_core/net152 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_366_  (.I(\u_core/net159 ),
     .ZN(\u_core/u_alu/_325_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_367_  (.I(\u_core/net154 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_367_  (.I(\u_core/net161 ),
     .ZN(\u_core/u_alu/_326_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_alu/_368_  (.A1(\u_core/net153 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_alu/_368_  (.A1(\u_core/net160 ),
     .A2(\u_core/u_alu/_325_ ),
     .A3(\u_core/u_alu/_326_ ),
-    .A4(\u_core/net151 ),
+    .A4(\u_core/net158 ),
     .ZN(\u_core/u_alu/_327_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_369_  (.A1(\u_core/u_alu/_324_ ),
     .A2(\u_core/u_alu/_327_ ),
     .ZN(\u_core/u_alu/_328_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_alu/_370_  (.A1(\u_core/instr [8]),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_alu/_370_  (.A1(\u_core/net157 ),
     .A2(\u_core/u_alu/_323_ ),
     .A3(\u_core/u_alu/_328_ ),
     .ZN(\u_core/u_alu/_329_ ));
@@ -2835,9 +2883,9 @@ module core_sram (clk,
     .ZN(\u_core/u_alu/_331_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_alu/_374_  (.A1(\u_core/instr [6]),
     .A2(\u_core/u_alu/_329_ ),
-    .B(\u_core/net161 ),
+    .B(\u_core/net168 ),
     .ZN(\u_core/u_alu/_333_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_375_  (.I(\u_core/net159 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_375_  (.I(\u_core/net166 ),
     .ZN(\u_core/u_alu/_334_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_376_  (.A1(\u_core/instr [4]),
     .A2(\u_core/u_alu/_329_ ),
@@ -2847,7 +2895,7 @@ module core_sram (clk,
     .ZN(\u_core/u_alu/_336_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_alu/_378_  (.A1(\u_core/instr [5]),
     .A2(\u_core/u_alu/_329_ ),
-    .B(\u_core/net160 ),
+    .B(\u_core/net167 ),
     .ZN(\u_core/u_alu/_337_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_alu/_379_  (.A1(\u_core/u_alu/_333_ ),
     .A2(\u_core/u_alu/_336_ ),
@@ -2855,7 +2903,7 @@ module core_sram (clk,
     .ZN(\u_core/u_alu/_338_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_alu/_380_  (.A1(\u_core/instr [4]),
     .A2(\u_core/u_alu/_329_ ),
-    .B(\u_core/net159 ),
+    .B(\u_core/net166 ),
     .ZN(\u_core/u_alu/_339_ ));
  gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_alu/_381_  (.A1(\u_core/u_alu/_339_ ),
     .A2(\u_core/u_alu/_337_ ),
@@ -2869,7 +2917,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_385_  (.A1(\u_core/u_alu/_333_ ),
     .A2(\u_core/u_alu/_343_ ),
     .ZN(\u_core/u_alu/_344_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_386_  (.I(\u_core/net161 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_386_  (.I(\u_core/net168 ),
     .ZN(\u_core/u_alu/_345_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_387_  (.A1(\u_core/instr [6]),
     .A2(\u_core/u_alu/_329_ ),
@@ -2919,21 +2967,21 @@ module core_sram (clk,
     .B2(\u_core/rd [7]),
     .C(\u_core/u_alu/_356_ ),
     .ZN(\u_core/u_alu/_357_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_399_  (.A1(\u_core/net153 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_399_  (.A1(\u_core/net160 ),
     .A2(\u_core/u_alu/_325_ ),
     .ZN(\u_core/u_alu/_358_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_400_  (.A1(\u_core/net158 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_400_  (.A1(\u_core/net165 ),
     .A2(\u_core/instr [14]),
     .ZN(\u_core/u_alu/_359_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_402_  (.A1(\u_core/net155 ),
-    .A2(\u_core/net154 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_402_  (.A1(\u_core/net162 ),
+    .A2(\u_core/net161 ),
     .ZN(\u_core/u_alu/_001_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_alu/_403_  (.A1(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_alu/_403_  (.A1(\u_core/net169 ),
     .A2(\u_core/u_alu/_358_ ),
     .A3(\u_core/u_alu/_359_ ),
     .A4(\u_core/u_alu/_001_ ),
     .ZN(\u_core/u_alu/_002_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_404_  (.A1(\u_core/net151 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_404_  (.A1(\u_core/net158 ),
     .A2(\u_core/u_alu/_002_ ),
     .ZN(\u_core/u_alu/_003_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai22_1 \u_core/u_alu/_405_  (.A1(\u_core/instr [7]),
@@ -2941,7 +2989,7 @@ module core_sram (clk,
     .B1(\u_core/u_alu/_357_ ),
     .B2(\u_core/u_alu/_003_ ),
     .ZN(\u_core/u_alu/_004_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_alu/_406_  (.A1(\u_core/net151 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_alu/_406_  (.A1(\u_core/net158 ),
     .A2(\u_core/u_alu/_002_ ),
     .B1(\u_core/u_alu/_329_ ),
     .B2(\u_core/u_alu/_338_ ),
@@ -2952,43 +3000,43 @@ module core_sram (clk,
     .Z(\u_core/sreg_next [6]));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_408_  (.I(\u_core/sreg [5]),
     .ZN(\u_core/u_alu/_006_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_409_  (.A1(\u_core/net158 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_409_  (.A1(\u_core/net165 ),
     .A2(\u_core/instr [14]),
     .ZN(\u_core/u_alu/_007_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_alu/_410_  (.A1(\u_core/net155 ),
-    .A2(\u_core/net154 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_alu/_410_  (.A1(\u_core/net162 ),
+    .A2(\u_core/net161 ),
     .A3(\u_core/u_alu/_007_ ),
     .ZN(\u_core/u_alu/_008_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_411_  (.I(\u_core/net153 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_411_  (.I(\u_core/net160 ),
     .ZN(\u_core/u_alu/_009_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand4_1 \u_core/u_alu/_412_  (.A1(\u_core/u_alu/_009_ ),
-    .A2(\u_core/net152 ),
+    .A2(\u_core/net159 ),
     .A3(\u_core/u_alu/_321_ ),
     .A4(\u_core/u_alu/_007_ ),
     .ZN(\u_core/u_alu/_010_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_alu/_413_  (.A1(\u_core/net153 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_alu/_413_  (.A1(\u_core/net160 ),
     .A2(\u_core/u_alu/_325_ ),
     .B(\u_core/instr [14]),
     .ZN(\u_core/u_alu/_011_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_414_  (.A1(\u_core/net158 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_414_  (.A1(\u_core/net165 ),
     .A2(\u_core/u_alu/_011_ ),
     .ZN(\u_core/u_alu/_012_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_alu/_415_  (.A1(\u_core/net153 ),
-    .A2(\u_core/net152 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_alu/_415_  (.A1(\u_core/net160 ),
+    .A2(\u_core/net159 ),
     .A3(\u_core/u_alu/_007_ ),
     .ZN(\u_core/u_alu/_013_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_416_  (.A1(\u_core/net155 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_416_  (.A1(\u_core/net162 ),
     .A2(\u_core/u_alu/_013_ ),
     .ZN(\u_core/u_alu/_014_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_417_  (.I(\u_core/net158 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_417_  (.I(\u_core/net165 ),
     .ZN(\u_core/u_alu/_015_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_alu/_418_  (.A1(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_alu/_418_  (.A1(\u_core/net169 ),
     .A2(\u_core/u_alu/_015_ ),
     .A3(\u_core/instr [14]),
-    .A4(\u_core/net155 ),
+    .A4(\u_core/net162 ),
     .ZN(\u_core/u_alu/_016_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_419_  (.A1(\u_core/u_alu/_334_ ),
-    .A2(\u_core/net160 ),
+    .A2(\u_core/net167 ),
     .ZN(\u_core/u_alu/_017_ ));
  gf180mcu_fd_sc_mcu9t5v0__and4_1 \u_core/u_alu/_420_  (.A1(\u_core/u_alu/_345_ ),
     .A2(\u_core/u_alu/_327_ ),
@@ -3008,16 +3056,16 @@ module core_sram (clk,
     .A2(\u_core/u_alu/_344_ ),
     .B(\u_core/u_alu/_021_ ),
     .ZN(\u_core/u_alu/_022_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai31_1 \u_core/u_alu/_425_  (.A1(\u_core/net158 ),
-    .A2(\u_core/net155 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai31_1 \u_core/u_alu/_425_  (.A1(\u_core/net165 ),
+    .A2(\u_core/net162 ),
     .A3(\u_core/u_alu/_011_ ),
     .B(\u_core/u_alu/_010_ ),
     .ZN(\u_core/u_alu/_023_ ));
- gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_alu/_426_  (.A1(\u_core/net153 ),
-    .A2(\u_core/net152 ),
+ gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_alu/_426_  (.A1(\u_core/net160 ),
+    .A2(\u_core/net159 ),
     .Z(\u_core/u_alu/_024_ ));
  gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_alu/_427_  (.A1(\u_core/u_alu/_321_ ),
-    .A2(\u_core/net154 ),
+    .A2(\u_core/net161 ),
     .A3(\u_core/u_alu/_007_ ),
     .Z(\u_core/u_alu/_025_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_alu/_428_  (.A1(\u_core/u_alu/_326_ ),
@@ -3027,19 +3075,19 @@ module core_sram (clk,
     .C(\u_core/u_alu/_018_ ),
     .ZN(\u_core/u_alu/_026_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_alu/_429_  (.A1(\u_core/u_alu/_319_ ),
-    .A2(\u_core/net161 ),
+    .A2(\u_core/net168 ),
     .A3(\u_core/u_alu/_322_ ),
     .ZN(\u_core/u_alu/_027_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_430_  (.I(\u_core/net160 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_430_  (.I(\u_core/net167 ),
     .ZN(\u_core/u_alu/_028_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_431_  (.I(\u_core/net151 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_431_  (.I(\u_core/net158 ),
     .ZN(\u_core/u_alu/_029_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand4_1 \u_core/u_alu/_432_  (.A1(\u_core/u_alu/_009_ ),
-    .A2(\u_core/net152 ),
-    .A3(\u_core/net154 ),
+    .A2(\u_core/net159 ),
+    .A3(\u_core/net161 ),
     .A4(\u_core/u_alu/_029_ ),
     .ZN(\u_core/u_alu/_030_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_alu/_433_  (.A1(\u_core/net159 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_alu/_433_  (.A1(\u_core/net166 ),
     .A2(\u_core/u_alu/_028_ ),
     .A3(\u_core/u_alu/_030_ ),
     .ZN(\u_core/u_alu/_031_ ));
@@ -3047,7 +3095,7 @@ module core_sram (clk,
     .A2(\u_core/instr [14]),
     .ZN(\u_core/u_alu/_032_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_435_  (.A1(\u_core/u_alu/_321_ ),
-    .A2(\u_core/net154 ),
+    .A2(\u_core/net161 ),
     .ZN(\u_core/u_alu/_033_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_alu/_436_  (.A1(\u_core/u_alu/_032_ ),
     .A2(\u_core/u_alu/_033_ ),
@@ -3080,12 +3128,12 @@ module core_sram (clk,
     .B1(\u_core/u_alu/_040_ ),
     .B2(\u_core/u_alu/_041_ ),
     .ZN(\u_core/u_alu/_042_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi211_1 \u_core/u_alu/_446_  (.A1(\u_core/net155 ),
-    .A2(\u_core/net154 ),
-    .B(\u_core/net158 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi211_1 \u_core/u_alu/_446_  (.A1(\u_core/net162 ),
+    .A2(\u_core/net161 ),
+    .B(\u_core/net165 ),
     .C(\u_core/instr [14]),
     .ZN(\u_core/u_alu/_044_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_447_  (.I0(\u_core/net159 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_447_  (.I0(\u_core/net166 ),
     .I1(\u_core/rr [0]),
     .S(\u_core/u_alu/_044_ ),
     .Z(\u_core/u_alu/_045_ ));
@@ -3100,15 +3148,15 @@ module core_sram (clk,
     .A2(\u_core/u_alu/_039_ ),
     .A3(\u_core/u_alu/_047_ ),
     .ZN(\u_core/u_alu/_048_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_451_  (.A1(\u_core/net158 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_451_  (.A1(\u_core/net165 ),
     .A2(\u_core/u_alu/_320_ ),
     .ZN(\u_core/u_alu/_049_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_alu/_452_  (.A1(\u_core/u_alu/_009_ ),
-    .A2(\u_core/net152 ),
-    .A3(\u_core/net158 ),
+    .A2(\u_core/net159 ),
+    .A3(\u_core/net165 ),
     .ZN(\u_core/u_alu/_050_ ));
  gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_alu/_453_  (.A1(\u_core/u_alu/_009_ ),
-    .A2(\u_core/net152 ),
+    .A2(\u_core/net159 ),
     .A3(\u_core/u_alu/_007_ ),
     .Z(\u_core/u_alu/_051_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai31_1 \u_core/u_alu/_454_  (.A1(\u_core/u_alu/_049_ ),
@@ -3116,7 +3164,7 @@ module core_sram (clk,
     .A3(\u_core/u_alu/_051_ ),
     .B(\u_core/u_alu/_321_ ),
     .ZN(\u_core/u_alu/_052_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai22_1 \u_core/u_alu/_455_  (.A1(\u_core/net154 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai22_1 \u_core/u_alu/_455_  (.A1(\u_core/net161 ),
     .A2(\u_core/u_alu/_052_ ),
     .B1(\u_core/u_alu/_033_ ),
     .B2(\u_core/u_alu/_013_ ),
@@ -3130,13 +3178,13 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_458_  (.A1(\u_core/u_alu/_024_ ),
     .A2(\u_core/u_alu/_025_ ),
     .ZN(\u_core/u_alu/_056_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_alu/_459_  (.A1(\u_core/net154 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_alu/_459_  (.A1(\u_core/net161 ),
     .A2(\u_core/u_alu/_052_ ),
     .B(\u_core/u_alu/_056_ ),
     .C(\u_core/u_alu/_038_ ),
     .ZN(\u_core/u_alu/_057_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_alu/_460_  (.A1(\u_core/u_alu/_334_ ),
-    .A2(\u_core/net160 ),
+    .A2(\u_core/net167 ),
     .A3(\u_core/u_alu/_327_ ),
     .ZN(\u_core/u_alu/_058_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai221_1 \u_core/u_alu/_461_  (.A1(\u_core/u_alu/_032_ ),
@@ -3145,8 +3193,8 @@ module core_sram (clk,
     .B2(\u_core/u_alu/_323_ ),
     .C(\u_core/u_alu/_008_ ),
     .ZN(\u_core/u_alu/_059_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_alu/_462_  (.A1(\u_core/net159 ),
-    .A2(\u_core/net160 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_alu/_462_  (.A1(\u_core/net166 ),
+    .A2(\u_core/net167 ),
     .A3(\u_core/u_alu/_327_ ),
     .ZN(\u_core/u_alu/_060_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_463_  (.A1(\u_core/u_alu/_345_ ),
@@ -3193,7 +3241,7 @@ module core_sram (clk,
     .ZN(\u_core/u_alu/_071_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_alu/_474_  (.I(\u_core/u_alu/_071_ ),
     .ZN(\u_core/u_alu/_072_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_475_  (.A1(\u_core/net159 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_475_  (.A1(\u_core/net166 ),
     .A2(\u_core/u_alu/_327_ ),
     .ZN(\u_core/u_alu/_073_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai22_1 \u_core/u_alu/_476_  (.A1(\u_core/u_alu/_061_ ),
@@ -3201,7 +3249,7 @@ module core_sram (clk,
     .B1(\u_core/u_alu/_058_ ),
     .B2(\u_core/u_alu/_323_ ),
     .ZN(\u_core/u_alu/_074_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_477_  (.I0(\u_core/net160 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_477_  (.I0(\u_core/net167 ),
     .I1(\u_core/rr [1]),
     .S(\u_core/u_alu/_044_ ),
     .Z(\u_core/u_alu/_075_ ));
@@ -3230,7 +3278,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_485_  (.A1(\u_core/rd [2]),
     .A2(\u_core/u_alu/_038_ ),
     .ZN(\u_core/u_alu/_083_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_486_  (.I0(\u_core/net161 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_486_  (.I0(\u_core/net168 ),
     .I1(\u_core/rr [2]),
     .S(\u_core/u_alu/_044_ ),
     .Z(\u_core/u_alu/_084_ ));
@@ -3254,7 +3302,7 @@ module core_sram (clk,
     .A2(\u_core/u_alu/_087_ ),
     .B(\u_core/u_alu/_089_ ),
     .ZN(\u_core/u_alu/_090_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_494_  (.I0(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_494_  (.I0(\u_core/net169 ),
     .I1(\u_core/rr [3]),
     .S(\u_core/u_alu/_044_ ),
     .Z(\u_core/u_alu/_092_ ));
@@ -3301,7 +3349,7 @@ module core_sram (clk,
     .B1(\u_core/u_alu/_102_ ),
     .B2(\u_core/u_alu/_103_ ),
     .ZN(\u_core/sreg_next [5]));
- gf180mcu_fd_sc_mcu9t5v0__oai22_1 \u_core/u_alu/_507_  (.A1(\u_core/net155 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai22_1 \u_core/u_alu/_507_  (.A1(\u_core/net162 ),
     .A2(\u_core/u_alu/_013_ ),
     .B1(\u_core/u_alu/_060_ ),
     .B2(\u_core/u_alu/_061_ ),
@@ -3370,7 +3418,7 @@ module core_sram (clk,
     .A2(\u_core/u_alu/_120_ ),
     .B(\u_core/u_alu/_121_ ),
     .ZN(\u_core/u_alu/_122_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_526_  (.I0(\u_core/instr [8]),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_526_  (.I0(\u_core/net157 ),
     .I1(\u_core/rr [4]),
     .S(\u_core/u_alu/_044_ ),
     .Z(\u_core/u_alu/_123_ ));
@@ -3401,7 +3449,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_534_  (.A1(\u_core/rd [5]),
     .A2(\u_core/u_alu/_038_ ),
     .ZN(\u_core/u_alu/_131_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_535_  (.I0(\u_core/net151 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_535_  (.I0(\u_core/net158 ),
     .I1(\u_core/rr [5]),
     .S(\u_core/u_alu/_044_ ),
     .Z(\u_core/u_alu/_132_ ));
@@ -3424,7 +3472,7 @@ module core_sram (clk,
     .A2(\u_core/u_alu/_136_ ),
     .B(\u_core/u_alu/_137_ ),
     .ZN(\u_core/u_alu/_138_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_542_  (.I0(\u_core/net152 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_542_  (.I0(\u_core/net159 ),
     .I1(\u_core/rr [6]),
     .S(\u_core/u_alu/_044_ ),
     .Z(\u_core/u_alu/_139_ ));
@@ -3452,7 +3500,7 @@ module core_sram (clk,
     .A2(\u_core/u_alu/_144_ ),
     .B(\u_core/u_alu/_145_ ),
     .ZN(\u_core/u_alu/_146_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_550_  (.I0(\u_core/net153 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_alu/_550_  (.I0(\u_core/net160 ),
     .I1(\u_core/rr [7]),
     .S(\u_core/u_alu/_044_ ),
     .Z(\u_core/u_alu/_147_ ));
@@ -3495,7 +3543,7 @@ module core_sram (clk,
     .A2(\u_core/u_alu/_061_ ),
     .ZN(\u_core/u_alu/_160_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_564_  (.A1(\u_core/u_alu/_321_ ),
-    .A2(\u_core/net154 ),
+    .A2(\u_core/net161 ),
     .ZN(\u_core/u_alu/_161_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_565_  (.A1(\u_core/u_alu/_051_ ),
     .A2(\u_core/u_alu/_161_ ),
@@ -3509,7 +3557,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_alu/_568_  (.A1(\u_core/u_alu/_160_ ),
     .A2(\u_core/u_alu/_164_ ),
     .ZN(\u_core/u_alu/_165_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_569_  (.A1(\u_core/net161 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_569_  (.A1(\u_core/net168 ),
     .A2(\u_core/u_alu/_016_ ),
     .ZN(\u_core/u_alu/_166_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_alu/_570_  (.A1(\u_core/u_alu/_324_ ),
@@ -3519,8 +3567,8 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_571_  (.A1(\u_core/u_alu/_007_ ),
     .A2(\u_core/u_alu/_161_ ),
     .ZN(\u_core/u_alu/_168_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai32_1 \u_core/u_alu/_572_  (.A1(\u_core/net153 ),
-    .A2(\u_core/net152 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai32_1 \u_core/u_alu/_572_  (.A1(\u_core/net160 ),
+    .A2(\u_core/net159 ),
     .A3(\u_core/u_alu/_168_ ),
     .B1(\u_core/u_alu/_032_ ),
     .B2(\u_core/u_alu/_001_ ),
@@ -3547,7 +3595,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_alu/_579_  (.A1(\u_core/rd [7]),
     .A2(\u_core/u_alu/_163_ ),
     .ZN(\u_core/u_alu/_176_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai32_1 \u_core/u_alu/_580_  (.A1(\u_core/net160 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai32_1 \u_core/u_alu/_580_  (.A1(\u_core/net167 ),
     .A2(\u_core/u_alu/_073_ ),
     .A3(\u_core/u_alu/_166_ ),
     .B1(\u_core/u_alu/_162_ ),
@@ -4083,7 +4131,7 @@ module core_sram (clk,
     .A2(\u_core/alu_result [4]),
     .A3(\u_core/alu_result [3]),
     .ZN(\u_core/u_alu/_304_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_alu/_719_  (.A1(\u_core/net154 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_alu/_719_  (.A1(\u_core/net161 ),
     .A2(\u_core/sreg [1]),
     .A3(\u_core/u_alu/_052_ ),
     .ZN(\u_core/u_alu/_305_ ));
@@ -4160,8 +4208,8 @@ module core_sram (clk,
     .A2(\u_core/u_control/irq_before [2]),
     .B1(irq[3]),
     .B2(\u_core/u_control/irq_before [3]),
-    .C1(irq[1]),
-    .C2(\u_core/u_control/irq_before [1]),
+    .C1(\u_core/u_control/irq_before [1]),
+    .C2(irq[1]),
     .ZN(\u_core/u_control/_018_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_285_  (.A1(irq[7]),
     .A2(\u_core/u_control/irq_before [7]),
@@ -4188,7 +4236,7 @@ module core_sram (clk,
     .ZN(\u_core/u_control/_023_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_290_  (.I(\u_core/waited [0]),
     .ZN(\u_core/u_control/_024_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_291_  (.I(\u_core/stall ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_291_  (.I(_041_),
     .ZN(\u_core/u_control/_025_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_control/_292_  (.A1(\u_core/u_control/_024_ ),
     .A2(\u_core/instr_valid ),
@@ -4206,36 +4254,36 @@ module core_sram (clk,
     .B(\u_core/u_control/_026_ ),
     .C(\u_core/u_control/_028_ ),
     .ZN(\u_core/i_clear ));
- gf180mcu_fd_sc_mcu9t5v0__or2_2 \u_core/u_control/_296_  (.A1(\u_core/i_clear ),
+ gf180mcu_fd_sc_mcu9t5v0__or2_4 \u_core/u_control/_296_  (.A1(\u_core/i_clear ),
     .A2(\u_core/u_control/entering ),
     .Z(\u_core/u_control/_029_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_298_  (.A1(trace_pc_6),
-    .A2(\u_core/u_control/net148 ),
+    .A2(\u_core/u_control/net154 ),
     .ZN(\u_core/u_control/_031_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_299_  (.A1(\u_core/u_control/entering ),
     .A2(\u_core/i_clear ),
     .ZN(\u_core/u_control/_032_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_301_  (.A1(\u_core/fetch_pc [6]),
-    .A2(\u_core/u_control/net147 ),
+    .A2(\u_core/u_control/net153 ),
     .ZN(\u_core/u_control/_034_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_302_  (.A1(\u_core/instr [14]),
-    .A2(\u_core/net158 ),
+    .A2(\u_core/net165 ),
     .ZN(\u_core/u_control/_035_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_303_  (.A1(\u_core/net155 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_303_  (.A1(\u_core/net162 ),
     .A2(\u_core/u_control/_035_ ),
     .ZN(\u_core/u_control/_036_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_304_  (.I(\u_core/instr [15]),
     .ZN(\u_core/u_control/_037_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_305_  (.A1(\u_core/instr [12]),
-    .A2(\u_core/net152 ),
+    .A2(\u_core/net159 ),
     .ZN(\u_core/u_control/_038_ ));
  gf180mcu_fd_sc_mcu9t5v0__or4_1 \u_core/u_control/_306_  (.A1(\u_core/instr [14]),
     .A2(\u_core/u_control/_037_ ),
-    .A3(\u_core/net155 ),
+    .A3(\u_core/instr [13]),
     .A4(\u_core/u_control/_038_ ),
     .Z(\u_core/u_control/_039_ ));
- gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_control/_308_  (.A1(\u_core/net153 ),
-    .A2(\u_core/net151 ),
+ gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_control/_308_  (.A1(\u_core/net160 ),
+    .A2(\u_core/net158 ),
     .Z(\u_core/u_control/_041_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_309_  (.I(\u_core/instr [2]),
     .ZN(\u_core/u_control/_042_ ));
@@ -4251,31 +4299,31 @@ module core_sram (clk,
     .ZN(\u_core/u_control/_045_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_313_  (.I(\u_core/instr [4]),
     .ZN(\u_core/u_control/_046_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_314_  (.I(\u_core/net160 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_314_  (.I(\u_core/net167 ),
     .ZN(\u_core/u_control/_047_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_control/_315_  (.A1(\u_core/net159 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_control/_315_  (.A1(\u_core/net166 ),
     .A2(\u_core/u_control/_046_ ),
     .A3(\u_core/u_control/_047_ ),
     .ZN(\u_core/u_control/_048_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_control/_316_  (.A1(\u_core/u_control/_039_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_control/_316_  (.A1(\u_core/u_control/net152 ),
     .A2(\u_core/u_control/_041_ ),
     .A3(\u_core/u_control/_045_ ),
     .A4(\u_core/u_control/_048_ ),
     .ZN(\u_core/u_control/_049_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_317_  (.A1(\u_core/net154 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_317_  (.A1(\u_core/net161 ),
     .A2(\u_core/u_control/_036_ ),
     .B1(\u_core/u_control/_049_ ),
-    .B2(\u_core/instr [8]),
+    .B2(\u_core/net157 ),
     .ZN(\u_core/u_control/_050_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_2 \u_core/u_control/_318_  (.A1(\u_core/waited [0]),
-    .A2(\u_core/u_control/net148 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_4 \u_core/u_control/_318_  (.A1(\u_core/u_control/net154 ),
+    .A2(\u_core/waited [0]),
     .A3(\u_core/u_control/_050_ ),
     .ZN(\u_core/u_control/_051_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_4 \u_core/u_control/_319_  (.A1(\u_core/u_control/_050_ ),
     .A2(\u_core/u_control/_029_ ),
     .B(\u_core/waited [0]),
     .ZN(\u_core/u_control/_052_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_320_  (.I(\u_core/u_control/net170 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_320_  (.I(\u_core/u_control/net181 ),
     .ZN(\u_core/u_control/_053_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_321_  (.A1(\u_core/u_control/_051_ ),
     .A2(\u_core/u_control/_053_ ),
@@ -4285,50 +4333,50 @@ module core_sram (clk,
     .B(\u_core/u_control/_054_ ),
     .ZN(\u_core/push_data [6]));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_323_  (.A1(trace_pc_5),
-    .A2(\u_core/u_control/net148 ),
+    .A2(\u_core/u_control/net154 ),
     .ZN(\u_core/u_control/_055_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_324_  (.A1(\u_core/fetch_pc [5]),
-    .A2(\u_core/u_control/net147 ),
+    .A2(\u_core/u_control/net153 ),
     .ZN(\u_core/u_control/_056_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_control/_325_  (.A1(\u_core/u_control/_055_ ),
     .A2(\u_core/u_control/_056_ ),
     .B(\u_core/u_control/_054_ ),
     .ZN(\u_core/push_data [5]));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_326_  (.A1(trace_pc_4),
-    .A2(\u_core/u_control/net148 ),
+    .A2(\u_core/u_control/net154 ),
     .ZN(\u_core/u_control/_057_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_327_  (.A1(\u_core/fetch_pc [4]),
-    .A2(\u_core/u_control/net147 ),
+    .A2(\u_core/u_control/net153 ),
     .ZN(\u_core/u_control/_058_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_control/_328_  (.A1(\u_core/u_control/_057_ ),
     .A2(\u_core/u_control/_058_ ),
     .B(\u_core/u_control/_054_ ),
     .ZN(\u_core/push_data [4]));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_329_  (.A1(trace_pc_3),
-    .A2(\u_core/u_control/net148 ),
+    .A2(\u_core/u_control/net154 ),
     .ZN(\u_core/u_control/_059_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_330_  (.A1(\u_core/fetch_pc [3]),
-    .A2(\u_core/u_control/net147 ),
+    .A2(\u_core/u_control/net153 ),
     .ZN(\u_core/u_control/_060_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_control/_331_  (.A1(\u_core/u_control/_059_ ),
     .A2(\u_core/u_control/_060_ ),
     .B(\u_core/u_control/_054_ ),
     .ZN(\u_core/push_data [3]));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_332_  (.A1(trace_pc_2),
-    .A2(\u_core/u_control/net148 ),
+    .A2(\u_core/u_control/net154 ),
     .ZN(\u_core/u_control/_061_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_333_  (.A1(\u_core/fetch_pc [2]),
-    .A2(\u_core/u_control/net147 ),
+    .A2(\u_core/u_control/net153 ),
     .ZN(\u_core/u_control/_062_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_control/_334_  (.A1(\u_core/u_control/_061_ ),
     .A2(\u_core/u_control/_062_ ),
     .B(\u_core/u_control/_054_ ),
     .ZN(\u_core/push_data [2]));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_335_  (.A1(trace_pc_1),
-    .A2(\u_core/u_control/net148 ),
+    .A2(\u_core/u_control/net154 ),
     .ZN(\u_core/u_control/_063_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_336_  (.A1(\u_core/fetch_pc [1]),
-    .A2(\u_core/u_control/net147 ),
+    .A2(\u_core/u_control/net153 ),
     .ZN(\u_core/u_control/_064_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_control/_337_  (.A1(\u_core/u_control/_063_ ),
     .A2(\u_core/u_control/_064_ ),
@@ -4338,22 +4386,22 @@ module core_sram (clk,
     .I1(\u_core/fetch_pc [8]),
     .S(\u_core/u_control/_054_ ),
     .Z(\u_core/u_control/_065_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_339_  (.A1(\u_core/u_control/net147 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_339_  (.A1(\u_core/u_control/net153 ),
     .A2(\u_core/u_control/_065_ ),
     .ZN(\u_core/u_control/_066_ ));
  gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_control/_340_  (.A1(\u_core/u_control/_024_ ),
-    .A2(trace_pc_0164),
+    .A2(trace_pc_0171),
     .Z(\u_core/u_control/_067_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_control/_341_  (.A1(\u_core/waited [0]),
     .A2(trace_pc_8),
-    .B(\u_core/u_control/net148 ),
+    .B(\u_core/u_control/net154 ),
     .C(\u_core/u_control/_067_ ),
     .ZN(\u_core/u_control/_068_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_342_  (.A1(\u_core/u_control/_066_ ),
     .A2(\u_core/u_control/_068_ ),
     .ZN(\u_core/push_data [0]));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_343_  (.A1(\u_core/u_control/_019_ ),
-    .A2(\u_core/u_control/net163 ),
+    .A2(\u_core/u_control/net170 ),
     .ZN(\u_core/u_control/_069_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_344_  (.A1(irq[8]),
     .A2(\u_core/u_control/irq_before [8]),
@@ -4372,7 +4420,7 @@ module core_sram (clk,
     .ZN(\u_core/u_control/_073_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_control/_348_  (.A1(\u_core/u_control/_072_ ),
     .A2(\u_core/u_control/_073_ ),
-    .A3(\u_core/u_control/net150 ),
+    .A3(\u_core/net156 ),
     .ZN(\u_core/u_control/_074_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_349_  (.A1(\u_core/u_control/_069_ ),
     .A2(\u_core/u_control/_071_ ),
@@ -4389,7 +4437,7 @@ module core_sram (clk,
     .A2(\u_core/u_control/irq_before [6]),
     .ZN(\u_core/u_control/_076_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_353_  (.A1(\u_core/u_control/_076_ ),
-    .A2(\u_core/u_control/net163 ),
+    .A2(\u_core/u_control/net170 ),
     .ZN(\u_core/u_control/_077_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_354_  (.A1(\u_core/u_control/_075_ ),
     .A2(\u_core/u_control/_074_ ),
@@ -4419,7 +4467,7 @@ module core_sram (clk,
     .A2(\u_core/u_control/_074_ ),
     .ZN(irq_ack_4));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_361_  (.A1(\u_core/u_control/_072_ ),
-    .A2(\u_core/u_control/net150 ),
+    .A2(\u_core/net156 ),
     .ZN(\u_core/u_control/_081_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_362_  (.A1(irq[2]),
     .A2(\u_core/u_control/irq_before [2]),
@@ -4436,22 +4484,22 @@ module core_sram (clk,
     .ZN(irq_ack_2));
  gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_control/_366_  (.A1(irq[1]),
     .A2(\u_core/u_control/irq_before [1]),
-    .A3(\u_core/u_control/net150 ),
+    .A3(\u_core/net156 ),
     .Z(irq_ack_1));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_368_  (.A1(\u_core/z [7]),
-    .A2(\u_core/u_control/net146 ),
+    .A2(\u_core/u_control/net152 ),
     .ZN(\u_core/u_control/_085_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_369_  (.I(\u_core/net154 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_369_  (.I(\u_core/net161 ),
     .ZN(\u_core/u_control/_086_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_control/_370_  (.A1(\u_core/instr [14]),
-    .A2(\u_core/net158 ),
-    .A3(\u_core/net155 ),
+    .A2(\u_core/net165 ),
+    .A3(\u_core/net162 ),
     .ZN(\u_core/u_control/_087_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_371_  (.A1(\u_core/u_control/_086_ ),
-    .A2(\u_core/net153 ),
+    .A2(\u_core/net160 ),
     .A3(\u_core/u_control/_087_ ),
     .ZN(\u_core/u_control/_088_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_372_  (.A1(\u_core/net151 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_372_  (.A1(\u_core/net158 ),
     .A2(\u_core/u_control/_088_ ),
     .ZN(\u_core/u_control/_089_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_373_  (.A1(\u_core/instr [6]),
@@ -4468,16 +4516,16 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_377_  (.A1(\u_core/instr [5]),
     .A2(\u_core/u_control/_036_ ),
     .B1(\u_core/u_control/_088_ ),
-    .B2(\u_core/instr [8]),
+    .B2(\u_core/net157 ),
     .ZN(\u_core/u_control/_094_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_378_  (.A1(\u_core/u_control/_093_ ),
     .A2(\u_core/u_control/_094_ ),
     .ZN(\u_core/u_control/_095_ ));
- gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_control/_379_  (.A1(\u_core/net155 ),
+ gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_control/_379_  (.A1(\u_core/net162 ),
     .A2(\u_core/u_control/_035_ ),
     .Z(\u_core/u_control/_096_ ));
  gf180mcu_fd_sc_mcu9t5v0__or3_1 \u_core/u_control/_380_  (.A1(\u_core/u_control/_086_ ),
-    .A2(\u_core/net153 ),
+    .A2(\u_core/net160 ),
     .A3(\u_core/u_control/_087_ ),
     .Z(\u_core/u_control/_097_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_381_  (.I(\u_core/instr [7]),
@@ -4492,7 +4540,7 @@ module core_sram (clk,
     .ZN(\u_core/u_control/_100_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_384_  (.I(\u_core/fetch_pc [3]),
     .ZN(\u_core/u_control/_101_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_385_  (.A1(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_385_  (.A1(\u_core/net169 ),
     .A2(\u_core/u_control/_036_ ),
     .B1(\u_core/u_control/_088_ ),
     .B2(\u_core/instr [6]),
@@ -4500,18 +4548,18 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_control/_386_  (.A1(\u_core/u_control/_101_ ),
     .A2(\u_core/u_control/_102_ ),
     .Z(\u_core/u_control/_103_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai221_1 \u_core/u_control/_387_  (.A1(\u_core/net159 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai221_1 \u_core/u_control/_387_  (.A1(\u_core/net166 ),
     .A2(\u_core/u_control/_096_ ),
     .B1(\u_core/u_control/_097_ ),
-    .B2(\u_core/net162 ),
+    .B2(\u_core/net169 ),
     .C(\u_core/fetch_pc [0]),
     .ZN(\u_core/u_control/_104_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_control/_388_  (.A1(\u_core/u_control/_086_ ),
-    .A2(\u_core/net153 ),
+    .A2(\u_core/net160 ),
     .A3(\u_core/u_control/_046_ ),
     .A4(\u_core/u_control/_087_ ),
     .ZN(\u_core/u_control/_105_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_389_  (.A1(\u_core/net155 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_389_  (.A1(\u_core/net162 ),
     .A2(\u_core/u_control/_047_ ),
     .A3(\u_core/u_control/_035_ ),
     .ZN(\u_core/u_control/_106_ ));
@@ -4582,12 +4630,12 @@ module core_sram (clk,
     .Z(\u_core/u_control/_123_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_control/_407_  (.A1(\u_core/u_control/_122_ ),
     .A2(\u_core/u_control/_123_ ),
-    .B(\u_core/u_control/net146 ),
+    .B(\u_core/u_control/net152 ),
     .ZN(\u_core/u_control/_124_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_408_  (.A1(\u_core/instr [0]),
     .A2(\u_core/instr [1]),
     .ZN(\u_core/u_control/_125_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_409_  (.A1(\u_core/instr [8]),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_409_  (.A1(\u_core/net157 ),
     .A2(\u_core/u_control/_125_ ),
     .ZN(\u_core/u_control/_126_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_control/_410_  (.A1(\u_core/u_control/_039_ ),
@@ -4595,18 +4643,18 @@ module core_sram (clk,
     .A3(\u_core/u_control/_045_ ),
     .A4(\u_core/u_control/_126_ ),
     .ZN(\u_core/u_control/_127_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_2 \u_core/u_control/_411_  (.A1(\u_core/u_control/entering ),
-    .A2(\u_core/i_clear ),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_4 \u_core/u_control/_411_  (.A1(\u_core/i_clear ),
+    .A2(\u_core/u_control/entering ),
     .A3(\u_core/u_control/_127_ ),
     .ZN(\u_core/u_control/_128_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_413_  (.A1(\u_core/u_control/_124_ ),
-    .A2(\u_core/u_control/net173 ),
+    .A2(\u_core/u_control/net150 ),
     .ZN(\u_core/u_control/_130_ ));
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_control/_414_  (.A1(\u_core/u_control/_032_ ),
     .A2(\u_core/u_control/_127_ ),
     .Z(\u_core/u_control/_131_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_416_  (.A1(\u_core/data [7]),
-    .A2(\u_core/u_control/net142 ),
+    .A2(\u_core/u_control/net149 ),
     .ZN(\u_core/u_control/_133_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_control/_417_  (.A1(\u_core/u_control/_085_ ),
     .A2(\u_core/u_control/_130_ ),
@@ -4614,7 +4662,7 @@ module core_sram (clk,
     .ZN(\u_core/target [7]));
  gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_control/_418_  (.A1(\u_core/instr [14]),
     .A2(\u_core/u_control/_037_ ),
-    .A3(\u_core/net155 ),
+    .A3(\u_core/net162 ),
     .A4(\u_core/u_control/_038_ ),
     .ZN(\u_core/u_control/_134_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_control/_419_  (.A1(\u_core/u_control/_095_ ),
@@ -4628,11 +4676,11 @@ module core_sram (clk,
     .A2(\u_core/u_control/_136_ ),
     .ZN(\u_core/u_control/_137_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_control/_422_  (.A1(\u_core/z [6]),
-    .A2(\u_core/u_control/net146 ),
-    .B(\u_core/u_control/net173 ),
+    .A2(\u_core/u_control/net152 ),
+    .B(\u_core/u_control/net150 ),
     .ZN(\u_core/u_control/_138_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_423_  (.A1(\u_core/data [6]),
-    .A2(\u_core/u_control/net142 ),
+    .A2(\u_core/u_control/net149 ),
     .ZN(\u_core/u_control/_139_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_control/_424_  (.A1(\u_core/u_control/_137_ ),
     .A2(\u_core/u_control/_138_ ),
@@ -4642,16 +4690,16 @@ module core_sram (clk,
     .A2(\u_core/u_control/_094_ ),
     .A3(\u_core/u_control/_116_ ),
     .ZN(\u_core/u_control/_140_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_426_  (.A1(\u_core/u_control/net146 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_426_  (.A1(\u_core/u_control/net152 ),
     .A2(\u_core/u_control/_140_ ),
     .ZN(\u_core/u_control/_141_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_control/_427_  (.A1(\u_core/z [5]),
-    .A2(\u_core/u_control/net146 ),
-    .B(\u_core/u_control/net173 ),
+    .A2(\u_core/u_control/net152 ),
+    .B(\u_core/u_control/net150 ),
     .C(\u_core/u_control/_141_ ),
     .ZN(\u_core/u_control/_142_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_428_  (.A1(\u_core/data [5]),
-    .A2(\u_core/u_control/net142 ),
+    .A2(\u_core/u_control/net149 ),
     .ZN(\u_core/u_control/_143_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_429_  (.A1(\u_core/u_control/_142_ ),
     .A2(\u_core/u_control/_143_ ),
@@ -4663,16 +4711,16 @@ module core_sram (clk,
     .A2(\u_core/u_control/_099_ ),
     .A3(\u_core/u_control/_144_ ),
     .ZN(\u_core/u_control/_145_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_432_  (.A1(\u_core/u_control/net146 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_432_  (.A1(\u_core/u_control/net152 ),
     .A2(\u_core/u_control/_145_ ),
     .ZN(\u_core/u_control/_146_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_control/_433_  (.A1(\u_core/z [4]),
-    .A2(\u_core/u_control/net146 ),
-    .B(\u_core/u_control/net173 ),
+    .A2(\u_core/u_control/net152 ),
+    .B(\u_core/u_control/net150 ),
     .C(\u_core/u_control/_146_ ),
     .ZN(\u_core/u_control/_147_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_434_  (.A1(\u_core/data [4]),
-    .A2(\u_core/u_control/net142 ),
+    .A2(\u_core/u_control/net149 ),
     .ZN(\u_core/u_control/_148_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_435_  (.A1(\u_core/u_control/_147_ ),
     .A2(\u_core/u_control/_148_ ),
@@ -4687,17 +4735,17 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_control/_438_  (.A1(\u_core/u_control/_149_ ),
     .A2(\u_core/u_control/_150_ ),
     .Z(\u_core/u_control/_151_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_439_  (.A1(\u_core/u_control/net146 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_439_  (.A1(\u_core/u_control/net152 ),
     .A2(\u_core/u_control/_151_ ),
     .ZN(\u_core/u_control/_152_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_control/_440_  (.A1(\u_core/z [3]),
-    .A2(\u_core/u_control/net146 ),
-    .B(\u_core/u_control/net173 ),
+    .A2(\u_core/u_control/net152 ),
+    .B(\u_core/u_control/net150 ),
     .C(\u_core/u_control/_152_ ),
     .ZN(\u_core/u_control/_153_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_441_  (.A1(\u_core/u_control/vector [3]),
-    .A2(\u_core/u_control/net148 ),
-    .B1(\u_core/u_control/net142 ),
+    .A2(\u_core/u_control/net154 ),
+    .B1(\u_core/u_control/net149 ),
     .B2(\u_core/data [3]),
     .ZN(\u_core/u_control/_154_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_442_  (.A1(\u_core/u_control/_153_ ),
@@ -4706,17 +4754,17 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__xnor2_1 \u_core/u_control/_443_  (.A1(\u_core/u_control/_109_ ),
     .A2(\u_core/u_control/_111_ ),
     .ZN(\u_core/u_control/_155_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_444_  (.A1(\u_core/u_control/net146 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_444_  (.A1(\u_core/u_control/net152 ),
     .A2(\u_core/u_control/_155_ ),
     .ZN(\u_core/u_control/_156_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_control/_445_  (.A1(\u_core/z [2]),
-    .A2(\u_core/u_control/net146 ),
-    .B(\u_core/u_control/net173 ),
+    .A2(\u_core/u_control/net152 ),
+    .B(\u_core/u_control/net150 ),
     .C(\u_core/u_control/_156_ ),
     .ZN(\u_core/u_control/_157_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_446_  (.A1(\u_core/u_control/vector [2]),
-    .A2(\u_core/u_control/net148 ),
-    .B1(\u_core/u_control/net142 ),
+    .A2(\u_core/u_control/net154 ),
+    .B1(\u_core/u_control/net149 ),
     .B2(\u_core/data [2]),
     .ZN(\u_core/u_control/_158_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_447_  (.A1(\u_core/u_control/_157_ ),
@@ -4724,10 +4772,10 @@ module core_sram (clk,
     .ZN(\u_core/target [2]));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_448_  (.I(\u_core/fetch_pc [0]),
     .ZN(\u_core/u_control/_159_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai22_1 \u_core/u_control/_449_  (.A1(\u_core/net159 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai22_1 \u_core/u_control/_449_  (.A1(\u_core/net166 ),
     .A2(\u_core/u_control/_096_ ),
     .B1(\u_core/u_control/_097_ ),
-    .B2(\u_core/net162 ),
+    .B2(\u_core/net169 ),
     .ZN(\u_core/u_control/_160_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_450_  (.A1(\u_core/u_control/_159_ ),
     .A2(\u_core/u_control/_160_ ),
@@ -4746,39 +4794,39 @@ module core_sram (clk,
     .ZN(\u_core/u_control/_164_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_control/_454_  (.A1(\u_core/u_control/_163_ ),
     .A2(\u_core/u_control/_164_ ),
-    .B(\u_core/u_control/net146 ),
+    .B(\u_core/u_control/net152 ),
     .ZN(\u_core/u_control/_165_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_control/_455_  (.A1(\u_core/z [1]),
-    .A2(\u_core/u_control/net146 ),
-    .B(\u_core/u_control/net173 ),
+    .A2(\u_core/u_control/net152 ),
+    .B(\u_core/u_control/net150 ),
     .C(\u_core/u_control/_165_ ),
     .ZN(\u_core/u_control/_166_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_456_  (.A1(\u_core/u_control/vector [1]),
-    .A2(\u_core/u_control/net148 ),
-    .B1(\u_core/u_control/net142 ),
+    .A2(\u_core/u_control/net154 ),
+    .B1(\u_core/u_control/net149 ),
     .B2(\u_core/data [1]),
     .ZN(\u_core/u_control/_167_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_457_  (.A1(\u_core/u_control/_166_ ),
     .A2(\u_core/u_control/_167_ ),
     .ZN(\u_core/target [1]));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_458_  (.A1(\u_core/u_control/vector [0]),
-    .A2(\u_core/u_control/net148 ),
+    .A2(\u_core/u_control/net154 ),
     .ZN(\u_core/u_control/_168_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_459_  (.A1(\u_core/u_control/_039_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_459_  (.A1(\u_core/u_control/net152 ),
     .A2(\u_core/u_control/_041_ ),
     .ZN(\u_core/u_control/_169_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_control/_460_  (.A1(\u_core/instr [8]),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_control/_460_  (.A1(\u_core/net157 ),
     .A2(\u_core/u_control/_169_ ),
     .A3(\u_core/u_control/_125_ ),
     .ZN(\u_core/u_control/_170_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_461_  (.A1(\u_core/u_control/net148 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_461_  (.A1(\u_core/u_control/net154 ),
     .A2(\u_core/u_control/_045_ ),
     .A3(\u_core/u_control/_170_ ),
     .ZN(\u_core/u_control/_171_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_462_  (.A1(\u_core/u_control/_159_ ),
     .A2(\u_core/u_control/_160_ ),
     .ZN(\u_core/u_control/_172_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_control/_463_  (.A1(\u_core/u_control/net146 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_control/_463_  (.A1(\u_core/u_control/net152 ),
     .A2(\u_core/u_control/_104_ ),
     .A3(\u_core/u_control/_172_ ),
     .ZN(\u_core/u_control/_173_ ));
@@ -4788,10 +4836,10 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_465_  (.A1(\u_core/u_control/_173_ ),
     .A2(\u_core/u_control/_174_ ),
     .ZN(\u_core/u_control/_175_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_466_  (.A1(\u_core/data [0]),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_466_  (.A1(\u_core/net86 ),
     .A2(\u_core/u_control/_171_ ),
     .B1(\u_core/u_control/_175_ ),
-    .B2(\u_core/u_control/net173 ),
+    .B2(\u_core/u_control/net150 ),
     .ZN(\u_core/u_control/_176_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_467_  (.A1(\u_core/u_control/_168_ ),
     .A2(\u_core/u_control/_176_ ),
@@ -4802,7 +4850,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_control/_469_  (.A1(\u_core/u_control/_177_ ),
     .A2(\u_core/u_control/_122_ ),
     .Z(\u_core/u_control/_178_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_470_  (.I(\u_core/instr [8]),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_470_  (.I(\u_core/net157 ),
     .ZN(\u_core/u_control/_179_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_control/_471_  (.A1(\u_core/u_control/_179_ ),
     .A2(\u_core/u_control/_096_ ),
@@ -4814,18 +4862,18 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__oai31_1 \u_core/u_control/_473_  (.A1(\u_core/u_control/_177_ ),
     .A2(\u_core/u_control/_122_ ),
     .A3(\u_core/u_control/_181_ ),
-    .B(\u_core/u_control/net146 ),
+    .B(\u_core/u_control/net152 ),
     .ZN(\u_core/u_control/_182_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_control/_474_  (.A1(\u_core/u_control/_178_ ),
     .A2(\u_core/u_control/_181_ ),
     .B(\u_core/u_control/_182_ ),
     .ZN(\u_core/u_control/_183_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_control/_475_  (.A1(\u_core/z [8]),
-    .A2(\u_core/u_control/net146 ),
-    .B(\u_core/u_control/net173 ),
+    .A2(\u_core/u_control/net152 ),
+    .B(\u_core/u_control/net150 ),
     .ZN(\u_core/u_control/_184_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_476_  (.A1(\u_core/u_control/pc8 ),
-    .A2(\u_core/u_control/net142 ),
+    .A2(\u_core/u_control/net149 ),
     .ZN(\u_core/u_control/_185_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_control/_477_  (.A1(\u_core/u_control/_183_ ),
     .A2(\u_core/u_control/_184_ ),
@@ -4838,65 +4886,65 @@ module core_sram (clk,
     .A2(\u_core/u_control/_131_ ),
     .ZN(\u_core/u_control/_187_ ));
  gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_control/_480_  (.A1(\u_core/waited [1]),
-    .A2(\u_core/u_control/net173 ),
+    .A2(\u_core/u_control/net150 ),
     .Z(\u_core/u_control/_188_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_481_  (.A1(\u_core/waited [1]),
-    .A2(\u_core/u_control/net144 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_2 \u_core/u_control/_481_  (.A1(\u_core/waited [1]),
+    .A2(\u_core/u_control/_128_ ),
     .ZN(\u_core/u_control/_189_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_482_  (.A1(\u_core/waited [1]),
-    .A2(\u_core/u_control/net144 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_2 \u_core/u_control/_482_  (.A1(\u_core/u_control/_128_ ),
+    .A2(\u_core/waited [1]),
     .ZN(\u_core/u_control/_190_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_2 \u_core/u_control/_483_  (.A1(\u_core/u_control/_189_ ),
     .A2(\u_core/u_control/_052_ ),
     .B(\u_core/u_control/_190_ ),
     .ZN(\u_core/u_control/_191_ ));
- gf180mcu_fd_sc_mcu9t5v0__xor2_2 \u_core/u_control/_484_  (.A1(\u_core/waited [2]),
-    .A2(\u_core/u_control/_191_ ),
+ gf180mcu_fd_sc_mcu9t5v0__xor2_2 \u_core/u_control/_484_  (.A1(\u_core/u_control/_191_ ),
+    .A2(\u_core/waited [2]),
     .Z(\u_core/u_control/_192_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_2 \u_core/u_control/_485_  (.A1(\u_core/u_control/_051_ ),
-    .A2(\u_core/u_control/_192_ ),
-    .A3(\u_core/u_control/_053_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_4 \u_core/u_control/_485_  (.A1(\u_core/u_control/_051_ ),
+    .A2(\u_core/u_control/_053_ ),
+    .A3(\u_core/u_control/_192_ ),
     .ZN(\u_core/u_control/_193_ ));
- gf180mcu_fd_sc_mcu9t5v0__xnor2_1 \u_core/u_control/_486_  (.A1(\u_core/u_control/net143 ),
-    .A2(\u_core/waited [1]),
+ gf180mcu_fd_sc_mcu9t5v0__xnor2_2 \u_core/u_control/_486_  (.A1(\u_core/waited [1]),
+    .A2(\u_core/u_control/net151 ),
     .ZN(\u_core/u_control/_194_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_487_  (.A1(\u_core/u_control/_194_ ),
-    .A2(\u_core/u_control/_051_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_4 \u_core/u_control/_487_  (.A1(\u_core/u_control/_051_ ),
+    .A2(\u_core/u_control/_194_ ),
     .ZN(\u_core/u_control/_195_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi211_4 \u_core/u_control/_488_  (.A1(\u_core/u_control/net170 ),
-    .A2(\u_core/u_control/net171 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi211_4 \u_core/u_control/_488_  (.A1(\u_core/u_control/net181 ),
+    .A2(\u_core/u_control/_194_ ),
     .B(\u_core/u_control/_192_ ),
     .C(\u_core/u_control/_195_ ),
     .ZN(\u_core/u_control/_196_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi21_4 \u_core/u_control/_489_  (.A1(\u_core/u_control/net141 ),
-    .A2(\u_core/u_control/_188_ ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi21_2 \u_core/u_control/_489_  (.A1(\u_core/u_control/_188_ ),
+    .A2(\u_core/u_control/_193_ ),
     .B(\u_core/u_control/_196_ ),
     .ZN(\u_core/u_control/_197_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_2 \u_core/u_control/_490_  (.A1(\u_core/u_control/_187_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_490_  (.A1(\u_core/u_control/_187_ ),
     .A2(\u_core/u_control/_197_ ),
     .ZN(\u_core/pull ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_491_  (.A1(\u_core/u_control/_186_ ),
-    .A2(\u_core/u_control/net147 ),
+    .A2(\u_core/u_control/net153 ),
     .ZN(\u_core/u_control/_198_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_492_  (.I(\u_core/u_control/_198_ ),
     .ZN(\u_core/execute ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_493_  (.A1(\u_core/u_control/_188_ ),
-    .A2(\u_core/u_control/net172 ),
+    .A2(\u_core/u_control/net148 ),
     .ZN(\u_core/u_control/_199_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_494_  (.A1(\u_core/instr [6]),
     .A2(\u_core/u_control/_098_ ),
     .ZN(\u_core/u_control/_200_ ));
- gf180mcu_fd_sc_mcu9t5v0__and4_1 \u_core/u_control/_495_  (.A1(\u_core/instr [8]),
+ gf180mcu_fd_sc_mcu9t5v0__and4_1 \u_core/u_control/_495_  (.A1(\u_core/net157 ),
     .A2(\u_core/u_control/_169_ ),
     .A3(\u_core/u_control/_125_ ),
     .A4(\u_core/u_control/_200_ ),
     .Z(\u_core/u_control/_201_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand4_1 \u_core/u_control/_496_  (.A1(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand4_1 \u_core/u_control/_496_  (.A1(\u_core/net169 ),
     .A2(\u_core/u_control/_042_ ),
     .A3(\u_core/u_control/_043_ ),
     .A4(\u_core/u_control/_201_ ),
     .ZN(\u_core/u_control/_202_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_497_  (.A1(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_497_  (.A1(\u_core/net169 ),
     .A2(\u_core/u_control/_042_ ),
     .ZN(\u_core/u_control/_203_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_498_  (.A1(\u_core/instr [4]),
@@ -4906,19 +4954,19 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_499_  (.A1(\u_core/u_control/_201_ ),
     .A2(\u_core/u_control/_204_ ),
     .ZN(\u_core/u_control/_205_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_500_  (.A1(\u_core/net154 ),
-    .A2(\u_core/net153 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_500_  (.A1(\u_core/net161 ),
+    .A2(\u_core/net160 ),
     .ZN(\u_core/u_control/_206_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_501_  (.I(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_501_  (.I(\u_core/net169 ),
     .ZN(\u_core/u_control/_207_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_502_  (.A1(\u_core/net152 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_502_  (.A1(\u_core/net159 ),
     .A2(\u_core/u_control/_207_ ),
     .ZN(\u_core/u_control/_208_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_503_  (.A1(\u_core/instr [14]),
     .A2(\u_core/u_control/_037_ ),
-    .A3(\u_core/net155 ),
+    .A3(\u_core/net162 ),
     .ZN(\u_core/u_control/_209_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_504_  (.A1(\u_core/net152 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_504_  (.A1(\u_core/net159 ),
     .A2(\u_core/u_control/_179_ ),
     .A3(\u_core/u_control/_206_ ),
     .ZN(\u_core/u_control/_210_ ));
@@ -4931,12 +4979,12 @@ module core_sram (clk,
     .B(\u_core/u_control/_211_ ),
     .ZN(\u_core/u_control/_212_ ));
  gf180mcu_fd_sc_mcu9t5v0__or4_1 \u_core/u_control/_507_  (.A1(\u_core/instr [14]),
-    .A2(\u_core/net158 ),
-    .A3(\u_core/net155 ),
-    .A4(\u_core/net152 ),
+    .A2(\u_core/net165 ),
+    .A3(\u_core/net162 ),
+    .A4(\u_core/net159 ),
     .Z(\u_core/u_control/_213_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_508_  (.A1(\u_core/u_control/_086_ ),
-    .A2(\u_core/net153 ),
+    .A2(\u_core/net160 ),
     .A3(\u_core/u_control/_213_ ),
     .ZN(\u_core/u_control/_214_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_509_  (.A1(\u_core/u_control/_088_ ),
@@ -4957,7 +5005,7 @@ module core_sram (clk,
     .ZN(\u_core/u_control/_218_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_513_  (.I(\u_core/u_control/_212_ ),
     .ZN(\u_core/u_control/_219_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_514_  (.I(\u_core/net159 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_514_  (.I(\u_core/net166 ),
     .ZN(\u_core/u_control/_220_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_control/_515_  (.I0(\u_core/data [3]),
     .I1(\u_core/data [2]),
@@ -4966,13 +5014,13 @@ module core_sram (clk,
     .S0(\u_core/u_control/_220_ ),
     .S1(\u_core/u_control/_211_ ),
     .Z(\u_core/u_control/_221_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_516_  (.A1(\u_core/net160 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_516_  (.A1(\u_core/net167 ),
     .A2(\u_core/u_control/_221_ ),
     .ZN(\u_core/u_control/_222_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_517_  (.A1(\u_core/u_control/_220_ ),
-    .A2(\u_core/net160 ),
+    .A2(\u_core/net167 ),
     .ZN(\u_core/u_control/_223_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_control/_518_  (.I0(\u_core/data [1]),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_2 \u_core/u_control/_518_  (.I0(\u_core/data [1]),
     .I1(\u_core/rd [1]),
     .S(\u_core/u_control/_211_ ),
     .Z(\u_core/u_control/_224_ ));
@@ -4982,9 +5030,9 @@ module core_sram (clk,
     .Z(\u_core/u_control/_225_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi221_2 \u_core/u_control/_520_  (.A1(\u_core/u_control/_223_ ),
     .A2(\u_core/u_control/_224_ ),
-    .B1(\u_core/u_control/_225_ ),
-    .B2(\u_core/u_control/_125_ ),
-    .C(\u_core/net161 ),
+    .B1(\u_core/u_control/_125_ ),
+    .B2(\u_core/u_control/_225_ ),
+    .C(\u_core/net168 ),
     .ZN(\u_core/u_control/_226_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_control/_521_  (.I0(\u_core/data [7]),
     .I1(\u_core/data [6]),
@@ -4993,7 +5041,7 @@ module core_sram (clk,
     .S0(\u_core/u_control/_220_ ),
     .S1(\u_core/u_control/_211_ ),
     .Z(\u_core/u_control/_227_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_522_  (.A1(\u_core/net160 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_522_  (.A1(\u_core/net167 ),
     .A2(\u_core/u_control/_227_ ),
     .ZN(\u_core/u_control/_228_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_control/_523_  (.I0(\u_core/data [5]),
@@ -5010,34 +5058,34 @@ module core_sram (clk,
     .B2(\u_core/u_control/_230_ ),
     .C(\u_core/u_control/_042_ ),
     .ZN(\u_core/u_control/_231_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_526_  (.A1(\u_core/u_control/_226_ ),
-    .A2(\u_core/u_control/_222_ ),
-    .B1(\u_core/u_control/_228_ ),
-    .B2(\u_core/u_control/_231_ ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_526_  (.A1(\u_core/u_control/_222_ ),
+    .A2(\u_core/u_control/_226_ ),
+    .B1(\u_core/u_control/_231_ ),
+    .B2(\u_core/u_control/_228_ ),
     .ZN(\u_core/u_control/_232_ ));
  gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_control/_527_  (.A1(\u_core/u_control/_232_ ),
-    .A2(\u_core/net151 ),
+    .A2(\u_core/net158 ),
     .Z(\u_core/u_control/_233_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_528_  (.A1(\u_core/sreg [0]),
     .A2(\u_core/u_control/_125_ ),
     .ZN(\u_core/u_control/_234_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_control/_529_  (.I0(\u_core/sreg [2]),
     .I1(\u_core/sreg [3]),
-    .S(\u_core/net159 ),
+    .S(\u_core/net166 ),
     .Z(\u_core/u_control/_235_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_control/_530_  (.A1(\u_core/sreg [1]),
     .A2(\u_core/u_control/_223_ ),
     .B1(\u_core/u_control/_235_ ),
-    .B2(\u_core/net160 ),
-    .C(\u_core/net161 ),
+    .B2(\u_core/net167 ),
+    .C(\u_core/net168 ),
     .ZN(\u_core/u_control/_236_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_531_  (.A1(\u_core/net159 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_531_  (.A1(\u_core/net166 ),
     .A2(\u_core/u_control/_027_ ),
     .ZN(\u_core/u_control/_237_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_control/_532_  (.A1(\u_core/net159 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_control/_532_  (.A1(\u_core/net166 ),
     .A2(\u_core/sreg [6]),
     .B(\u_core/u_control/_237_ ),
-    .C(\u_core/net160 ),
+    .C(\u_core/net167 ),
     .ZN(\u_core/u_control/_238_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_control/_533_  (.A1(\u_core/sreg [5]),
     .A2(\u_core/u_control/_223_ ),
@@ -5050,11 +5098,11 @@ module core_sram (clk,
     .B1(\u_core/u_control/_238_ ),
     .B2(\u_core/u_control/_239_ ),
     .ZN(\u_core/u_control/_240_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_control/_535_  (.A1(\u_core/net152 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_control/_535_  (.A1(\u_core/net159 ),
     .A2(\u_core/u_control/_240_ ),
     .B(\u_core/u_control/_088_ ),
     .ZN(\u_core/u_control/_241_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_control/_536_  (.A1(\u_core/net152 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_control/_536_  (.A1(\u_core/net159 ),
     .A2(\u_core/u_control/_240_ ),
     .B(\u_core/u_control/_241_ ),
     .ZN(\u_core/u_control/_242_ ));
@@ -5099,14 +5147,14 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_control/_548_  (.A1(\u_core/u_control/_242_ ),
     .A2(\u_core/u_control/_253_ ),
     .ZN(\u_core/u_control/_254_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_control/_549_  (.A1(\u_core/u_control/_219_ ),
-    .A2(\u_core/u_control/_233_ ),
+ gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_control/_549_  (.A1(\u_core/u_control/_233_ ),
+    .A2(\u_core/u_control/_219_ ),
     .B(\u_core/u_control/_254_ ),
     .C(\u_core/u_control/_216_ ),
     .ZN(\u_core/u_control/_255_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_control/_550_  (.A1(\u_core/u_control/_218_ ),
     .A2(\u_core/u_control/_255_ ),
-    .B(\u_core/u_control/net148 ),
+    .B(\u_core/u_control/net154 ),
     .ZN(\u_core/u_control/_256_ ));
  gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_control/_551_  (.A1(\u_core/u_control/_199_ ),
     .A2(\u_core/u_control/_256_ ),
@@ -5118,21 +5166,21 @@ module core_sram (clk,
     .A3(\u_core/u_control/_257_ ),
     .ZN(\u_core/i_set ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_control/_554_  (.A1(\u_core/u_control/_188_ ),
-    .A2(\u_core/u_control/net172 ),
+    .A2(\u_core/u_control/net148 ),
     .B(\u_core/u_control/_256_ ),
     .ZN(\u_core/flow_hold ));
- gf180mcu_fd_sc_mcu9t5v0__aoi21_2 \u_core/u_control/_555_  (.A1(\u_core/u_control/net171 ),
-    .A2(\u_core/u_control/net141 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi21_2 \u_core/u_control/_555_  (.A1(\u_core/u_control/_194_ ),
+    .A2(\u_core/u_control/_193_ ),
     .B(\u_core/u_control/_196_ ),
     .ZN(\u_core/u_control/_258_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_2 \u_core/u_control/_556_  (.A1(\u_core/u_control/_187_ ),
     .A2(\u_core/u_control/_258_ ),
     .ZN(\u_core/sp_up ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_557_  (.A1(trace_pc_7),
-    .A2(\u_core/u_control/net148 ),
+    .A2(\u_core/u_control/net154 ),
     .ZN(\u_core/u_control/_259_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_558_  (.A1(\u_core/fetch_pc [7]),
-    .A2(\u_core/u_control/net147 ),
+    .A2(\u_core/u_control/net153 ),
     .ZN(\u_core/u_control/_260_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_control/_559_  (.A1(\u_core/u_control/_259_ ),
     .A2(\u_core/u_control/_260_ ),
@@ -5143,7 +5191,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_561_  (.A1(\u_core/u_control/_186_ ),
     .A2(\u_core/u_control/_261_ ),
     .ZN(\u_core/u_control/_262_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi21_4 \u_core/u_control/_562_  (.A1(\u_core/u_control/net147 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi21_2 \u_core/u_control/_562_  (.A1(\u_core/u_control/net153 ),
     .A2(\u_core/u_control/_262_ ),
     .B(\u_core/u_control/_197_ ),
     .ZN(\u_core/push ));
@@ -5156,7 +5204,7 @@ module core_sram (clk,
     .ZN(\u_core/flow_done ));
  gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_control/_565_  (.A1(\u_core/u_control/_018_ ),
     .A2(\u_core/u_control/_019_ ),
-    .A3(\u_core/u_control/net163 ),
+    .A3(\u_core/u_control/net170 ),
     .Z(\u_core/u_control/_264_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_566_  (.A1(\u_core/u_control/_264_ ),
     .A2(\u_core/u_control/_021_ ),
@@ -5176,7 +5224,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_control/_570_  (.I(rst_n),
     .ZN(\u_core/u_control/_266_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_571_  (.A1(\u_core/u_control/_266_ ),
-    .A2(\u_core/u_control/net148 ),
+    .A2(\u_core/u_control/net154 ),
     .A3(\u_core/u_control/_257_ ),
     .ZN(\u_core/u_control/_000_ ));
  gf180mcu_fd_sc_mcu9t5v0__buf_1 \u_core/u_control/_572_  (.I(rst_n),
@@ -5207,15 +5255,15 @@ module core_sram (clk,
     .A3(\u_core/u_control/_269_ ),
     .ZN(\u_core/u_control/_270_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_control/_580_  (.A1(rst_n),
-    .A2(\u_core/u_control/net150 ),
+    .A2(\u_core/net156 ),
     .ZN(\u_core/u_control/_271_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_control/_581_  (.I0(\u_core/u_control/_270_ ),
     .I1(\u_core/u_control/vector [0]),
     .S(\u_core/u_control/_271_ ),
     .Z(\u_core/u_control/_005_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi211_1 \u_core/u_control/_582_  (.A1(\u_core/waited [1]),
-    .A2(\u_core/u_control/net172 ),
-    .B(\u_core/u_control/net147 ),
+    .A2(\u_core/u_control/net148 ),
+    .B(\u_core/u_control/net153 ),
     .C(\u_core/u_control/_266_ ),
     .ZN(\u_core/u_control/_006_ ));
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_control/_583_  (.A1(irq[9]),
@@ -5228,7 +5276,7 @@ module core_sram (clk,
     .ZN(\u_core/u_control/_272_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_control/_586_  (.A1(\u_core/u_control/_272_ ),
     .A2(\u_core/u_control/_021_ ),
-    .B(\u_core/u_control/net163 ),
+    .B(\u_core/u_control/net170 ),
     .ZN(\u_core/u_control/_273_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_control/_587_  (.A1(irq[1]),
     .A2(\u_core/u_control/irq_before [1]),
@@ -5260,11 +5308,11 @@ module core_sram (clk,
     .Z(\u_core/u_control/_013_ ));
  gf180mcu_fd_sc_mcu9t5v0__and4_1 \u_core/u_control/_595_  (.A1(rst_n),
     .A2(\u_core/u_control/_186_ ),
-    .A3(\u_core/u_control/net142 ),
+    .A3(\u_core/u_control/net149 ),
     .A4(\u_core/u_control/_196_ ),
     .Z(\u_core/u_control/_277_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_control/_596_  (.I0(\u_core/u_control/pc8 ),
-    .I1(\u_core/data [0]),
+    .I1(\u_core/net86 ),
     .S(\u_core/u_control/_277_ ),
     .Z(\u_core/u_control/_014_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_control/_597_  (.I0(\u_core/u_control/_264_ ),
@@ -5278,7 +5326,7 @@ module core_sram (clk,
     .A2(\u_core/u_control/_098_ ),
     .A3(\u_core/u_control/_125_ ),
     .ZN(\u_core/u_control/_278_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_600_  (.A1(\u_core/instr [8]),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_control/_600_  (.A1(\u_core/net157 ),
     .A2(\u_core/u_control/_203_ ),
     .A3(\u_core/u_control/_278_ ),
     .ZN(\u_core/u_control/_279_ ));
@@ -5305,10 +5353,10 @@ module core_sram (clk,
     .B(\u_core/u_control/_266_ ),
     .ZN(\u_core/u_control/_017_ ));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_control/_606_  (.D(\u_core/u_control/_006_ ),
-    .CLK(clknet_leaf_22_clk_regs),
+    .CLK(clknet_leaf_23_clk_regs),
     .Q(\u_core/u_control/entering ));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_control/_607_  (.D(\u_core/u_control/_015_ ),
-    .CLK(clknet_leaf_21_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/u_control/vector [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_control/_608_  (.D(\u_core/u_control/_011_ ),
     .CLK(clknet_leaf_21_clk_regs),
@@ -5320,7 +5368,7 @@ module core_sram (clk,
     .CLK(clknet_leaf_21_clk_regs),
     .Q(\u_core/u_control/vector [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_control/_611_  (.D(\u_core/u_control/_000_ ),
-    .CLK(clknet_leaf_5_clk_regs),
+    .CLK(clknet_leaf_6_clk_regs),
     .Q(\u_core/u_control/jumped ));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_control/_612_  (.D(\u_core/u_control/_004_ ),
     .CLK(clknet_leaf_23_clk_regs),
@@ -5335,7 +5383,7 @@ module core_sram (clk,
     .CLK(clknet_leaf_23_clk_regs),
     .Q(\u_core/u_control/irq_before [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_control/_616_  (.D(\u_core/u_control/_013_ ),
-    .CLK(clknet_leaf_23_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/u_control/irq_before [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_control/_617_  (.D(\u_core/u_control/_012_ ),
     .CLK(clknet_leaf_21_clk_regs),
@@ -5353,109 +5401,101 @@ module core_sram (clk,
     .CLK(clknet_leaf_23_clk_regs),
     .Q(\u_core/u_control/irq_before [10]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_control/_622_  (.D(\u_core/u_control/_017_ ),
-    .CLK(clknet_leaf_1_clk_regs),
+    .CLK(clknet_leaf_6_clk_regs),
     .Q(\u_core/u_control/one_more ));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_control/_623_  (.D(\u_core/u_control/_014_ ),
-    .CLK(clknet_leaf_5_clk_regs),
+    .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_control/pc8 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place141  (.I(\u_core/u_control/_193_ ),
-    .Z(\u_core/u_control/net141 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place142  (.I(\u_core/u_control/_131_ ),
-    .Z(\u_core/u_control/net142 ));
- gf180mcu_fd_sc_mcu9t5v0__clkbuf_8 \u_core/u_control/place143  (.I(\u_core/u_control/net144 ),
-    .Z(\u_core/u_control/net143 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place144  (.I(\u_core/u_control/_128_ ),
-    .Z(\u_core/u_control/net144 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place146  (.I(\u_core/u_control/_039_ ),
-    .Z(\u_core/u_control/net146 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place147  (.I(\u_core/u_control/_032_ ),
-    .Z(\u_core/u_control/net147 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place148  (.I(\u_core/u_control/_029_ ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place148  (.I(\u_core/u_control/_193_ ),
     .Z(\u_core/u_control/net148 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place150  (.I(\u_core/i_clear ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place149  (.I(\u_core/u_control/_131_ ),
+    .Z(\u_core/u_control/net149 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place150  (.I(\u_core/u_control/net151 ),
     .Z(\u_core/u_control/net150 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place163  (.I(\u_core/u_control/_020_ ),
-    .Z(\u_core/u_control/net163 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/rebuffer170  (.I(\u_core/u_control/_052_ ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place151  (.I(\u_core/u_control/_128_ ),
+    .Z(\u_core/u_control/net151 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place152  (.I(\u_core/u_control/_039_ ),
+    .Z(\u_core/u_control/net152 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place153  (.I(\u_core/u_control/_032_ ),
+    .Z(\u_core/u_control/net153 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place154  (.I(\u_core/u_control/_029_ ),
+    .Z(\u_core/u_control/net154 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/place170  (.I(\u_core/u_control/_020_ ),
     .Z(\u_core/u_control/net170 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/rebuffer171  (.I(\u_core/u_control/_194_ ),
-    .Z(\u_core/u_control/net171 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/rebuffer172  (.I(\u_core/u_control/net141 ),
-    .Z(\u_core/u_control/net172 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/rebuffer173  (.I(\u_core/u_control/net143 ),
-    .Z(\u_core/u_control/net173 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_control/rebuffer181  (.I(\u_core/u_control/_052_ ),
+    .Z(\u_core/u_control/net181 ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_2 \u_core/u_data/_325_  (.I(\u_core/pull ),
     .ZN(\u_core/u_data/_021_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_4 \u_core/u_data/_326_  (.A1(\u_core/sp_up ),
-    .A2(\u_core/push ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_2 \u_core/u_data/_326_  (.A1(\u_core/push ),
+    .A2(\u_core/sp_up ),
     .ZN(\u_core/u_data/_022_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_4 \u_core/u_data/_327_  (.A1(\u_core/u_data/_022_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_2 \u_core/u_data/_327_  (.A1(\u_core/u_data/_022_ ),
     .A2(\u_core/u_data/_021_ ),
     .ZN(\u_core/u_data/_023_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/_328_  (.A1(\u_core/net160 ),
-    .A2(\u_core/net159 ),
-    .A3(\u_core/net161 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/_328_  (.A1(\u_core/net167 ),
+    .A2(\u_core/net166 ),
+    .A3(\u_core/net168 ),
     .ZN(\u_core/u_data/_024_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_329_  (.I(\u_core/u_data/_024_ ),
     .ZN(\u_core/u_data/_025_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_330_  (.I(\u_core/net158 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_330_  (.I(\u_core/net165 ),
     .ZN(\u_core/u_data/_026_ ));
- gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_data/_331_  (.A1(\u_core/net155 ),
-    .A2(\u_core/net152 ),
+ gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_data/_331_  (.A1(\u_core/net162 ),
+    .A2(\u_core/net159 ),
     .Z(\u_core/u_data/_027_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_data/_332_  (.A1(\u_core/u_data/_026_ ),
     .A2(\u_core/instr [14]),
-    .A3(\u_core/net153 ),
+    .A3(\u_core/net160 ),
     .A4(\u_core/u_data/_027_ ),
     .ZN(\u_core/u_data/_028_ ));
- gf180mcu_fd_sc_mcu9t5v0__and4_1 \u_core/u_data/_333_  (.A1(\u_core/net154 ),
-    .A2(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__and4_1 \u_core/u_data/_333_  (.A1(\u_core/net161 ),
+    .A2(\u_core/net169 ),
     .A3(\u_core/u_data/_025_ ),
     .A4(\u_core/u_data/_028_ ),
     .Z(\u_core/u_data/_029_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_4 \u_core/u_data/_334_  (.A1(\u_core/u_data/_023_ ),
-    .A2(\u_core/u_data/_029_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_2 \u_core/u_data/_334_  (.A1(\u_core/u_data/_029_ ),
+    .A2(\u_core/u_data/_023_ ),
     .ZN(\u_core/u_data/_030_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_335_  (.A1(\u_core/pointer [0]),
-    .A2(\u_core/u_data/net131 ),
+    .A2(\u_core/u_data/net139 ),
     .ZN(\u_core/u_data/_031_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand4_1 \u_core/u_data/_336_  (.A1(\u_core/net154 ),
-    .A2(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand4_1 \u_core/u_data/_336_  (.A1(\u_core/net161 ),
+    .A2(\u_core/net169 ),
     .A3(\u_core/u_data/_025_ ),
     .A4(\u_core/u_data/_028_ ),
     .ZN(\u_core/u_data/_032_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_4 \u_core/u_data/_337_  (.A1(\u_core/u_data/_022_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_2 \u_core/u_data/_337_  (.A1(\u_core/u_data/_022_ ),
     .A2(\u_core/u_data/_021_ ),
     .A3(\u_core/u_data/_032_ ),
     .ZN(\u_core/u_data/_033_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_2 \u_core/u_data/_338_  (.A1(\u_core/u_data/sp [0]),
-    .A2(\u_core/u_data/net136 ),
+    .A2(\u_core/u_data/net143 ),
     .ZN(\u_core/u_data/_034_ ));
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_339_  (.A1(\u_core/u_data/_031_ ),
     .A2(\u_core/u_data/_034_ ),
     .Z(\u_core/pointer_next [0]));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_341_  (.A1(\u_core/pointer [14]),
-    .A2(\u_core/u_data/net133 ),
+    .A2(\u_core/u_data/net141 ),
     .ZN(\u_core/u_data/_036_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_343_  (.A1(\u_core/u_data/sp [14]),
-    .A2(\u_core/u_data/net135 ),
+    .A2(\u_core/u_data/net142 ),
     .ZN(\u_core/u_data/_038_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_2 \u_core/u_data/_344_  (.A1(\u_core/u_data/_038_ ),
-    .A2(\u_core/u_data/_036_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_344_  (.A1(\u_core/u_data/_036_ ),
+    .A2(\u_core/u_data/_038_ ),
     .ZN(\u_core/u_data/_039_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_345_  (.I(\u_core/u_data/net140 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_345_  (.I(\u_core/u_data/net147 ),
     .ZN(\u_core/u_data/_040_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_346_  (.I(\u_core/net160 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_346_  (.I(\u_core/net167 ),
     .ZN(\u_core/u_data/_041_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_347_  (.A1(\u_core/u_data/_041_ ),
-    .A2(\u_core/net159 ),
+    .A2(\u_core/net166 ),
     .ZN(\u_core/u_data/_042_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_348_  (.I(\u_core/net161 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_348_  (.I(\u_core/net168 ),
     .ZN(\u_core/u_data/_043_ ));
  gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_data/_349_  (.A1(\u_core/u_data/_043_ ),
-    .A2(\u_core/net162 ),
+    .A2(\u_core/net169 ),
     .Z(\u_core/u_data/_044_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand4_1 \u_core/u_data/_350_  (.A1(\u_core/net154 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand4_1 \u_core/u_data/_350_  (.A1(\u_core/net161 ),
     .A2(\u_core/u_data/_028_ ),
     .A3(\u_core/u_data/_042_ ),
     .A4(\u_core/u_data/_044_ ),
@@ -5463,133 +5503,133 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__aoi211_1 \u_core/u_data/_352_  (.A1(\u_core/u_data/_040_ ),
     .A2(\u_core/u_data/_045_ ),
     .B(\u_core/u_data/_029_ ),
-    .C(\u_core/u_data/net139 ),
+    .C(\u_core/u_data/net146 ),
     .ZN(\u_core/u_data/_047_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_353_  (.A1(\u_core/u_data/_032_ ),
     .A2(\u_core/u_data/_045_ ),
     .ZN(\u_core/u_data/_048_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_354_  (.A1(\u_core/net151 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_354_  (.A1(\u_core/net158 ),
     .A2(\u_core/u_data/_045_ ),
-    .B(\u_core/u_data/net139 ),
+    .B(\u_core/u_data/net146 ),
     .ZN(\u_core/u_data/_049_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi211_1 \u_core/u_data/_355_  (.A1(\u_core/u_data/_048_ ),
     .A2(\u_core/u_data/_049_ ),
-    .B(\u_core/u_data/net140 ),
-    .C(\u_core/u_data/net133 ),
+    .B(\u_core/u_data/net147 ),
+    .C(\u_core/u_data/net139 ),
     .ZN(\u_core/u_data/_050_ ));
  gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_data/_356_  (.A1(\u_core/u_data/_047_ ),
     .A2(\u_core/u_data/_050_ ),
     .Z(\u_core/u_data/_051_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_360_  (.A1(\u_core/pointer [13]),
-    .A2(\u_core/u_data/net132 ),
+    .A2(\u_core/u_data/net140 ),
     .ZN(\u_core/u_data/_055_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_361_  (.A1(\u_core/u_data/sp [13]),
-    .A2(\u_core/u_data/net135 ),
+    .A2(\u_core/u_data/net142 ),
     .ZN(\u_core/u_data/_056_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_362_  (.A1(\u_core/u_data/_055_ ),
     .A2(\u_core/u_data/_056_ ),
     .ZN(\u_core/u_data/_057_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_363_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_363_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_057_ ),
     .ZN(\u_core/u_data/_058_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_364_  (.A1(\u_core/pointer [11]),
-    .A2(\u_core/u_data/net132 ),
+    .A2(\u_core/u_data/net140 ),
     .ZN(\u_core/u_data/_059_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_365_  (.A1(\u_core/u_data/sp [11]),
-    .A2(\u_core/u_data/net135 ),
+    .A2(\u_core/u_data/net142 ),
     .ZN(\u_core/u_data/_060_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_366_  (.A1(\u_core/u_data/_059_ ),
     .A2(\u_core/u_data/_060_ ),
     .ZN(\u_core/u_data/_061_ ));
- gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_data/_367_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_data/_367_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_061_ ),
     .Z(\u_core/u_data/_062_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_368_  (.A1(\u_core/pointer [10]),
-    .A2(\u_core/u_data/net132 ),
+    .A2(\u_core/u_data/net140 ),
     .ZN(\u_core/u_data/_063_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_369_  (.A1(\u_core/u_data/sp [10]),
-    .A2(\u_core/u_data/net135 ),
+    .A2(\u_core/u_data/net142 ),
     .ZN(\u_core/u_data/_064_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_370_  (.A1(\u_core/u_data/_063_ ),
     .A2(\u_core/u_data/_064_ ),
     .ZN(\u_core/u_data/_065_ ));
- gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_data/_371_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_data/_371_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_065_ ),
     .Z(\u_core/u_data/_066_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_372_  (.A1(\u_core/u_data/_062_ ),
     .A2(\u_core/u_data/_066_ ),
     .ZN(\u_core/u_data/_067_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_373_  (.A1(\u_core/pointer [7]),
-    .A2(\u_core/u_data/net133 ),
+    .A2(\u_core/u_data/net139 ),
     .ZN(\u_core/u_data/_068_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_374_  (.A1(\u_core/u_data/sp [7]),
-    .A2(\u_core/u_data/net134 ),
+    .A2(\u_core/u_data/net142 ),
     .ZN(\u_core/u_data/_069_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_375_  (.A1(\u_core/u_data/_068_ ),
     .A2(\u_core/u_data/_069_ ),
     .ZN(\u_core/u_data/_070_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_376_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_376_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_070_ ),
     .Z(\u_core/u_data/_071_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_377_  (.A1(\u_core/pointer [6]),
-    .A2(\u_core/u_data/net133 ),
+    .A2(\u_core/u_data/net139 ),
     .ZN(\u_core/u_data/_072_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_378_  (.A1(\u_core/u_data/sp [6]),
-    .A2(\u_core/u_data/net134 ),
+    .A2(\u_core/u_data/net142 ),
     .ZN(\u_core/u_data/_073_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_379_  (.A1(\u_core/u_data/_072_ ),
     .A2(\u_core/u_data/_073_ ),
     .ZN(\u_core/u_data/_074_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_380_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_380_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_074_ ),
     .ZN(\u_core/u_data/_075_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_381_  (.A1(\u_core/pointer [5]),
-    .A2(\u_core/u_data/net133 ),
+    .A2(\u_core/u_data/net141 ),
     .ZN(\u_core/u_data/_076_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_382_  (.A1(\u_core/u_data/sp [5]),
-    .A2(\u_core/u_data/net136 ),
+    .A2(\u_core/u_data/net142 ),
     .ZN(\u_core/u_data/_077_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_383_  (.A1(\u_core/u_data/_076_ ),
     .A2(\u_core/u_data/_077_ ),
     .ZN(\u_core/u_data/_078_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_384_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_384_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_078_ ),
     .ZN(\u_core/u_data/_079_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_385_  (.I(\u_core/u_data/_079_ ),
     .ZN(\u_core/u_data/_080_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_386_  (.A1(\u_core/pointer [4]),
-    .A2(\u_core/u_data/net131 ),
+    .A2(\u_core/u_data/net139 ),
     .ZN(\u_core/u_data/_081_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_387_  (.A1(\u_core/u_data/sp [4]),
-    .A2(\u_core/u_data/_033_ ),
+    .A2(\u_core/u_data/net143 ),
     .ZN(\u_core/u_data/_082_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_388_  (.A1(\u_core/u_data/_081_ ),
     .A2(\u_core/u_data/_082_ ),
     .ZN(\u_core/u_data/_083_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_389_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_389_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_083_ ),
     .ZN(\u_core/u_data/_084_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_390_  (.A1(\u_core/pointer [3]),
-    .A2(\u_core/u_data/net131 ),
+    .A2(\u_core/u_data/net139 ),
     .ZN(\u_core/u_data/_085_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_391_  (.A1(\u_core/u_data/sp [3]),
-    .A2(\u_core/u_data/_033_ ),
+    .A2(\u_core/u_data/net143 ),
     .ZN(\u_core/u_data/_086_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_392_  (.A1(\u_core/u_data/_085_ ),
     .A2(\u_core/u_data/_086_ ),
     .ZN(\u_core/u_data/_087_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_393_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_393_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_087_ ),
     .ZN(\u_core/u_data/_088_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_394_  (.A1(\u_core/u_data/_048_ ),
     .A2(\u_core/u_data/_049_ ),
-    .B(\u_core/u_data/net140 ),
+    .B(\u_core/u_data/net147 ),
     .ZN(\u_core/u_data/_089_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/_395_  (.I0(\u_core/u_data/sp [1]),
     .I1(\u_core/pointer [1]),
-    .S(\u_core/u_data/net131 ),
+    .S(\u_core/u_data/net139 ),
     .Z(\u_core/u_data/_090_ ));
- gf180mcu_fd_sc_mcu9t5v0__xnor3_1 \u_core/u_data/_396_  (.A1(\u_core/u_data/net133 ),
+ gf180mcu_fd_sc_mcu9t5v0__xnor3_1 \u_core/u_data/_396_  (.A1(\u_core/u_data/net139 ),
     .A2(\u_core/u_data/_089_ ),
     .A3(\u_core/u_data/_090_ ),
     .ZN(\u_core/u_data/_091_ ));
@@ -5602,27 +5642,27 @@ module core_sram (clk,
     .B(\u_core/u_data/_092_ ),
     .ZN(\u_core/u_data/_093_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_399_  (.A1(\u_core/pointer [2]),
-    .A2(\u_core/u_data/net131 ),
+    .A2(\u_core/u_data/net139 ),
     .ZN(\u_core/u_data/_094_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_400_  (.A1(\u_core/u_data/sp [2]),
-    .A2(\u_core/u_data/net136 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_2 \u_core/u_data/_400_  (.A1(\u_core/u_data/sp [2]),
+    .A2(\u_core/u_data/net142 ),
     .ZN(\u_core/u_data/_095_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_401_  (.A1(\u_core/u_data/_094_ ),
     .A2(\u_core/u_data/_095_ ),
     .ZN(\u_core/u_data/_096_ ));
- gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_data/_402_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_data/_402_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_096_ ),
     .Z(\u_core/u_data/_097_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_403_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_403_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_096_ ),
     .Z(\u_core/u_data/_098_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_404_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_404_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_087_ ),
     .B1(\u_core/u_data/_093_ ),
     .B2(\u_core/u_data/_097_ ),
     .C(\u_core/u_data/_098_ ),
     .ZN(\u_core/u_data/_099_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_405_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_405_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_083_ ),
     .ZN(\u_core/u_data/_100_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai31_1 \u_core/u_data/_406_  (.A1(\u_core/u_data/_084_ ),
@@ -5630,33 +5670,33 @@ module core_sram (clk,
     .A3(\u_core/u_data/_099_ ),
     .B(\u_core/u_data/_100_ ),
     .ZN(\u_core/u_data/_101_ ));
- gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_data/_407_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_data/_407_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_078_ ),
     .Z(\u_core/u_data/_102_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_data/_408_  (.A1(\u_core/u_data/_080_ ),
     .A2(\u_core/u_data/_101_ ),
     .B(\u_core/u_data/_102_ ),
     .ZN(\u_core/u_data/_103_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_409_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_409_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_074_ ),
     .ZN(\u_core/u_data/_104_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_data/_410_  (.A1(\u_core/u_data/_075_ ),
     .A2(\u_core/u_data/_103_ ),
     .B(\u_core/u_data/_104_ ),
     .ZN(\u_core/u_data/_105_ ));
- gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_data/_411_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_data/_411_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_070_ ),
     .Z(\u_core/u_data/_106_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_412_  (.A1(\u_core/pointer [8]),
-    .A2(\u_core/u_data/net131 ),
+    .A2(\u_core/u_data/net139 ),
     .ZN(\u_core/u_data/_107_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_413_  (.A1(\u_core/u_data/sp [8]),
-    .A2(\u_core/u_data/net134 ),
+    .A2(\u_core/u_data/net142 ),
     .ZN(\u_core/u_data/_108_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_414_  (.A1(\u_core/u_data/_107_ ),
     .A2(\u_core/u_data/_108_ ),
     .ZN(\u_core/u_data/_109_ ));
- gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_data/_415_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_data/_415_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_109_ ),
     .Z(\u_core/u_data/_110_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_data/_416_  (.A1(\u_core/u_data/_071_ ),
@@ -5665,25 +5705,25 @@ module core_sram (clk,
     .C(\u_core/u_data/_110_ ),
     .ZN(\u_core/u_data/_111_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_417_  (.A1(\u_core/pointer [9]),
-    .A2(\u_core/u_data/net131 ),
+    .A2(\u_core/u_data/net139 ),
     .ZN(\u_core/u_data/_112_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_418_  (.A1(\u_core/u_data/sp [9]),
-    .A2(\u_core/u_data/net134 ),
+    .A2(\u_core/u_data/net142 ),
     .ZN(\u_core/u_data/_113_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_419_  (.A1(\u_core/u_data/_112_ ),
     .A2(\u_core/u_data/_113_ ),
     .ZN(\u_core/u_data/_114_ ));
- gf180mcu_fd_sc_mcu9t5v0__xnor2_1 \u_core/u_data/_420_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__xnor2_1 \u_core/u_data/_420_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_114_ ),
     .ZN(\u_core/u_data/_115_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_data/_421_  (.A1(\u_core/u_data/_109_ ),
     .A2(\u_core/u_data/_114_ ),
-    .B(\u_core/u_data/net119 ),
+    .B(\u_core/u_data/net123 ),
     .ZN(\u_core/u_data/_116_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_422_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_422_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_061_ ),
     .ZN(\u_core/u_data/_117_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_423_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_423_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_065_ ),
     .ZN(\u_core/u_data/_118_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_data/_424_  (.A1(\u_core/u_data/_067_ ),
@@ -5699,21 +5739,21 @@ module core_sram (clk,
     .B(\u_core/u_data/_120_ ),
     .ZN(\u_core/u_data/_121_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_427_  (.A1(\u_core/pointer [12]),
-    .A2(\u_core/u_data/net132 ),
+    .A2(\u_core/u_data/net140 ),
     .ZN(\u_core/u_data/_122_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_428_  (.A1(\u_core/u_data/sp [12]),
-    .A2(\u_core/u_data/net135 ),
+    .A2(\u_core/u_data/net142 ),
     .ZN(\u_core/u_data/_123_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_429_  (.A1(\u_core/u_data/_122_ ),
     .A2(\u_core/u_data/_123_ ),
     .ZN(\u_core/u_data/_124_ ));
- gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_data/_430_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_data/_430_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_124_ ),
     .Z(\u_core/u_data/_125_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_431_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_431_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_124_ ),
     .Z(\u_core/u_data/_126_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_432_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_432_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_057_ ),
     .B1(\u_core/u_data/_121_ ),
     .B2(\u_core/u_data/_125_ ),
@@ -5722,15 +5762,15 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_433_  (.A1(\u_core/u_data/_058_ ),
     .A2(\u_core/u_data/_127_ ),
     .ZN(\u_core/u_data/_128_ ));
- gf180mcu_fd_sc_mcu9t5v0__xor3_1 \u_core/u_data/_434_  (.A1(\u_core/u_data/net106 ),
-    .A2(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__xor3_1 \u_core/u_data/_434_  (.A1(\u_core/u_data/net107 ),
+    .A2(\u_core/u_data/net123 ),
     .A3(\u_core/u_data/_128_ ),
     .Z(\u_core/pointer_next [14]));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_435_  (.A1(\u_core/u_data/net106 ),
-    .A2(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_435_  (.A1(\u_core/u_data/net107 ),
+    .A2(\u_core/u_data/net123 ),
     .ZN(\u_core/u_data/_129_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_436_  (.A1(\u_core/u_data/net106 ),
-    .A2(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_436_  (.A1(\u_core/u_data/net107 ),
+    .A2(\u_core/u_data/net123 ),
     .ZN(\u_core/u_data/_130_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai31_1 \u_core/u_data/_437_  (.A1(\u_core/u_data/_129_ ),
     .A2(\u_core/u_data/_058_ ),
@@ -5738,15 +5778,15 @@ module core_sram (clk,
     .B(\u_core/u_data/_130_ ),
     .ZN(\u_core/u_data/_131_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_438_  (.A1(\u_core/pointer [15]),
-    .A2(\u_core/u_data/net133 ),
+    .A2(\u_core/u_data/net141 ),
     .ZN(\u_core/u_data/_132_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_439_  (.A1(\u_core/u_data/sp [15]),
-    .A2(\u_core/u_data/net135 ),
+    .A2(\u_core/u_data/net142 ),
     .ZN(\u_core/u_data/_133_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_440_  (.A1(\u_core/u_data/_132_ ),
     .A2(\u_core/u_data/_133_ ),
     .ZN(\u_core/u_data/_134_ ));
- gf180mcu_fd_sc_mcu9t5v0__xor3_1 \u_core/u_data/_441_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__xor3_1 \u_core/u_data/_441_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_131_ ),
     .A3(\u_core/u_data/_134_ ),
     .Z(\u_core/pointer_next [15]));
@@ -5770,7 +5810,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_data/_447_  (.A1(\u_core/u_data/_062_ ),
     .A2(\u_core/u_data/_138_ ),
     .Z(\u_core/pointer_next [11]));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_448_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_448_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_109_ ),
     .ZN(\u_core/u_data/_139_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_449_  (.A1(\u_core/u_data/_139_ ),
@@ -5783,11 +5823,11 @@ module core_sram (clk,
     .A2(\u_core/u_data/_125_ ),
     .B(\u_core/u_data/_126_ ),
     .ZN(\u_core/u_data/_141_ ));
- gf180mcu_fd_sc_mcu9t5v0__xnor3_1 \u_core/u_data/_452_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__xnor3_1 \u_core/u_data/_452_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_057_ ),
     .A3(\u_core/u_data/_141_ ),
     .ZN(\u_core/pointer_next [13]));
- gf180mcu_fd_sc_mcu9t5v0__xor3_1 \u_core/u_data/_453_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__xor3_1 \u_core/u_data/_453_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_124_ ),
     .A3(\u_core/u_data/_121_ ),
     .Z(\u_core/pointer_next [12]));
@@ -5797,7 +5837,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_455_  (.A1(\u_core/u_data/_088_ ),
     .A2(\u_core/u_data/_099_ ),
     .ZN(\u_core/u_data/_142_ ));
- gf180mcu_fd_sc_mcu9t5v0__xor3_1 \u_core/u_data/_456_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__xor3_1 \u_core/u_data/_456_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_083_ ),
     .A3(\u_core/u_data/_142_ ),
     .Z(\u_core/pointer_next [4]));
@@ -5807,11 +5847,11 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__xnor2_1 \u_core/u_data/_458_  (.A1(\u_core/u_data/_101_ ),
     .A2(\u_core/u_data/_143_ ),
     .ZN(\u_core/pointer_next [5]));
- gf180mcu_fd_sc_mcu9t5v0__xor3_1 \u_core/u_data/_459_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__xor3_1 \u_core/u_data/_459_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_070_ ),
     .A3(\u_core/u_data/_105_ ),
     .Z(\u_core/pointer_next [7]));
- gf180mcu_fd_sc_mcu9t5v0__xnor3_1 \u_core/u_data/_460_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__xnor3_1 \u_core/u_data/_460_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_074_ ),
     .A3(\u_core/u_data/_103_ ),
     .ZN(\u_core/pointer_next [6]));
@@ -5824,7 +5864,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_463_  (.A1(\u_core/u_data/_098_ ),
     .A2(\u_core/u_data/_144_ ),
     .ZN(\u_core/u_data/_145_ ));
- gf180mcu_fd_sc_mcu9t5v0__xnor3_1 \u_core/u_data/_464_  (.A1(\u_core/u_data/net119 ),
+ gf180mcu_fd_sc_mcu9t5v0__xnor3_1 \u_core/u_data/_464_  (.A1(\u_core/u_data/net123 ),
     .A2(\u_core/u_data/_087_ ),
     .A3(\u_core/u_data/_145_ ),
     .ZN(\u_core/pointer_next [3]));
@@ -5836,10 +5876,10 @@ module core_sram (clk,
     .ZN(\u_core/pointer_next [2]));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_467_  (.I(\u_core/push_data [5]),
     .ZN(\u_core/u_data/_147_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_469_  (.I(\u_core/instr [8]),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_469_  (.I(\u_core/net157 ),
     .ZN(\u_core/u_data/_149_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_470_  (.A1(\u_core/net153 ),
-    .A2(\u_core/net154 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_470_  (.A1(\u_core/net160 ),
+    .A2(\u_core/net161 ),
     .ZN(\u_core/u_data/_150_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_data/_471_  (.A1(\u_core/u_data/_026_ ),
     .A2(\u_core/instr [14]),
@@ -5847,19 +5887,19 @@ module core_sram (clk,
     .A4(\u_core/u_data/_150_ ),
     .ZN(\u_core/u_data/_151_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_472_  (.A1(\u_core/u_data/_149_ ),
-    .A2(\u_core/u_data/net145 ),
+    .A2(\u_core/u_data/_151_ ),
     .ZN(\u_core/u_data/_152_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_473_  (.A1(\u_core/rd [5]),
     .A2(\u_core/u_data/_152_ ),
     .ZN(\u_core/u_data/_153_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_474_  (.I(\u_core/u_data/_152_ ),
     .ZN(\u_core/u_data/_154_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_475_  (.A1(\u_core/net151 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_475_  (.A1(\u_core/net158 ),
     .A2(\u_core/u_data/_154_ ),
-    .B(\u_core/u_data/net137 ),
+    .B(\u_core/u_data/net145 ),
     .ZN(\u_core/u_data/_155_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_476_  (.A1(\u_core/u_data/_147_ ),
-    .A2(\u_core/u_data/net137 ),
+    .A2(\u_core/u_data/net145 ),
     .B1(\u_core/u_data/_153_ ),
     .B2(\u_core/u_data/_155_ ),
     .ZN(io_wdata_5));
@@ -5869,20 +5909,20 @@ module core_sram (clk,
     .A2(\u_core/u_data/_152_ ),
     .ZN(\u_core/u_data/_157_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_479_  (.A1(\u_core/u_data/_156_ ),
-    .A2(\u_core/u_data/net137 ),
+    .A2(\u_core/u_data/net145 ),
     .B1(\u_core/u_data/_155_ ),
     .B2(\u_core/u_data/_157_ ),
     .ZN(io_wdata_6));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_480_  (.I(\u_core/net155 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_480_  (.I(\u_core/net162 ),
     .ZN(\u_core/u_data/_158_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_data/_481_  (.A1(\u_core/u_data/_026_ ),
     .A2(\u_core/instr [14]),
     .A3(\u_core/u_data/_158_ ),
     .ZN(\u_core/u_data/_159_ ));
- gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_data/_482_  (.A1(\u_core/u_data/net145 ),
+ gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_data/_482_  (.A1(\u_core/u_data/_151_ ),
     .A2(\u_core/u_data/_159_ ),
     .Z(\u_core/u_data/_160_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai21_2 \u_core/u_data/_484_  (.A1(\u_core/u_data/_112_ ),
+ gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_data/_484_  (.A1(\u_core/u_data/_112_ ),
     .A2(\u_core/u_data/_160_ ),
     .B(\u_core/u_data/_113_ ),
     .ZN(\u_core/byte_addr [9]));
@@ -5896,76 +5936,76 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_data/_487_  (.A1(\u_core/u_data/_026_ ),
     .A2(\u_core/instr [14]),
     .A3(\u_core/u_data/_158_ ),
-    .A4(\u_core/net154 ),
+    .A4(\u_core/net161 ),
     .ZN(\u_core/u_data/_163_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_488_  (.A1(\u_core/pointer [7]),
     .A2(\u_core/u_data/_162_ ),
     .B1(\u_core/u_data/_163_ ),
     .B2(\u_core/u_data/_149_ ),
     .ZN(\u_core/u_data/_164_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_data/_489_  (.A1(\u_core/u_data/net139 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_data/_489_  (.A1(\u_core/u_data/net146 ),
     .A2(\u_core/u_data/_164_ ),
     .B(\u_core/u_data/_069_ ),
     .ZN(\u_core/byte_addr [7]));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_490_  (.A1(\u_core/pointer [6]),
     .A2(\u_core/u_data/_162_ ),
     .B1(\u_core/u_data/_163_ ),
-    .B2(\u_core/instr [8]),
+    .B2(\u_core/net157 ),
     .ZN(\u_core/u_data/_165_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_data/_491_  (.A1(\u_core/u_data/net139 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_data/_491_  (.A1(\u_core/u_data/net146 ),
     .A2(\u_core/u_data/_165_ ),
     .B(\u_core/u_data/_073_ ),
     .ZN(\u_core/byte_addr [6]));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_492_  (.A1(\u_core/net152 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_492_  (.A1(\u_core/net159 ),
     .A2(\u_core/u_data/_159_ ),
     .B1(\u_core/u_data/_162_ ),
     .B2(\u_core/pointer [5]),
     .ZN(\u_core/u_data/_166_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_data/_493_  (.A1(\u_core/u_data/net139 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_data/_493_  (.A1(\u_core/u_data/net146 ),
     .A2(\u_core/u_data/_166_ ),
     .B(\u_core/u_data/_077_ ),
-    .ZN(net55));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_1 \u_core/u_data/_494_  (.A1(\u_core/net151 ),
+    .ZN(net57));
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_1 \u_core/u_data/_494_  (.A1(\u_core/net158 ),
     .A2(\u_core/u_data/_159_ ),
     .B1(\u_core/u_data/_162_ ),
     .B2(\u_core/pointer [4]),
     .C1(\u_core/instr [7]),
-    .C2(\u_core/u_data/net145 ),
+    .C2(\u_core/u_data/_151_ ),
     .ZN(\u_core/u_data/_167_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai21_2 \u_core/u_data/_495_  (.A1(\u_core/u_data/net139 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai21_2 \u_core/u_data/_495_  (.A1(\u_core/u_data/net145 ),
     .A2(\u_core/u_data/_167_ ),
     .B(\u_core/u_data/_082_ ),
-    .ZN(net54));
+    .ZN(net56));
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_496_  (.A1(\u_core/instr [6]),
-    .A2(\u_core/u_data/net145 ),
+    .A2(\u_core/u_data/_151_ ),
     .Z(\u_core/u_data/_168_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_497_  (.A1(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_497_  (.A1(\u_core/net169 ),
     .A2(\u_core/u_data/_159_ ),
     .B1(\u_core/u_data/_162_ ),
     .B2(\u_core/pointer [3]),
     .C(\u_core/u_data/_168_ ),
     .ZN(\u_core/u_data/_169_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai21_2 \u_core/u_data/_498_  (.A1(\u_core/u_data/net138 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai21_2 \u_core/u_data/_498_  (.A1(\u_core/u_data/net144 ),
     .A2(\u_core/u_data/_169_ ),
     .B(\u_core/u_data/_086_ ),
-    .ZN(net128));
+    .ZN(net136));
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_499_  (.A1(\u_core/instr [5]),
-    .A2(\u_core/u_data/net145 ),
+    .A2(\u_core/u_data/_151_ ),
     .Z(\u_core/u_data/_170_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_500_  (.A1(\u_core/net161 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_500_  (.A1(\u_core/net168 ),
     .A2(\u_core/u_data/_159_ ),
     .B1(\u_core/u_data/_162_ ),
     .B2(\u_core/pointer [2]),
     .C(\u_core/u_data/_170_ ),
     .ZN(\u_core/u_data/_171_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_data/_501_  (.A1(\u_core/u_data/net139 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai21_4 \u_core/u_data/_501_  (.A1(\u_core/u_data/net146 ),
     .A2(\u_core/u_data/_171_ ),
     .B(\u_core/u_data/_095_ ),
-    .ZN(net52));
+    .ZN(net54));
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_502_  (.A1(\u_core/instr [4]),
-    .A2(\u_core/u_data/net145 ),
+    .A2(\u_core/u_data/_151_ ),
     .Z(\u_core/u_data/_172_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_503_  (.A1(\u_core/net160 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_503_  (.A1(\u_core/net167 ),
     .A2(\u_core/u_data/_159_ ),
     .B1(\u_core/u_data/_162_ ),
     .B2(\u_core/pointer [1]),
@@ -5974,30 +6014,30 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_2 \u_core/u_data/_504_  (.A1(\u_core/u_data/_033_ ),
     .A2(\u_core/u_data/sp [1]),
     .ZN(\u_core/u_data/_174_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai21_4 \u_core/u_data/_505_  (.A1(\u_core/u_data/_173_ ),
-    .A2(\u_core/u_data/net138 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai21_2 \u_core/u_data/_505_  (.A1(\u_core/u_data/_173_ ),
+    .A2(\u_core/u_data/_023_ ),
     .B(\u_core/u_data/_174_ ),
-    .ZN(net38));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_506_  (.A1(\u_core/net162 ),
-    .A2(\u_core/u_data/net145 ),
+    .ZN(net35));
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_506_  (.A1(\u_core/net169 ),
+    .A2(\u_core/u_data/_151_ ),
     .Z(\u_core/u_data/_175_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_507_  (.A1(\u_core/net159 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_507_  (.A1(\u_core/net166 ),
     .A2(\u_core/u_data/_159_ ),
     .B1(\u_core/u_data/_162_ ),
     .B2(\u_core/pointer [0]),
     .C(\u_core/u_data/_175_ ),
     .ZN(\u_core/u_data/_176_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai21_4 \u_core/u_data/_508_  (.A1(\u_core/u_data/net139 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai21_4 \u_core/u_data/_508_  (.A1(\u_core/u_data/net146 ),
     .A2(\u_core/u_data/_176_ ),
     .B(\u_core/u_data/_034_ ),
-    .ZN(net51));
+    .ZN(net53));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_509_  (.I(\u_core/push_data [4]),
     .ZN(\u_core/u_data/_177_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_510_  (.A1(\u_core/rd [4]),
     .A2(\u_core/u_data/_152_ ),
     .ZN(\u_core/u_data/_178_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_511_  (.A1(\u_core/u_data/_177_ ),
-    .A2(\u_core/u_data/net137 ),
+    .A2(\u_core/u_data/net145 ),
     .B1(\u_core/u_data/_155_ ),
     .B2(\u_core/u_data/_178_ ),
     .ZN(io_wdata_4));
@@ -6007,7 +6047,7 @@ module core_sram (clk,
     .A2(\u_core/u_data/_152_ ),
     .ZN(\u_core/u_data/_180_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_514_  (.A1(\u_core/u_data/_179_ ),
-    .A2(\u_core/u_data/net137 ),
+    .A2(\u_core/u_data/net145 ),
     .B1(\u_core/u_data/_155_ ),
     .B2(\u_core/u_data/_180_ ),
     .ZN(io_wdata_3));
@@ -6017,7 +6057,7 @@ module core_sram (clk,
     .A2(\u_core/u_data/_152_ ),
     .ZN(\u_core/u_data/_182_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_517_  (.A1(\u_core/u_data/_181_ ),
-    .A2(\u_core/u_data/net137 ),
+    .A2(\u_core/u_data/net145 ),
     .B1(\u_core/u_data/_155_ ),
     .B2(\u_core/u_data/_182_ ),
     .ZN(io_wdata_2));
@@ -6027,7 +6067,7 @@ module core_sram (clk,
     .A2(\u_core/u_data/_152_ ),
     .ZN(\u_core/u_data/_184_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_520_  (.A1(\u_core/u_data/_183_ ),
-    .A2(\u_core/u_data/net137 ),
+    .A2(\u_core/u_data/net145 ),
     .B1(\u_core/u_data/_155_ ),
     .B2(\u_core/u_data/_184_ ),
     .ZN(io_wdata_1));
@@ -6037,30 +6077,30 @@ module core_sram (clk,
     .A2(\u_core/u_data/_152_ ),
     .ZN(\u_core/u_data/_186_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_523_  (.A1(\u_core/u_data/_185_ ),
-    .A2(\u_core/u_data/net137 ),
+    .A2(\u_core/u_data/net145 ),
     .B1(\u_core/u_data/_155_ ),
     .B2(\u_core/u_data/_186_ ),
     .ZN(io_wdata_0));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_524_  (.A1(\u_core/net161 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_524_  (.A1(\u_core/net168 ),
     .A2(\u_core/u_data/_042_ ),
     .ZN(\u_core/u_data/_187_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_525_  (.A1(\u_core/u_data/net137 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_525_  (.A1(\u_core/u_data/net144 ),
     .A2(\u_core/u_data/_152_ ),
     .ZN(\u_core/u_data/_188_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/_526_  (.A1(\u_core/net154 ),
-    .A2(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/_526_  (.A1(\u_core/net161 ),
+    .A2(\u_core/net169 ),
     .A3(\u_core/u_data/_028_ ),
     .ZN(\u_core/u_data/_189_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_527_  (.A1(\u_core/net160 ),
-    .A2(\u_core/net159 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_527_  (.A1(\u_core/net167 ),
+    .A2(\u_core/net166 ),
     .ZN(\u_core/u_data/_190_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_528_  (.A1(\u_core/net161 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_528_  (.A1(\u_core/net168 ),
     .A2(\u_core/u_data/_190_ ),
     .ZN(\u_core/u_data/_191_ ));
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_529_  (.A1(\u_core/u_data/_041_ ),
-    .A2(\u_core/net159 ),
+    .A2(\u_core/net166 ),
     .Z(\u_core/u_data/_192_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand4_1 \u_core/u_data/_530_  (.A1(\u_core/net154 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand4_1 \u_core/u_data/_530_  (.A1(\u_core/net161 ),
     .A2(\u_core/u_data/_028_ ),
     .A3(\u_core/u_data/_044_ ),
     .A4(\u_core/u_data/_192_ ),
@@ -6068,7 +6108,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_531_  (.A1(\u_core/u_data/_043_ ),
     .A2(\u_core/u_data/_190_ ),
     .ZN(\u_core/u_data/_194_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_532_  (.A1(\u_core/net154 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_532_  (.A1(\u_core/net161 ),
     .A2(\u_core/u_data/_194_ ),
     .ZN(\u_core/u_data/_195_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_533_  (.A1(\u_core/u_data/_028_ ),
@@ -6084,7 +6124,7 @@ module core_sram (clk,
     .A2(\u_core/u_data/_197_ ),
     .B(\u_core/execute ),
     .ZN(\u_core/u_data/_198_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_data/_536_  (.A1(\u_core/net151 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_data/_536_  (.A1(\u_core/net158 ),
     .A2(\u_core/u_data/_193_ ),
     .B(\u_core/u_data/_045_ ),
     .C(\u_core/u_data/_032_ ),
@@ -6097,13 +6137,13 @@ module core_sram (clk,
     .A3(\u_core/u_data/_198_ ),
     .A4(\u_core/u_data/_200_ ),
     .ZN(\u_core/u_data/_201_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_539_  (.A1(\u_core/u_data/net145 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_539_  (.A1(\u_core/u_data/_151_ ),
     .A2(\u_core/u_data/_159_ ),
     .ZN(\u_core/u_data/_202_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_540_  (.A1(\u_core/net153 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_540_  (.A1(\u_core/net160 ),
     .A2(\u_core/u_data/_159_ ),
     .B1(\u_core/u_data/_202_ ),
-    .B2(\u_core/net151 ),
+    .B2(\u_core/net158 ),
     .C(\u_core/u_data/_154_ ),
     .ZN(\u_core/u_data/_203_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_541_  (.I(\u_core/u_data/_203_ ),
@@ -6130,7 +6170,7 @@ module core_sram (clk,
     .A2(\u_core/u_data/_160_ ),
     .B(\u_core/u_data/_056_ ),
     .ZN(\u_core/u_data/_210_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor4_2 \u_core/u_data/_548_  (.A1(\u_core/u_data/_207_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_data/_548_  (.A1(\u_core/u_data/_207_ ),
     .A2(\u_core/u_data/_208_ ),
     .A3(\u_core/u_data/_209_ ),
     .A4(\u_core/u_data/_210_ ),
@@ -6141,8 +6181,8 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_550_  (.A1(\u_core/u_data/_039_ ),
     .A2(\u_core/u_data/_212_ ),
     .ZN(\u_core/u_data/_213_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai21_2 \u_core/u_data/_551_  (.A1(\u_core/u_data/_132_ ),
-    .A2(\u_core/u_data/_160_ ),
+ gf180mcu_fd_sc_mcu9t5v0__oai21_2 \u_core/u_data/_551_  (.A1(\u_core/u_data/_160_ ),
+    .A2(\u_core/u_data/_132_ ),
     .B(\u_core/u_data/_133_ ),
     .ZN(\u_core/u_data/_214_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_552_  (.I(\u_core/u_data/_214_ ),
@@ -6150,37 +6190,37 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_553_  (.A1(\u_core/u_data/_213_ ),
     .A2(\u_core/u_data/_215_ ),
     .ZN(\u_core/u_data/_216_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor4_1 \u_core/u_data/_554_  (.A1(\u_core/byte_addr [9]),
+ gf180mcu_fd_sc_mcu9t5v0__nor4_2 \u_core/u_data/_554_  (.A1(\u_core/byte_addr [9]),
     .A2(\u_core/byte_addr [8]),
     .A3(\u_core/byte_addr [7]),
     .A4(\u_core/u_data/_216_ ),
     .ZN(\u_core/u_data/_217_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_555_  (.A1(\u_core/u_data/_211_ ),
-    .A2(\u_core/u_data/_217_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_555_  (.A1(\u_core/u_data/_217_ ),
+    .A2(\u_core/u_data/_211_ ),
     .ZN(\u_core/u_data/_218_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_2 \u_core/u_data/_556_  (.A1(\u_core/byte_addr [6]),
-    .A2(\u_core/u_data/_218_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_2 \u_core/u_data/_556_  (.A1(\u_core/u_data/_218_ ),
+    .A2(\u_core/byte_addr [6]),
     .ZN(\u_core/u_data/_219_ ));
- gf180mcu_fd_sc_mcu9t5v0__and4_1 \u_core/u_data/_557_  (.A1(net55),
-    .A2(io_addr_4129),
+ gf180mcu_fd_sc_mcu9t5v0__and4_1 \u_core/u_data/_557_  (.A1(net57),
+    .A2(io_addr_4137),
     .A3(io_addr_3),
-    .A4(io_addr_2127),
+    .A4(io_addr_2135),
     .Z(\u_core/u_data/_220_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_data/_558_  (.A1(io_addr_1110),
-    .A2(io_addr_0120),
+    .A2(io_addr_0124),
     .B(\u_core/u_data/_220_ ),
     .ZN(\u_core/u_data/_221_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_559_  (.A1(\u_core/u_data/_219_ ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_2 \u_core/u_data/_559_  (.A1(\u_core/u_data/_219_ ),
     .A2(\u_core/u_data/_221_ ),
     .Z(\u_core/u_data/_222_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_561_  (.A1(\u_core/u_data/_206_ ),
-    .A2(\u_core/u_data/net88 ),
+    .A2(\u_core/u_data/net91 ),
     .ZN(\u_core/u_data/_224_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_562_  (.A1(\u_core/u_data/_187_ ),
     .A2(\u_core/u_data/_188_ ),
     .B(\u_core/u_data/_224_ ),
     .ZN(io_wmask_6));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_563_  (.A1(\u_core/net161 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_563_  (.A1(\u_core/net168 ),
     .A2(\u_core/u_data/_192_ ),
     .ZN(\u_core/u_data/_225_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_564_  (.A1(\u_core/u_data/_188_ ),
@@ -6191,8 +6231,8 @@ module core_sram (clk,
     .A2(\u_core/u_data/_188_ ),
     .B(\u_core/u_data/_224_ ),
     .ZN(io_wmask_4));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/_566_  (.A1(\u_core/net160 ),
-    .A2(\u_core/net159 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/_566_  (.A1(\u_core/net167 ),
+    .A2(\u_core/net166 ),
     .A3(\u_core/u_data/_043_ ),
     .ZN(\u_core/u_data/_226_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_567_  (.A1(\u_core/u_data/_188_ ),
@@ -6219,43 +6259,43 @@ module core_sram (clk,
     .ZN(io_wmask_0));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_573_  (.I(io_addr_1110),
     .ZN(\u_core/u_data/_229_ ));
- gf180mcu_fd_sc_mcu9t5v0__and4_1 \u_core/u_data/_574_  (.A1(\u_core/u_data/_229_ ),
-    .A2(io_addr_0120),
+ gf180mcu_fd_sc_mcu9t5v0__and4_2 \u_core/u_data/_574_  (.A1(\u_core/u_data/_229_ ),
+    .A2(io_addr_0124),
     .A3(\u_core/u_data/_219_ ),
     .A4(\u_core/u_data/_220_ ),
     .Z(\u_core/u_data/_230_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_576_  (.I(\u_core/byte_addr [6]),
     .ZN(\u_core/u_data/_232_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_data/_577_  (.A1(\u_core/u_data/_232_ ),
-    .A2(io_addr_5130),
+    .A2(io_addr_5138),
     .A3(\u_core/u_data/_218_ ),
     .ZN(\u_core/u_data/_233_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi222_1 \u_core/u_data/_578_  (.A1(\u_core/u_data/sp [6]),
-    .A2(\u_core/u_data/net87 ),
+    .A2(\u_core/u_data/net90 ),
     .B1(\u_core/u_data/ram_rdata [6]),
-    .B2(\u_core/u_data/net89 ),
+    .B2(\u_core/u_data/net92 ),
     .C1(io_rdata[6]),
-    .C2(\u_core/u_data/net88 ),
+    .C2(\u_core/u_data/net91 ),
     .ZN(\u_core/u_data/_234_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_579_  (.I(io_addr_0120),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_579_  (.I(io_addr_0124),
     .ZN(\u_core/u_data/_235_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_2 \u_core/u_data/_580_  (.A1(\u_core/u_data/_219_ ),
     .A2(io_addr_1110),
     .A3(\u_core/u_data/_220_ ),
     .ZN(\u_core/u_data/_236_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_2 \u_core/u_data/_581_  (.A1(\u_core/u_data/_235_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_581_  (.A1(\u_core/u_data/_235_ ),
     .A2(\u_core/u_data/_236_ ),
     .ZN(\u_core/u_data/_237_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_2 \u_core/u_data/_582_  (.A1(io_addr_0120),
-    .A2(\u_core/u_data/_236_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_2 \u_core/u_data/_582_  (.A1(\u_core/u_data/_236_ ),
+    .A2(io_addr_0124),
     .ZN(\u_core/u_data/_238_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_583_  (.A1(\u_core/sreg [6]),
-    .A2(\u_core/u_data/net85 ),
-    .B1(\u_core/u_data/net84 ),
+    .A2(\u_core/u_data/net88 ),
+    .B1(\u_core/u_data/net87 ),
     .B2(\u_core/u_data/sp [14]),
     .ZN(\u_core/u_data/_239_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_584_  (.A1(\u_core/u_data/_234_ ),
-    .A2(\u_core/u_data/_239_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_584_  (.A1(\u_core/u_data/_239_ ),
+    .A2(\u_core/u_data/_234_ ),
     .ZN(\u_core/data [6]));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_585_  (.I(\u_core/byte_valid ),
     .ZN(\u_core/u_data/_240_ ));
@@ -6263,35 +6303,35 @@ module core_sram (clk,
     .I1(\u_core/data [6]),
     .S(\u_core/u_data/_240_ ),
     .Z(\u_core/load_data [6]));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_1 \u_core/u_data/_587_  (.A1(\u_core/u_data/sp [5]),
-    .A2(\u_core/u_data/net87 ),
-    .B1(\u_core/u_data/ram_rdata [5]),
-    .B2(\u_core/u_data/net89 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/_587_  (.A1(\u_core/u_data/sp [5]),
+    .A2(\u_core/u_data/net90 ),
+    .B1(\u_core/u_data/net92 ),
+    .B2(\u_core/u_data/ram_rdata [5]),
     .C1(io_rdata[5]),
-    .C2(\u_core/u_data/net88 ),
+    .C2(\u_core/u_data/net91 ),
     .ZN(\u_core/u_data/_241_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_588_  (.A1(\u_core/sreg [5]),
-    .A2(\u_core/u_data/net85 ),
-    .B1(\u_core/u_data/net84 ),
+    .A2(\u_core/u_data/net88 ),
+    .B1(\u_core/u_data/net87 ),
     .B2(\u_core/u_data/sp [13]),
     .ZN(\u_core/u_data/_242_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_589_  (.A1(\u_core/u_data/_242_ ),
-    .A2(\u_core/u_data/_241_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_589_  (.A1(\u_core/u_data/_241_ ),
+    .A2(\u_core/u_data/_242_ ),
     .ZN(\u_core/data [5]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/_590_  (.I0(\u_core/byte_data [5]),
     .I1(\u_core/data [5]),
     .S(\u_core/u_data/_240_ ),
     .Z(\u_core/load_data [5]));
  gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/_591_  (.A1(\u_core/u_data/sp [4]),
-    .A2(\u_core/u_data/net87 ),
+    .A2(\u_core/u_data/net90 ),
     .B1(\u_core/u_data/ram_rdata [4]),
-    .B2(\u_core/u_data/net89 ),
+    .B2(\u_core/u_data/net92 ),
     .C1(io_rdata[4]),
-    .C2(\u_core/u_data/net88 ),
+    .C2(\u_core/u_data/net91 ),
     .ZN(\u_core/u_data/_243_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_592_  (.A1(\u_core/sreg [4]),
-    .A2(\u_core/u_data/net85 ),
-    .B1(\u_core/u_data/net84 ),
+    .A2(\u_core/u_data/net88 ),
+    .B1(\u_core/u_data/_238_ ),
     .B2(\u_core/u_data/sp [12]),
     .ZN(\u_core/u_data/_244_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_593_  (.A1(\u_core/u_data/_244_ ),
@@ -6302,15 +6342,15 @@ module core_sram (clk,
     .S(\u_core/u_data/_240_ ),
     .Z(\u_core/load_data [4]));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_595_  (.A1(\u_core/sreg [3]),
-    .A2(\u_core/u_data/net85 ),
-    .B1(\u_core/u_data/net84 ),
+    .A2(\u_core/u_data/net88 ),
+    .B1(\u_core/u_data/net87 ),
     .B2(\u_core/u_data/sp [11]),
     .ZN(\u_core/u_data/_245_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_1 \u_core/u_data/_596_  (.A1(io_rdata[3]),
-    .A2(\u_core/u_data/net88 ),
-    .B1(\u_core/u_data/net89 ),
-    .B2(\u_core/u_data/ram_rdata [3]),
-    .C1(\u_core/u_data/net87 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/_596_  (.A1(io_rdata[3]),
+    .A2(\u_core/u_data/net91 ),
+    .B1(\u_core/u_data/ram_rdata [3]),
+    .B2(\u_core/u_data/net92 ),
+    .C1(\u_core/u_data/net90 ),
     .C2(\u_core/u_data/sp [3]),
     .ZN(\u_core/u_data/_246_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_597_  (.A1(\u_core/u_data/_245_ ),
@@ -6320,16 +6360,16 @@ module core_sram (clk,
     .I1(\u_core/data [3]),
     .S(\u_core/u_data/_240_ ),
     .Z(\u_core/load_data [3]));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_1 \u_core/u_data/_599_  (.A1(\u_core/u_data/sp [2]),
-    .A2(\u_core/u_data/net87 ),
-    .B1(\u_core/u_data/ram_rdata [2]),
-    .B2(\u_core/u_data/net89 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/_599_  (.A1(\u_core/u_data/sp [2]),
+    .A2(\u_core/u_data/net90 ),
+    .B1(\u_core/u_data/net92 ),
+    .B2(\u_core/u_data/ram_rdata [2]),
     .C1(io_rdata[2]),
-    .C2(\u_core/u_data/net88 ),
+    .C2(\u_core/u_data/net91 ),
     .ZN(\u_core/u_data/_247_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_600_  (.A1(\u_core/sreg [2]),
-    .A2(\u_core/u_data/net85 ),
-    .B1(\u_core/u_data/net84 ),
+    .A2(\u_core/u_data/net88 ),
+    .B1(\u_core/u_data/net87 ),
     .B2(\u_core/u_data/sp [10]),
     .ZN(\u_core/u_data/_248_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_601_  (.A1(\u_core/u_data/_247_ ),
@@ -6340,15 +6380,15 @@ module core_sram (clk,
     .S(\u_core/u_data/_240_ ),
     .Z(\u_core/load_data [2]));
  gf180mcu_fd_sc_mcu9t5v0__aoi222_1 \u_core/u_data/_603_  (.A1(\u_core/u_data/sp [1]),
-    .A2(\u_core/u_data/net87 ),
+    .A2(\u_core/u_data/net90 ),
     .B1(\u_core/u_data/ram_rdata [1]),
-    .B2(\u_core/u_data/net89 ),
+    .B2(\u_core/u_data/net92 ),
     .C1(io_rdata[1]),
-    .C2(\u_core/u_data/net88 ),
+    .C2(\u_core/u_data/net91 ),
     .ZN(\u_core/u_data/_249_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_604_  (.A1(\u_core/sreg [1]),
-    .A2(\u_core/u_data/net85 ),
-    .B1(\u_core/u_data/net84 ),
+    .A2(\u_core/u_data/net88 ),
+    .B1(\u_core/u_data/net87 ),
     .B2(\u_core/u_data/sp [9]),
     .ZN(\u_core/u_data/_250_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_605_  (.A1(\u_core/u_data/_250_ ),
@@ -6359,22 +6399,22 @@ module core_sram (clk,
     .S(\u_core/u_data/_240_ ),
     .Z(\u_core/load_data [1]));
  gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/_607_  (.A1(\u_core/u_data/sp [0]),
-    .A2(\u_core/u_data/net87 ),
+    .A2(\u_core/u_data/net90 ),
     .B1(\u_core/u_data/ram_rdata [0]),
-    .B2(\u_core/u_data/net89 ),
+    .B2(\u_core/u_data/net92 ),
     .C1(io_rdata[0]),
-    .C2(\u_core/u_data/net88 ),
+    .C2(\u_core/u_data/net91 ),
     .ZN(\u_core/u_data/_251_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_608_  (.A1(\u_core/sreg [0]),
-    .A2(\u_core/u_data/net85 ),
-    .B1(\u_core/u_data/net84 ),
+    .A2(\u_core/u_data/net88 ),
+    .B1(\u_core/u_data/_238_ ),
     .B2(\u_core/u_data/sp [8]),
     .ZN(\u_core/u_data/_252_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_609_  (.A1(\u_core/u_data/_252_ ),
     .A2(\u_core/u_data/_251_ ),
     .ZN(\u_core/data [0]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/_610_  (.I0(\u_core/byte_data [0]),
-    .I1(\u_core/data [0]),
+    .I1(\u_core/net86 ),
     .S(\u_core/u_data/_240_ ),
     .Z(\u_core/load_data [0]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/_611_  (.I0(\u_core/instr [6]),
@@ -6395,7 +6435,7 @@ module core_sram (clk,
     .A2(\u_core/u_data/_152_ ),
     .ZN(\u_core/u_data/_254_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_616_  (.A1(\u_core/u_data/_253_ ),
-    .A2(\u_core/u_data/net137 ),
+    .A2(\u_core/u_data/net145 ),
     .B1(\u_core/u_data/_155_ ),
     .B2(\u_core/u_data/_254_ ),
     .ZN(io_wdata_7));
@@ -6403,7 +6443,7 @@ module core_sram (clk,
     .A2(\u_core/waited [1]),
     .A3(\u_core/waited [0]),
     .ZN(\u_core/u_data/_255_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_618_  (.A1(\u_core/net151 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_618_  (.A1(\u_core/net158 ),
     .A2(\u_core/u_data/_029_ ),
     .ZN(\u_core/u_data/_256_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_619_  (.A1(\u_core/u_data/_193_ ),
@@ -6420,7 +6460,7 @@ module core_sram (clk,
     .A2(\u_core/u_data/_255_ ),
     .B(\u_core/u_data/_259_ ),
     .ZN(\u_core/u_data/_260_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_623_  (.A1(\u_core/u_data/net134 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_623_  (.A1(\u_core/u_data/net142 ),
     .A2(\u_core/u_data/_260_ ),
     .ZN(\u_core/pointer_write ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_624_  (.A1(\u_core/u_data/_024_ ),
@@ -6430,7 +6470,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_625_  (.A1(\u_core/u_data/_201_ ),
     .A2(\u_core/u_data/_203_ ),
     .ZN(\u_core/u_data/_261_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_626_  (.I(\u_core/u_data/net88 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_626_  (.I(\u_core/u_data/net91 ),
     .ZN(\u_core/u_data/_262_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_627_  (.A1(\u_core/u_data/_021_ ),
     .A2(\u_core/u_data/_261_ ),
@@ -6441,18 +6481,18 @@ module core_sram (clk,
     .A3(\u_core/u_data/_236_ ),
     .ZN(\u_core/sreg_write ));
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_629_  (.A1(\u_core/u_data/_206_ ),
-    .A2(\u_core/u_data/net89 ),
+    .A2(\u_core/u_data/net92 ),
     .Z(\u_core/u_data/_000_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/_630_  (.A1(\u_core/u_data/sp [7]),
-    .A2(\u_core/u_data/net87 ),
-    .B1(\u_core/u_data/net89 ),
-    .B2(\u_core/u_data/ram_rdata [7]),
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_1 \u_core/u_data/_630_  (.A1(\u_core/u_data/sp [7]),
+    .A2(\u_core/u_data/net90 ),
+    .B1(\u_core/u_data/ram_rdata [7]),
+    .B2(\u_core/u_data/net92 ),
     .C1(io_rdata[7]),
-    .C2(\u_core/u_data/net88 ),
+    .C2(\u_core/u_data/net91 ),
     .ZN(\u_core/u_data/_263_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_631_  (.A1(\u_core/sreg [7]),
-    .A2(\u_core/u_data/_237_ ),
-    .B1(\u_core/u_data/net84 ),
+    .A2(\u_core/u_data/net88 ),
+    .B1(\u_core/u_data/net87 ),
     .B2(\u_core/u_data/sp [15]),
     .ZN(\u_core/u_data/_264_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_632_  (.A1(\u_core/u_data/_264_ ),
@@ -6485,8 +6525,8 @@ module core_sram (clk,
     .A3(\u_core/u_data/_214_ ),
     .B(\u_core/u_data/_268_ ),
     .ZN(\u_core/u_data/_269_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_640_  (.A1(\u_core/instr [8]),
-    .A2(\u_core/u_data/net145 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_640_  (.A1(\u_core/net157 ),
+    .A2(\u_core/u_data/_151_ ),
     .ZN(\u_core/u_data/_270_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/_641_  (.A1(\u_core/u_data/_201_ ),
     .A2(\u_core/u_data/_203_ ),
@@ -6520,12 +6560,12 @@ module core_sram (clk,
     .ZN(\u_core/data_hold ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_649_  (.A1(\u_core/u_data/_022_ ),
     .A2(\u_core/u_data/_260_ ),
-    .B(\u_core/u_data/net131 ),
+    .B(\u_core/u_data/_030_ ),
     .ZN(\u_core/u_data/_274_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_651_  (.A1(\u_core/pointer_next [15]),
     .A2(\u_core/u_data/_274_ ),
     .ZN(\u_core/u_data/_276_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_data/_652_  (.A1(io_addr_0120),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_data/_652_  (.A1(io_addr_0124),
     .A2(\u_core/u_data/_205_ ),
     .A3(\u_core/u_data/_236_ ),
     .ZN(\u_core/u_data/_277_ ));
@@ -6534,7 +6574,7 @@ module core_sram (clk,
     .ZN(\u_core/u_data/_278_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/_654_  (.I(\u_core/u_data/_274_ ),
     .ZN(\u_core/u_data/_279_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_655_  (.A1(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_655_  (.A1(\u_core/net99 ),
     .A2(\u_core/u_data/_279_ ),
     .Z(\u_core/u_data/_280_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_656_  (.A1(\u_core/u_data/sp [15]),
@@ -6548,7 +6588,7 @@ module core_sram (clk,
     .A2(\u_core/u_data/_281_ ),
     .B(\u_core/u_data/_282_ ),
     .ZN(\u_core/u_data/_001_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_660_  (.A1(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_660_  (.A1(\u_core/net101 ),
     .A2(\u_core/u_data/_279_ ),
     .Z(\u_core/u_data/_284_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_661_  (.A1(\u_core/u_data/_277_ ),
@@ -6566,7 +6606,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_664_  (.A1(\u_core/pointer_next [8]),
     .A2(\u_core/u_data/_274_ ),
     .ZN(\u_core/u_data/_287_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_665_  (.A1(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_665_  (.A1(\u_core/net100 ),
     .A2(\u_core/u_data/_279_ ),
     .Z(\u_core/u_data/_288_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/_666_  (.A1(\u_core/u_data/sp [8]),
@@ -6594,9 +6634,9 @@ module core_sram (clk,
     .A2(\u_core/u_data/_274_ ),
     .ZN(\u_core/u_data/_290_ ));
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_672_  (.A1(\u_core/u_data/_206_ ),
-    .A2(\u_core/u_data/net87 ),
+    .A2(\u_core/u_data/net90 ),
     .Z(\u_core/u_data/_291_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_673_  (.A1(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_673_  (.A1(\u_core/net105 ),
     .A2(\u_core/u_data/_279_ ),
     .Z(\u_core/u_data/_292_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/_674_  (.A1(\u_core/u_data/_274_ ),
@@ -6611,7 +6651,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_676_  (.A1(\u_core/u_data/_290_ ),
     .A2(\u_core/u_data/_294_ ),
     .ZN(\u_core/u_data/_007_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_677_  (.A1(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_677_  (.A1(\u_core/net106 ),
     .A2(\u_core/u_data/_279_ ),
     .Z(\u_core/u_data/_295_ ));
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_678_  (.A1(\u_core/u_data/_291_ ),
@@ -6632,7 +6672,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_682_  (.A1(\u_core/u_data/sp [4]),
     .A2(\u_core/u_data/_293_ ),
     .ZN(\u_core/u_data/_299_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/_683_  (.A1(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/_683_  (.A1(\u_core/net104 ),
     .A2(\u_core/u_data/_279_ ),
     .A3(\u_core/u_data/_291_ ),
     .ZN(\u_core/u_data/_300_ ));
@@ -6644,7 +6684,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_685_  (.A1(\u_core/pointer_next [3]),
     .A2(\u_core/u_data/_274_ ),
     .ZN(\u_core/u_data/_301_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_686_  (.A1(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_686_  (.A1(\u_core/net103 ),
     .A2(\u_core/u_data/_279_ ),
     .Z(\u_core/u_data/_302_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi221_1 \u_core/u_data/_687_  (.A1(\u_core/u_data/sp [3]),
@@ -6661,7 +6701,7 @@ module core_sram (clk,
     .B1(\u_core/u_data/_293_ ),
     .B2(\u_core/u_data/sp [2]),
     .ZN(\u_core/u_data/_304_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_690_  (.A1(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/_690_  (.A1(\u_core/net102 ),
     .A2(\u_core/u_data/_279_ ),
     .Z(\u_core/u_data/_305_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_691_  (.A1(\u_core/u_data/_291_ ),
@@ -6743,7 +6783,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/_711_  (.A1(\u_core/pointer_next [12]),
     .A2(\u_core/u_data/_274_ ),
     .ZN(\u_core/u_data/_319_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_712_  (.A1(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_data/_712_  (.A1(\u_core/net104 ),
     .A2(\u_core/u_data/_279_ ),
     .B(\u_core/u_data/_278_ ),
     .ZN(\u_core/u_data/_320_ ));
@@ -6778,7 +6818,7 @@ module core_sram (clk,
     .B(\u_core/u_data/_282_ ),
     .ZN(\u_core/u_data/_020_ ));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/_720_  (.D(\u_core/u_data/_006_ ),
-    .CLK(clknet_leaf_2_clk_regs),
+    .CLK(clknet_leaf_1_clk_regs),
     .Q(\u_core/u_data/byte_num [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/_721_  (.D(\u_core/u_data/_005_ ),
     .CLK(clknet_leaf_5_clk_regs),
@@ -6802,7 +6842,7 @@ module core_sram (clk,
     .CLK(clknet_leaf_23_clk_regs),
     .Q(\u_core/u_data/sp [11]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/_728_  (.D(\u_core/u_data/_018_ ),
-    .CLK(clknet_leaf_1_clk_regs),
+    .CLK(clknet_leaf_24_clk_regs),
     .Q(\u_core/u_data/sp [12]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/_729_  (.D(\u_core/u_data/_017_ ),
     .CLK(clknet_leaf_1_clk_regs),
@@ -6817,299 +6857,293 @@ module core_sram (clk,
     .CLK(clknet_leaf_23_clk_regs),
     .Q(\u_core/u_data/sp [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/_733_  (.D(\u_core/u_data/_013_ ),
-    .CLK(clknet_leaf_22_clk_regs),
+    .CLK(clknet_leaf_23_clk_regs),
     .Q(\u_core/u_data/sp [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/_734_  (.D(\u_core/u_data/_011_ ),
-    .CLK(clknet_leaf_1_clk_regs),
+    .CLK(clknet_leaf_23_clk_regs),
     .Q(\u_core/u_data/sp [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/_735_  (.D(\u_core/u_data/_010_ ),
     .CLK(clknet_leaf_23_clk_regs),
     .Q(\u_core/u_data/sp [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/_736_  (.D(\u_core/u_data/_009_ ),
-    .CLK(clknet_leaf_23_clk_regs),
+    .CLK(clknet_leaf_24_clk_regs),
     .Q(\u_core/u_data/sp [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/_737_  (.D(\u_core/u_data/_008_ ),
-    .CLK(clknet_leaf_1_clk_regs),
+    .CLK(clknet_leaf_23_clk_regs),
     .Q(\u_core/u_data/sp [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/_738_  (.D(\u_core/u_data/_007_ ),
-    .CLK(clknet_leaf_23_clk_regs),
+    .CLK(clknet_leaf_24_clk_regs),
     .Q(\u_core/u_data/sp [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/_739_  (.D(\u_core/u_data/_012_ ),
     .CLK(clknet_leaf_23_clk_regs),
     .Q(\u_core/u_data/sp [7]));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place106  (.I(\u_core/u_data/_039_ ),
-    .Z(\u_core/u_data/net106 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place119  (.I(\u_core/u_data/_051_ ),
-    .Z(\u_core/u_data/net119 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place131  (.I(\u_core/u_data/_030_ ),
-    .Z(\u_core/u_data/net131 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place132  (.I(\u_core/u_data/net133 ),
-    .Z(\u_core/u_data/net132 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place133  (.I(\u_core/u_data/_030_ ),
-    .Z(\u_core/u_data/net133 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place134  (.I(\u_core/u_data/net135 ),
-    .Z(\u_core/u_data/net134 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place135  (.I(\u_core/u_data/net136 ),
-    .Z(\u_core/u_data/net135 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place136  (.I(\u_core/u_data/_033_ ),
-    .Z(\u_core/u_data/net136 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place137  (.I(\u_core/u_data/net138 ),
-    .Z(\u_core/u_data/net137 ));
- gf180mcu_fd_sc_mcu9t5v0__clkbuf_8 \u_core/u_data/place138  (.I(\u_core/u_data/_023_ ),
-    .Z(\u_core/u_data/net138 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place139  (.I(\u_core/u_data/_023_ ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place107  (.I(\u_core/u_data/_039_ ),
+    .Z(\u_core/u_data/net107 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place123  (.I(\u_core/u_data/_051_ ),
+    .Z(\u_core/u_data/net123 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place139  (.I(\u_core/u_data/net141 ),
     .Z(\u_core/u_data/net139 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place140  (.I(\u_core/u_data/net199 ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place140  (.I(\u_core/u_data/net141 ),
     .Z(\u_core/u_data/net140 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place145  (.I(\u_core/u_data/_151_ ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place141  (.I(\u_core/u_data/_030_ ),
+    .Z(\u_core/u_data/net141 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_8 \u_core/u_data/place142  (.I(\u_core/u_data/net143 ),
+    .Z(\u_core/u_data/net142 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place143  (.I(\u_core/u_data/_033_ ),
+    .Z(\u_core/u_data/net143 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place144  (.I(\u_core/u_data/_023_ ),
+    .Z(\u_core/u_data/net144 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place145  (.I(\u_core/u_data/_023_ ),
     .Z(\u_core/u_data/net145 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place84  (.I(\u_core/u_data/_238_ ),
-    .Z(\u_core/u_data/net84 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place85  (.I(\u_core/u_data/_237_ ),
-    .Z(\u_core/u_data/net85 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place87  (.I(\u_core/u_data/_230_ ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place146  (.I(\u_core/u_data/_023_ ),
+    .Z(\u_core/u_data/net146 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place147  (.I(\u_core/sp_up ),
+    .Z(\u_core/u_data/net147 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place87  (.I(\u_core/u_data/_238_ ),
     .Z(\u_core/u_data/net87 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place88  (.I(\u_core/u_data/_222_ ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place88  (.I(\u_core/u_data/_237_ ),
     .Z(\u_core/u_data/net88 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place89  (.I(\u_core/u_data/_233_ ),
-    .Z(\u_core/u_data/net89 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/rebuffer199  (.I(\u_core/sp_up ),
-    .Z(\u_core/u_data/net199 ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_data/u_ram/_0456_  (.A1(io_addr_4129),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place90  (.I(\u_core/u_data/_230_ ),
+    .Z(\u_core/u_data/net90 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place91  (.I(\u_core/u_data/_222_ ),
+    .Z(\u_core/u_data/net91 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/place92  (.I(\u_core/u_data/_233_ ),
+    .Z(\u_core/u_data/net92 ));
+ gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_data/u_ram/_0456_  (.A1(io_addr_4137),
     .A2(io_addr_3),
-    .A3(io_addr_2127),
+    .A3(\u_core/u_data/u_ram/net134 ),
     .ZN(\u_core/u_data/u_ram/_0256_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0462_  (.I0(\u_core/u_data/u_ram/mem[0] [6]),
     .I1(\u_core/u_data/u_ram/mem[2] [6]),
     .I2(\u_core/u_data/u_ram/mem[1] [6]),
     .I3(\u_core/u_data/u_ram/mem[3] [6]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net121 ),
+    .S1(\u_core/u_data/u_ram/net131 ),
     .Z(\u_core/u_data/u_ram/_0262_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/u_ram/_0463_  (.I(net128),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_2 \u_core/u_data/u_ram/_0463_  (.I(net136),
     .ZN(\u_core/u_data/u_ram/_0263_ ));
- gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_data/u_ram/_0464_  (.A1(io_addr_4129),
+ gf180mcu_fd_sc_mcu9t5v0__and3_2 \u_core/u_data/u_ram/_0464_  (.A1(io_addr_4137),
     .A2(\u_core/u_data/u_ram/_0263_ ),
-    .A3(io_addr_2127),
+    .A3(net183),
     .Z(\u_core/u_data/u_ram/_0264_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0468_  (.I0(\u_core/u_data/u_ram/mem[20] [6]),
     .I1(\u_core/u_data/u_ram/mem[22] [6]),
     .I2(\u_core/u_data/u_ram/mem[21] [6]),
     .I3(\u_core/u_data/u_ram/mem[23] [6]),
     .S0(\u_core/u_data/u_ram/net111 ),
-    .S1(\u_core/u_data/u_ram/net122 ),
+    .S1(\u_core/u_data/u_ram/net125 ),
     .Z(\u_core/u_data/u_ram/_0268_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0469_  (.A1(\u_core/u_data/u_ram/net108 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0469_  (.A1(\u_core/u_data/u_ram/net109 ),
     .A2(\u_core/u_data/u_ram/_0262_ ),
-    .B1(\u_core/u_data/u_ram/net97 ),
+    .B1(\u_core/u_data/u_ram/net98 ),
     .B2(\u_core/u_data/u_ram/_0268_ ),
     .ZN(\u_core/u_data/u_ram/_0269_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/u_ram/_0470_  (.I(net54),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_2 \u_core/u_data/u_ram/_0470_  (.I(net56),
     .ZN(\u_core/u_data/u_ram/_0270_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_data/u_ram/_0471_  (.A1(\u_core/u_data/u_ram/_0270_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_2 \u_core/u_data/u_ram/_0471_  (.A1(\u_core/u_data/u_ram/_0270_ ),
     .A2(\u_core/u_data/u_ram/_0263_ ),
-    .A3(io_addr_2127),
+    .A3(io_addr_2135),
     .ZN(\u_core/u_data/u_ram/_0271_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0475_  (.I0(\u_core/u_data/u_ram/mem[24] [6]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0475_  (.I0(\u_core/u_data/u_ram/mem[24] [6]),
     .I1(\u_core/u_data/u_ram/mem[26] [6]),
     .I2(\u_core/u_data/u_ram/mem[25] [6]),
     .I3(\u_core/u_data/u_ram/mem[27] [6]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net124 ),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(\u_core/u_data/u_ram/net127 ),
     .Z(\u_core/u_data/u_ram/_0275_ ));
- gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_data/u_ram/_0476_  (.A1(io_addr_4129),
+ gf180mcu_fd_sc_mcu9t5v0__and3_2 \u_core/u_data/u_ram/_0476_  (.A1(io_addr_4137),
     .A2(io_addr_3),
-    .A3(io_addr_2127),
+    .A3(net183),
     .Z(\u_core/u_data/u_ram/_0276_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0480_  (.I0(\u_core/u_data/u_ram/mem[28] [6]),
     .I1(\u_core/u_data/u_ram/mem[30] [6]),
     .I2(\u_core/u_data/u_ram/mem[29] [6]),
     .I3(\u_core/u_data/u_ram/mem[31] [6]),
-    .S0(net167),
-    .S1(net168),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(net172),
     .Z(\u_core/u_data/u_ram/_0280_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_data/u_ram/_0481_  (.A1(\u_core/u_data/u_ram/_0270_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_2 \u_core/u_data/u_ram/_0481_  (.A1(\u_core/u_data/u_ram/_0270_ ),
     .A2(io_addr_3),
-    .A3(io_addr_2127),
+    .A3(\u_core/u_data/u_ram/net134 ),
     .ZN(\u_core/u_data/u_ram/_0281_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0483_  (.I0(\u_core/u_data/u_ram/mem[16] [6]),
     .I1(\u_core/u_data/u_ram/mem[18] [6]),
     .I2(\u_core/u_data/u_ram/mem[17] [6]),
     .I3(\u_core/u_data/u_ram/mem[19] [6]),
-    .S0(net167),
-    .S1(net126),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(net178),
     .Z(\u_core/u_data/u_ram/_0283_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0484_  (.A1(\u_core/u_data/u_ram/_0275_ ),
-    .A2(\u_core/u_data/u_ram/net95 ),
-    .B1(\u_core/u_data/u_ram/_0276_ ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0484_  (.A1(\u_core/u_data/u_ram/net97 ),
+    .A2(\u_core/u_data/u_ram/_0275_ ),
+    .B1(\u_core/u_data/u_ram/net108 ),
     .B2(\u_core/u_data/u_ram/_0280_ ),
-    .C1(\u_core/u_data/u_ram/net93 ),
+    .C1(\u_core/u_data/u_ram/net96 ),
     .C2(\u_core/u_data/u_ram/_0283_ ),
     .ZN(\u_core/u_data/u_ram/_0284_ ));
- gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_data/u_ram/_0485_  (.A1(\u_core/u_data/u_ram/_0270_ ),
+ gf180mcu_fd_sc_mcu9t5v0__and3_2 \u_core/u_data/u_ram/_0485_  (.A1(\u_core/u_data/u_ram/_0270_ ),
     .A2(\u_core/u_data/u_ram/_0263_ ),
-    .A3(io_addr_2127),
+    .A3(net183),
     .Z(\u_core/u_data/u_ram/_0285_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0487_  (.I0(\u_core/u_data/u_ram/mem[4] [6]),
     .I1(\u_core/u_data/u_ram/mem[6] [6]),
     .I2(\u_core/u_data/u_ram/mem[5] [6]),
     .I3(\u_core/u_data/u_ram/mem[7] [6]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net122 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(\u_core/u_data/u_ram/net129 ),
     .Z(\u_core/u_data/u_ram/_0287_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_data/u_ram/_0488_  (.A1(io_addr_4129),
+ gf180mcu_fd_sc_mcu9t5v0__nor3_1 \u_core/u_data/u_ram/_0488_  (.A1(io_addr_4137),
     .A2(\u_core/u_data/u_ram/_0263_ ),
-    .A3(io_addr_2127),
+    .A3(io_addr_2135),
     .ZN(\u_core/u_data/u_ram/_0288_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0490_  (.I0(\u_core/u_data/u_ram/mem[8] [6]),
     .I1(\u_core/u_data/u_ram/mem[10] [6]),
     .I2(\u_core/u_data/u_ram/mem[9] [6]),
     .I3(\u_core/u_data/u_ram/mem[11] [6]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net122 ),
+    .S0(\u_core/u_data/u_ram/net121 ),
+    .S1(\u_core/u_data/u_ram/net130 ),
     .Z(\u_core/u_data/u_ram/_0290_ ));
- gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_data/u_ram/_0491_  (.A1(\u_core/u_data/u_ram/_0270_ ),
+ gf180mcu_fd_sc_mcu9t5v0__and3_2 \u_core/u_data/u_ram/_0491_  (.A1(\u_core/u_data/u_ram/_0270_ ),
     .A2(io_addr_3),
-    .A3(io_addr_2127),
+    .A3(io_addr_2135),
     .Z(\u_core/u_data/u_ram/_0291_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0493_  (.I0(\u_core/u_data/u_ram/mem[12] [6]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0493_  (.I0(\u_core/u_data/u_ram/mem[12] [6]),
     .I1(\u_core/u_data/u_ram/mem[14] [6]),
     .I2(\u_core/u_data/u_ram/mem[13] [6]),
     .I3(\u_core/u_data/u_ram/mem[15] [6]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net122 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(net178),
     .Z(\u_core/u_data/u_ram/_0293_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0494_  (.A1(\u_core/u_data/u_ram/net92 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0494_  (.A1(\u_core/u_data/u_ram/net95 ),
     .A2(\u_core/u_data/u_ram/_0287_ ),
-    .B1(\u_core/u_data/u_ram/net91 ),
-    .B2(\u_core/u_data/u_ram/_0290_ ),
-    .C1(\u_core/u_data/u_ram/net90 ),
+    .B1(\u_core/u_data/u_ram/_0290_ ),
+    .B2(\u_core/u_data/u_ram/net94 ),
+    .C1(\u_core/u_data/u_ram/net93 ),
     .C2(\u_core/u_data/u_ram/_0293_ ),
     .ZN(\u_core/u_data/u_ram/_0294_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0495_  (.A1(\u_core/u_data/u_ram/_0269_ ),
-    .A2(\u_core/u_data/u_ram/_0284_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_2 \u_core/u_data/u_ram/_0495_  (.A1(\u_core/u_data/u_ram/_0284_ ),
+    .A2(\u_core/u_data/u_ram/_0269_ ),
     .A3(\u_core/u_data/u_ram/_0294_ ),
     .ZN(\u_core/u_data/ram_rdata [6]));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0496_  (.I0(\u_core/u_data/u_ram/mem[16] [5]),
     .I1(\u_core/u_data/u_ram/mem[18] [5]),
     .I2(\u_core/u_data/u_ram/mem[17] [5]),
     .I3(\u_core/u_data/u_ram/mem[19] [5]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(\u_core/u_data/u_ram/net132 ),
     .Z(\u_core/u_data/u_ram/_0295_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0497_  (.I0(\u_core/u_data/u_ram/mem[24] [5]),
     .I1(\u_core/u_data/u_ram/mem[26] [5]),
     .I2(\u_core/u_data/u_ram/mem[25] [5]),
     .I3(\u_core/u_data/u_ram/mem[27] [5]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(\u_core/u_data/u_ram/net132 ),
     .Z(\u_core/u_data/u_ram/_0296_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0498_  (.A1(\u_core/u_data/u_ram/net93 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0498_  (.A1(\u_core/u_data/u_ram/net96 ),
     .A2(\u_core/u_data/u_ram/_0295_ ),
     .B1(\u_core/u_data/u_ram/_0296_ ),
-    .B2(\u_core/u_data/u_ram/net94 ),
+    .B2(\u_core/u_data/u_ram/net97 ),
     .ZN(\u_core/u_data/u_ram/_0297_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0499_  (.I0(\u_core/u_data/u_ram/mem[8] [5]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0499_  (.I0(\u_core/u_data/u_ram/mem[8] [5]),
     .I1(\u_core/u_data/u_ram/mem[10] [5]),
     .I2(\u_core/u_data/u_ram/mem[9] [5]),
     .I3(\u_core/u_data/u_ram/mem[11] [5]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net121 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(\u_core/u_data/u_ram/net130 ),
     .Z(\u_core/u_data/u_ram/_0298_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0502_  (.I0(\u_core/u_data/u_ram/mem[12] [5]),
     .I1(\u_core/u_data/u_ram/mem[14] [5]),
     .I2(\u_core/u_data/u_ram/mem[13] [5]),
     .I3(\u_core/u_data/u_ram/mem[15] [5]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net122 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(\u_core/u_data/u_ram/net129 ),
     .Z(\u_core/u_data/u_ram/_0301_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0503_  (.A1(\u_core/u_data/u_ram/net91 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_2 \u_core/u_data/u_ram/_0503_  (.A1(\u_core/u_data/u_ram/net94 ),
     .A2(\u_core/u_data/u_ram/_0298_ ),
     .B1(\u_core/u_data/u_ram/_0301_ ),
-    .B2(\u_core/u_data/u_ram/net90 ),
+    .B2(\u_core/u_data/u_ram/net93 ),
     .ZN(\u_core/u_data/u_ram/_0302_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0504_  (.I0(\u_core/u_data/u_ram/mem[28] [5]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0504_  (.I0(\u_core/u_data/u_ram/mem[28] [5]),
     .I1(\u_core/u_data/u_ram/mem[30] [5]),
     .I2(\u_core/u_data/u_ram/mem[29] [5]),
     .I3(\u_core/u_data/u_ram/mem[31] [5]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(\u_core/u_data/u_ram/net132 ),
     .Z(\u_core/u_data/u_ram/_0303_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0505_  (.I0(\u_core/u_data/u_ram/mem[0] [5]),
     .I1(\u_core/u_data/u_ram/mem[2] [5]),
     .I2(\u_core/u_data/u_ram/mem[1] [5]),
     .I3(\u_core/u_data/u_ram/mem[3] [5]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net121 ),
+    .S1(\u_core/u_data/u_ram/net131 ),
     .Z(\u_core/u_data/u_ram/_0304_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_2 \u_core/u_data/u_ram/_0506_  (.A1(\u_core/u_data/u_ram/net107 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_2 \u_core/u_data/u_ram/_0506_  (.A1(\u_core/u_data/u_ram/net108 ),
     .A2(\u_core/u_data/u_ram/_0303_ ),
     .B1(\u_core/u_data/u_ram/_0304_ ),
     .B2(\u_core/u_data/u_ram/net109 ),
     .ZN(\u_core/u_data/u_ram/_0305_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0507_  (.I0(\u_core/u_data/u_ram/mem[20] [5]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0507_  (.I0(\u_core/u_data/u_ram/mem[20] [5]),
     .I1(\u_core/u_data/u_ram/mem[22] [5]),
     .I2(\u_core/u_data/u_ram/mem[21] [5]),
     .I3(\u_core/u_data/u_ram/mem[23] [5]),
-    .S0(\u_core/u_data/u_ram/net115 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net116 ),
+    .S1(net172),
     .Z(\u_core/u_data/u_ram/_0306_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0508_  (.I0(\u_core/u_data/u_ram/mem[4] [5]),
     .I1(\u_core/u_data/u_ram/mem[6] [5]),
     .I2(\u_core/u_data/u_ram/mem[5] [5]),
     .I3(\u_core/u_data/u_ram/mem[7] [5]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net121 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(\u_core/u_data/u_ram/net129 ),
     .Z(\u_core/u_data/u_ram/_0307_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0509_  (.A1(\u_core/u_data/u_ram/net96 ),
-    .A2(\u_core/u_data/u_ram/_0306_ ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_2 \u_core/u_data/u_ram/_0509_  (.A1(\u_core/u_data/u_ram/_0306_ ),
+    .A2(\u_core/u_data/u_ram/net98 ),
     .B1(\u_core/u_data/u_ram/_0307_ ),
-    .B2(\u_core/u_data/u_ram/net92 ),
+    .B2(\u_core/u_data/u_ram/net95 ),
     .ZN(\u_core/u_data/u_ram/_0308_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand4_2 \u_core/u_data/u_ram/_0510_  (.A1(\u_core/u_data/u_ram/_0297_ ),
-    .A2(\u_core/u_data/u_ram/_0308_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nand4_2 \u_core/u_data/u_ram/_0510_  (.A1(\u_core/u_data/u_ram/_0302_ ),
+    .A2(\u_core/u_data/u_ram/_0297_ ),
     .A3(\u_core/u_data/u_ram/_0305_ ),
-    .A4(\u_core/u_data/u_ram/_0302_ ),
+    .A4(\u_core/u_data/u_ram/_0308_ ),
     .ZN(\u_core/u_data/ram_rdata [5]));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0511_  (.I0(\u_core/u_data/u_ram/mem[8] [4]),
     .I1(\u_core/u_data/u_ram/mem[10] [4]),
     .I2(\u_core/u_data/u_ram/mem[9] [4]),
     .I3(\u_core/u_data/u_ram/mem[11] [4]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net121 ),
+    .S1(\u_core/u_data/u_ram/net131 ),
     .Z(\u_core/u_data/u_ram/_0309_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0512_  (.I0(\u_core/u_data/u_ram/mem[16] [4]),
     .I1(\u_core/u_data/u_ram/mem[18] [4]),
     .I2(\u_core/u_data/u_ram/mem[17] [4]),
     .I3(\u_core/u_data/u_ram/mem[19] [4]),
     .S0(\u_core/u_data/u_ram/net115 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S1(\u_core/u_data/u_ram/net132 ),
     .Z(\u_core/u_data/u_ram/_0310_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0513_  (.A1(\u_core/u_data/u_ram/net91 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_2 \u_core/u_data/u_ram/_0513_  (.A1(\u_core/u_data/u_ram/net94 ),
     .A2(\u_core/u_data/u_ram/_0309_ ),
     .B1(\u_core/u_data/u_ram/_0310_ ),
-    .B2(\u_core/u_data/u_ram/net93 ),
+    .B2(\u_core/u_data/u_ram/net96 ),
     .ZN(\u_core/u_data/u_ram/_0311_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0514_  (.I0(\u_core/u_data/u_ram/mem[0] [4]),
     .I1(\u_core/u_data/u_ram/mem[2] [4]),
     .I2(\u_core/u_data/u_ram/mem[1] [4]),
     .I3(\u_core/u_data/u_ram/mem[3] [4]),
-    .S0(\u_core/u_data/u_ram/net114 ),
-    .S1(net165),
+    .S0(net122),
+    .S1(net178),
     .Z(\u_core/u_data/u_ram/_0312_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0517_  (.I0(\u_core/u_data/u_ram/mem[28] [4]),
     .I1(\u_core/u_data/u_ram/mem[30] [4]),
     .I2(\u_core/u_data/u_ram/mem[29] [4]),
     .I3(\u_core/u_data/u_ram/mem[31] [4]),
-    .S0(\u_core/u_data/u_ram/net114 ),
-    .S1(net168),
+    .S0(\u_core/u_data/u_ram/net119 ),
+    .S1(net178),
     .Z(\u_core/u_data/u_ram/_0315_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0518_  (.I0(\u_core/u_data/u_ram/mem[12] [4]),
     .I1(\u_core/u_data/u_ram/mem[14] [4]),
     .I2(\u_core/u_data/u_ram/mem[13] [4]),
     .I3(\u_core/u_data/u_ram/mem[15] [4]),
-    .S0(net118),
-    .S1(net126),
+    .S0(\u_core/u_data/u_ram/net176 ),
+    .S1(net178),
     .Z(\u_core/u_data/u_ram/_0316_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0519_  (.A1(\u_core/u_data/u_ram/net109 ),
     .A2(\u_core/u_data/u_ram/_0312_ ),
@@ -7118,35 +7152,35 @@ module core_sram (clk,
     .C1(\u_core/u_data/u_ram/_0316_ ),
     .C2(\u_core/u_data/u_ram/_0291_ ),
     .ZN(\u_core/u_data/u_ram/_0317_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0520_  (.I0(\u_core/u_data/u_ram/mem[20] [4]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0520_  (.I0(\u_core/u_data/u_ram/mem[20] [4]),
     .I1(\u_core/u_data/u_ram/mem[22] [4]),
     .I2(\u_core/u_data/u_ram/mem[21] [4]),
     .I3(\u_core/u_data/u_ram/mem[23] [4]),
-    .S0(\u_core/u_data/u_ram/net113 ),
-    .S1(\u_core/u_data/u_ram/net123 ),
+    .S0(\u_core/u_data/u_ram/net116 ),
+    .S1(net172),
     .Z(\u_core/u_data/u_ram/_0318_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0521_  (.I0(\u_core/u_data/u_ram/mem[24] [4]),
     .I1(\u_core/u_data/u_ram/mem[26] [4]),
     .I2(\u_core/u_data/u_ram/mem[25] [4]),
     .I3(\u_core/u_data/u_ram/mem[27] [4]),
-    .S0(\u_core/u_data/u_ram/net114 ),
-    .S1(net165),
+    .S0(\u_core/u_data/u_ram/net116 ),
+    .S1(net178),
     .Z(\u_core/u_data/u_ram/_0319_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0522_  (.I0(\u_core/u_data/u_ram/mem[4] [4]),
     .I1(\u_core/u_data/u_ram/mem[6] [4]),
     .I2(\u_core/u_data/u_ram/mem[5] [4]),
     .I3(\u_core/u_data/u_ram/mem[7] [4]),
-    .S0(net167),
-    .S1(net126),
+    .S0(\u_core/net179 ),
+    .S1(net178),
     .Z(\u_core/u_data/u_ram/_0320_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_1 \u_core/u_data/u_ram/_0523_  (.A1(\u_core/u_data/u_ram/_0318_ ),
-    .A2(\u_core/u_data/u_ram/net97 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0523_  (.A1(\u_core/u_data/u_ram/_0264_ ),
+    .A2(\u_core/u_data/u_ram/_0318_ ),
     .B1(\u_core/u_data/u_ram/_0319_ ),
-    .B2(\u_core/u_data/u_ram/net95 ),
-    .C1(\u_core/u_data/u_ram/_0285_ ),
-    .C2(\u_core/u_data/u_ram/_0320_ ),
+    .B2(\u_core/u_data/u_ram/net97 ),
+    .C1(\u_core/u_data/u_ram/_0320_ ),
+    .C2(\u_core/u_data/u_ram/_0285_ ),
     .ZN(\u_core/u_data/u_ram/_0321_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0524_  (.A1(\u_core/u_data/u_ram/_0311_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_2 \u_core/u_data/u_ram/_0524_  (.A1(\u_core/u_data/u_ram/_0311_ ),
     .A2(\u_core/u_data/u_ram/_0321_ ),
     .A3(\u_core/u_data/u_ram/_0317_ ),
     .ZN(\u_core/u_data/ram_rdata [4]));
@@ -7154,256 +7188,256 @@ module core_sram (clk,
     .I1(\u_core/u_data/u_ram/mem[30] [3]),
     .I2(\u_core/u_data/u_ram/mem[29] [3]),
     .I3(\u_core/u_data/u_ram/mem[31] [3]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net113 ),
+    .S1(\u_core/u_data/u_ram/net132 ),
     .Z(\u_core/u_data/u_ram/_0322_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0526_  (.I0(\u_core/u_data/u_ram/mem[0] [3]),
     .I1(\u_core/u_data/u_ram/mem[2] [3]),
     .I2(\u_core/u_data/u_ram/mem[1] [3]),
     .I3(\u_core/u_data/u_ram/mem[3] [3]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net121 ),
+    .S1(\u_core/u_data/u_ram/net131 ),
     .Z(\u_core/u_data/u_ram/_0323_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0527_  (.A1(\u_core/u_data/u_ram/net107 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0527_  (.A1(\u_core/u_data/u_ram/net108 ),
     .A2(\u_core/u_data/u_ram/_0322_ ),
     .B1(\u_core/u_data/u_ram/_0323_ ),
     .B2(\u_core/u_data/u_ram/net109 ),
     .ZN(\u_core/u_data/u_ram/_0324_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0528_  (.I0(\u_core/u_data/u_ram/mem[24] [3]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0528_  (.I0(\u_core/u_data/u_ram/mem[24] [3]),
     .I1(\u_core/u_data/u_ram/mem[26] [3]),
     .I2(\u_core/u_data/u_ram/mem[25] [3]),
     .I3(\u_core/u_data/u_ram/mem[27] [3]),
-    .S0(\u_core/u_data/u_ram/net116 ),
-    .S1(\u_core/u_data/u_ram/net124 ),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(\u_core/u_data/u_ram/net126 ),
     .Z(\u_core/u_data/u_ram/_0325_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0529_  (.I0(\u_core/u_data/u_ram/mem[8] [3]),
     .I1(\u_core/u_data/u_ram/mem[10] [3]),
     .I2(\u_core/u_data/u_ram/mem[9] [3]),
     .I3(\u_core/u_data/u_ram/mem[11] [3]),
     .S0(\u_core/u_data/u_ram/net115 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S1(\u_core/u_data/u_ram/net131 ),
     .Z(\u_core/u_data/u_ram/_0326_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0530_  (.I0(\u_core/u_data/u_ram/mem[4] [3]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0530_  (.I0(\u_core/u_data/u_ram/mem[4] [3]),
     .I1(\u_core/u_data/u_ram/mem[6] [3]),
     .I2(\u_core/u_data/u_ram/mem[5] [3]),
     .I3(\u_core/u_data/u_ram/mem[7] [3]),
-    .S0(\u_core/u_data/u_ram/net115 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net121 ),
+    .S1(net172),
     .Z(\u_core/u_data/u_ram/_0327_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_1 \u_core/u_data/u_ram/_0531_  (.A1(\u_core/u_data/u_ram/_0325_ ),
-    .A2(\u_core/u_data/u_ram/net94 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0531_  (.A1(net184),
+    .A2(\u_core/u_data/u_ram/_0325_ ),
     .B1(\u_core/u_data/u_ram/_0326_ ),
-    .B2(\u_core/u_data/u_ram/net91 ),
-    .C1(\u_core/u_data/u_ram/_0327_ ),
-    .C2(\u_core/u_data/u_ram/net92 ),
+    .B2(\u_core/u_data/u_ram/net94 ),
+    .C1(\u_core/u_data/u_ram/net95 ),
+    .C2(\u_core/u_data/u_ram/_0327_ ),
     .ZN(\u_core/u_data/u_ram/_0328_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0532_  (.I0(\u_core/u_data/u_ram/mem[16] [3]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0532_  (.I0(\u_core/u_data/u_ram/mem[16] [3]),
     .I1(\u_core/u_data/u_ram/mem[18] [3]),
     .I2(\u_core/u_data/u_ram/mem[17] [3]),
     .I3(\u_core/u_data/u_ram/mem[19] [3]),
-    .S0(\u_core/u_data/u_ram/net116 ),
-    .S1(\u_core/u_data/u_ram/net124 ),
+    .S0(\u_core/u_data/u_ram/net114 ),
+    .S1(\u_core/u_data/u_ram/net126 ),
     .Z(\u_core/u_data/u_ram/_0329_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0533_  (.I0(\u_core/u_data/u_ram/mem[12] [3]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0533_  (.I0(\u_core/u_data/u_ram/mem[12] [3]),
     .I1(\u_core/u_data/u_ram/mem[14] [3]),
     .I2(\u_core/u_data/u_ram/mem[13] [3]),
     .I3(\u_core/u_data/u_ram/mem[15] [3]),
-    .S0(net167),
-    .S1(net165),
+    .S0(\u_core/net118 ),
+    .S1(\u_core/net128 ),
     .Z(\u_core/u_data/u_ram/_0330_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0534_  (.I0(\u_core/u_data/u_ram/mem[20] [3]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0534_  (.I0(\u_core/u_data/u_ram/mem[20] [3]),
     .I1(\u_core/u_data/u_ram/mem[22] [3]),
     .I2(\u_core/u_data/u_ram/mem[21] [3]),
     .I3(\u_core/u_data/u_ram/mem[23] [3]),
-    .S0(\u_core/u_data/u_ram/net113 ),
-    .S1(\u_core/u_data/u_ram/net123 ),
+    .S0(\u_core/u_data/u_ram/net111 ),
+    .S1(\u_core/u_data/u_ram/net125 ),
     .Z(\u_core/u_data/u_ram/_0331_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0535_  (.A1(\u_core/u_data/u_ram/net93 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0535_  (.A1(net186),
     .A2(\u_core/u_data/u_ram/_0329_ ),
     .B1(\u_core/u_data/u_ram/_0330_ ),
-    .B2(\u_core/u_data/u_ram/net90 ),
+    .B2(\u_core/u_data/u_ram/net93 ),
     .C1(\u_core/u_data/u_ram/_0331_ ),
-    .C2(\u_core/u_data/u_ram/net97 ),
+    .C2(\u_core/u_data/u_ram/net98 ),
     .ZN(\u_core/u_data/u_ram/_0332_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0536_  (.A1(\u_core/u_data/u_ram/_0324_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_2 \u_core/u_data/u_ram/_0536_  (.A1(\u_core/u_data/u_ram/_0332_ ),
     .A2(\u_core/u_data/u_ram/_0328_ ),
-    .A3(\u_core/u_data/u_ram/_0332_ ),
+    .A3(\u_core/u_data/u_ram/_0324_ ),
     .ZN(\u_core/u_data/ram_rdata [3]));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0537_  (.I0(\u_core/u_data/u_ram/mem[16] [2]),
     .I1(\u_core/u_data/u_ram/mem[18] [2]),
     .I2(\u_core/u_data/u_ram/mem[17] [2]),
     .I3(\u_core/u_data/u_ram/mem[19] [2]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(\u_core/u_data/u_ram/net132 ),
     .Z(\u_core/u_data/u_ram/_0333_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0538_  (.I0(\u_core/u_data/u_ram/mem[20] [2]),
     .I1(\u_core/u_data/u_ram/mem[22] [2]),
     .I2(\u_core/u_data/u_ram/mem[21] [2]),
     .I3(\u_core/u_data/u_ram/mem[23] [2]),
     .S0(\u_core/u_data/u_ram/net111 ),
-    .S1(\u_core/u_data/u_ram/net122 ),
+    .S1(\u_core/u_data/u_ram/net125 ),
     .Z(\u_core/u_data/u_ram/_0334_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0539_  (.A1(\u_core/u_data/u_ram/net93 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0539_  (.A1(net186),
     .A2(\u_core/u_data/u_ram/_0333_ ),
     .B1(\u_core/u_data/u_ram/_0334_ ),
-    .B2(\u_core/u_data/u_ram/net96 ),
+    .B2(\u_core/u_data/u_ram/net98 ),
     .ZN(\u_core/u_data/u_ram/_0335_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0540_  (.I0(\u_core/u_data/u_ram/mem[24] [2]),
     .I1(\u_core/u_data/u_ram/mem[26] [2]),
     .I2(\u_core/u_data/u_ram/mem[25] [2]),
     .I3(\u_core/u_data/u_ram/mem[27] [2]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(\u_core/u_data/u_ram/net132 ),
     .Z(\u_core/u_data/u_ram/_0336_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0541_  (.I0(\u_core/u_data/u_ram/mem[12] [2]),
     .I1(\u_core/u_data/u_ram/mem[14] [2]),
     .I2(\u_core/u_data/u_ram/mem[13] [2]),
     .I3(\u_core/u_data/u_ram/mem[15] [2]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net122 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(\u_core/u_data/u_ram/net129 ),
     .Z(\u_core/u_data/u_ram/_0337_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0542_  (.A1(\u_core/u_data/u_ram/net94 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0542_  (.A1(net184),
     .A2(\u_core/u_data/u_ram/_0336_ ),
     .B1(\u_core/u_data/u_ram/_0337_ ),
-    .B2(\u_core/u_data/u_ram/net90 ),
+    .B2(\u_core/u_data/u_ram/net93 ),
     .ZN(\u_core/u_data/u_ram/_0338_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0543_  (.I0(\u_core/u_data/u_ram/mem[28] [2]),
     .I1(\u_core/u_data/u_ram/mem[30] [2]),
     .I2(\u_core/u_data/u_ram/mem[29] [2]),
     .I3(\u_core/u_data/u_ram/mem[31] [2]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net113 ),
+    .S1(\u_core/u_data/u_ram/net132 ),
     .Z(\u_core/u_data/u_ram/_0339_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0544_  (.I0(\u_core/u_data/u_ram/mem[8] [2]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0544_  (.I0(\u_core/u_data/u_ram/mem[8] [2]),
     .I1(\u_core/u_data/u_ram/mem[10] [2]),
     .I2(\u_core/u_data/u_ram/mem[9] [2]),
     .I3(\u_core/u_data/u_ram/mem[11] [2]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net121 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(\u_core/u_data/u_ram/net130 ),
     .Z(\u_core/u_data/u_ram/_0340_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0545_  (.A1(\u_core/u_data/u_ram/net107 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_2 \u_core/u_data/u_ram/_0545_  (.A1(\u_core/u_data/u_ram/net108 ),
     .A2(\u_core/u_data/u_ram/_0339_ ),
     .B1(\u_core/u_data/u_ram/_0340_ ),
-    .B2(\u_core/u_data/u_ram/net91 ),
+    .B2(\u_core/u_data/u_ram/net94 ),
     .ZN(\u_core/u_data/u_ram/_0341_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0546_  (.I0(\u_core/u_data/u_ram/mem[0] [2]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0546_  (.I0(\u_core/u_data/u_ram/mem[0] [2]),
     .I1(\u_core/u_data/u_ram/mem[2] [2]),
     .I2(\u_core/u_data/u_ram/mem[1] [2]),
     .I3(\u_core/u_data/u_ram/mem[3] [2]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net121 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(\u_core/u_data/u_ram/net130 ),
     .Z(\u_core/u_data/u_ram/_0342_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0547_  (.I0(\u_core/u_data/u_ram/mem[4] [2]),
     .I1(\u_core/u_data/u_ram/mem[6] [2]),
     .I2(\u_core/u_data/u_ram/mem[5] [2]),
     .I3(\u_core/u_data/u_ram/mem[7] [2]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net121 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(\u_core/u_data/u_ram/net129 ),
     .Z(\u_core/u_data/u_ram/_0343_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0548_  (.A1(\u_core/u_data/u_ram/net108 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0548_  (.A1(\u_core/u_data/u_ram/net185 ),
     .A2(\u_core/u_data/u_ram/_0342_ ),
     .B1(\u_core/u_data/u_ram/_0343_ ),
-    .B2(\u_core/u_data/u_ram/net92 ),
+    .B2(\u_core/u_data/u_ram/net95 ),
     .ZN(\u_core/u_data/u_ram/_0344_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand4_1 \u_core/u_data/u_ram/_0549_  (.A1(\u_core/u_data/u_ram/_0335_ ),
+ gf180mcu_fd_sc_mcu9t5v0__nand4_2 \u_core/u_data/u_ram/_0549_  (.A1(\u_core/u_data/u_ram/_0344_ ),
     .A2(\u_core/u_data/u_ram/_0338_ ),
     .A3(\u_core/u_data/u_ram/_0341_ ),
-    .A4(\u_core/u_data/u_ram/_0344_ ),
+    .A4(\u_core/u_data/u_ram/_0335_ ),
     .ZN(\u_core/u_data/ram_rdata [2]));
- gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0550_  (.I0(\u_core/u_data/u_ram/mem[0] [1]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0550_  (.I0(\u_core/u_data/u_ram/mem[0] [1]),
     .I1(\u_core/u_data/u_ram/mem[2] [1]),
     .I2(\u_core/u_data/u_ram/mem[1] [1]),
     .I3(\u_core/u_data/u_ram/mem[3] [1]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net121 ),
+    .S1(\u_core/u_data/u_ram/net131 ),
     .Z(\u_core/u_data/u_ram/_0345_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0551_  (.I0(\u_core/u_data/u_ram/mem[8] [1]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0551_  (.I0(\u_core/u_data/u_ram/mem[8] [1]),
     .I1(\u_core/u_data/u_ram/mem[10] [1]),
     .I2(\u_core/u_data/u_ram/mem[9] [1]),
     .I3(\u_core/u_data/u_ram/mem[11] [1]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net121 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(\u_core/u_data/u_ram/net130 ),
     .Z(\u_core/u_data/u_ram/_0346_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_2 \u_core/u_data/u_ram/_0552_  (.A1(\u_core/u_data/u_ram/net108 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_2 \u_core/u_data/u_ram/_0552_  (.A1(\u_core/u_data/u_ram/net185 ),
     .A2(\u_core/u_data/u_ram/_0345_ ),
     .B1(\u_core/u_data/u_ram/_0346_ ),
-    .B2(\u_core/u_data/u_ram/net91 ),
+    .B2(\u_core/u_data/u_ram/net94 ),
     .ZN(\u_core/u_data/u_ram/_0347_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0553_  (.I0(\u_core/u_data/u_ram/mem[28] [1]),
     .I1(\u_core/u_data/u_ram/mem[30] [1]),
     .I2(\u_core/u_data/u_ram/mem[29] [1]),
     .I3(\u_core/u_data/u_ram/mem[31] [1]),
-    .S0(\u_core/u_data/u_ram/net166 ),
-    .S1(net165),
+    .S0(\u_core/u_data/u_ram/net112 ),
+    .S1(\u_core/u_data/u_ram/net127 ),
     .Z(\u_core/u_data/u_ram/_0348_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0554_  (.I0(\u_core/u_data/u_ram/mem[16] [1]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0554_  (.I0(\u_core/u_data/u_ram/mem[16] [1]),
     .I1(\u_core/u_data/u_ram/mem[18] [1]),
     .I2(\u_core/u_data/u_ram/mem[17] [1]),
     .I3(\u_core/u_data/u_ram/mem[19] [1]),
-    .S0(\u_core/u_data/u_ram/net166 ),
-    .S1(net168),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(\u_core/u_data/u_ram/net127 ),
     .Z(\u_core/u_data/u_ram/_0349_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0555_  (.I0(\u_core/u_data/u_ram/mem[24] [1]),
     .I1(\u_core/u_data/u_ram/mem[26] [1]),
     .I2(\u_core/u_data/u_ram/mem[25] [1]),
     .I3(\u_core/u_data/u_ram/mem[27] [1]),
-    .S0(\u_core/u_data/u_ram/net166 ),
-    .S1(net168),
+    .S0(\u_core/u_data/u_ram/net116 ),
+    .S1(net172),
     .Z(\u_core/u_data/u_ram/_0350_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0556_  (.A1(\u_core/u_data/u_ram/_0276_ ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0556_  (.A1(\u_core/u_data/u_ram/net108 ),
     .A2(\u_core/u_data/u_ram/_0348_ ),
-    .B1(\u_core/u_data/u_ram/net93 ),
-    .B2(\u_core/u_data/u_ram/_0349_ ),
+    .B1(\u_core/u_data/u_ram/_0349_ ),
+    .B2(\u_core/u_data/u_ram/net96 ),
     .C1(\u_core/u_data/u_ram/_0350_ ),
-    .C2(\u_core/u_data/u_ram/net95 ),
+    .C2(\u_core/u_data/u_ram/net97 ),
     .ZN(\u_core/u_data/u_ram/_0351_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0557_  (.I0(\u_core/u_data/u_ram/mem[4] [1]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0557_  (.I0(\u_core/u_data/u_ram/mem[4] [1]),
     .I1(\u_core/u_data/u_ram/mem[6] [1]),
     .I2(\u_core/u_data/u_ram/mem[5] [1]),
     .I3(\u_core/u_data/u_ram/mem[7] [1]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net122 ),
+    .S0(\u_core/u_data/u_ram/net117 ),
+    .S1(net172),
     .Z(\u_core/u_data/u_ram/_0352_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0558_  (.I0(\u_core/u_data/u_ram/mem[12] [1]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0558_  (.I0(\u_core/u_data/u_ram/mem[12] [1]),
     .I1(\u_core/u_data/u_ram/mem[14] [1]),
     .I2(\u_core/u_data/u_ram/mem[13] [1]),
     .I3(\u_core/u_data/u_ram/mem[15] [1]),
-    .S0(io_addr_1110),
-    .S1(net165),
+    .S0(\u_core/net118 ),
+    .S1(\u_core/net128 ),
     .Z(\u_core/u_data/u_ram/_0353_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0559_  (.I0(\u_core/u_data/u_ram/mem[20] [1]),
     .I1(\u_core/u_data/u_ram/mem[22] [1]),
     .I2(\u_core/u_data/u_ram/mem[21] [1]),
     .I3(\u_core/u_data/u_ram/mem[23] [1]),
-    .S0(\u_core/u_data/u_ram/net113 ),
-    .S1(\u_core/u_data/u_ram/net123 ),
+    .S0(\u_core/u_data/u_ram/net111 ),
+    .S1(\u_core/u_data/u_ram/net125 ),
     .Z(\u_core/u_data/u_ram/_0354_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_1 \u_core/u_data/u_ram/_0560_  (.A1(\u_core/u_data/u_ram/_0285_ ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0560_  (.A1(\u_core/u_data/u_ram/net95 ),
     .A2(\u_core/u_data/u_ram/_0352_ ),
     .B1(\u_core/u_data/u_ram/_0353_ ),
-    .B2(\u_core/u_data/u_ram/net90 ),
-    .C1(\u_core/u_data/u_ram/_0354_ ),
-    .C2(\u_core/u_data/u_ram/net97 ),
+    .B2(\u_core/u_data/u_ram/net93 ),
+    .C1(\u_core/u_data/u_ram/_0264_ ),
+    .C2(\u_core/u_data/u_ram/_0354_ ),
     .ZN(\u_core/u_data/u_ram/_0355_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0561_  (.A1(\u_core/u_data/u_ram/_0347_ ),
-    .A2(\u_core/u_data/u_ram/_0355_ ),
-    .A3(\u_core/u_data/u_ram/_0351_ ),
+    .A2(\u_core/u_data/u_ram/_0351_ ),
+    .A3(\u_core/u_data/u_ram/_0355_ ),
     .ZN(\u_core/u_data/ram_rdata [1]));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0562_  (.I0(\u_core/u_data/u_ram/mem[28] [0]),
     .I1(\u_core/u_data/u_ram/mem[30] [0]),
     .I2(\u_core/u_data/u_ram/mem[29] [0]),
     .I3(\u_core/u_data/u_ram/mem[31] [0]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(\u_core/u_data/u_ram/net132 ),
     .Z(\u_core/u_data/u_ram/_0356_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0563_  (.I0(\u_core/u_data/u_ram/mem[0] [0]),
     .I1(\u_core/u_data/u_ram/mem[2] [0]),
     .I2(\u_core/u_data/u_ram/mem[1] [0]),
     .I3(\u_core/u_data/u_ram/mem[3] [0]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net121 ),
+    .S1(\u_core/u_data/u_ram/net131 ),
     .Z(\u_core/u_data/u_ram/_0357_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_2 \u_core/u_data/u_ram/_0564_  (.A1(\u_core/u_data/u_ram/net107 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_2 \u_core/u_data/u_ram/_0564_  (.A1(\u_core/u_data/u_ram/net108 ),
     .A2(\u_core/u_data/u_ram/_0356_ ),
     .B1(\u_core/u_data/u_ram/_0357_ ),
     .B2(\u_core/u_data/u_ram/net109 ),
@@ -7412,58 +7446,58 @@ module core_sram (clk,
     .I1(\u_core/u_data/u_ram/mem[6] [0]),
     .I2(\u_core/u_data/u_ram/mem[5] [0]),
     .I3(\u_core/u_data/u_ram/mem[7] [0]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net121 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(\u_core/u_data/u_ram/net129 ),
     .Z(\u_core/u_data/u_ram/_0359_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0566_  (.I0(\u_core/u_data/u_ram/mem[20] [0]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0566_  (.I0(\u_core/u_data/u_ram/mem[20] [0]),
     .I1(\u_core/u_data/u_ram/mem[22] [0]),
     .I2(\u_core/u_data/u_ram/mem[21] [0]),
     .I3(\u_core/u_data/u_ram/mem[23] [0]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net122 ),
+    .S0(\u_core/u_data/u_ram/net117 ),
+    .S1(net172),
     .Z(\u_core/u_data/u_ram/_0360_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0567_  (.A1(\u_core/u_data/u_ram/_0359_ ),
-    .A2(\u_core/u_data/u_ram/net92 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0567_  (.A1(\u_core/u_data/u_ram/net95 ),
+    .A2(\u_core/u_data/u_ram/_0359_ ),
     .B1(\u_core/u_data/u_ram/_0360_ ),
-    .B2(\u_core/u_data/u_ram/net97 ),
+    .B2(\u_core/u_data/u_ram/net98 ),
     .ZN(\u_core/u_data/u_ram/_0361_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0568_  (.I0(\u_core/u_data/u_ram/mem[8] [0]),
     .I1(\u_core/u_data/u_ram/mem[10] [0]),
     .I2(\u_core/u_data/u_ram/mem[9] [0]),
     .I3(\u_core/u_data/u_ram/mem[11] [0]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net121 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(\u_core/u_data/u_ram/net129 ),
     .Z(\u_core/u_data/u_ram/_0362_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0569_  (.I0(\u_core/u_data/u_ram/mem[12] [0]),
     .I1(\u_core/u_data/u_ram/mem[14] [0]),
     .I2(\u_core/u_data/u_ram/mem[13] [0]),
     .I3(\u_core/u_data/u_ram/mem[15] [0]),
-    .S0(\u_core/net112 ),
-    .S1(\u_core/u_data/u_ram/net122 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(\u_core/u_data/u_ram/net129 ),
     .Z(\u_core/u_data/u_ram/_0363_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0570_  (.A1(\u_core/u_data/u_ram/net91 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_2 \u_core/u_data/u_ram/_0570_  (.A1(\u_core/u_data/u_ram/net94 ),
     .A2(\u_core/u_data/u_ram/_0362_ ),
     .B1(\u_core/u_data/u_ram/_0363_ ),
-    .B2(\u_core/u_data/u_ram/net90 ),
+    .B2(\u_core/u_data/u_ram/net93 ),
     .ZN(\u_core/u_data/u_ram/_0364_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0571_  (.I0(\u_core/u_data/u_ram/mem[24] [0]),
     .I1(\u_core/u_data/u_ram/mem[26] [0]),
     .I2(\u_core/u_data/u_ram/mem[25] [0]),
     .I3(\u_core/u_data/u_ram/mem[27] [0]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(\u_core/u_data/u_ram/net132 ),
     .Z(\u_core/u_data/u_ram/_0365_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0572_  (.I0(\u_core/u_data/u_ram/mem[16] [0]),
     .I1(\u_core/u_data/u_ram/mem[18] [0]),
     .I2(\u_core/u_data/u_ram/mem[17] [0]),
     .I3(\u_core/u_data/u_ram/mem[19] [0]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(\u_core/u_data/u_ram/net132 ),
     .Z(\u_core/u_data/u_ram/_0366_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0573_  (.A1(\u_core/u_data/u_ram/net94 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_2 \u_core/u_data/u_ram/_0573_  (.A1(\u_core/u_data/u_ram/net97 ),
     .A2(\u_core/u_data/u_ram/_0365_ ),
     .B1(\u_core/u_data/u_ram/_0366_ ),
-    .B2(\u_core/u_data/u_ram/net93 ),
+    .B2(\u_core/u_data/u_ram/net96 ),
     .ZN(\u_core/u_data/u_ram/_0367_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand4_2 \u_core/u_data/u_ram/_0574_  (.A1(\u_core/u_data/u_ram/_0361_ ),
     .A2(\u_core/u_data/u_ram/_0358_ ),
@@ -7474,46 +7508,46 @@ module core_sram (clk,
     .I1(\u_core/u_data/u_ram/mem[10] [7]),
     .I2(\u_core/u_data/u_ram/mem[9] [7]),
     .I3(\u_core/u_data/u_ram/mem[11] [7]),
-    .S0(\u_core/u_data/u_ram/net117 ),
-    .S1(\u_core/u_data/u_ram/net125 ),
+    .S0(\u_core/u_data/u_ram/net120 ),
+    .S1(\u_core/u_data/u_ram/net130 ),
     .Z(\u_core/u_data/u_ram/_0368_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0576_  (.I0(\u_core/u_data/u_ram/mem[24] [7]),
     .I1(\u_core/u_data/u_ram/mem[26] [7]),
     .I2(\u_core/u_data/u_ram/mem[25] [7]),
     .I3(\u_core/u_data/u_ram/mem[27] [7]),
-    .S0(\u_core/u_data/u_ram/net116 ),
-    .S1(\u_core/u_data/u_ram/net124 ),
+    .S0(\u_core/u_data/u_ram/net114 ),
+    .S1(\u_core/u_data/u_ram/net126 ),
     .Z(\u_core/u_data/u_ram/_0369_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi22_2 \u_core/u_data/u_ram/_0577_  (.A1(\u_core/u_data/u_ram/net91 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_data/u_ram/_0577_  (.A1(\u_core/u_data/u_ram/net94 ),
     .A2(\u_core/u_data/u_ram/_0368_ ),
     .B1(\u_core/u_data/u_ram/_0369_ ),
-    .B2(\u_core/u_data/u_ram/net94 ),
+    .B2(\u_core/u_data/u_ram/net97 ),
     .ZN(\u_core/u_data/u_ram/_0370_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0578_  (.I0(\u_core/u_data/u_ram/mem[0] [7]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0578_  (.I0(\u_core/u_data/u_ram/mem[0] [7]),
     .I1(\u_core/u_data/u_ram/mem[2] [7]),
     .I2(\u_core/u_data/u_ram/mem[1] [7]),
     .I3(\u_core/u_data/u_ram/mem[3] [7]),
-    .S0(\u_core/u_data/u_ram/net114 ),
-    .S1(net165),
+    .S0(\u_core/u_data/u_ram/net121 ),
+    .S1(net172),
     .Z(\u_core/u_data/u_ram/_0371_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0579_  (.I0(\u_core/u_data/u_ram/mem[16] [7]),
     .I1(\u_core/u_data/u_ram/mem[18] [7]),
     .I2(\u_core/u_data/u_ram/mem[17] [7]),
     .I3(\u_core/u_data/u_ram/mem[19] [7]),
-    .S0(\u_core/u_data/u_ram/net113 ),
-    .S1(\u_core/u_data/u_ram/net123 ),
+    .S0(\u_core/u_data/u_ram/net115 ),
+    .S1(\u_core/u_data/u_ram/net127 ),
     .Z(\u_core/u_data/u_ram/_0372_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0580_  (.I0(\u_core/u_data/u_ram/mem[12] [7]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0580_  (.I0(\u_core/u_data/u_ram/mem[12] [7]),
     .I1(\u_core/u_data/u_ram/mem[14] [7]),
     .I2(\u_core/u_data/u_ram/mem[13] [7]),
     .I3(\u_core/u_data/u_ram/mem[15] [7]),
-    .S0(\u_core/u_data/u_ram/net113 ),
-    .S1(\u_core/u_data/u_ram/net123 ),
+    .S0(\u_core/u_data/u_ram/net117 ),
+    .S1(\u_core/net173 ),
     .Z(\u_core/u_data/u_ram/_0373_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_1 \u_core/u_data/u_ram/_0581_  (.A1(\u_core/u_data/u_ram/net109 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0581_  (.A1(\u_core/u_data/u_ram/net109 ),
     .A2(\u_core/u_data/u_ram/_0371_ ),
     .B1(\u_core/u_data/u_ram/_0372_ ),
-    .B2(\u_core/u_data/u_ram/net93 ),
+    .B2(\u_core/u_data/u_ram/net96 ),
     .C1(\u_core/u_data/u_ram/_0373_ ),
     .C2(\u_core/u_data/u_ram/_0291_ ),
     .ZN(\u_core/u_data/u_ram/_0374_ ));
@@ -7521,198 +7555,198 @@ module core_sram (clk,
     .I1(\u_core/u_data/u_ram/mem[6] [7]),
     .I2(\u_core/u_data/u_ram/mem[5] [7]),
     .I3(\u_core/u_data/u_ram/mem[7] [7]),
-    .S0(\u_core/u_data/u_ram/net111 ),
-    .S1(\u_core/u_data/u_ram/net122 ),
+    .S0(\u_core/u_data/u_ram/net117 ),
+    .S1(net172),
     .Z(\u_core/u_data/u_ram/_0375_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0583_  (.I0(\u_core/u_data/u_ram/mem[28] [7]),
     .I1(\u_core/u_data/u_ram/mem[30] [7]),
     .I2(\u_core/u_data/u_ram/mem[29] [7]),
     .I3(\u_core/u_data/u_ram/mem[31] [7]),
-    .S0(\u_core/u_data/u_ram/net113 ),
-    .S1(\u_core/u_data/u_ram/net123 ),
+    .S0(\u_core/u_data/u_ram/net112 ),
+    .S1(net172),
     .Z(\u_core/u_data/u_ram/_0376_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_data/u_ram/_0584_  (.I0(\u_core/u_data/u_ram/mem[20] [7]),
+ gf180mcu_fd_sc_mcu9t5v0__mux4_2 \u_core/u_data/u_ram/_0584_  (.I0(\u_core/u_data/u_ram/mem[20] [7]),
     .I1(\u_core/u_data/u_ram/mem[22] [7]),
     .I2(\u_core/u_data/u_ram/mem[21] [7]),
     .I3(\u_core/u_data/u_ram/mem[23] [7]),
-    .S0(\u_core/u_data/u_ram/net113 ),
-    .S1(\u_core/u_data/u_ram/net123 ),
+    .S0(\u_core/u_data/u_ram/net111 ),
+    .S1(\u_core/u_data/u_ram/net125 ),
     .Z(\u_core/u_data/u_ram/_0377_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi222_1 \u_core/u_data/u_ram/_0585_  (.A1(\u_core/u_data/u_ram/_0375_ ),
-    .A2(\u_core/u_data/u_ram/_0285_ ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi222_2 \u_core/u_data/u_ram/_0585_  (.A1(\u_core/u_data/u_ram/net95 ),
+    .A2(\u_core/u_data/u_ram/_0375_ ),
     .B1(\u_core/u_data/u_ram/_0376_ ),
     .B2(\u_core/u_data/u_ram/_0276_ ),
     .C1(\u_core/u_data/u_ram/_0377_ ),
-    .C2(\u_core/u_data/u_ram/net97 ),
+    .C2(\u_core/u_data/u_ram/_0264_ ),
     .ZN(\u_core/u_data/u_ram/_0378_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0586_  (.A1(\u_core/u_data/u_ram/_0370_ ),
-    .A2(\u_core/u_data/u_ram/_0374_ ),
-    .A3(\u_core/u_data/u_ram/_0378_ ),
+    .A2(\u_core/u_data/u_ram/_0378_ ),
+    .A3(\u_core/u_data/u_ram/_0374_ ),
     .ZN(\u_core/u_data/ram_rdata [7]));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/u_ram/_0588_  (.I(\u_core/u_data/u_ram/net123 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/u_ram/_0588_  (.I(net172),
     .ZN(\u_core/u_data/u_ram/_0380_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/u_ram/_0589_  (.I(\u_core/u_data/u_ram/net113 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_data/u_ram/_0589_  (.I(\u_core/u_data/u_ram/net119 ),
     .ZN(\u_core/u_data/u_ram/_0381_ ));
  gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_data/u_ram/_0590_  (.A1(\u_core/u_data/u_ram/_0380_ ),
     .A2(\u_core/u_data/u_ram/_0381_ ),
     .A3(\u_core/u_data/_000_ ),
     .Z(\u_core/u_data/u_ram/_0382_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0592_  (.A1(\u_core/u_data/u_ram/net93 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0592_  (.A1(net186),
     .A2(\u_core/u_data/u_ram/_0382_ ),
     .ZN(\u_core/u_data/u_ram/_0384_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0593_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0593_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[16] [2]),
     .S(\u_core/u_data/u_ram/_0384_ ),
     .Z(\u_core/u_data/u_ram/_0000_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0595_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0595_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[16] [1]),
     .S(\u_core/u_data/u_ram/_0384_ ),
     .Z(\u_core/u_data/u_ram/_0001_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0597_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0597_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[16] [0]),
     .S(\u_core/u_data/u_ram/_0384_ ),
     .Z(\u_core/u_data/u_ram/_0002_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/u_ram/_0600_  (.A1(\u_core/u_data/u_ram/_0380_ ),
-    .A2(\u_core/u_data/u_ram/net113 ),
+    .A2(\u_core/u_data/u_ram/net121 ),
     .ZN(\u_core/u_data/u_ram/_0389_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0601_  (.A1(\u_core/u_data/_000_ ),
     .A2(\u_core/u_data/u_ram/_0389_ ),
-    .A3(\u_core/u_data/u_ram/net93 ),
+    .A3(net186),
     .ZN(\u_core/u_data/u_ram/_0390_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0602_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0602_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[17] [6]),
     .S(\u_core/u_data/u_ram/_0390_ ),
     .Z(\u_core/u_data/u_ram/_0003_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0604_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0604_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[17] [5]),
     .S(\u_core/u_data/u_ram/_0390_ ),
     .Z(\u_core/u_data/u_ram/_0004_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0606_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0606_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[17] [4]),
     .S(\u_core/u_data/u_ram/_0390_ ),
     .Z(\u_core/u_data/u_ram/_0005_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0608_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0608_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[17] [3]),
     .S(\u_core/u_data/u_ram/_0390_ ),
     .Z(\u_core/u_data/u_ram/_0006_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0609_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0609_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[17] [2]),
     .S(\u_core/u_data/u_ram/_0390_ ),
     .Z(\u_core/u_data/u_ram/_0007_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0610_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0610_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[17] [1]),
     .S(\u_core/u_data/u_ram/_0390_ ),
     .Z(\u_core/u_data/u_ram/_0008_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0611_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0611_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[17] [0]),
     .S(\u_core/u_data/u_ram/_0390_ ),
     .Z(\u_core/u_data/u_ram/_0009_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/u_ram/_0612_  (.A1(net165),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/u_ram/_0612_  (.A1(net172),
     .A2(\u_core/u_data/u_ram/_0381_ ),
     .ZN(\u_core/u_data/u_ram/_0394_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0613_  (.A1(\u_core/u_data/_000_ ),
     .A2(\u_core/u_data/u_ram/_0394_ ),
-    .A3(\u_core/u_data/u_ram/net93 ),
+    .A3(net186),
     .ZN(\u_core/u_data/u_ram/_0395_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0614_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0614_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[18] [6]),
     .S(\u_core/u_data/u_ram/_0395_ ),
     .Z(\u_core/u_data/u_ram/_0010_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0615_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0615_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[18] [5]),
     .S(\u_core/u_data/u_ram/_0395_ ),
     .Z(\u_core/u_data/u_ram/_0011_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0616_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0616_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[18] [4]),
     .S(\u_core/u_data/u_ram/_0395_ ),
     .Z(\u_core/u_data/u_ram/_0012_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0617_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0617_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[18] [3]),
     .S(\u_core/u_data/u_ram/_0395_ ),
     .Z(\u_core/u_data/u_ram/_0013_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0618_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0618_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[18] [2]),
     .S(\u_core/u_data/u_ram/_0395_ ),
     .Z(\u_core/u_data/u_ram/_0014_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0619_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0619_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[18] [1]),
     .S(\u_core/u_data/u_ram/_0395_ ),
     .Z(\u_core/u_data/u_ram/_0015_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0620_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0620_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[18] [0]),
     .S(\u_core/u_data/u_ram/_0395_ ),
     .Z(\u_core/u_data/u_ram/_0016_ ));
- gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_data/u_ram/_0622_  (.A1(\u_core/u_data/u_ram/net125 ),
-    .A2(\u_core/u_data/u_ram/net117 ),
+ gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_data/u_ram/_0622_  (.A1(net172),
+    .A2(\u_core/u_data/u_ram/net119 ),
     .A3(\u_core/u_data/_000_ ),
     .Z(\u_core/u_data/u_ram/_0397_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/u_ram/_0624_  (.A1(\u_core/u_data/u_ram/net93 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/u_ram/_0624_  (.A1(net186),
     .A2(\u_core/u_data/u_ram/_0397_ ),
     .Z(\u_core/u_data/u_ram/_0399_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0626_  (.I0(\u_core/u_data/u_ram/mem[19] [6]),
-    .I1(\u_core/net104 ),
+    .I1(\u_core/net105 ),
     .S(\u_core/u_data/u_ram/_0399_ ),
     .Z(\u_core/u_data/u_ram/_0017_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0628_  (.I0(\u_core/u_data/u_ram/mem[19] [5]),
-    .I1(\u_core/net105 ),
+    .I1(\u_core/net106 ),
     .S(\u_core/u_data/u_ram/_0399_ ),
     .Z(\u_core/u_data/u_ram/_0018_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0630_  (.I0(\u_core/u_data/u_ram/mem[19] [4]),
-    .I1(\u_core/net103 ),
+    .I1(\u_core/net104 ),
     .S(\u_core/u_data/u_ram/_0399_ ),
     .Z(\u_core/u_data/u_ram/_0019_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0632_  (.I0(\u_core/u_data/u_ram/mem[19] [3]),
-    .I1(\u_core/net102 ),
+    .I1(\u_core/net103 ),
     .S(\u_core/u_data/u_ram/_0399_ ),
     .Z(\u_core/u_data/u_ram/_0020_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0634_  (.I0(\u_core/u_data/u_ram/mem[19] [2]),
-    .I1(\u_core/net101 ),
+    .I1(\u_core/net102 ),
     .S(\u_core/u_data/u_ram/_0399_ ),
     .Z(\u_core/u_data/u_ram/_0021_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0636_  (.I0(\u_core/u_data/u_ram/mem[19] [1]),
-    .I1(\u_core/net100 ),
+    .I1(\u_core/net101 ),
     .S(\u_core/u_data/u_ram/_0399_ ),
     .Z(\u_core/u_data/u_ram/_0022_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0638_  (.I0(\u_core/u_data/u_ram/mem[19] [0]),
-    .I1(\u_core/net99 ),
+    .I1(\u_core/net100 ),
     .S(\u_core/u_data/u_ram/_0399_ ),
     .Z(\u_core/u_data/u_ram/_0023_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/u_ram/_0639_  (.A1(\u_core/u_data/u_ram/net96 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/u_ram/_0639_  (.A1(\u_core/u_data/u_ram/net98 ),
     .A2(\u_core/u_data/u_ram/_0382_ ),
     .Z(\u_core/u_data/u_ram/_0407_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0641_  (.I0(\u_core/u_data/u_ram/mem[20] [6]),
-    .I1(\u_core/net104 ),
+    .I1(\u_core/net105 ),
     .S(\u_core/u_data/u_ram/_0407_ ),
     .Z(\u_core/u_data/u_ram/_0024_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0642_  (.I0(\u_core/u_data/u_ram/mem[20] [5]),
-    .I1(\u_core/net105 ),
+    .I1(\u_core/net106 ),
     .S(\u_core/u_data/u_ram/_0407_ ),
     .Z(\u_core/u_data/u_ram/_0025_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0643_  (.I0(\u_core/u_data/u_ram/mem[20] [4]),
-    .I1(\u_core/net103 ),
+    .I1(\u_core/net104 ),
     .S(\u_core/u_data/u_ram/_0407_ ),
     .Z(\u_core/u_data/u_ram/_0026_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0644_  (.I0(\u_core/u_data/u_ram/mem[20] [3]),
-    .I1(\u_core/net102 ),
+    .I1(\u_core/net103 ),
     .S(\u_core/u_data/u_ram/_0407_ ),
     .Z(\u_core/u_data/u_ram/_0027_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0645_  (.I0(\u_core/u_data/u_ram/mem[20] [2]),
-    .I1(\u_core/net101 ),
+    .I1(\u_core/net102 ),
     .S(\u_core/u_data/u_ram/_0407_ ),
     .Z(\u_core/u_data/u_ram/_0028_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0646_  (.I0(\u_core/u_data/u_ram/mem[20] [1]),
-    .I1(\u_core/net100 ),
+    .I1(\u_core/net101 ),
     .S(\u_core/u_data/u_ram/_0407_ ),
     .Z(\u_core/u_data/u_ram/_0029_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0647_  (.I0(\u_core/u_data/u_ram/mem[20] [0]),
-    .I1(\u_core/net99 ),
+    .I1(\u_core/net100 ),
     .S(\u_core/u_data/u_ram/_0407_ ),
     .Z(\u_core/u_data/u_ram/_0030_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0648_  (.A1(io_addr_4129),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0648_  (.A1(io_addr_4137),
     .A2(\u_core/u_data/u_ram/_0263_ ),
-    .A3(io_addr_2127),
+    .A3(\u_core/u_data/u_ram/net134 ),
     .ZN(\u_core/u_data/u_ram/_0409_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0649_  (.A1(net165),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0649_  (.A1(net172),
     .A2(\u_core/u_data/u_ram/_0381_ ),
     .A3(\u_core/u_data/_000_ ),
     .ZN(\u_core/u_data/u_ram/_0410_ ));
@@ -7720,1192 +7754,1192 @@ module core_sram (clk,
     .A2(\u_core/u_data/u_ram/_0410_ ),
     .ZN(\u_core/u_data/u_ram/_0411_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0651_  (.I0(\u_core/u_data/u_ram/mem[21] [6]),
-    .I1(\u_core/net104 ),
+    .I1(\u_core/net105 ),
     .S(\u_core/u_data/u_ram/_0411_ ),
     .Z(\u_core/u_data/u_ram/_0031_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0652_  (.I0(\u_core/u_data/u_ram/mem[21] [5]),
-    .I1(\u_core/net105 ),
+    .I1(\u_core/net106 ),
     .S(\u_core/u_data/u_ram/_0411_ ),
     .Z(\u_core/u_data/u_ram/_0032_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0653_  (.I0(\u_core/u_data/u_ram/mem[21] [4]),
-    .I1(\u_core/net103 ),
+    .I1(\u_core/net104 ),
     .S(\u_core/u_data/u_ram/_0411_ ),
     .Z(\u_core/u_data/u_ram/_0033_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0654_  (.I0(\u_core/u_data/u_ram/mem[21] [3]),
-    .I1(\u_core/net102 ),
+    .I1(\u_core/net103 ),
     .S(\u_core/u_data/u_ram/_0411_ ),
     .Z(\u_core/u_data/u_ram/_0034_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0655_  (.I0(\u_core/u_data/u_ram/mem[21] [2]),
-    .I1(\u_core/net101 ),
+    .I1(\u_core/net102 ),
     .S(\u_core/u_data/u_ram/_0411_ ),
     .Z(\u_core/u_data/u_ram/_0035_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0656_  (.I0(\u_core/u_data/u_ram/mem[21] [1]),
-    .I1(\u_core/net100 ),
+    .I1(\u_core/net101 ),
     .S(\u_core/u_data/u_ram/_0411_ ),
     .Z(\u_core/u_data/u_ram/_0036_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0657_  (.I0(\u_core/u_data/u_ram/mem[21] [0]),
-    .I1(\u_core/net99 ),
+    .I1(\u_core/net100 ),
     .S(\u_core/u_data/u_ram/_0411_ ),
     .Z(\u_core/u_data/u_ram/_0037_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0658_  (.A1(\u_core/u_data/u_ram/_0380_ ),
-    .A2(\u_core/u_data/u_ram/net111 ),
+    .A2(\u_core/u_data/u_ram/net119 ),
     .A3(\u_core/u_data/_000_ ),
     .ZN(\u_core/u_data/u_ram/_0412_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/u_ram/_0659_  (.A1(\u_core/u_data/u_ram/_0409_ ),
     .A2(\u_core/u_data/u_ram/_0412_ ),
     .ZN(\u_core/u_data/u_ram/_0413_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0660_  (.I0(\u_core/u_data/u_ram/mem[22] [6]),
-    .I1(\u_core/net104 ),
+    .I1(\u_core/net105 ),
     .S(\u_core/u_data/u_ram/_0413_ ),
     .Z(\u_core/u_data/u_ram/_0038_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0661_  (.I0(\u_core/u_data/u_ram/mem[22] [5]),
-    .I1(\u_core/net105 ),
+    .I1(\u_core/net106 ),
     .S(\u_core/u_data/u_ram/_0413_ ),
     .Z(\u_core/u_data/u_ram/_0039_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0662_  (.I0(\u_core/u_data/u_ram/mem[22] [4]),
-    .I1(\u_core/net103 ),
+    .I1(\u_core/net104 ),
     .S(\u_core/u_data/u_ram/_0413_ ),
     .Z(\u_core/u_data/u_ram/_0040_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0663_  (.I0(\u_core/u_data/u_ram/mem[22] [3]),
-    .I1(\u_core/net102 ),
+    .I1(\u_core/net103 ),
     .S(\u_core/u_data/u_ram/_0413_ ),
     .Z(\u_core/u_data/u_ram/_0041_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0664_  (.I0(\u_core/u_data/u_ram/mem[22] [2]),
-    .I1(\u_core/net101 ),
+    .I1(\u_core/net102 ),
     .S(\u_core/u_data/u_ram/_0413_ ),
     .Z(\u_core/u_data/u_ram/_0042_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0665_  (.I0(\u_core/u_data/u_ram/mem[22] [1]),
-    .I1(\u_core/net100 ),
+    .I1(\u_core/net101 ),
     .S(\u_core/u_data/u_ram/_0413_ ),
     .Z(\u_core/u_data/u_ram/_0043_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0666_  (.I0(\u_core/u_data/u_ram/mem[22] [0]),
-    .I1(\u_core/net99 ),
+    .I1(\u_core/net100 ),
     .S(\u_core/u_data/u_ram/_0413_ ),
     .Z(\u_core/u_data/u_ram/_0044_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0667_  (.A1(\u_core/u_data/u_ram/net96 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0667_  (.A1(\u_core/u_data/u_ram/net98 ),
     .A2(\u_core/u_data/u_ram/_0397_ ),
     .ZN(\u_core/u_data/u_ram/_0414_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0668_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0668_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[23] [6]),
     .S(\u_core/u_data/u_ram/_0414_ ),
     .Z(\u_core/u_data/u_ram/_0045_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0669_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0669_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[23] [5]),
     .S(\u_core/u_data/u_ram/_0414_ ),
     .Z(\u_core/u_data/u_ram/_0046_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0670_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0670_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[23] [4]),
     .S(\u_core/u_data/u_ram/_0414_ ),
     .Z(\u_core/u_data/u_ram/_0047_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0671_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0671_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[23] [3]),
     .S(\u_core/u_data/u_ram/_0414_ ),
     .Z(\u_core/u_data/u_ram/_0048_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0672_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0672_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[23] [2]),
     .S(\u_core/u_data/u_ram/_0414_ ),
     .Z(\u_core/u_data/u_ram/_0049_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0673_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0673_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[23] [1]),
     .S(\u_core/u_data/u_ram/_0414_ ),
     .Z(\u_core/u_data/u_ram/_0050_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0674_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0674_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[23] [0]),
     .S(\u_core/u_data/u_ram/_0414_ ),
     .Z(\u_core/u_data/u_ram/_0051_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/u_ram/_0675_  (.A1(\u_core/u_data/u_ram/net94 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/u_ram/_0675_  (.A1(net184),
     .A2(\u_core/u_data/u_ram/_0382_ ),
     .Z(\u_core/u_data/u_ram/_0415_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0677_  (.I0(\u_core/u_data/u_ram/mem[24] [6]),
-    .I1(\u_core/net104 ),
+    .I1(\u_core/net105 ),
     .S(\u_core/u_data/u_ram/_0415_ ),
     .Z(\u_core/u_data/u_ram/_0052_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0678_  (.I0(\u_core/u_data/u_ram/mem[24] [5]),
-    .I1(\u_core/net105 ),
+    .I1(\u_core/net106 ),
     .S(\u_core/u_data/u_ram/_0415_ ),
     .Z(\u_core/u_data/u_ram/_0053_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0679_  (.I0(\u_core/u_data/u_ram/mem[24] [4]),
-    .I1(\u_core/net103 ),
+    .I1(\u_core/net104 ),
     .S(\u_core/u_data/u_ram/_0415_ ),
     .Z(\u_core/u_data/u_ram/_0054_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0680_  (.I0(\u_core/u_data/u_ram/mem[24] [3]),
-    .I1(\u_core/net102 ),
+    .I1(\u_core/net103 ),
     .S(\u_core/u_data/u_ram/_0415_ ),
     .Z(\u_core/u_data/u_ram/_0055_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0681_  (.I0(\u_core/u_data/u_ram/mem[24] [2]),
-    .I1(\u_core/net101 ),
+    .I1(\u_core/net102 ),
     .S(\u_core/u_data/u_ram/_0415_ ),
     .Z(\u_core/u_data/u_ram/_0056_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0682_  (.I0(\u_core/u_data/u_ram/mem[24] [1]),
-    .I1(\u_core/net100 ),
+    .I1(\u_core/net101 ),
     .S(\u_core/u_data/u_ram/_0415_ ),
     .Z(\u_core/u_data/u_ram/_0057_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0683_  (.I0(\u_core/u_data/u_ram/mem[24] [0]),
-    .I1(\u_core/net99 ),
+    .I1(\u_core/net100 ),
     .S(\u_core/u_data/u_ram/_0415_ ),
     .Z(\u_core/u_data/u_ram/_0058_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0684_  (.A1(\u_core/u_data/_000_ ),
     .A2(\u_core/u_data/u_ram/_0389_ ),
-    .A3(\u_core/u_data/u_ram/net94 ),
+    .A3(net184),
     .ZN(\u_core/u_data/u_ram/_0417_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0685_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0685_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[25] [6]),
     .S(\u_core/u_data/u_ram/_0417_ ),
     .Z(\u_core/u_data/u_ram/_0059_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0686_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0686_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[25] [5]),
     .S(\u_core/u_data/u_ram/_0417_ ),
     .Z(\u_core/u_data/u_ram/_0060_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0687_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0687_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[25] [4]),
     .S(\u_core/u_data/u_ram/_0417_ ),
     .Z(\u_core/u_data/u_ram/_0061_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0688_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0688_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[25] [3]),
     .S(\u_core/u_data/u_ram/_0417_ ),
     .Z(\u_core/u_data/u_ram/_0062_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0689_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0689_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[25] [2]),
     .S(\u_core/u_data/u_ram/_0417_ ),
     .Z(\u_core/u_data/u_ram/_0063_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0690_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0690_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[25] [1]),
     .S(\u_core/u_data/u_ram/_0417_ ),
     .Z(\u_core/u_data/u_ram/_0064_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0691_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0691_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[25] [0]),
     .S(\u_core/u_data/u_ram/_0417_ ),
     .Z(\u_core/u_data/u_ram/_0065_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0692_  (.A1(\u_core/u_data/_000_ ),
     .A2(\u_core/u_data/u_ram/_0394_ ),
-    .A3(\u_core/u_data/u_ram/net94 ),
+    .A3(net184),
     .ZN(\u_core/u_data/u_ram/_0418_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0693_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0693_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[26] [6]),
     .S(\u_core/u_data/u_ram/_0418_ ),
     .Z(\u_core/u_data/u_ram/_0066_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0694_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0694_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[26] [5]),
     .S(\u_core/u_data/u_ram/_0418_ ),
     .Z(\u_core/u_data/u_ram/_0067_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0695_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0695_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[26] [4]),
     .S(\u_core/u_data/u_ram/_0418_ ),
     .Z(\u_core/u_data/u_ram/_0068_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0696_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0696_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[26] [3]),
     .S(\u_core/u_data/u_ram/_0418_ ),
     .Z(\u_core/u_data/u_ram/_0069_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0697_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0697_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[26] [2]),
     .S(\u_core/u_data/u_ram/_0418_ ),
     .Z(\u_core/u_data/u_ram/_0070_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0698_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0698_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[26] [1]),
     .S(\u_core/u_data/u_ram/_0418_ ),
     .Z(\u_core/u_data/u_ram/_0071_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0699_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0699_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[26] [0]),
     .S(\u_core/u_data/u_ram/_0418_ ),
     .Z(\u_core/u_data/u_ram/_0072_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/u_ram/_0700_  (.A1(\u_core/u_data/u_ram/net94 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/u_ram/_0700_  (.A1(net184),
     .A2(\u_core/u_data/u_ram/_0397_ ),
     .Z(\u_core/u_data/u_ram/_0419_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0702_  (.I0(\u_core/u_data/u_ram/mem[27] [6]),
-    .I1(\u_core/net104 ),
+    .I1(\u_core/net105 ),
     .S(\u_core/u_data/u_ram/_0419_ ),
     .Z(\u_core/u_data/u_ram/_0073_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0703_  (.I0(\u_core/u_data/u_ram/mem[27] [5]),
-    .I1(\u_core/net105 ),
+    .I1(\u_core/net106 ),
     .S(\u_core/u_data/u_ram/_0419_ ),
     .Z(\u_core/u_data/u_ram/_0074_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0704_  (.I0(\u_core/u_data/u_ram/mem[27] [4]),
-    .I1(\u_core/net103 ),
+    .I1(\u_core/net104 ),
     .S(\u_core/u_data/u_ram/_0419_ ),
     .Z(\u_core/u_data/u_ram/_0075_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0705_  (.I0(\u_core/u_data/u_ram/mem[27] [3]),
-    .I1(\u_core/net102 ),
+    .I1(\u_core/net103 ),
     .S(\u_core/u_data/u_ram/_0419_ ),
     .Z(\u_core/u_data/u_ram/_0076_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0706_  (.I0(\u_core/u_data/u_ram/mem[27] [2]),
-    .I1(\u_core/net101 ),
+    .I1(\u_core/net102 ),
     .S(\u_core/u_data/u_ram/_0419_ ),
     .Z(\u_core/u_data/u_ram/_0077_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0707_  (.I0(\u_core/u_data/u_ram/mem[27] [1]),
-    .I1(\u_core/net100 ),
+    .I1(\u_core/net101 ),
     .S(\u_core/u_data/u_ram/_0419_ ),
     .Z(\u_core/u_data/u_ram/_0078_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0708_  (.I0(\u_core/u_data/u_ram/mem[27] [0]),
-    .I1(\u_core/net99 ),
+    .I1(\u_core/net100 ),
     .S(\u_core/u_data/u_ram/_0419_ ),
     .Z(\u_core/u_data/u_ram/_0079_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0709_  (.A1(\u_core/u_data/u_ram/net107 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0709_  (.A1(\u_core/u_data/u_ram/net108 ),
     .A2(\u_core/u_data/u_ram/_0382_ ),
     .ZN(\u_core/u_data/u_ram/_0421_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0710_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0710_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[28] [6]),
     .S(\u_core/u_data/u_ram/_0421_ ),
     .Z(\u_core/u_data/u_ram/_0080_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0711_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0711_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[28] [5]),
     .S(\u_core/u_data/u_ram/_0421_ ),
     .Z(\u_core/u_data/u_ram/_0081_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0712_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0712_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[28] [4]),
     .S(\u_core/u_data/u_ram/_0421_ ),
     .Z(\u_core/u_data/u_ram/_0082_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0713_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0713_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[28] [3]),
     .S(\u_core/u_data/u_ram/_0421_ ),
     .Z(\u_core/u_data/u_ram/_0083_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0714_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0714_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[28] [2]),
     .S(\u_core/u_data/u_ram/_0421_ ),
     .Z(\u_core/u_data/u_ram/_0084_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0715_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0715_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[28] [1]),
     .S(\u_core/u_data/u_ram/_0421_ ),
     .Z(\u_core/u_data/u_ram/_0085_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0716_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0716_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[28] [0]),
     .S(\u_core/u_data/u_ram/_0421_ ),
     .Z(\u_core/u_data/u_ram/_0086_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0717_  (.A1(\u_core/u_data/_000_ ),
     .A2(\u_core/u_data/u_ram/_0389_ ),
-    .A3(\u_core/u_data/u_ram/net107 ),
+    .A3(\u_core/u_data/u_ram/net108 ),
     .ZN(\u_core/u_data/u_ram/_0422_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0718_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0718_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[29] [6]),
     .S(\u_core/u_data/u_ram/_0422_ ),
     .Z(\u_core/u_data/u_ram/_0087_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0719_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0719_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[29] [5]),
     .S(\u_core/u_data/u_ram/_0422_ ),
     .Z(\u_core/u_data/u_ram/_0088_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0720_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0720_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[29] [4]),
     .S(\u_core/u_data/u_ram/_0422_ ),
     .Z(\u_core/u_data/u_ram/_0089_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0721_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0721_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[29] [3]),
     .S(\u_core/u_data/u_ram/_0422_ ),
     .Z(\u_core/u_data/u_ram/_0090_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0722_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0722_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[29] [2]),
     .S(\u_core/u_data/u_ram/_0422_ ),
     .Z(\u_core/u_data/u_ram/_0091_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0723_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0723_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[29] [1]),
     .S(\u_core/u_data/u_ram/_0422_ ),
     .Z(\u_core/u_data/u_ram/_0092_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0724_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0724_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[29] [0]),
     .S(\u_core/u_data/u_ram/_0422_ ),
     .Z(\u_core/u_data/u_ram/_0093_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0725_  (.A1(\u_core/u_data/_000_ ),
     .A2(\u_core/u_data/u_ram/_0394_ ),
-    .A3(\u_core/u_data/u_ram/net107 ),
+    .A3(\u_core/u_data/u_ram/net108 ),
     .ZN(\u_core/u_data/u_ram/_0423_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0726_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0726_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[30] [6]),
     .S(\u_core/u_data/u_ram/_0423_ ),
     .Z(\u_core/u_data/u_ram/_0094_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0727_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0727_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[30] [5]),
     .S(\u_core/u_data/u_ram/_0423_ ),
     .Z(\u_core/u_data/u_ram/_0095_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0728_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0728_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[30] [4]),
     .S(\u_core/u_data/u_ram/_0423_ ),
     .Z(\u_core/u_data/u_ram/_0096_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0729_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0729_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[30] [3]),
     .S(\u_core/u_data/u_ram/_0423_ ),
     .Z(\u_core/u_data/u_ram/_0097_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0730_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0730_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[30] [2]),
     .S(\u_core/u_data/u_ram/_0423_ ),
     .Z(\u_core/u_data/u_ram/_0098_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0731_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0731_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[30] [1]),
     .S(\u_core/u_data/u_ram/_0423_ ),
     .Z(\u_core/u_data/u_ram/_0099_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0732_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0732_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[30] [0]),
     .S(\u_core/u_data/u_ram/_0423_ ),
     .Z(\u_core/u_data/u_ram/_0100_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0733_  (.A1(\u_core/u_data/u_ram/net107 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0733_  (.A1(\u_core/u_data/u_ram/net108 ),
     .A2(\u_core/u_data/u_ram/_0397_ ),
     .ZN(\u_core/u_data/u_ram/_0424_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0734_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0734_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[31] [6]),
     .S(\u_core/u_data/u_ram/_0424_ ),
     .Z(\u_core/u_data/u_ram/_0101_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0735_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0735_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[31] [5]),
     .S(\u_core/u_data/u_ram/_0424_ ),
     .Z(\u_core/u_data/u_ram/_0102_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0736_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0736_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[31] [4]),
     .S(\u_core/u_data/u_ram/_0424_ ),
     .Z(\u_core/u_data/u_ram/_0103_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0737_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0737_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[31] [3]),
     .S(\u_core/u_data/u_ram/_0424_ ),
     .Z(\u_core/u_data/u_ram/_0104_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0738_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0738_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[31] [2]),
     .S(\u_core/u_data/u_ram/_0424_ ),
     .Z(\u_core/u_data/u_ram/_0105_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0739_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0739_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[31] [1]),
     .S(\u_core/u_data/u_ram/_0424_ ),
     .Z(\u_core/u_data/u_ram/_0106_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0740_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0740_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[31] [0]),
     .S(\u_core/u_data/u_ram/_0424_ ),
     .Z(\u_core/u_data/u_ram/_0107_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0741_  (.A1(\u_core/u_data/u_ram/net109 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0741_  (.A1(\u_core/u_data/u_ram/net185 ),
     .A2(\u_core/u_data/u_ram/_0382_ ),
     .ZN(\u_core/u_data/u_ram/_0425_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0742_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0742_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[0] [6]),
     .S(\u_core/u_data/u_ram/_0425_ ),
     .Z(\u_core/u_data/u_ram/_0108_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0743_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0743_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[0] [5]),
     .S(\u_core/u_data/u_ram/_0425_ ),
     .Z(\u_core/u_data/u_ram/_0109_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0744_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0744_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[0] [4]),
     .S(\u_core/u_data/u_ram/_0425_ ),
     .Z(\u_core/u_data/u_ram/_0110_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0745_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0745_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[0] [3]),
     .S(\u_core/u_data/u_ram/_0425_ ),
     .Z(\u_core/u_data/u_ram/_0111_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0747_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0747_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[0] [2]),
     .S(\u_core/u_data/u_ram/_0425_ ),
     .Z(\u_core/u_data/u_ram/_0112_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0749_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0749_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[0] [1]),
     .S(\u_core/u_data/u_ram/_0425_ ),
     .Z(\u_core/u_data/u_ram/_0113_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0751_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0751_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[0] [0]),
     .S(\u_core/u_data/u_ram/_0425_ ),
     .Z(\u_core/u_data/u_ram/_0114_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0753_  (.A1(\u_core/u_data/_000_ ),
-    .A2(\u_core/u_data/u_ram/net109 ),
+    .A2(\u_core/u_data/u_ram/net185 ),
     .A3(\u_core/u_data/u_ram/_0389_ ),
     .ZN(\u_core/u_data/u_ram/_0430_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0754_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0754_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[1] [6]),
     .S(\u_core/u_data/u_ram/_0430_ ),
     .Z(\u_core/u_data/u_ram/_0115_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0756_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0756_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[1] [5]),
     .S(\u_core/u_data/u_ram/_0430_ ),
     .Z(\u_core/u_data/u_ram/_0116_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0758_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0758_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[1] [4]),
     .S(\u_core/u_data/u_ram/_0430_ ),
     .Z(\u_core/u_data/u_ram/_0117_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0760_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0760_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[1] [3]),
     .S(\u_core/u_data/u_ram/_0430_ ),
     .Z(\u_core/u_data/u_ram/_0118_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0761_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0761_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[1] [2]),
     .S(\u_core/u_data/u_ram/_0430_ ),
     .Z(\u_core/u_data/u_ram/_0119_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0762_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0762_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[1] [1]),
     .S(\u_core/u_data/u_ram/_0430_ ),
     .Z(\u_core/u_data/u_ram/_0120_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0763_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0763_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[1] [0]),
     .S(\u_core/u_data/u_ram/_0430_ ),
     .Z(\u_core/u_data/u_ram/_0121_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0764_  (.A1(\u_core/u_data/_000_ ),
-    .A2(\u_core/u_data/u_ram/net109 ),
+    .A2(\u_core/u_data/u_ram/net185 ),
     .A3(\u_core/u_data/u_ram/_0394_ ),
     .ZN(\u_core/u_data/u_ram/_0434_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0765_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0765_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[2] [6]),
     .S(\u_core/u_data/u_ram/_0434_ ),
     .Z(\u_core/u_data/u_ram/_0122_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0766_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0766_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[2] [5]),
     .S(\u_core/u_data/u_ram/_0434_ ),
     .Z(\u_core/u_data/u_ram/_0123_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0767_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0767_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[2] [4]),
     .S(\u_core/u_data/u_ram/_0434_ ),
     .Z(\u_core/u_data/u_ram/_0124_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0768_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0768_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[2] [3]),
     .S(\u_core/u_data/u_ram/_0434_ ),
     .Z(\u_core/u_data/u_ram/_0125_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0769_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0769_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[2] [2]),
     .S(\u_core/u_data/u_ram/_0434_ ),
     .Z(\u_core/u_data/u_ram/_0126_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0770_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0770_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[2] [1]),
     .S(\u_core/u_data/u_ram/_0434_ ),
     .Z(\u_core/u_data/u_ram/_0127_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0771_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0771_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[2] [0]),
     .S(\u_core/u_data/u_ram/_0434_ ),
     .Z(\u_core/u_data/u_ram/_0128_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0772_  (.A1(\u_core/u_data/u_ram/net109 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0772_  (.A1(\u_core/u_data/u_ram/net185 ),
     .A2(\u_core/u_data/u_ram/_0397_ ),
     .ZN(\u_core/u_data/u_ram/_0435_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0773_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0773_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[3] [6]),
     .S(\u_core/u_data/u_ram/_0435_ ),
     .Z(\u_core/u_data/u_ram/_0129_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0774_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0774_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[3] [5]),
     .S(\u_core/u_data/u_ram/_0435_ ),
     .Z(\u_core/u_data/u_ram/_0130_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0775_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0775_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[3] [4]),
     .S(\u_core/u_data/u_ram/_0435_ ),
     .Z(\u_core/u_data/u_ram/_0131_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0776_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0776_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[3] [3]),
     .S(\u_core/u_data/u_ram/_0435_ ),
     .Z(\u_core/u_data/u_ram/_0132_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0777_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0777_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[3] [2]),
     .S(\u_core/u_data/u_ram/_0435_ ),
     .Z(\u_core/u_data/u_ram/_0133_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0778_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0778_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[3] [1]),
     .S(\u_core/u_data/u_ram/_0435_ ),
     .Z(\u_core/u_data/u_ram/_0134_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0779_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0779_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[3] [0]),
     .S(\u_core/u_data/u_ram/_0435_ ),
     .Z(\u_core/u_data/u_ram/_0135_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0780_  (.A1(\u_core/u_data/u_ram/net92 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0780_  (.A1(\u_core/u_data/u_ram/net95 ),
     .A2(\u_core/u_data/u_ram/_0382_ ),
     .ZN(\u_core/u_data/u_ram/_0436_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0781_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0781_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[4] [6]),
     .S(\u_core/u_data/u_ram/_0436_ ),
     .Z(\u_core/u_data/u_ram/_0136_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0782_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0782_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[4] [5]),
     .S(\u_core/u_data/u_ram/_0436_ ),
     .Z(\u_core/u_data/u_ram/_0137_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0783_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0783_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[4] [4]),
     .S(\u_core/u_data/u_ram/_0436_ ),
     .Z(\u_core/u_data/u_ram/_0138_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0784_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0784_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[4] [3]),
     .S(\u_core/u_data/u_ram/_0436_ ),
     .Z(\u_core/u_data/u_ram/_0139_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0785_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0785_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[4] [2]),
     .S(\u_core/u_data/u_ram/_0436_ ),
     .Z(\u_core/u_data/u_ram/_0140_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0786_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0786_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[4] [1]),
     .S(\u_core/u_data/u_ram/_0436_ ),
     .Z(\u_core/u_data/u_ram/_0141_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0787_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0787_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[4] [0]),
     .S(\u_core/u_data/u_ram/_0436_ ),
     .Z(\u_core/u_data/u_ram/_0142_ ));
  gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_data/u_ram/_0788_  (.A1(\u_core/u_data/_000_ ),
     .A2(\u_core/u_data/u_ram/_0389_ ),
-    .A3(\u_core/u_data/u_ram/net92 ),
+    .A3(\u_core/u_data/u_ram/net95 ),
     .Z(\u_core/u_data/u_ram/_0437_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0790_  (.I0(\u_core/u_data/u_ram/mem[5] [6]),
-    .I1(\u_core/net104 ),
+    .I1(\u_core/net105 ),
     .S(\u_core/u_data/u_ram/_0437_ ),
     .Z(\u_core/u_data/u_ram/_0143_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0791_  (.I0(\u_core/u_data/u_ram/mem[5] [5]),
-    .I1(\u_core/net105 ),
+    .I1(\u_core/net106 ),
     .S(\u_core/u_data/u_ram/_0437_ ),
     .Z(\u_core/u_data/u_ram/_0144_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0792_  (.I0(\u_core/u_data/u_ram/mem[5] [4]),
-    .I1(\u_core/net103 ),
+    .I1(\u_core/net104 ),
     .S(\u_core/u_data/u_ram/_0437_ ),
     .Z(\u_core/u_data/u_ram/_0145_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0793_  (.I0(\u_core/u_data/u_ram/mem[5] [3]),
-    .I1(\u_core/net102 ),
+    .I1(\u_core/net103 ),
     .S(\u_core/u_data/u_ram/_0437_ ),
     .Z(\u_core/u_data/u_ram/_0146_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0794_  (.I0(\u_core/u_data/u_ram/mem[5] [2]),
-    .I1(\u_core/net101 ),
+    .I1(\u_core/net102 ),
     .S(\u_core/u_data/u_ram/_0437_ ),
     .Z(\u_core/u_data/u_ram/_0147_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0795_  (.I0(\u_core/u_data/u_ram/mem[5] [1]),
-    .I1(\u_core/net100 ),
+    .I1(\u_core/net101 ),
     .S(\u_core/u_data/u_ram/_0437_ ),
     .Z(\u_core/u_data/u_ram/_0148_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0796_  (.I0(\u_core/u_data/u_ram/mem[5] [0]),
-    .I1(\u_core/net99 ),
+    .I1(\u_core/net100 ),
     .S(\u_core/u_data/u_ram/_0437_ ),
     .Z(\u_core/u_data/u_ram/_0149_ ));
  gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_data/u_ram/_0797_  (.A1(\u_core/u_data/_000_ ),
     .A2(\u_core/u_data/u_ram/_0394_ ),
-    .A3(\u_core/u_data/u_ram/net92 ),
+    .A3(\u_core/u_data/u_ram/net95 ),
     .Z(\u_core/u_data/u_ram/_0439_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0799_  (.I0(\u_core/u_data/u_ram/mem[6] [6]),
-    .I1(\u_core/net104 ),
+    .I1(\u_core/net105 ),
     .S(\u_core/u_data/u_ram/_0439_ ),
     .Z(\u_core/u_data/u_ram/_0150_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0800_  (.I0(\u_core/u_data/u_ram/mem[6] [5]),
-    .I1(\u_core/net105 ),
+    .I1(\u_core/net106 ),
     .S(\u_core/u_data/u_ram/_0439_ ),
     .Z(\u_core/u_data/u_ram/_0151_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0801_  (.I0(\u_core/u_data/u_ram/mem[6] [4]),
-    .I1(\u_core/net103 ),
+    .I1(\u_core/net104 ),
     .S(\u_core/u_data/u_ram/_0439_ ),
     .Z(\u_core/u_data/u_ram/_0152_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0802_  (.I0(\u_core/u_data/u_ram/mem[6] [3]),
-    .I1(\u_core/net102 ),
+    .I1(\u_core/net103 ),
     .S(\u_core/u_data/u_ram/_0439_ ),
     .Z(\u_core/u_data/u_ram/_0153_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0803_  (.I0(\u_core/u_data/u_ram/mem[6] [2]),
-    .I1(\u_core/net101 ),
+    .I1(\u_core/net102 ),
     .S(\u_core/u_data/u_ram/_0439_ ),
     .Z(\u_core/u_data/u_ram/_0154_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0804_  (.I0(\u_core/u_data/u_ram/mem[6] [1]),
-    .I1(\u_core/net100 ),
+    .I1(\u_core/net101 ),
     .S(\u_core/u_data/u_ram/_0439_ ),
     .Z(\u_core/u_data/u_ram/_0155_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0805_  (.I0(\u_core/u_data/u_ram/mem[6] [0]),
-    .I1(\u_core/net99 ),
+    .I1(\u_core/net100 ),
     .S(\u_core/u_data/u_ram/_0439_ ),
     .Z(\u_core/u_data/u_ram/_0156_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0806_  (.A1(\u_core/u_data/u_ram/net92 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0806_  (.A1(\u_core/u_data/u_ram/net95 ),
     .A2(\u_core/u_data/u_ram/_0397_ ),
     .ZN(\u_core/u_data/u_ram/_0441_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0807_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0807_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[7] [6]),
     .S(\u_core/u_data/u_ram/_0441_ ),
     .Z(\u_core/u_data/u_ram/_0157_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0808_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0808_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[7] [5]),
     .S(\u_core/u_data/u_ram/_0441_ ),
     .Z(\u_core/u_data/u_ram/_0158_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0809_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0809_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[7] [4]),
     .S(\u_core/u_data/u_ram/_0441_ ),
     .Z(\u_core/u_data/u_ram/_0159_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0810_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0810_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[7] [3]),
     .S(\u_core/u_data/u_ram/_0441_ ),
     .Z(\u_core/u_data/u_ram/_0160_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0811_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0811_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[7] [2]),
     .S(\u_core/u_data/u_ram/_0441_ ),
     .Z(\u_core/u_data/u_ram/_0161_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0812_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0812_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[7] [1]),
     .S(\u_core/u_data/u_ram/_0441_ ),
     .Z(\u_core/u_data/u_ram/_0162_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0813_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0813_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[7] [0]),
     .S(\u_core/u_data/u_ram/_0441_ ),
     .Z(\u_core/u_data/u_ram/_0163_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0814_  (.A1(\u_core/u_data/u_ram/net91 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0814_  (.A1(\u_core/u_data/u_ram/net94 ),
     .A2(\u_core/u_data/u_ram/_0382_ ),
     .ZN(\u_core/u_data/u_ram/_0442_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0815_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0815_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[8] [6]),
     .S(\u_core/u_data/u_ram/_0442_ ),
     .Z(\u_core/u_data/u_ram/_0164_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0816_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0816_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[8] [5]),
     .S(\u_core/u_data/u_ram/_0442_ ),
     .Z(\u_core/u_data/u_ram/_0165_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0817_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0817_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[8] [4]),
     .S(\u_core/u_data/u_ram/_0442_ ),
     .Z(\u_core/u_data/u_ram/_0166_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0818_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0818_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[8] [3]),
     .S(\u_core/u_data/u_ram/_0442_ ),
     .Z(\u_core/u_data/u_ram/_0167_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0819_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0819_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[8] [2]),
     .S(\u_core/u_data/u_ram/_0442_ ),
     .Z(\u_core/u_data/u_ram/_0168_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0820_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0820_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[8] [1]),
     .S(\u_core/u_data/u_ram/_0442_ ),
     .Z(\u_core/u_data/u_ram/_0169_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0821_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0821_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[8] [0]),
     .S(\u_core/u_data/u_ram/_0442_ ),
     .Z(\u_core/u_data/u_ram/_0170_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0822_  (.A1(\u_core/u_data/_000_ ),
     .A2(\u_core/u_data/u_ram/_0389_ ),
-    .A3(\u_core/u_data/u_ram/net91 ),
+    .A3(\u_core/u_data/u_ram/net94 ),
     .ZN(\u_core/u_data/u_ram/_0443_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0823_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0823_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[9] [6]),
     .S(\u_core/u_data/u_ram/_0443_ ),
     .Z(\u_core/u_data/u_ram/_0171_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0824_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0824_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[9] [5]),
     .S(\u_core/u_data/u_ram/_0443_ ),
     .Z(\u_core/u_data/u_ram/_0172_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0825_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0825_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[9] [4]),
     .S(\u_core/u_data/u_ram/_0443_ ),
     .Z(\u_core/u_data/u_ram/_0173_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0826_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0826_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[9] [3]),
     .S(\u_core/u_data/u_ram/_0443_ ),
     .Z(\u_core/u_data/u_ram/_0174_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0827_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0827_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[9] [2]),
     .S(\u_core/u_data/u_ram/_0443_ ),
     .Z(\u_core/u_data/u_ram/_0175_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0828_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0828_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[9] [1]),
     .S(\u_core/u_data/u_ram/_0443_ ),
     .Z(\u_core/u_data/u_ram/_0176_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0829_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0829_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[9] [0]),
     .S(\u_core/u_data/u_ram/_0443_ ),
     .Z(\u_core/u_data/u_ram/_0177_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0830_  (.A1(\u_core/u_data/_000_ ),
     .A2(\u_core/u_data/u_ram/_0394_ ),
-    .A3(\u_core/u_data/u_ram/net91 ),
+    .A3(\u_core/u_data/u_ram/net94 ),
     .ZN(\u_core/u_data/u_ram/_0444_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0831_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0831_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[10] [6]),
     .S(\u_core/u_data/u_ram/_0444_ ),
     .Z(\u_core/u_data/u_ram/_0178_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0832_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0832_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[10] [5]),
     .S(\u_core/u_data/u_ram/_0444_ ),
     .Z(\u_core/u_data/u_ram/_0179_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0833_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0833_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[10] [4]),
     .S(\u_core/u_data/u_ram/_0444_ ),
     .Z(\u_core/u_data/u_ram/_0180_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0834_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0834_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[10] [3]),
     .S(\u_core/u_data/u_ram/_0444_ ),
     .Z(\u_core/u_data/u_ram/_0181_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0835_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0835_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[10] [2]),
     .S(\u_core/u_data/u_ram/_0444_ ),
     .Z(\u_core/u_data/u_ram/_0182_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0836_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0836_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[10] [1]),
     .S(\u_core/u_data/u_ram/_0444_ ),
     .Z(\u_core/u_data/u_ram/_0183_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0837_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0837_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[10] [0]),
     .S(\u_core/u_data/u_ram/_0444_ ),
     .Z(\u_core/u_data/u_ram/_0184_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/u_ram/_0838_  (.A1(\u_core/u_data/u_ram/net91 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/u_ram/_0838_  (.A1(\u_core/u_data/u_ram/net94 ),
     .A2(\u_core/u_data/u_ram/_0397_ ),
     .Z(\u_core/u_data/u_ram/_0445_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0840_  (.I0(\u_core/u_data/u_ram/mem[11] [6]),
-    .I1(\u_core/net104 ),
+    .I1(\u_core/net105 ),
     .S(\u_core/u_data/u_ram/_0445_ ),
     .Z(\u_core/u_data/u_ram/_0185_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0841_  (.I0(\u_core/u_data/u_ram/mem[11] [5]),
-    .I1(\u_core/net105 ),
+    .I1(\u_core/net106 ),
     .S(\u_core/u_data/u_ram/_0445_ ),
     .Z(\u_core/u_data/u_ram/_0186_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0842_  (.I0(\u_core/u_data/u_ram/mem[11] [4]),
-    .I1(\u_core/net103 ),
+    .I1(\u_core/net104 ),
     .S(\u_core/u_data/u_ram/_0445_ ),
     .Z(\u_core/u_data/u_ram/_0187_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0843_  (.I0(\u_core/u_data/u_ram/mem[11] [3]),
-    .I1(\u_core/net102 ),
+    .I1(\u_core/net103 ),
     .S(\u_core/u_data/u_ram/_0445_ ),
     .Z(\u_core/u_data/u_ram/_0188_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0844_  (.I0(\u_core/u_data/u_ram/mem[11] [2]),
-    .I1(\u_core/net101 ),
+    .I1(\u_core/net102 ),
     .S(\u_core/u_data/u_ram/_0445_ ),
     .Z(\u_core/u_data/u_ram/_0189_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0845_  (.I0(\u_core/u_data/u_ram/mem[11] [1]),
-    .I1(\u_core/net100 ),
+    .I1(\u_core/net101 ),
     .S(\u_core/u_data/u_ram/_0445_ ),
     .Z(\u_core/u_data/u_ram/_0190_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0846_  (.I0(\u_core/u_data/u_ram/mem[11] [0]),
-    .I1(\u_core/net99 ),
+    .I1(\u_core/net100 ),
     .S(\u_core/u_data/u_ram/_0445_ ),
     .Z(\u_core/u_data/u_ram/_0191_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/u_ram/_0847_  (.A1(\u_core/u_data/u_ram/net90 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_data/u_ram/_0847_  (.A1(\u_core/u_data/u_ram/net93 ),
     .A2(\u_core/u_data/u_ram/_0382_ ),
     .Z(\u_core/u_data/u_ram/_0447_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0849_  (.I0(\u_core/u_data/u_ram/mem[12] [6]),
-    .I1(\u_core/net104 ),
+    .I1(\u_core/net105 ),
     .S(\u_core/u_data/u_ram/_0447_ ),
     .Z(\u_core/u_data/u_ram/_0192_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0850_  (.I0(\u_core/u_data/u_ram/mem[12] [5]),
-    .I1(\u_core/net105 ),
+    .I1(\u_core/net106 ),
     .S(\u_core/u_data/u_ram/_0447_ ),
     .Z(\u_core/u_data/u_ram/_0193_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0851_  (.I0(\u_core/u_data/u_ram/mem[12] [4]),
-    .I1(\u_core/net103 ),
+    .I1(\u_core/net104 ),
     .S(\u_core/u_data/u_ram/_0447_ ),
     .Z(\u_core/u_data/u_ram/_0194_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0852_  (.I0(\u_core/u_data/u_ram/mem[12] [3]),
-    .I1(\u_core/net102 ),
+    .I1(\u_core/net103 ),
     .S(\u_core/u_data/u_ram/_0447_ ),
     .Z(\u_core/u_data/u_ram/_0195_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0853_  (.I0(\u_core/u_data/u_ram/mem[12] [2]),
-    .I1(\u_core/net101 ),
+    .I1(\u_core/net102 ),
     .S(\u_core/u_data/u_ram/_0447_ ),
     .Z(\u_core/u_data/u_ram/_0196_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0854_  (.I0(\u_core/u_data/u_ram/mem[12] [1]),
-    .I1(\u_core/net100 ),
+    .I1(\u_core/net101 ),
     .S(\u_core/u_data/u_ram/_0447_ ),
     .Z(\u_core/u_data/u_ram/_0197_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0855_  (.I0(\u_core/u_data/u_ram/mem[12] [0]),
-    .I1(\u_core/net99 ),
+    .I1(\u_core/net100 ),
     .S(\u_core/u_data/u_ram/_0447_ ),
     .Z(\u_core/u_data/u_ram/_0198_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_data/u_ram/_0856_  (.A1(\u_core/u_data/u_ram/_0270_ ),
     .A2(io_addr_3),
-    .A3(io_addr_2127),
+    .A3(\u_core/u_data/u_ram/net134 ),
     .ZN(\u_core/u_data/u_ram/_0449_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/u_ram/_0857_  (.A1(\u_core/u_data/u_ram/_0449_ ),
     .A2(\u_core/u_data/u_ram/_0410_ ),
     .ZN(\u_core/u_data/u_ram/_0450_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0858_  (.I0(\u_core/u_data/u_ram/mem[13] [6]),
-    .I1(\u_core/net104 ),
+    .I1(\u_core/net105 ),
     .S(\u_core/u_data/u_ram/_0450_ ),
     .Z(\u_core/u_data/u_ram/_0199_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0859_  (.I0(\u_core/u_data/u_ram/mem[13] [5]),
-    .I1(\u_core/net105 ),
+    .I1(\u_core/net106 ),
     .S(\u_core/u_data/u_ram/_0450_ ),
     .Z(\u_core/u_data/u_ram/_0200_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0860_  (.I0(\u_core/u_data/u_ram/mem[13] [4]),
-    .I1(\u_core/net103 ),
+    .I1(\u_core/net104 ),
     .S(\u_core/u_data/u_ram/_0450_ ),
     .Z(\u_core/u_data/u_ram/_0201_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0861_  (.I0(\u_core/u_data/u_ram/mem[13] [3]),
-    .I1(\u_core/net102 ),
+    .I1(\u_core/net103 ),
     .S(\u_core/u_data/u_ram/_0450_ ),
     .Z(\u_core/u_data/u_ram/_0202_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0862_  (.I0(\u_core/u_data/u_ram/mem[13] [2]),
-    .I1(\u_core/net101 ),
+    .I1(\u_core/net102 ),
     .S(\u_core/u_data/u_ram/_0450_ ),
     .Z(\u_core/u_data/u_ram/_0203_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0863_  (.I0(\u_core/u_data/u_ram/mem[13] [1]),
-    .I1(\u_core/net100 ),
+    .I1(\u_core/net101 ),
     .S(\u_core/u_data/u_ram/_0450_ ),
     .Z(\u_core/u_data/u_ram/_0204_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0864_  (.I0(\u_core/u_data/u_ram/mem[13] [0]),
-    .I1(\u_core/net99 ),
+    .I1(\u_core/net100 ),
     .S(\u_core/u_data/u_ram/_0450_ ),
     .Z(\u_core/u_data/u_ram/_0205_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_data/u_ram/_0865_  (.A1(\u_core/u_data/u_ram/_0449_ ),
     .A2(\u_core/u_data/u_ram/_0412_ ),
     .ZN(\u_core/u_data/u_ram/_0451_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0866_  (.I0(\u_core/u_data/u_ram/mem[14] [6]),
-    .I1(\u_core/net104 ),
+    .I1(\u_core/net105 ),
     .S(\u_core/u_data/u_ram/_0451_ ),
     .Z(\u_core/u_data/u_ram/_0206_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0867_  (.I0(\u_core/u_data/u_ram/mem[14] [5]),
-    .I1(\u_core/net105 ),
+    .I1(\u_core/net106 ),
     .S(\u_core/u_data/u_ram/_0451_ ),
     .Z(\u_core/u_data/u_ram/_0207_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0868_  (.I0(\u_core/u_data/u_ram/mem[14] [4]),
-    .I1(\u_core/net103 ),
+    .I1(\u_core/net104 ),
     .S(\u_core/u_data/u_ram/_0451_ ),
     .Z(\u_core/u_data/u_ram/_0208_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0869_  (.I0(\u_core/u_data/u_ram/mem[14] [3]),
-    .I1(\u_core/net102 ),
+    .I1(\u_core/net103 ),
     .S(\u_core/u_data/u_ram/_0451_ ),
     .Z(\u_core/u_data/u_ram/_0209_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0870_  (.I0(\u_core/u_data/u_ram/mem[14] [2]),
-    .I1(\u_core/net101 ),
+    .I1(\u_core/net102 ),
     .S(\u_core/u_data/u_ram/_0451_ ),
     .Z(\u_core/u_data/u_ram/_0210_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0871_  (.I0(\u_core/u_data/u_ram/mem[14] [1]),
-    .I1(\u_core/net100 ),
+    .I1(\u_core/net101 ),
     .S(\u_core/u_data/u_ram/_0451_ ),
     .Z(\u_core/u_data/u_ram/_0211_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0872_  (.I0(\u_core/u_data/u_ram/mem[14] [0]),
-    .I1(\u_core/net99 ),
+    .I1(\u_core/net100 ),
     .S(\u_core/u_data/u_ram/_0451_ ),
     .Z(\u_core/u_data/u_ram/_0212_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0873_  (.A1(\u_core/u_data/u_ram/net90 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_data/u_ram/_0873_  (.A1(\u_core/u_data/u_ram/net93 ),
     .A2(\u_core/u_data/u_ram/_0397_ ),
     .ZN(\u_core/u_data/u_ram/_0452_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0874_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0874_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[15] [6]),
     .S(\u_core/u_data/u_ram/_0452_ ),
     .Z(\u_core/u_data/u_ram/_0213_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0875_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0875_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[15] [5]),
     .S(\u_core/u_data/u_ram/_0452_ ),
     .Z(\u_core/u_data/u_ram/_0214_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0876_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0876_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[15] [4]),
     .S(\u_core/u_data/u_ram/_0452_ ),
     .Z(\u_core/u_data/u_ram/_0215_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0877_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0877_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[15] [3]),
     .S(\u_core/u_data/u_ram/_0452_ ),
     .Z(\u_core/u_data/u_ram/_0216_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0878_  (.I0(\u_core/net101 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0878_  (.I0(\u_core/net102 ),
     .I1(\u_core/u_data/u_ram/mem[15] [2]),
     .S(\u_core/u_data/u_ram/_0452_ ),
     .Z(\u_core/u_data/u_ram/_0217_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0879_  (.I0(\u_core/net100 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0879_  (.I0(\u_core/net101 ),
     .I1(\u_core/u_data/u_ram/mem[15] [1]),
     .S(\u_core/u_data/u_ram/_0452_ ),
     .Z(\u_core/u_data/u_ram/_0218_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0880_  (.I0(\u_core/net99 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0880_  (.I0(\u_core/net100 ),
     .I1(\u_core/u_data/u_ram/mem[15] [0]),
     .S(\u_core/u_data/u_ram/_0452_ ),
     .Z(\u_core/u_data/u_ram/_0219_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0881_  (.I0(\u_core/net104 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0881_  (.I0(\u_core/net105 ),
     .I1(\u_core/u_data/u_ram/mem[16] [6]),
     .S(\u_core/u_data/u_ram/_0384_ ),
     .Z(\u_core/u_data/u_ram/_0220_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0882_  (.I0(\u_core/net105 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0882_  (.I0(\u_core/net106 ),
     .I1(\u_core/u_data/u_ram/mem[16] [5]),
     .S(\u_core/u_data/u_ram/_0384_ ),
     .Z(\u_core/u_data/u_ram/_0221_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0883_  (.I0(\u_core/net103 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0883_  (.I0(\u_core/net104 ),
     .I1(\u_core/u_data/u_ram/mem[16] [4]),
     .S(\u_core/u_data/u_ram/_0384_ ),
     .Z(\u_core/u_data/u_ram/_0222_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0885_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0885_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[31] [7]),
     .S(\u_core/u_data/u_ram/_0424_ ),
     .Z(\u_core/u_data/u_ram/_0223_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0886_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0886_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[30] [7]),
     .S(\u_core/u_data/u_ram/_0423_ ),
     .Z(\u_core/u_data/u_ram/_0224_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0887_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0887_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[29] [7]),
     .S(\u_core/u_data/u_ram/_0422_ ),
     .Z(\u_core/u_data/u_ram/_0225_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0888_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0888_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[28] [7]),
     .S(\u_core/u_data/u_ram/_0421_ ),
     .Z(\u_core/u_data/u_ram/_0226_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0890_  (.I0(\u_core/u_data/u_ram/mem[27] [7]),
-    .I1(\u_core/net98 ),
+    .I1(\u_core/net99 ),
     .S(\u_core/u_data/u_ram/_0419_ ),
     .Z(\u_core/u_data/u_ram/_0227_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0891_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0891_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[26] [7]),
     .S(\u_core/u_data/u_ram/_0418_ ),
     .Z(\u_core/u_data/u_ram/_0228_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0892_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0892_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[25] [7]),
     .S(\u_core/u_data/u_ram/_0417_ ),
     .Z(\u_core/u_data/u_ram/_0229_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0893_  (.I0(\u_core/u_data/u_ram/mem[24] [7]),
-    .I1(\u_core/net98 ),
+    .I1(\u_core/net99 ),
     .S(\u_core/u_data/u_ram/_0415_ ),
     .Z(\u_core/u_data/u_ram/_0230_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0894_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0894_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[23] [7]),
     .S(\u_core/u_data/u_ram/_0414_ ),
     .Z(\u_core/u_data/u_ram/_0231_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0895_  (.I0(\u_core/u_data/u_ram/mem[22] [7]),
-    .I1(\u_core/net98 ),
+    .I1(\u_core/net99 ),
     .S(\u_core/u_data/u_ram/_0413_ ),
     .Z(\u_core/u_data/u_ram/_0232_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0896_  (.I0(\u_core/u_data/u_ram/mem[21] [7]),
-    .I1(\u_core/net98 ),
+    .I1(\u_core/net99 ),
     .S(\u_core/u_data/u_ram/_0411_ ),
     .Z(\u_core/u_data/u_ram/_0233_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0897_  (.I0(\u_core/u_data/u_ram/mem[20] [7]),
-    .I1(\u_core/net98 ),
+    .I1(\u_core/net99 ),
     .S(\u_core/u_data/u_ram/_0407_ ),
     .Z(\u_core/u_data/u_ram/_0234_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0898_  (.I0(\u_core/u_data/u_ram/mem[19] [7]),
-    .I1(\u_core/net98 ),
+    .I1(\u_core/net99 ),
     .S(\u_core/u_data/u_ram/_0399_ ),
     .Z(\u_core/u_data/u_ram/_0235_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0899_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0899_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[18] [7]),
     .S(\u_core/u_data/u_ram/_0395_ ),
     .Z(\u_core/u_data/u_ram/_0236_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0900_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0900_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[17] [7]),
     .S(\u_core/u_data/u_ram/_0390_ ),
     .Z(\u_core/u_data/u_ram/_0237_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0901_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0901_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[16] [7]),
     .S(\u_core/u_data/u_ram/_0384_ ),
     .Z(\u_core/u_data/u_ram/_0238_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0903_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0903_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[15] [7]),
     .S(\u_core/u_data/u_ram/_0452_ ),
     .Z(\u_core/u_data/u_ram/_0239_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0904_  (.I0(\u_core/u_data/u_ram/mem[14] [7]),
-    .I1(\u_core/net98 ),
+    .I1(\u_core/net99 ),
     .S(\u_core/u_data/u_ram/_0451_ ),
     .Z(\u_core/u_data/u_ram/_0240_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0905_  (.I0(\u_core/u_data/u_ram/mem[13] [7]),
-    .I1(\u_core/net98 ),
+    .I1(\u_core/net99 ),
     .S(\u_core/u_data/u_ram/_0450_ ),
     .Z(\u_core/u_data/u_ram/_0241_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0906_  (.I0(\u_core/u_data/u_ram/mem[12] [7]),
-    .I1(\u_core/net98 ),
+    .I1(\u_core/net99 ),
     .S(\u_core/u_data/u_ram/_0447_ ),
     .Z(\u_core/u_data/u_ram/_0242_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0907_  (.I0(\u_core/u_data/u_ram/mem[11] [7]),
-    .I1(\u_core/net98 ),
+    .I1(\u_core/net99 ),
     .S(\u_core/u_data/u_ram/_0445_ ),
     .Z(\u_core/u_data/u_ram/_0243_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0908_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0908_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[10] [7]),
     .S(\u_core/u_data/u_ram/_0444_ ),
     .Z(\u_core/u_data/u_ram/_0244_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0909_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0909_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[9] [7]),
     .S(\u_core/u_data/u_ram/_0443_ ),
     .Z(\u_core/u_data/u_ram/_0245_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0910_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0910_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[8] [7]),
     .S(\u_core/u_data/u_ram/_0442_ ),
     .Z(\u_core/u_data/u_ram/_0246_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0911_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0911_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[7] [7]),
     .S(\u_core/u_data/u_ram/_0441_ ),
     .Z(\u_core/u_data/u_ram/_0247_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0912_  (.I0(\u_core/u_data/u_ram/mem[6] [7]),
-    .I1(\u_core/net98 ),
+    .I1(\u_core/net99 ),
     .S(\u_core/u_data/u_ram/_0439_ ),
     .Z(\u_core/u_data/u_ram/_0248_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0913_  (.I0(\u_core/u_data/u_ram/mem[5] [7]),
-    .I1(\u_core/net98 ),
+    .I1(\u_core/net99 ),
     .S(\u_core/u_data/u_ram/_0437_ ),
     .Z(\u_core/u_data/u_ram/_0249_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0914_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0914_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[4] [7]),
     .S(\u_core/u_data/u_ram/_0436_ ),
     .Z(\u_core/u_data/u_ram/_0250_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0915_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0915_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[3] [7]),
     .S(\u_core/u_data/u_ram/_0435_ ),
     .Z(\u_core/u_data/u_ram/_0251_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0916_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0916_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[2] [7]),
     .S(\u_core/u_data/u_ram/_0434_ ),
     .Z(\u_core/u_data/u_ram/_0252_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0917_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0917_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[1] [7]),
     .S(\u_core/u_data/u_ram/_0430_ ),
     .Z(\u_core/u_data/u_ram/_0253_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0918_  (.I0(\u_core/net98 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0918_  (.I0(\u_core/net99 ),
     .I1(\u_core/u_data/u_ram/mem[0] [7]),
     .S(\u_core/u_data/u_ram/_0425_ ),
     .Z(\u_core/u_data/u_ram/_0254_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0919_  (.I0(\u_core/net102 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_data/u_ram/_0919_  (.I0(\u_core/net103 ),
     .I1(\u_core/u_data/u_ram/mem[16] [3]),
     .S(\u_core/u_data/u_ram/_0384_ ),
     .Z(\u_core/u_data/u_ram/_0255_ ));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0920_  (.D(\u_core/u_data/u_ram/_0107_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[31] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0921_  (.D(\u_core/u_data/u_ram/_0106_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[31] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0922_  (.D(\u_core/u_data/u_ram/_0105_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[31] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0923_  (.D(\u_core/u_data/u_ram/_0104_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[31] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0924_  (.D(\u_core/u_data/u_ram/_0103_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[31] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0925_  (.D(\u_core/u_data/u_ram/_0102_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[31] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0926_  (.D(\u_core/u_data/u_ram/_0101_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[31] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0927_  (.D(\u_core/u_data/u_ram/_0223_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[31] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0928_  (.D(\u_core/u_data/u_ram/_0100_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[30] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0929_  (.D(\u_core/u_data/u_ram/_0099_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[30] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0930_  (.D(\u_core/u_data/u_ram/_0098_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[30] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0931_  (.D(\u_core/u_data/u_ram/_0097_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[30] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0932_  (.D(\u_core/u_data/u_ram/_0096_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[30] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0933_  (.D(\u_core/u_data/u_ram/_0095_ ),
     .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[30] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0934_  (.D(\u_core/u_data/u_ram/_0094_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[30] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0935_  (.D(\u_core/u_data/u_ram/_0224_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[30] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0936_  (.D(\u_core/u_data/u_ram/_0093_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[29] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0937_  (.D(\u_core/u_data/u_ram/_0092_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[29] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0938_  (.D(\u_core/u_data/u_ram/_0091_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[29] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0939_  (.D(\u_core/u_data/u_ram/_0090_ ),
     .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[29] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0940_  (.D(\u_core/u_data/u_ram/_0089_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[29] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0941_  (.D(\u_core/u_data/u_ram/_0088_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[29] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0942_  (.D(\u_core/u_data/u_ram/_0087_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[29] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0943_  (.D(\u_core/u_data/u_ram/_0225_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[29] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0944_  (.D(\u_core/u_data/u_ram/_0086_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[28] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0945_  (.D(\u_core/u_data/u_ram/_0085_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[28] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0946_  (.D(\u_core/u_data/u_ram/_0084_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[28] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0947_  (.D(\u_core/u_data/u_ram/_0083_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[28] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0948_  (.D(\u_core/u_data/u_ram/_0082_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[28] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0949_  (.D(\u_core/u_data/u_ram/_0081_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[28] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0950_  (.D(\u_core/u_data/u_ram/_0080_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[28] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0951_  (.D(\u_core/u_data/u_ram/_0226_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[28] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0952_  (.D(\u_core/u_data/u_ram/_0079_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[27] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0953_  (.D(\u_core/u_data/u_ram/_0078_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[27] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0954_  (.D(\u_core/u_data/u_ram/_0077_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[27] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0955_  (.D(\u_core/u_data/u_ram/_0076_ ),
     .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[27] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0956_  (.D(\u_core/u_data/u_ram/_0075_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[27] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0957_  (.D(\u_core/u_data/u_ram/_0074_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[27] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0958_  (.D(\u_core/u_data/u_ram/_0073_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[27] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0959_  (.D(\u_core/u_data/u_ram/_0227_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[27] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0960_  (.D(\u_core/u_data/u_ram/_0072_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[26] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0961_  (.D(\u_core/u_data/u_ram/_0071_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[26] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0962_  (.D(\u_core/u_data/u_ram/_0070_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[26] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0963_  (.D(\u_core/u_data/u_ram/_0069_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[26] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0964_  (.D(\u_core/u_data/u_ram/_0068_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[26] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0965_  (.D(\u_core/u_data/u_ram/_0067_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[26] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0966_  (.D(\u_core/u_data/u_ram/_0066_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[26] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0967_  (.D(\u_core/u_data/u_ram/_0228_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[26] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0968_  (.D(\u_core/u_data/u_ram/_0065_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[25] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0969_  (.D(\u_core/u_data/u_ram/_0064_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[25] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0970_  (.D(\u_core/u_data/u_ram/_0063_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[25] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0971_  (.D(\u_core/u_data/u_ram/_0062_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[25] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0972_  (.D(\u_core/u_data/u_ram/_0061_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_21_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[25] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0973_  (.D(\u_core/u_data/u_ram/_0060_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[25] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0974_  (.D(\u_core/u_data/u_ram/_0059_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[25] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0975_  (.D(\u_core/u_data/u_ram/_0229_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[25] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0976_  (.D(\u_core/u_data/u_ram/_0058_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[24] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0977_  (.D(\u_core/u_data/u_ram/_0057_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[24] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0978_  (.D(\u_core/u_data/u_ram/_0056_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[24] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0979_  (.D(\u_core/u_data/u_ram/_0055_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[24] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0980_  (.D(\u_core/u_data/u_ram/_0054_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[24] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0981_  (.D(\u_core/u_data/u_ram/_0053_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[24] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0982_  (.D(\u_core/u_data/u_ram/_0052_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[24] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0983_  (.D(\u_core/u_data/u_ram/_0230_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[24] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0984_  (.D(\u_core/u_data/u_ram/_0051_ ),
     .CLK(clknet_leaf_13_clk_regs),
@@ -8914,163 +8948,163 @@ module core_sram (clk,
     .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[23] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0986_  (.D(\u_core/u_data/u_ram/_0049_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[23] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0987_  (.D(\u_core/u_data/u_ram/_0048_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[23] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0988_  (.D(\u_core/u_data/u_ram/_0047_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[23] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0989_  (.D(\u_core/u_data/u_ram/_0046_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[23] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0990_  (.D(\u_core/u_data/u_ram/_0045_ ),
     .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[23] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0991_  (.D(\u_core/u_data/u_ram/_0231_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[23] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0992_  (.D(\u_core/u_data/u_ram/_0044_ ),
     .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[22] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0993_  (.D(\u_core/u_data/u_ram/_0043_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_21_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[22] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0994_  (.D(\u_core/u_data/u_ram/_0042_ ),
-    .CLK(clknet_leaf_13_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[22] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0995_  (.D(\u_core/u_data/u_ram/_0041_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[22] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0996_  (.D(\u_core/u_data/u_ram/_0040_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[22] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0997_  (.D(\u_core/u_data/u_ram/_0039_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[22] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0998_  (.D(\u_core/u_data/u_ram/_0038_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[22] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_0999_  (.D(\u_core/u_data/u_ram/_0232_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[22] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1000_  (.D(\u_core/u_data/u_ram/_0037_ ),
     .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[21] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1001_  (.D(\u_core/u_data/u_ram/_0036_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_21_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[21] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1002_  (.D(\u_core/u_data/u_ram/_0035_ ),
-    .CLK(clknet_leaf_13_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[21] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1003_  (.D(\u_core/u_data/u_ram/_0034_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_21_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[21] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1004_  (.D(\u_core/u_data/u_ram/_0033_ ),
     .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[21] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1005_  (.D(\u_core/u_data/u_ram/_0032_ ),
-    .CLK(clknet_leaf_6_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[21] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1006_  (.D(\u_core/u_data/u_ram/_0031_ ),
-    .CLK(clknet_leaf_13_clk_regs),
+    .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[21] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1007_  (.D(\u_core/u_data/u_ram/_0233_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[21] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1008_  (.D(\u_core/u_data/u_ram/_0030_ ),
     .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[20] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1009_  (.D(\u_core/u_data/u_ram/_0029_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_21_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[20] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1010_  (.D(\u_core/u_data/u_ram/_0028_ ),
-    .CLK(clknet_leaf_13_clk_regs),
+    .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[20] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1011_  (.D(\u_core/u_data/u_ram/_0027_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[20] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1012_  (.D(\u_core/u_data/u_ram/_0026_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[20] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1013_  (.D(\u_core/u_data/u_ram/_0025_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[20] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1014_  (.D(\u_core/u_data/u_ram/_0024_ ),
     .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[20] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1015_  (.D(\u_core/u_data/u_ram/_0234_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[20] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1016_  (.D(\u_core/u_data/u_ram/_0023_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[19] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1017_  (.D(\u_core/u_data/u_ram/_0022_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[19] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1018_  (.D(\u_core/u_data/u_ram/_0021_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[19] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1019_  (.D(\u_core/u_data/u_ram/_0020_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[19] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1020_  (.D(\u_core/u_data/u_ram/_0019_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[19] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1021_  (.D(\u_core/u_data/u_ram/_0018_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[19] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1022_  (.D(\u_core/u_data/u_ram/_0017_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[19] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1023_  (.D(\u_core/u_data/u_ram/_0235_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[19] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1024_  (.D(\u_core/u_data/u_ram/_0016_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[18] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1025_  (.D(\u_core/u_data/u_ram/_0015_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[18] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1026_  (.D(\u_core/u_data/u_ram/_0014_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[18] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1027_  (.D(\u_core/u_data/u_ram/_0013_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[18] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1028_  (.D(\u_core/u_data/u_ram/_0012_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[18] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1029_  (.D(\u_core/u_data/u_ram/_0011_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[18] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1030_  (.D(\u_core/u_data/u_ram/_0010_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[18] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1031_  (.D(\u_core/u_data/u_ram/_0236_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[18] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1032_  (.D(\u_core/u_data/u_ram/_0009_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_19_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[17] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1033_  (.D(\u_core/u_data/u_ram/_0008_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[17] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1034_  (.D(\u_core/u_data/u_ram/_0007_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[17] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1035_  (.D(\u_core/u_data/u_ram/_0006_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[17] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1036_  (.D(\u_core/u_data/u_ram/_0005_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[17] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1037_  (.D(\u_core/u_data/u_ram/_0004_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[17] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1038_  (.D(\u_core/u_data/u_ram/_0003_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[17] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1039_  (.D(\u_core/u_data/u_ram/_0237_ ),
     .CLK(clknet_leaf_19_clk_regs),
@@ -9079,456 +9113,470 @@ module core_sram (clk,
     .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[16] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1041_  (.D(\u_core/u_data/u_ram/_0001_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[16] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1042_  (.D(\u_core/u_data/u_ram/_0000_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[16] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1043_  (.D(\u_core/u_data/u_ram/_0255_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[16] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1044_  (.D(\u_core/u_data/u_ram/_0222_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[16] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1045_  (.D(\u_core/u_data/u_ram/_0221_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[16] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1046_  (.D(\u_core/u_data/u_ram/_0220_ ),
-    .CLK(clknet_leaf_18_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[16] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1047_  (.D(\u_core/u_data/u_ram/_0238_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[16] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1048_  (.D(\u_core/u_data/u_ram/_0219_ ),
-    .CLK(clknet_leaf_6_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[15] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1049_  (.D(\u_core/u_data/u_ram/_0218_ ),
-    .CLK(clknet_leaf_22_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[15] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1050_  (.D(\u_core/u_data/u_ram/_0217_ ),
-    .CLK(clknet_leaf_13_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[15] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1051_  (.D(\u_core/u_data/u_ram/_0216_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[15] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1052_  (.D(\u_core/u_data/u_ram/_0215_ ),
-    .CLK(clknet_leaf_22_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[15] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1053_  (.D(\u_core/u_data/u_ram/_0214_ ),
-    .CLK(clknet_leaf_6_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[15] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1054_  (.D(\u_core/u_data/u_ram/_0213_ ),
-    .CLK(clknet_leaf_6_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[15] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1055_  (.D(\u_core/u_data/u_ram/_0239_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[15] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1056_  (.D(\u_core/u_data/u_ram/_0212_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[14] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1057_  (.D(\u_core/u_data/u_ram/_0211_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[14] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1058_  (.D(\u_core/u_data/u_ram/_0210_ ),
-    .CLK(clknet_leaf_13_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[14] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1059_  (.D(\u_core/u_data/u_ram/_0209_ ),
-    .CLK(clknet_leaf_22_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[14] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1060_  (.D(\u_core/u_data/u_ram/_0208_ ),
-    .CLK(clknet_leaf_22_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[14] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1061_  (.D(\u_core/u_data/u_ram/_0207_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[14] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1062_  (.D(\u_core/u_data/u_ram/_0206_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[14] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1063_  (.D(\u_core/u_data/u_ram/_0240_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[14] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1064_  (.D(\u_core/u_data/u_ram/_0205_ ),
     .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[13] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1065_  (.D(\u_core/u_data/u_ram/_0204_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[13] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1066_  (.D(\u_core/u_data/u_ram/_0203_ ),
-    .CLK(clknet_leaf_5_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[13] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1067_  (.D(\u_core/u_data/u_ram/_0202_ ),
-    .CLK(clknet_leaf_21_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[13] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1068_  (.D(\u_core/u_data/u_ram/_0201_ ),
-    .CLK(clknet_leaf_22_clk_regs),
+    .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[13] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1069_  (.D(\u_core/u_data/u_ram/_0200_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[13] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1070_  (.D(\u_core/u_data/u_ram/_0199_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[13] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1071_  (.D(\u_core/u_data/u_ram/_0241_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[13] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1072_  (.D(\u_core/u_data/u_ram/_0198_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[12] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1073_  (.D(\u_core/u_data/u_ram/_0197_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[12] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1074_  (.D(\u_core/u_data/u_ram/_0196_ ),
-    .CLK(clknet_leaf_13_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[12] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1075_  (.D(\u_core/u_data/u_ram/_0195_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[12] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1076_  (.D(\u_core/u_data/u_ram/_0194_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[12] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1077_  (.D(\u_core/u_data/u_ram/_0193_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[12] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1078_  (.D(\u_core/u_data/u_ram/_0192_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[12] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1079_  (.D(\u_core/u_data/u_ram/_0242_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[12] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1080_  (.D(\u_core/u_data/u_ram/_0191_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[11] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1081_  (.D(\u_core/u_data/u_ram/_0190_ ),
     .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[11] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1082_  (.D(\u_core/u_data/u_ram/_0189_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[11] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1083_  (.D(\u_core/u_data/u_ram/_0188_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[11] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1084_  (.D(\u_core/u_data/u_ram/_0187_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[11] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1085_  (.D(\u_core/u_data/u_ram/_0186_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[11] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1086_  (.D(\u_core/u_data/u_ram/_0185_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[11] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1087_  (.D(\u_core/u_data/u_ram/_0243_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[11] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1088_  (.D(\u_core/u_data/u_ram/_0184_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[10] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1089_  (.D(\u_core/u_data/u_ram/_0183_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[10] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1090_  (.D(\u_core/u_data/u_ram/_0182_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[10] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1091_  (.D(\u_core/u_data/u_ram/_0181_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[10] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1092_  (.D(\u_core/u_data/u_ram/_0180_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[10] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1093_  (.D(\u_core/u_data/u_ram/_0179_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[10] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1094_  (.D(\u_core/u_data/u_ram/_0178_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[10] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1095_  (.D(\u_core/u_data/u_ram/_0244_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[10] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1096_  (.D(\u_core/u_data/u_ram/_0177_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[9] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1097_  (.D(\u_core/u_data/u_ram/_0176_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[9] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1098_  (.D(\u_core/u_data/u_ram/_0175_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[9] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1099_  (.D(\u_core/u_data/u_ram/_0174_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[9] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1100_  (.D(\u_core/u_data/u_ram/_0173_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[9] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1101_  (.D(\u_core/u_data/u_ram/_0172_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[9] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1102_  (.D(\u_core/u_data/u_ram/_0171_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[9] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1103_  (.D(\u_core/u_data/u_ram/_0245_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[9] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1104_  (.D(\u_core/u_data/u_ram/_0170_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[8] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1105_  (.D(\u_core/u_data/u_ram/_0169_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[8] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1106_  (.D(\u_core/u_data/u_ram/_0168_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[8] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1107_  (.D(\u_core/u_data/u_ram/_0167_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[8] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1108_  (.D(\u_core/u_data/u_ram/_0166_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[8] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1109_  (.D(\u_core/u_data/u_ram/_0165_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_18_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[8] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1110_  (.D(\u_core/u_data/u_ram/_0164_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[8] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1111_  (.D(\u_core/u_data/u_ram/_0246_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[8] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1112_  (.D(\u_core/u_data/u_ram/_0163_ ),
-    .CLK(clknet_leaf_13_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[7] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1113_  (.D(\u_core/u_data/u_ram/_0162_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_6_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[7] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1114_  (.D(\u_core/u_data/u_ram/_0161_ ),
     .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[7] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1115_  (.D(\u_core/u_data/u_ram/_0160_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[7] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1116_  (.D(\u_core/u_data/u_ram/_0159_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_6_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[7] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1117_  (.D(\u_core/u_data/u_ram/_0158_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[7] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1118_  (.D(\u_core/u_data/u_ram/_0157_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[7] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1119_  (.D(\u_core/u_data/u_ram/_0247_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[7] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1120_  (.D(\u_core/u_data/u_ram/_0156_ ),
-    .CLK(clknet_leaf_13_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[6] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1121_  (.D(\u_core/u_data/u_ram/_0155_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_6_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[6] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1122_  (.D(\u_core/u_data/u_ram/_0154_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[6] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1123_  (.D(\u_core/u_data/u_ram/_0153_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[6] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1124_  (.D(\u_core/u_data/u_ram/_0152_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[6] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1125_  (.D(\u_core/u_data/u_ram/_0151_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[6] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1126_  (.D(\u_core/u_data/u_ram/_0150_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[6] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1127_  (.D(\u_core/u_data/u_ram/_0248_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[6] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1128_  (.D(\u_core/u_data/u_ram/_0149_ ),
     .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[5] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1129_  (.D(\u_core/u_data/u_ram/_0148_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_6_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[5] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1130_  (.D(\u_core/u_data/u_ram/_0147_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[5] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1131_  (.D(\u_core/u_data/u_ram/_0146_ ),
     .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[5] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1132_  (.D(\u_core/u_data/u_ram/_0145_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[5] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1133_  (.D(\u_core/u_data/u_ram/_0144_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_8_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[5] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1134_  (.D(\u_core/u_data/u_ram/_0143_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[5] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1135_  (.D(\u_core/u_data/u_ram/_0249_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[5] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1136_  (.D(\u_core/u_data/u_ram/_0142_ ),
-    .CLK(clknet_leaf_13_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[4] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1137_  (.D(\u_core/u_data/u_ram/_0141_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[4] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1138_  (.D(\u_core/u_data/u_ram/_0140_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[4] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1139_  (.D(\u_core/u_data/u_ram/_0139_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[4] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1140_  (.D(\u_core/u_data/u_ram/_0138_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[4] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1141_  (.D(\u_core/u_data/u_ram/_0137_ ),
     .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[4] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1142_  (.D(\u_core/u_data/u_ram/_0136_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[4] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1143_  (.D(\u_core/u_data/u_ram/_0250_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[4] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1144_  (.D(\u_core/u_data/u_ram/_0135_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[3] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1145_  (.D(\u_core/u_data/u_ram/_0134_ ),
     .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[3] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1146_  (.D(\u_core/u_data/u_ram/_0133_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[3] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1147_  (.D(\u_core/u_data/u_ram/_0132_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[3] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1148_  (.D(\u_core/u_data/u_ram/_0131_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[3] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1149_  (.D(\u_core/u_data/u_ram/_0130_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[3] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1150_  (.D(\u_core/u_data/u_ram/_0129_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[3] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1151_  (.D(\u_core/u_data/u_ram/_0251_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[3] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1152_  (.D(\u_core/u_data/u_ram/_0128_ ),
-    .CLK(clknet_leaf_16_clk_regs),
+    .CLK(clknet_leaf_17_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[2] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1153_  (.D(\u_core/u_data/u_ram/_0127_ ),
     .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[2] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1154_  (.D(\u_core/u_data/u_ram/_0126_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[2] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1155_  (.D(\u_core/u_data/u_ram/_0125_ ),
     .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[2] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1156_  (.D(\u_core/u_data/u_ram/_0124_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[2] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1157_  (.D(\u_core/u_data/u_ram/_0123_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[2] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1158_  (.D(\u_core/u_data/u_ram/_0122_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[2] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1159_  (.D(\u_core/u_data/u_ram/_0252_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[2] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1160_  (.D(\u_core/u_data/u_ram/_0121_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[1] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1161_  (.D(\u_core/u_data/u_ram/_0120_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[1] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1162_  (.D(\u_core/u_data/u_ram/_0119_ ),
-    .CLK(clknet_leaf_11_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[1] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1163_  (.D(\u_core/u_data/u_ram/_0118_ ),
     .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[1] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1164_  (.D(\u_core/u_data/u_ram/_0117_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_12_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[1] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1165_  (.D(\u_core/u_data/u_ram/_0116_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[1] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1166_  (.D(\u_core/u_data/u_ram/_0115_ ),
-    .CLK(clknet_leaf_12_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[1] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1167_  (.D(\u_core/u_data/u_ram/_0253_ ),
-    .CLK(clknet_leaf_15_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[1] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1168_  (.D(\u_core/u_data/u_ram/_0114_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[0] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1169_  (.D(\u_core/u_data/u_ram/_0113_ ),
-    .CLK(clknet_leaf_10_clk_regs),
+    .CLK(clknet_leaf_15_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[0] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1170_  (.D(\u_core/u_data/u_ram/_0112_ ),
-    .CLK(clknet_leaf_8_clk_regs),
+    .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[0] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1171_  (.D(\u_core/u_data/u_ram/_0111_ ),
     .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[0] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1172_  (.D(\u_core/u_data/u_ram/_0110_ ),
-    .CLK(clknet_leaf_17_clk_regs),
+    .CLK(clknet_leaf_11_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[0] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1173_  (.D(\u_core/u_data/u_ram/_0109_ ),
-    .CLK(clknet_leaf_9_clk_regs),
+    .CLK(clknet_leaf_16_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[0] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1174_  (.D(\u_core/u_data/u_ram/_0108_ ),
     .CLK(clknet_leaf_9_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[0] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_data/u_ram/_1175_  (.D(\u_core/u_data/u_ram/_0254_ ),
-    .CLK(clknet_leaf_19_clk_regs),
+    .CLK(clknet_leaf_10_clk_regs),
     .Q(\u_core/u_data/u_ram/mem[0] [7]));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place107  (.I(\u_core/u_data/u_ram/_0276_ ),
-    .Z(\u_core/u_data/u_ram/net107 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place108  (.I(\u_core/u_data/u_ram/net109 ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place108  (.I(\u_core/u_data/u_ram/_0276_ ),
     .Z(\u_core/u_data/u_ram/net108 ));
  gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place109  (.I(\u_core/u_data/u_ram/_0256_ ),
     .Z(\u_core/u_data/u_ram/net109 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place111  (.I(\u_core/net112 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkbuf_8 \u_core/u_data/u_ram/place111  (.I(net175),
     .Z(\u_core/u_data/u_ram/net111 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_8 \u_core/u_data/u_ram/place113  (.I(net118),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place112  (.I(\u_core/u_data/u_ram/net177 ),
+    .Z(\u_core/u_data/u_ram/net112 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place113  (.I(\u_core/u_data/u_ram/net115 ),
     .Z(\u_core/u_data/u_ram/net113 ));
- gf180mcu_fd_sc_mcu9t5v0__clkbuf_12 \u_core/u_data/u_ram/place114  (.I(net118),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place114  (.I(\u_core/u_data/u_ram/net115 ),
     .Z(\u_core/u_data/u_ram/net114 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place115  (.I(net167),
+ gf180mcu_fd_sc_mcu9t5v0__clkbuf_12 \u_core/u_data/u_ram/place115  (.I(net122),
     .Z(\u_core/u_data/u_ram/net115 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place116  (.I(\u_core/u_data/u_ram/net117 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkbuf_12 \u_core/u_data/u_ram/place116  (.I(\u_core/u_data/u_ram/net177 ),
     .Z(\u_core/u_data/u_ram/net116 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_16 \u_core/u_data/u_ram/place117  (.I(net118),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place117  (.I(\u_core/net179 ),
     .Z(\u_core/u_data/u_ram/net117 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place121  (.I(\u_core/u_data/u_ram/net122 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkbuf_8 \u_core/u_data/u_ram/place119  (.I(\u_core/u_data/u_ram/net176 ),
+    .Z(\u_core/u_data/u_ram/net119 ));
+ gf180mcu_fd_sc_mcu9t5v0__clkbuf_12 \u_core/u_data/u_ram/place120  (.I(net122),
+    .Z(\u_core/u_data/u_ram/net120 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_8 \u_core/u_data/u_ram/place121  (.I(\u_core/u_data/u_ram/net182 ),
     .Z(\u_core/u_data/u_ram/net121 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_8 \u_core/u_data/u_ram/place122  (.I(net126),
-    .Z(\u_core/u_data/u_ram/net122 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place123  (.I(net126),
-    .Z(\u_core/u_data/u_ram/net123 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place124  (.I(net168),
-    .Z(\u_core/u_data/u_ram/net124 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_8 \u_core/u_data/u_ram/place125  (.I(net126),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place125  (.I(net133),
     .Z(\u_core/u_data/u_ram/net125 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place90  (.I(\u_core/u_data/u_ram/_0291_ ),
-    .Z(\u_core/u_data/u_ram/net90 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place91  (.I(\u_core/u_data/u_ram/_0288_ ),
-    .Z(\u_core/u_data/u_ram/net91 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place92  (.I(\u_core/u_data/u_ram/_0285_ ),
-    .Z(\u_core/u_data/u_ram/net92 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place93  (.I(\u_core/u_data/u_ram/_0281_ ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place126  (.I(\u_core/u_data/u_ram/net127 ),
+    .Z(\u_core/u_data/u_ram/net126 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place127  (.I(net133),
+    .Z(\u_core/u_data/u_ram/net127 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place129  (.I(net133),
+    .Z(\u_core/u_data/u_ram/net129 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_8 \u_core/u_data/u_ram/place130  (.I(net133),
+    .Z(\u_core/u_data/u_ram/net130 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place131  (.I(net133),
+    .Z(\u_core/u_data/u_ram/net131 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place132  (.I(net133),
+    .Z(\u_core/u_data/u_ram/net132 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place134  (.I(io_addr_2135),
+    .Z(\u_core/u_data/u_ram/net134 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place93  (.I(\u_core/u_data/u_ram/_0291_ ),
     .Z(\u_core/u_data/u_ram/net93 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place94  (.I(\u_core/u_data/u_ram/net95 ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place94  (.I(\u_core/u_data/u_ram/_0288_ ),
     .Z(\u_core/u_data/u_ram/net94 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place95  (.I(\u_core/u_data/u_ram/_0271_ ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place95  (.I(\u_core/u_data/u_ram/_0285_ ),
     .Z(\u_core/u_data/u_ram/net95 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place96  (.I(\u_core/u_data/u_ram/net97 ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place96  (.I(\u_core/u_data/u_ram/_0281_ ),
     .Z(\u_core/u_data/u_ram/net96 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place97  (.I(\u_core/u_data/u_ram/_0264_ ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place97  (.I(\u_core/u_data/u_ram/_0271_ ),
     .Z(\u_core/u_data/u_ram/net97 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/rebuffer166  (.I(net118),
-    .Z(\u_core/u_data/u_ram/net166 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/place98  (.I(\u_core/u_data/u_ram/_0264_ ),
+    .Z(\u_core/u_data/u_ram/net98 ));
+ gf180mcu_fd_sc_mcu9t5v0__clkbuf_8 \u_core/u_data/u_ram/rebuffer176  (.I(net122),
+    .Z(\u_core/u_data/u_ram/net176 ));
+ gf180mcu_fd_sc_mcu9t5v0__clkbuf_8 \u_core/u_data/u_ram/rebuffer177  (.I(net122),
+    .Z(\u_core/u_data/u_ram/net177 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_data/u_ram/rebuffer182  (.I(net122),
+    .Z(\u_core/u_data/u_ram/net182 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_8 \u_core/u_data/u_ram/rebuffer185  (.I(\u_core/u_data/u_ram/net109 ),
+    .Z(\u_core/u_data/u_ram/net185 ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_fetch/_107_  (.I0(q[6]),
     .I1(q[14]),
     .I2(q[22]),
@@ -9608,91 +9656,91 @@ module core_sram (clk,
     .Z(\u_core/byte_data [0]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_122_  (.I0(q[14]),
     .I1(q[30]),
-    .S(net81),
+    .S(net84),
     .Z(\u_core/instr [14]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_123_  (.I0(q[13]),
     .I1(q[29]),
-    .S(net81),
+    .S(trace_pc_0171),
     .Z(\u_core/instr [13]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_124_  (.I0(q[12]),
     .I1(q[28]),
-    .S(net81),
+    .S(net84),
     .Z(\u_core/instr [12]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_125_  (.I0(q[11]),
     .I1(q[27]),
-    .S(trace_pc_0164),
+    .S(trace_pc_0171),
     .Z(\u_core/instr [11]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_126_  (.I0(q[10]),
     .I1(q[26]),
-    .S(net81),
+    .S(net84),
     .Z(\u_core/instr [10]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_127_  (.I0(q[9]),
     .I1(q[25]),
-    .S(trace_pc_0164),
+    .S(trace_pc_0171),
     .Z(\u_core/instr [9]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_128_  (.I0(q[8]),
     .I1(q[24]),
-    .S(trace_pc_0164),
+    .S(trace_pc_0171),
     .Z(\u_core/instr [8]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_129_  (.I0(q[7]),
     .I1(q[23]),
-    .S(net81),
+    .S(net84),
     .Z(\u_core/instr [7]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_130_  (.I0(q[6]),
     .I1(q[22]),
-    .S(net81),
+    .S(net84),
     .Z(\u_core/instr [6]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_131_  (.I0(q[5]),
     .I1(q[21]),
-    .S(net81),
+    .S(trace_pc_0171),
     .Z(\u_core/instr [5]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_132_  (.I0(q[4]),
     .I1(q[20]),
-    .S(net81),
+    .S(net84),
     .Z(\u_core/instr [4]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_133_  (.I0(q[3]),
     .I1(q[19]),
-    .S(trace_pc_0164),
+    .S(trace_pc_0171),
     .Z(\u_core/instr [3]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_134_  (.I0(q[2]),
     .I1(q[18]),
-    .S(net81),
+    .S(net84),
     .Z(\u_core/instr [2]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_135_  (.I0(q[1]),
     .I1(q[17]),
-    .S(trace_pc_0164),
+    .S(trace_pc_0171),
     .Z(\u_core/instr [1]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_136_  (.I0(q[0]),
     .I1(q[16]),
-    .S(trace_pc_0164),
+    .S(trace_pc_0171),
     .Z(\u_core/instr [0]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_137_  (.I0(\u_core/fetch_pc [7]),
     .I1(\u_core/byte_addr [8]),
-    .S(\u_core/u_fetch/net86 ),
+    .S(\u_core/u_fetch/net89 ),
     .Z(addr[6]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_138_  (.I0(\u_core/fetch_pc [6]),
     .I1(\u_core/byte_addr [7]),
-    .S(\u_core/u_fetch/net86 ),
+    .S(\u_core/u_fetch/net89 ),
     .Z(addr[5]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_139_  (.I0(\u_core/fetch_pc [5]),
     .I1(\u_core/byte_addr [6]),
-    .S(\u_core/u_fetch/net86 ),
+    .S(\u_core/u_fetch/net89 ),
     .Z(addr[4]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_140_  (.I0(\u_core/fetch_pc [4]),
-    .I1(io_addr_5130),
-    .S(\u_core/u_fetch/net86 ),
+    .I1(io_addr_5138),
+    .S(\u_core/u_fetch/net89 ),
     .Z(addr[3]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_141_  (.I0(\u_core/fetch_pc [3]),
-    .I1(io_addr_4129),
-    .S(\u_core/u_fetch/net86 ),
+    .I1(io_addr_4137),
+    .S(\u_core/u_fetch/net89 ),
     .Z(addr[2]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_142_  (.I0(\u_core/fetch_pc [2]),
     .I1(io_addr_3),
-    .S(\u_core/u_fetch/net86 ),
+    .S(\u_core/u_fetch/net89 ),
     .Z(addr[1]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_143_  (.I0(\u_core/fetch_pc [1]),
-    .I1(io_addr_2127),
-    .S(\u_core/u_fetch/net86 ),
+    .I1(net183),
+    .S(\u_core/u_fetch/net89 ),
     .Z(addr[0]));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_fetch/_144_  (.I0(q[7]),
     .I1(q[23]),
@@ -9707,13 +9755,13 @@ module core_sram (clk,
     .Z(\u_core/byte_data [7]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_146_  (.I0(q[15]),
     .I1(q[31]),
-    .S(net81),
+    .S(net84),
     .Z(\u_core/instr [15]));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_147_  (.I0(\u_core/fetch_pc [8]),
     .I1(\u_core/byte_addr [9]),
-    .S(\u_core/u_fetch/net86 ),
+    .S(\u_core/u_fetch/net89 ),
     .Z(addr[7]));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_fetch/_148_  (.A1(\u_core/stall ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_fetch/_148_  (.A1(_041_),
     .A2(\u_core/_001_ ),
     .ZN(\u_core/u_fetch/_043_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_fetch/_149_  (.A1(rst_n),
@@ -9722,9 +9770,9 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_fetch/_150_  (.A1(\u_core/byte_nvm ),
     .A2(\u_core/u_fetch/_044_ ),
     .Z(cen));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_fetch/_151_  (.I(\u_core/u_fetch/net86 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_fetch/_151_  (.I(\u_core/u_fetch/net89 ),
     .ZN(\u_core/u_fetch/_045_ ));
- gf180mcu_fd_sc_mcu9t5v0__inv_1 \u_core/u_fetch/_152_  (.I(\u_core/u_fetch/net83 ),
+ gf180mcu_fd_sc_mcu9t5v0__inv_1 \u_core/u_fetch/_152_  (.I(\u_core/u_fetch/net85 ),
     .ZN(\u_core/u_fetch/_046_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand4_1 \u_core/u_fetch/_153_  (.A1(\u_core/u_fetch/_045_ ),
     .A2(\u_core/u_fetch/_046_ ),
@@ -9744,29 +9792,29 @@ module core_sram (clk,
     .S(\u_core/u_fetch/_047_ ),
     .Z(\u_core/u_fetch/_002_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_157_  (.I0(\u_core/fetch_pc [0]),
-    .I1(trace_pc_0164),
+    .I1(trace_pc_0171),
     .S(\u_core/u_fetch/_047_ ),
     .Z(\u_core/u_fetch/_003_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_fetch/_158_  (.A1(\u_core/byte_nvm ),
     .A2(rst_n),
     .A3(\u_core/u_fetch/_043_ ),
     .ZN(\u_core/u_fetch/_048_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_159_  (.I0(\u_core/nvm_rdata [3]),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_159_  (.I0(_003_),
     .I1(\u_core/u_fetch/nvm_byte [3]),
     .S(\u_core/u_fetch/_048_ ),
     .Z(\u_core/u_fetch/_004_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_160_  (.I0(\u_core/nvm_rdata [2]),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_160_  (.I0(_002_),
     .I1(\u_core/u_fetch/nvm_byte [2]),
     .S(\u_core/u_fetch/_048_ ),
     .Z(\u_core/u_fetch/_005_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_161_  (.I0(\u_core/nvm_rdata [1]),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_161_  (.I0(_001_),
     .I1(\u_core/u_fetch/nvm_byte [1]),
     .S(\u_core/u_fetch/_048_ ),
     .Z(\u_core/u_fetch/_006_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_fetch/_162_  (.I(\u_core/fetch_pc [7]),
     .ZN(\u_core/u_fetch/_049_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_fetch/_163_  (.A1(\u_core/u_fetch/_045_ ),
-    .A2(\u_core/u_fetch/net83 ),
+    .A2(\u_core/u_fetch/net85 ),
     .B(\u_core/u_fetch/_043_ ),
     .ZN(\u_core/u_fetch/_050_ ));
  gf180mcu_fd_sc_mcu9t5v0__and4_1 \u_core/u_fetch/_164_  (.A1(\u_core/fetch_pc [0]),
@@ -9781,7 +9829,7 @@ module core_sram (clk,
     .Z(\u_core/u_fetch/_052_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_fetch/_166_  (.A1(\u_core/fetch_pc [7]),
     .A2(\u_core/u_fetch/_052_ ),
-    .B(\u_core/u_fetch/net83 ),
+    .B(\u_core/u_fetch/net85 ),
     .ZN(\u_core/u_fetch/_053_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai22_1 \u_core/u_fetch/_167_  (.A1(\u_core/fetch_pc [7]),
     .A2(\u_core/u_fetch/_052_ ),
@@ -9789,7 +9837,7 @@ module core_sram (clk,
     .B2(\u_core/u_fetch/_050_ ),
     .ZN(\u_core/u_fetch/_054_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_fetch/_169_  (.A1(\u_core/target [7]),
-    .A2(\u_core/u_fetch/net83 ),
+    .A2(\u_core/u_fetch/net85 ),
     .ZN(\u_core/u_fetch/_056_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_fetch/_170_  (.I(rst_n),
     .ZN(\u_core/u_fetch/_057_ ));
@@ -9799,18 +9847,18 @@ module core_sram (clk,
     .B2(\u_core/u_fetch/_056_ ),
     .C(\u_core/u_fetch/_057_ ),
     .ZN(\u_core/u_fetch/_007_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_fetch/_172_  (.A1(\u_core/u_fetch/net83 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_fetch/_172_  (.A1(\u_core/u_fetch/net85 ),
     .A2(\u_core/u_fetch/_052_ ),
     .ZN(\u_core/u_fetch/_058_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi211_1 \u_core/u_fetch/_173_  (.A1(\u_core/u_fetch/net83 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi211_1 \u_core/u_fetch/_173_  (.A1(\u_core/u_fetch/net85 ),
     .A2(\u_core/target [6]),
     .B(\u_core/u_fetch/_050_ ),
     .C(\u_core/u_fetch/_058_ ),
     .ZN(\u_core/u_fetch/_059_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi211_1 \u_core/u_fetch/_174_  (.A1(\u_core/u_fetch/net86 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi211_1 \u_core/u_fetch/_174_  (.A1(\u_core/u_fetch/net89 ),
     .A2(\u_core/u_fetch/_046_ ),
     .B(\u_core/_001_ ),
-    .C(\u_core/stall ),
+    .C(_041_),
     .ZN(\u_core/u_fetch/_060_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_fetch/_175_  (.A1(\u_core/fetch_pc [4]),
     .A2(\u_core/fetch_pc [5]),
@@ -9819,7 +9867,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_fetch/_176_  (.A1(\u_core/u_fetch/_046_ ),
     .A2(\u_core/u_fetch/_061_ ),
     .ZN(\u_core/u_fetch/_062_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_fetch/_177_  (.A1(\u_core/u_fetch/net82 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_fetch/_177_  (.A1(\u_core/u_fetch/_060_ ),
     .A2(\u_core/u_fetch/_062_ ),
     .B(\u_core/fetch_pc [6]),
     .ZN(\u_core/u_fetch/_063_ ));
@@ -9831,7 +9879,7 @@ module core_sram (clk,
     .ZN(\u_core/u_fetch/_064_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_fetch/_180_  (.A1(\u_core/fetch_pc [4]),
     .A2(\u_core/u_fetch/_051_ ),
-    .B(\u_core/u_fetch/net83 ),
+    .B(\u_core/u_fetch/net85 ),
     .ZN(\u_core/u_fetch/_065_ ));
  gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_fetch/_181_  (.A1(\u_core/u_fetch/_050_ ),
     .A2(\u_core/u_fetch/_065_ ),
@@ -9839,7 +9887,7 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_fetch/_182_  (.A1(\u_core/u_fetch/_046_ ),
     .A2(\u_core/u_fetch/_061_ ),
     .Z(\u_core/u_fetch/_067_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi211_1 \u_core/u_fetch/_183_  (.A1(\u_core/u_fetch/net83 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi211_1 \u_core/u_fetch/_183_  (.A1(\u_core/u_fetch/net85 ),
     .A2(\u_core/target [5]),
     .B(\u_core/u_fetch/_050_ ),
     .C(\u_core/u_fetch/_067_ ),
@@ -9876,15 +9924,15 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_fetch/_192_  (.A1(\u_core/u_fetch/_046_ ),
     .A2(\u_core/u_fetch/_074_ ),
     .ZN(\u_core/u_fetch/_075_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_fetch/_193_  (.A1(\u_core/u_fetch/net82 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_fetch/_193_  (.A1(\u_core/u_fetch/_060_ ),
     .A2(\u_core/u_fetch/_075_ ),
     .Z(\u_core/u_fetch/_076_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_fetch/_194_  (.A1(\u_core/u_fetch/net83 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_fetch/_194_  (.A1(\u_core/u_fetch/net85 ),
     .A2(\u_core/target [3]),
     .ZN(\u_core/u_fetch/_077_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_fetch/_195_  (.A1(\u_core/u_fetch/net83 ),
+ gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_fetch/_195_  (.A1(\u_core/u_fetch/net85 ),
     .A2(\u_core/u_fetch/_051_ ),
-    .B(\u_core/u_fetch/net82 ),
+    .B(\u_core/u_fetch/_060_ ),
     .C(\u_core/u_fetch/_077_ ),
     .ZN(\u_core/u_fetch/_078_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_fetch/_196_  (.A1(\u_core/fetch_pc [3]),
@@ -9910,7 +9958,7 @@ module core_sram (clk,
     .Z(\u_core/u_fetch/_083_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_fetch/_202_  (.A1(\u_core/u_fetch/_082_ ),
     .A2(\u_core/u_fetch/_083_ ),
-    .B(\u_core/u_fetch/net82 ),
+    .B(\u_core/u_fetch/_060_ ),
     .ZN(\u_core/u_fetch/_084_ ));
  gf180mcu_fd_sc_mcu9t5v0__and3_1 \u_core/u_fetch/_203_  (.A1(rst_n),
     .A2(\u_core/u_fetch/_081_ ),
@@ -9927,10 +9975,10 @@ module core_sram (clk,
     .A2(\u_core/u_fetch/_085_ ),
     .B(\u_core/u_fetch/_050_ ),
     .ZN(\u_core/u_fetch/_086_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_fetch/_207_  (.A1(\u_core/u_fetch/net83 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_fetch/_207_  (.A1(\u_core/u_fetch/net85 ),
     .A2(\u_core/target [2]),
     .ZN(\u_core/u_fetch/_087_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_fetch/_208_  (.A1(\u_core/u_fetch/net82 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_fetch/_208_  (.A1(\u_core/u_fetch/_060_ ),
     .A2(\u_core/u_fetch/_075_ ),
     .A3(\u_core/u_fetch/_087_ ),
     .ZN(\u_core/u_fetch/_088_ ));
@@ -9941,13 +9989,13 @@ module core_sram (clk,
     .ZN(\u_core/u_fetch/_089_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_fetch/_210_  (.I(\u_core/u_fetch/_089_ ),
     .ZN(\u_core/u_fetch/_014_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_fetch/_211_  (.A1(\u_core/u_fetch/net83 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_fetch/_211_  (.A1(\u_core/u_fetch/net85 ),
     .A2(\u_core/target [1]),
     .ZN(\u_core/u_fetch/_090_ ));
  gf180mcu_fd_sc_mcu9t5v0__or2_1 \u_core/u_fetch/_212_  (.A1(\u_core/fetch_pc [0]),
-    .A2(\u_core/u_fetch/net83 ),
+    .A2(\u_core/u_fetch/net85 ),
     .Z(\u_core/u_fetch/_091_ ));
- gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_fetch/_213_  (.A1(\u_core/u_fetch/net82 ),
+ gf180mcu_fd_sc_mcu9t5v0__aoi21_1 \u_core/u_fetch/_213_  (.A1(\u_core/u_fetch/_060_ ),
     .A2(\u_core/u_fetch/_091_ ),
     .B(\u_core/fetch_pc [1]),
     .ZN(\u_core/u_fetch/_092_ ));
@@ -9972,36 +10020,36 @@ module core_sram (clk,
     .A2(\u_core/u_fetch/_044_ ),
     .B(\u_core/u_fetch/_095_ ),
     .ZN(\u_core/u_fetch/_017_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_fetch/_220_  (.A1(\u_core/u_fetch/net83 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_fetch/_220_  (.A1(\u_core/u_fetch/net85 ),
     .A2(\u_core/target [0]),
     .ZN(\u_core/u_fetch/_096_ ));
- gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_fetch/_221_  (.A1(\u_core/u_fetch/net82 ),
+ gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_fetch/_221_  (.A1(\u_core/u_fetch/_060_ ),
     .A2(\u_core/u_fetch/_091_ ),
     .A3(\u_core/u_fetch/_096_ ),
     .ZN(\u_core/u_fetch/_097_ ));
  gf180mcu_fd_sc_mcu9t5v0__oai211_1 \u_core/u_fetch/_222_  (.A1(\u_core/fetch_pc [0]),
-    .A2(\u_core/u_fetch/net82 ),
+    .A2(\u_core/u_fetch/_060_ ),
     .B(\u_core/u_fetch/_097_ ),
     .C(rst_n),
     .ZN(\u_core/u_fetch/_098_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_fetch/_223_  (.I(\u_core/u_fetch/_098_ ),
     .ZN(\u_core/u_fetch/_018_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_224_  (.I0(\u_core/net112 ),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_224_  (.I0(\u_core/net118 ),
     .I1(\u_core/u_fetch/byte_lane [1]),
     .S(\u_core/u_fetch/_044_ ),
     .Z(\u_core/u_fetch/_019_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_225_  (.I0(\u_core/nvm_rdata [0]),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_225_  (.I0(_000_),
     .I1(\u_core/u_fetch/nvm_byte [0]),
     .S(\u_core/u_fetch/_048_ ),
     .Z(\u_core/u_fetch/_020_ ));
- gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_fetch/_226_  (.A1(\u_core/stall ),
+ gf180mcu_fd_sc_mcu9t5v0__oai21_1 \u_core/u_fetch/_226_  (.A1(_041_),
     .A2(\u_core/_001_ ),
     .B(rst_n),
     .ZN(\u_core/u_fetch/_099_ ));
  gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_fetch/_227_  (.I(\u_core/waited [0]),
     .ZN(\u_core/u_fetch/_100_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_fetch/_228_  (.A1(\u_core/u_fetch/_100_ ),
-    .A2(\u_core/stall ),
+    .A2(_041_),
     .ZN(\u_core/u_fetch/_101_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_fetch/_229_  (.A1(\u_core/waited [1]),
     .A2(\u_core/u_fetch/_101_ ),
@@ -10012,11 +10060,11 @@ module core_sram (clk,
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_fetch/_231_  (.A1(\u_core/u_fetch/_099_ ),
     .A2(\u_core/u_fetch/_103_ ),
     .ZN(\u_core/u_fetch/_021_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_232_  (.I0(\u_core/nvm_rdata [6]),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_232_  (.I0(_006_),
     .I1(\u_core/u_fetch/nvm_byte [6]),
     .S(\u_core/u_fetch/_048_ ),
     .Z(\u_core/u_fetch/_022_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_233_  (.I0(\u_core/nvm_rdata [5]),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_233_  (.I0(_005_),
     .I1(\u_core/u_fetch/nvm_byte [5]),
     .S(\u_core/u_fetch/_048_ ),
     .Z(\u_core/u_fetch/_023_ ));
@@ -10035,20 +10083,20 @@ module core_sram (clk,
     .B(\u_core/u_fetch/_105_ ),
     .ZN(\u_core/u_fetch/_025_ ));
  gf180mcu_fd_sc_mcu9t5v0__xor2_1 \u_core/u_fetch/_238_  (.A1(\u_core/waited [0]),
-    .A2(\u_core/stall ),
+    .A2(_041_),
     .Z(\u_core/u_fetch/_106_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_fetch/_239_  (.A1(\u_core/u_fetch/_099_ ),
     .A2(\u_core/u_fetch/_106_ ),
     .ZN(\u_core/u_fetch/_026_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_240_  (.I0(\u_core/nvm_rdata [7]),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_240_  (.I0(_007_),
     .I1(\u_core/u_fetch/nvm_byte [7]),
     .S(\u_core/u_fetch/_048_ ),
     .Z(\u_core/u_fetch/_027_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_241_  (.I0(net165),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_241_  (.I0(\u_core/net128 ),
     .I1(\u_core/u_fetch/byte_lane [0]),
     .S(\u_core/u_fetch/_044_ ),
     .Z(\u_core/u_fetch/_028_ ));
- gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_242_  (.I0(\u_core/nvm_rdata [4]),
+ gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_fetch/_242_  (.I0(_004_),
     .I1(\u_core/u_fetch/nvm_byte [4]),
     .S(\u_core/u_fetch/_048_ ),
     .Z(\u_core/u_fetch/_029_ ));
@@ -10075,31 +10123,31 @@ module core_sram (clk,
     .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/waited [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_249_  (.D(\u_core/u_fetch/_025_ ),
-    .CLK(clknet_leaf_21_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/waited [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_250_  (.D(\u_core/u_fetch/_021_ ),
-    .CLK(clknet_leaf_21_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/waited [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_251_  (.D(\u_core/u_fetch/_018_ ),
     .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/fetch_pc [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_252_  (.D(\u_core/u_fetch/_015_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/fetch_pc [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_253_  (.D(\u_core/u_fetch/_014_ ),
     .CLK(clknet_leaf_14_clk_regs),
     .Q(\u_core/fetch_pc [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_254_  (.D(\u_core/u_fetch/_011_ ),
-    .CLK(clknet_leaf_22_clk_regs),
+    .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/fetch_pc [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_255_  (.D(\u_core/u_fetch/_010_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/fetch_pc [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_256_  (.D(\u_core/u_fetch/_009_ ),
     .CLK(clknet_leaf_13_clk_regs),
     .Q(\u_core/fetch_pc [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_257_  (.D(\u_core/u_fetch/_008_ ),
-    .CLK(clknet_leaf_6_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/fetch_pc [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_258_  (.D(\u_core/u_fetch/_007_ ),
     .CLK(clknet_leaf_6_clk_regs),
@@ -10109,18 +10157,18 @@ module core_sram (clk,
     .Q(\u_core/fetch_pc [8]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_260_  (.D(\u_core/u_fetch/_003_ ),
     .CLK(clknet_leaf_22_clk_regs),
-    .Q(net81));
+    .Q(net84));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_261_  (.D(\u_core/u_fetch/_002_ ),
     .CLK(clknet_leaf_21_clk_regs),
     .Q(trace_pc_1));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_262_  (.D(\u_core/u_fetch/_001_ ),
-    .CLK(clknet_leaf_20_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(trace_pc_2));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_263_  (.D(\u_core/u_fetch/_000_ ),
-    .CLK(clknet_leaf_21_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(trace_pc_3));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_264_  (.D(\u_core/u_fetch/_033_ ),
-    .CLK(clknet_leaf_21_clk_regs),
+    .CLK(clknet_leaf_20_clk_regs),
     .Q(trace_pc_4));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_265_  (.D(\u_core/u_fetch/_032_ ),
     .CLK(clknet_leaf_21_clk_regs),
@@ -10132,16 +10180,16 @@ module core_sram (clk,
     .CLK(clknet_leaf_21_clk_regs),
     .Q(trace_pc_7));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_268_  (.D(\u_core/u_fetch/_013_ ),
-    .CLK(clknet_leaf_21_clk_regs),
+    .CLK(clknet_leaf_22_clk_regs),
     .Q(trace_pc_8));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_269_  (.D(\u_core/u_fetch/_016_ ),
     .CLK(clknet_leaf_22_clk_regs),
     .Q(\u_core/instr_valid ));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_270_  (.D(\u_core/u_fetch/_028_ ),
-    .CLK(clknet_leaf_14_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_fetch/byte_lane [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_271_  (.D(\u_core/u_fetch/_019_ ),
-    .CLK(clknet_leaf_13_clk_regs),
+    .CLK(clknet_leaf_7_clk_regs),
     .Q(\u_core/u_fetch/byte_lane [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_272_  (.D(\u_core/u_fetch/_024_ ),
     .CLK(clknet_leaf_6_clk_regs),
@@ -10153,43 +10201,41 @@ module core_sram (clk,
     .CLK(clknet_leaf_6_clk_regs),
     .Q(\u_core/u_fetch/nvm_byte [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_275_  (.D(\u_core/u_fetch/_005_ ),
-    .CLK(clknet_leaf_7_clk_regs),
+    .CLK(clknet_leaf_6_clk_regs),
     .Q(\u_core/u_fetch/nvm_byte [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_276_  (.D(\u_core/u_fetch/_004_ ),
     .CLK(clknet_leaf_6_clk_regs),
     .Q(\u_core/u_fetch/nvm_byte [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_277_  (.D(\u_core/u_fetch/_029_ ),
-    .CLK(clknet_leaf_6_clk_regs),
+    .CLK(clknet_leaf_5_clk_regs),
     .Q(\u_core/u_fetch/nvm_byte [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_278_  (.D(\u_core/u_fetch/_023_ ),
-    .CLK(clknet_leaf_6_clk_regs),
+    .CLK(clknet_leaf_5_clk_regs),
     .Q(\u_core/u_fetch/nvm_byte [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_279_  (.D(\u_core/u_fetch/_022_ ),
-    .CLK(clknet_leaf_6_clk_regs),
+    .CLK(clknet_leaf_5_clk_regs),
     .Q(\u_core/u_fetch/nvm_byte [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_fetch/_280_  (.D(\u_core/u_fetch/_027_ ),
-    .CLK(clknet_leaf_6_clk_regs),
+    .CLK(clknet_leaf_5_clk_regs),
     .Q(\u_core/u_fetch/nvm_byte [7]));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_fetch/place82  (.I(\u_core/u_fetch/_060_ ),
-    .Z(\u_core/u_fetch/net82 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_fetch/place83  (.I(\u_core/jump ),
-    .Z(\u_core/u_fetch/net83 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_fetch/place86  (.I(\u_core/byte_req ),
-    .Z(\u_core/u_fetch/net86 ));
- gf180mcu_fd_sc_mcu9t5v0__inv_1 \u_core/u_regs/_364_  (.I(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_fetch/place85  (.I(\u_core/jump ),
+    .Z(\u_core/u_fetch/net85 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_fetch/place89  (.I(\u_core/byte_req ),
+    .Z(\u_core/u_fetch/net89 ));
+ gf180mcu_fd_sc_mcu9t5v0__inv_1 \u_core/u_regs/_364_  (.I(\u_core/net169 ),
     .ZN(\u_core/u_regs/_128_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_366_  (.A1(\u_core/u_regs/_128_ ),
     .A2(\u_core/u_regs/regs[15] [6]),
     .ZN(\u_core/u_regs/_130_ ));
- gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_regs/_367_  (.A1(\u_core/net161 ),
-    .A2(\u_core/net162 ),
+ gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_regs/_367_  (.A1(\u_core/net168 ),
+    .A2(\u_core/net169 ),
     .Z(\u_core/u_regs/_131_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_regs/_370_  (.A1(\u_core/net161 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_regs/_370_  (.A1(\u_core/net168 ),
     .A2(\u_core/u_regs/_128_ ),
     .ZN(\u_core/u_regs/_134_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_372_  (.A1(\u_core/u_regs/regs[11] [6]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/_134_ ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[13] [6]),
     .ZN(\u_core/u_regs/_136_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_373_  (.A1(\u_core/u_regs/_130_ ),
@@ -10200,7 +10246,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_137_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_375_  (.A1(\u_core/u_regs/regs[11] [5]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[13] [5]),
     .ZN(\u_core/u_regs/_138_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_376_  (.A1(\u_core/u_regs/_137_ ),
@@ -10211,7 +10257,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_139_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_378_  (.A1(\u_core/u_regs/regs[11] [4]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[13] [4]),
     .ZN(\u_core/u_regs/_140_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_379_  (.A1(\u_core/u_regs/_139_ ),
@@ -10222,7 +10268,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_141_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_381_  (.A1(\u_core/u_regs/regs[11] [3]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[13] [3]),
     .ZN(\u_core/u_regs/_142_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_382_  (.A1(\u_core/u_regs/_141_ ),
@@ -10233,7 +10279,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_143_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_384_  (.A1(\u_core/u_regs/regs[11] [2]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[13] [2]),
     .ZN(\u_core/u_regs/_144_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_385_  (.A1(\u_core/u_regs/_143_ ),
@@ -10244,7 +10290,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_145_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_387_  (.A1(\u_core/u_regs/regs[11] [1]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[13] [1]),
     .ZN(\u_core/u_regs/_146_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_388_  (.A1(\u_core/u_regs/_145_ ),
@@ -10255,7 +10301,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_147_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_390_  (.A1(\u_core/u_regs/regs[11] [0]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/_134_ ),
     .B2(\u_core/u_regs/regs[13] [0]),
     .ZN(\u_core/u_regs/_148_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_391_  (.A1(\u_core/u_regs/_147_ ),
@@ -10266,7 +10312,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_149_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_393_  (.A1(\u_core/u_regs/regs[10] [7]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[12] [7]),
     .ZN(\u_core/u_regs/_150_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_394_  (.A1(\u_core/u_regs/_149_ ),
@@ -10277,7 +10323,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_151_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_396_  (.A1(\u_core/u_regs/regs[10] [6]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/_134_ ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[12] [6]),
     .ZN(\u_core/u_regs/_152_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_397_  (.A1(\u_core/u_regs/_151_ ),
@@ -10288,7 +10334,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_153_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_399_  (.A1(\u_core/u_regs/regs[10] [5]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[12] [5]),
     .ZN(\u_core/u_regs/_154_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_400_  (.A1(\u_core/u_regs/_153_ ),
@@ -10299,7 +10345,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_155_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_402_  (.A1(\u_core/u_regs/regs[10] [4]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[12] [4]),
     .ZN(\u_core/u_regs/_156_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_403_  (.A1(\u_core/u_regs/_155_ ),
@@ -10310,7 +10356,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_157_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_405_  (.A1(\u_core/u_regs/regs[10] [3]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[12] [3]),
     .ZN(\u_core/u_regs/_158_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_406_  (.A1(\u_core/u_regs/_157_ ),
@@ -10321,7 +10367,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_159_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_408_  (.A1(\u_core/u_regs/regs[10] [2]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[12] [2]),
     .ZN(\u_core/u_regs/_160_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_409_  (.A1(\u_core/u_regs/_159_ ),
@@ -10332,7 +10378,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_161_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_411_  (.A1(\u_core/u_regs/regs[10] [1]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/_134_ ),
     .B2(\u_core/u_regs/regs[12] [1]),
     .ZN(\u_core/u_regs/_162_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_412_  (.A1(\u_core/u_regs/_161_ ),
@@ -10343,7 +10389,7 @@ module core_sram (clk,
     .ZN(\u_core/u_regs/_163_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_414_  (.A1(\u_core/u_regs/regs[10] [0]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[12] [0]),
     .ZN(\u_core/u_regs/_164_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_415_  (.A1(\u_core/u_regs/_163_ ),
@@ -10358,8 +10404,8 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[9] [6]),
     .I2(\u_core/u_regs/regs[10] [6]),
     .I3(\u_core/u_regs/regs[11] [6]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/u_regs/net163 ),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_170_ ));
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_regs/_422_  (.A1(\u_core/load_num [3]),
     .A2(\u_core/load_num [2]),
@@ -10368,8 +10414,8 @@ module core_sram (clk,
     .I1(\u_core/z [6]),
     .I2(\u_core/u_regs/regs[13] [6]),
     .I3(\u_core/u_regs/regs[15] [6]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/u_regs/net163 ),
     .Z(\u_core/u_regs/_173_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_425_  (.A1(\u_core/u_regs/_166_ ),
     .A2(\u_core/u_regs/_170_ ),
@@ -10383,8 +10429,8 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[1] [6]),
     .I2(\u_core/u_regs/regs[2] [6]),
     .I3(\u_core/u_regs/regs[3] [6]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/u_regs/net163 ),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_177_ ));
  gf180mcu_fd_sc_mcu9t5v0__and2_1 \u_core/u_regs/_429_  (.A1(\u_core/u_regs/_165_ ),
     .A2(\u_core/load_num [2]),
@@ -10393,8 +10439,8 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[6] [6]),
     .I2(\u_core/u_regs/regs[5] [6]),
     .I3(\u_core/u_regs/regs[7] [6]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/u_regs/net163 ),
     .Z(\u_core/u_regs/_180_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_432_  (.A1(\u_core/u_regs/_175_ ),
     .A2(\u_core/u_regs/_177_ ),
@@ -10408,15 +10454,15 @@ module core_sram (clk,
     .I1(\u_core/z [5]),
     .I2(\u_core/u_regs/regs[13] [5]),
     .I3(\u_core/u_regs/regs[15] [5]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/load_num [0]),
     .Z(\u_core/u_regs/_184_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_438_  (.I0(\u_core/u_regs/regs[4] [5]),
     .I1(\u_core/u_regs/regs[6] [5]),
     .I2(\u_core/u_regs/regs[5] [5]),
     .I3(\u_core/u_regs/regs[7] [5]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/u_regs/net163 ),
     .Z(\u_core/u_regs/_186_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_439_  (.A1(\u_core/u_regs/_171_ ),
     .A2(\u_core/u_regs/_184_ ),
@@ -10427,15 +10473,15 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[1] [5]),
     .I2(\u_core/u_regs/regs[2] [5]),
     .I3(\u_core/u_regs/regs[3] [5]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/u_regs/net163 ),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_188_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_442_  (.I0(\u_core/u_regs/regs[8] [5]),
     .I1(\u_core/u_regs/regs[9] [5]),
     .I2(\u_core/u_regs/regs[10] [5]),
     .I3(\u_core/u_regs/regs[11] [5]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/load_num [0]),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_190_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_443_  (.A1(\u_core/u_regs/_175_ ),
     .A2(\u_core/u_regs/_188_ ),
@@ -10449,15 +10495,15 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[9] [4]),
     .I2(\u_core/u_regs/regs[10] [4]),
     .I3(\u_core/u_regs/regs[11] [4]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/u_regs/net163 ),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_192_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_446_  (.I0(\u_core/u_regs/regs[12] [4]),
     .I1(\u_core/z [4]),
     .I2(\u_core/u_regs/regs[13] [4]),
     .I3(\u_core/u_regs/regs[15] [4]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/u_regs/net163 ),
     .Z(\u_core/u_regs/_193_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_447_  (.A1(\u_core/u_regs/_166_ ),
     .A2(\u_core/u_regs/_192_ ),
@@ -10468,15 +10514,15 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[1] [4]),
     .I2(\u_core/u_regs/regs[2] [4]),
     .I3(\u_core/u_regs/regs[3] [4]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/u_regs/net163 ),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_195_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_449_  (.I0(\u_core/u_regs/regs[4] [4]),
     .I1(\u_core/u_regs/regs[6] [4]),
     .I2(\u_core/u_regs/regs[5] [4]),
     .I3(\u_core/u_regs/regs[7] [4]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/u_regs/net163 ),
     .Z(\u_core/u_regs/_196_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_450_  (.A1(\u_core/u_regs/_175_ ),
     .A2(\u_core/u_regs/_195_ ),
@@ -10490,15 +10536,15 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[6] [3]),
     .I2(\u_core/u_regs/regs[5] [3]),
     .I3(\u_core/u_regs/regs[7] [3]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/u_regs/net163 ),
     .Z(\u_core/u_regs/_198_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_453_  (.I0(\u_core/u_regs/regs[12] [3]),
     .I1(\u_core/z [3]),
     .I2(\u_core/u_regs/regs[13] [3]),
     .I3(\u_core/u_regs/regs[15] [3]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/load_num [0]),
     .Z(\u_core/u_regs/_199_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_454_  (.A1(\u_core/u_regs/_178_ ),
     .A2(\u_core/u_regs/_198_ ),
@@ -10509,15 +10555,15 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[1] [3]),
     .I2(\u_core/u_regs/regs[2] [3]),
     .I3(\u_core/u_regs/regs[3] [3]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/u_regs/net163 ),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_201_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_456_  (.I0(\u_core/u_regs/regs[8] [3]),
     .I1(\u_core/u_regs/regs[9] [3]),
     .I2(\u_core/u_regs/regs[10] [3]),
     .I3(\u_core/u_regs/regs[11] [3]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/load_num [0]),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_202_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_457_  (.A1(\u_core/u_regs/_175_ ),
     .A2(\u_core/u_regs/_201_ ),
@@ -10531,15 +10577,15 @@ module core_sram (clk,
     .I1(\u_core/z [2]),
     .I2(\u_core/u_regs/regs[13] [2]),
     .I3(\u_core/u_regs/regs[15] [2]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/u_regs/net163 ),
     .Z(\u_core/u_regs/_204_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_460_  (.I0(\u_core/u_regs/regs[8] [2]),
     .I1(\u_core/u_regs/regs[9] [2]),
     .I2(\u_core/u_regs/regs[10] [2]),
     .I3(\u_core/u_regs/regs[11] [2]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/u_regs/net163 ),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_205_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_461_  (.A1(\u_core/u_regs/_171_ ),
     .A2(\u_core/u_regs/_204_ ),
@@ -10550,15 +10596,15 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[6] [2]),
     .I2(\u_core/u_regs/regs[5] [2]),
     .I3(\u_core/u_regs/regs[7] [2]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/u_regs/net163 ),
     .Z(\u_core/u_regs/_207_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_463_  (.I0(\u_core/u_regs/regs[0] [2]),
     .I1(\u_core/u_regs/regs[1] [2]),
     .I2(\u_core/u_regs/regs[2] [2]),
     .I3(\u_core/u_regs/regs[3] [2]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/u_regs/net163 ),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_208_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_464_  (.A1(\u_core/u_regs/_178_ ),
     .A2(\u_core/u_regs/_207_ ),
@@ -10572,15 +10618,15 @@ module core_sram (clk,
     .I1(\u_core/z [1]),
     .I2(\u_core/u_regs/regs[13] [1]),
     .I3(\u_core/u_regs/regs[15] [1]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/load_num [0]),
     .Z(\u_core/u_regs/_210_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_467_  (.I0(\u_core/u_regs/regs[0] [1]),
     .I1(\u_core/u_regs/regs[1] [1]),
     .I2(\u_core/u_regs/regs[2] [1]),
     .I3(\u_core/u_regs/regs[3] [1]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/load_num [0]),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_211_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_468_  (.A1(\u_core/u_regs/_171_ ),
     .A2(\u_core/u_regs/_210_ ),
@@ -10591,15 +10637,15 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[6] [1]),
     .I2(\u_core/u_regs/regs[5] [1]),
     .I3(\u_core/u_regs/regs[7] [1]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/load_num [0]),
     .Z(\u_core/u_regs/_213_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_470_  (.I0(\u_core/u_regs/regs[8] [1]),
     .I1(\u_core/u_regs/regs[9] [1]),
     .I2(\u_core/u_regs/regs[10] [1]),
     .I3(\u_core/u_regs/regs[11] [1]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/load_num [0]),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_214_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_471_  (.A1(\u_core/u_regs/_178_ ),
     .A2(\u_core/u_regs/_213_ ),
@@ -10613,15 +10659,15 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[6] [0]),
     .I2(\u_core/u_regs/regs[5] [0]),
     .I3(\u_core/u_regs/regs[7] [0]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/u_regs/net163 ),
     .Z(\u_core/u_regs/_216_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_474_  (.I0(\u_core/u_regs/regs[12] [0]),
     .I1(\u_core/z [0]),
     .I2(\u_core/u_regs/regs[13] [0]),
     .I3(\u_core/z [8]),
-    .S0(\u_core/u_regs/net157 ),
-    .S1(\u_core/u_regs/net156 ),
+    .S0(\u_core/u_regs/net164 ),
+    .S1(\u_core/load_num [0]),
     .Z(\u_core/u_regs/_217_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_475_  (.A1(\u_core/u_regs/_178_ ),
     .A2(\u_core/u_regs/_216_ ),
@@ -10632,15 +10678,15 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[9] [0]),
     .I2(\u_core/u_regs/regs[10] [0]),
     .I3(\u_core/u_regs/regs[11] [0]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/load_num [0]),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_219_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_477_  (.I0(\u_core/u_regs/regs[0] [0]),
     .I1(\u_core/u_regs/regs[1] [0]),
     .I2(\u_core/u_regs/regs[2] [0]),
     .I3(\u_core/u_regs/regs[3] [0]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/u_regs/net163 ),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_220_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_478_  (.A1(\u_core/u_regs/_166_ ),
     .A2(\u_core/u_regs/_219_ ),
@@ -10654,268 +10700,268 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[4] [6]),
     .I2(\u_core/u_regs/regs[8] [6]),
     .I3(\u_core/u_regs/regs[12] [6]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_224_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_485_  (.I0(\u_core/u_regs/regs[2] [6]),
     .I1(\u_core/u_regs/regs[6] [6]),
     .I2(\u_core/u_regs/regs[10] [6]),
     .I3(\u_core/z [6]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_227_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_486_  (.I0(\u_core/u_regs/regs[1] [6]),
     .I1(\u_core/u_regs/regs[5] [6]),
     .I2(\u_core/u_regs/regs[9] [6]),
     .I3(\u_core/u_regs/regs[13] [6]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_228_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_487_  (.I0(\u_core/u_regs/regs[3] [6]),
     .I1(\u_core/u_regs/regs[7] [6]),
     .I2(\u_core/u_regs/regs[11] [6]),
     .I3(\u_core/u_regs/regs[15] [6]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_229_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_490_  (.I0(\u_core/u_regs/_224_ ),
     .I1(\u_core/u_regs/_227_ ),
     .I2(\u_core/u_regs/_228_ ),
     .I3(\u_core/u_regs/_229_ ),
-    .S0(\u_core/net160 ),
-    .S1(\u_core/net159 ),
+    .S0(\u_core/net167 ),
+    .S1(\u_core/net166 ),
     .Z(\u_core/rr [6]));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_491_  (.I0(\u_core/u_regs/regs[0] [5]),
     .I1(\u_core/u_regs/regs[4] [5]),
     .I2(\u_core/u_regs/regs[2] [5]),
     .I3(\u_core/u_regs/regs[6] [5]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net160 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net167 ),
     .Z(\u_core/u_regs/_232_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_493_  (.I0(\u_core/u_regs/regs[1] [5]),
     .I1(\u_core/u_regs/regs[3] [5]),
     .I2(\u_core/u_regs/regs[5] [5]),
     .I3(\u_core/u_regs/regs[7] [5]),
-    .S0(\u_core/net160 ),
-    .S1(\u_core/net161 ),
+    .S0(\u_core/net167 ),
+    .S1(\u_core/net168 ),
     .Z(\u_core/u_regs/_234_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_regs/_494_  (.I0(\u_core/u_regs/_232_ ),
     .I1(\u_core/u_regs/_234_ ),
-    .S(\u_core/net159 ),
+    .S(\u_core/net166 ),
     .Z(\u_core/u_regs/_235_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_495_  (.I0(\u_core/u_regs/regs[8] [5]),
     .I1(\u_core/u_regs/regs[9] [5]),
     .I2(\u_core/u_regs/regs[12] [5]),
     .I3(\u_core/u_regs/regs[13] [5]),
-    .S0(\u_core/net159 ),
-    .S1(\u_core/net161 ),
+    .S0(\u_core/net166 ),
+    .S1(\u_core/net168 ),
     .Z(\u_core/u_regs/_236_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_496_  (.I0(\u_core/u_regs/regs[10] [5]),
     .I1(\u_core/z [5]),
     .I2(\u_core/u_regs/regs[11] [5]),
     .I3(\u_core/u_regs/regs[15] [5]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net159 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net166 ),
     .Z(\u_core/u_regs/_237_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_regs/_497_  (.I0(\u_core/u_regs/_236_ ),
     .I1(\u_core/u_regs/_237_ ),
-    .S(\u_core/net160 ),
+    .S(\u_core/net167 ),
     .Z(\u_core/u_regs/_238_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_regs/_498_  (.I0(\u_core/u_regs/_235_ ),
     .I1(\u_core/u_regs/_238_ ),
-    .S(\u_core/net162 ),
+    .S(\u_core/net169 ),
     .Z(\u_core/rr [5]));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_499_  (.I0(\u_core/u_regs/regs[0] [4]),
     .I1(\u_core/u_regs/regs[4] [4]),
     .I2(\u_core/u_regs/regs[8] [4]),
     .I3(\u_core/u_regs/regs[12] [4]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_239_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_500_  (.I0(\u_core/u_regs/regs[2] [4]),
     .I1(\u_core/u_regs/regs[6] [4]),
     .I2(\u_core/u_regs/regs[10] [4]),
     .I3(\u_core/z [4]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_240_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_501_  (.I0(\u_core/u_regs/regs[1] [4]),
     .I1(\u_core/u_regs/regs[5] [4]),
     .I2(\u_core/u_regs/regs[9] [4]),
     .I3(\u_core/u_regs/regs[13] [4]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_241_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_502_  (.I0(\u_core/u_regs/regs[3] [4]),
     .I1(\u_core/u_regs/regs[7] [4]),
     .I2(\u_core/u_regs/regs[11] [4]),
     .I3(\u_core/u_regs/regs[15] [4]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_242_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_503_  (.I0(\u_core/u_regs/_239_ ),
     .I1(\u_core/u_regs/_240_ ),
     .I2(\u_core/u_regs/_241_ ),
     .I3(\u_core/u_regs/_242_ ),
-    .S0(\u_core/net160 ),
-    .S1(\u_core/net159 ),
+    .S0(\u_core/net167 ),
+    .S1(\u_core/net166 ),
     .Z(\u_core/rr [4]));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_504_  (.I0(\u_core/u_regs/regs[0] [3]),
     .I1(\u_core/u_regs/regs[2] [3]),
     .I2(\u_core/u_regs/regs[4] [3]),
     .I3(\u_core/u_regs/regs[6] [3]),
-    .S0(\u_core/net160 ),
-    .S1(\u_core/net161 ),
+    .S0(\u_core/net167 ),
+    .S1(\u_core/net168 ),
     .Z(\u_core/u_regs/_243_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_505_  (.I0(\u_core/u_regs/regs[1] [3]),
     .I1(\u_core/u_regs/regs[3] [3]),
     .I2(\u_core/u_regs/regs[5] [3]),
     .I3(\u_core/u_regs/regs[7] [3]),
-    .S0(\u_core/net160 ),
-    .S1(\u_core/net161 ),
+    .S0(\u_core/net167 ),
+    .S1(\u_core/net168 ),
     .Z(\u_core/u_regs/_244_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_regs/_506_  (.I0(\u_core/u_regs/_243_ ),
     .I1(\u_core/u_regs/_244_ ),
-    .S(\u_core/net159 ),
+    .S(\u_core/net166 ),
     .Z(\u_core/u_regs/_245_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_507_  (.I0(\u_core/u_regs/regs[8] [3]),
     .I1(\u_core/u_regs/regs[9] [3]),
     .I2(\u_core/u_regs/regs[12] [3]),
     .I3(\u_core/u_regs/regs[13] [3]),
-    .S0(\u_core/net159 ),
-    .S1(\u_core/net161 ),
+    .S0(\u_core/net166 ),
+    .S1(\u_core/net168 ),
     .Z(\u_core/u_regs/_246_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_508_  (.I0(\u_core/u_regs/regs[10] [3]),
     .I1(\u_core/z [3]),
     .I2(\u_core/u_regs/regs[11] [3]),
     .I3(\u_core/u_regs/regs[15] [3]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net159 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net166 ),
     .Z(\u_core/u_regs/_247_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_regs/_509_  (.I0(\u_core/u_regs/_246_ ),
     .I1(\u_core/u_regs/_247_ ),
-    .S(\u_core/net160 ),
+    .S(\u_core/net167 ),
     .Z(\u_core/u_regs/_248_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_regs/_510_  (.I0(\u_core/u_regs/_245_ ),
     .I1(\u_core/u_regs/_248_ ),
-    .S(\u_core/net162 ),
+    .S(\u_core/net169 ),
     .Z(\u_core/rr [3]));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_511_  (.I0(\u_core/u_regs/regs[0] [2]),
     .I1(\u_core/u_regs/regs[4] [2]),
     .I2(\u_core/u_regs/regs[8] [2]),
     .I3(\u_core/u_regs/regs[12] [2]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_249_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_512_  (.I0(\u_core/u_regs/regs[2] [2]),
     .I1(\u_core/u_regs/regs[6] [2]),
     .I2(\u_core/u_regs/regs[10] [2]),
     .I3(\u_core/z [2]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_250_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_513_  (.I0(\u_core/u_regs/regs[1] [2]),
     .I1(\u_core/u_regs/regs[5] [2]),
     .I2(\u_core/u_regs/regs[9] [2]),
     .I3(\u_core/u_regs/regs[13] [2]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_251_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_514_  (.I0(\u_core/u_regs/regs[3] [2]),
     .I1(\u_core/u_regs/regs[7] [2]),
     .I2(\u_core/u_regs/regs[11] [2]),
     .I3(\u_core/u_regs/regs[15] [2]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_252_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_515_  (.I0(\u_core/u_regs/_249_ ),
     .I1(\u_core/u_regs/_250_ ),
     .I2(\u_core/u_regs/_251_ ),
     .I3(\u_core/u_regs/_252_ ),
-    .S0(\u_core/net160 ),
-    .S1(\u_core/net159 ),
+    .S0(\u_core/net167 ),
+    .S1(\u_core/net166 ),
     .Z(\u_core/rr [2]));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_516_  (.I0(\u_core/u_regs/regs[0] [1]),
     .I1(\u_core/u_regs/regs[8] [1]),
     .I2(\u_core/u_regs/regs[4] [1]),
     .I3(\u_core/u_regs/regs[12] [1]),
-    .S0(\u_core/net162 ),
-    .S1(\u_core/net161 ),
+    .S0(\u_core/net169 ),
+    .S1(\u_core/net168 ),
     .Z(\u_core/u_regs/_253_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_517_  (.I0(\u_core/u_regs/regs[2] [1]),
     .I1(\u_core/u_regs/regs[6] [1]),
     .I2(\u_core/u_regs/regs[10] [1]),
     .I3(\u_core/z [1]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_254_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_518_  (.I0(\u_core/u_regs/regs[1] [1]),
     .I1(\u_core/u_regs/regs[9] [1]),
     .I2(\u_core/u_regs/regs[5] [1]),
     .I3(\u_core/u_regs/regs[13] [1]),
-    .S0(\u_core/net162 ),
-    .S1(\u_core/net161 ),
+    .S0(\u_core/net169 ),
+    .S1(\u_core/net168 ),
     .Z(\u_core/u_regs/_255_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_519_  (.I0(\u_core/u_regs/regs[3] [1]),
     .I1(\u_core/u_regs/regs[7] [1]),
     .I2(\u_core/u_regs/regs[11] [1]),
     .I3(\u_core/u_regs/regs[15] [1]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net162 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net169 ),
     .Z(\u_core/u_regs/_256_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_520_  (.I0(\u_core/u_regs/_253_ ),
     .I1(\u_core/u_regs/_254_ ),
     .I2(\u_core/u_regs/_255_ ),
     .I3(\u_core/u_regs/_256_ ),
-    .S0(\u_core/net160 ),
-    .S1(\u_core/net159 ),
+    .S0(\u_core/net167 ),
+    .S1(\u_core/net166 ),
     .Z(\u_core/rr [1]));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_521_  (.I0(\u_core/u_regs/regs[0] [0]),
     .I1(\u_core/u_regs/regs[1] [0]),
     .I2(\u_core/u_regs/regs[4] [0]),
     .I3(\u_core/u_regs/regs[5] [0]),
-    .S0(\u_core/net159 ),
-    .S1(\u_core/net161 ),
+    .S0(\u_core/net166 ),
+    .S1(\u_core/net168 ),
     .Z(\u_core/u_regs/_257_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_522_  (.I0(\u_core/u_regs/regs[8] [0]),
     .I1(\u_core/u_regs/regs[9] [0]),
     .I2(\u_core/u_regs/regs[12] [0]),
     .I3(\u_core/u_regs/regs[13] [0]),
-    .S0(\u_core/net159 ),
-    .S1(\u_core/net161 ),
+    .S0(\u_core/net166 ),
+    .S1(\u_core/net168 ),
     .Z(\u_core/u_regs/_258_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_regs/_523_  (.I0(\u_core/u_regs/_257_ ),
     .I1(\u_core/u_regs/_258_ ),
-    .S(\u_core/net162 ),
+    .S(\u_core/net169 ),
     .Z(\u_core/u_regs/_259_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_524_  (.I0(\u_core/u_regs/regs[2] [0]),
     .I1(\u_core/u_regs/regs[3] [0]),
     .I2(\u_core/u_regs/regs[6] [0]),
     .I3(\u_core/u_regs/regs[7] [0]),
-    .S0(\u_core/net159 ),
-    .S1(\u_core/net161 ),
+    .S0(\u_core/net166 ),
+    .S1(\u_core/net168 ),
     .Z(\u_core/u_regs/_260_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_525_  (.I0(\u_core/u_regs/regs[10] [0]),
     .I1(\u_core/z [0]),
     .I2(\u_core/u_regs/regs[11] [0]),
     .I3(\u_core/z [8]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net159 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net166 ),
     .Z(\u_core/u_regs/_261_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_regs/_526_  (.I0(\u_core/u_regs/_260_ ),
     .I1(\u_core/u_regs/_261_ ),
-    .S(\u_core/net162 ),
+    .S(\u_core/net169 ),
     .Z(\u_core/u_regs/_262_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_regs/_527_  (.I0(\u_core/u_regs/_259_ ),
     .I1(\u_core/u_regs/_262_ ),
-    .S(\u_core/net160 ),
+    .S(\u_core/net167 ),
     .Z(\u_core/rr [0]));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_528_  (.A1(\u_core/u_regs/_128_ ),
     .A2(\u_core/u_regs/regs[15] [7]),
     .ZN(\u_core/u_regs/_263_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_529_  (.A1(\u_core/u_regs/regs[11] [7]),
     .A2(\u_core/u_regs/_131_ ),
-    .B1(\u_core/u_regs/net149 ),
+    .B1(\u_core/u_regs/net155 ),
     .B2(\u_core/u_regs/regs[13] [7]),
     .ZN(\u_core/u_regs/_264_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand2_1 \u_core/u_regs/_530_  (.A1(\u_core/u_regs/_263_ ),
@@ -10925,50 +10971,50 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[4] [7]),
     .I2(\u_core/u_regs/regs[2] [7]),
     .I3(\u_core/u_regs/regs[6] [7]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net160 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net167 ),
     .Z(\u_core/u_regs/_265_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_532_  (.I0(\u_core/u_regs/regs[8] [7]),
     .I1(\u_core/u_regs/regs[12] [7]),
     .I2(\u_core/u_regs/regs[10] [7]),
     .I3(\u_core/z [7]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net160 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net167 ),
     .Z(\u_core/u_regs/_266_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_533_  (.I0(\u_core/u_regs/regs[1] [7]),
     .I1(\u_core/u_regs/regs[5] [7]),
     .I2(\u_core/u_regs/regs[3] [7]),
     .I3(\u_core/u_regs/regs[7] [7]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net160 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net167 ),
     .Z(\u_core/u_regs/_267_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_534_  (.I0(\u_core/u_regs/regs[9] [7]),
     .I1(\u_core/u_regs/regs[13] [7]),
     .I2(\u_core/u_regs/regs[11] [7]),
     .I3(\u_core/u_regs/regs[15] [7]),
-    .S0(\u_core/net161 ),
-    .S1(\u_core/net160 ),
+    .S0(\u_core/net168 ),
+    .S1(\u_core/net167 ),
     .Z(\u_core/u_regs/_268_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_535_  (.I0(\u_core/u_regs/_265_ ),
     .I1(\u_core/u_regs/_266_ ),
     .I2(\u_core/u_regs/_267_ ),
     .I3(\u_core/u_regs/_268_ ),
-    .S0(\u_core/net162 ),
-    .S1(\u_core/net159 ),
+    .S0(\u_core/net169 ),
+    .S1(\u_core/net166 ),
     .Z(\u_core/rr [7]));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_536_  (.I0(\u_core/u_regs/regs[12] [7]),
     .I1(\u_core/u_regs/regs[13] [7]),
     .I2(\u_core/z [7]),
     .I3(\u_core/u_regs/regs[15] [7]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/load_num [0]),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_269_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_537_  (.I0(\u_core/u_regs/regs[0] [7]),
     .I1(\u_core/u_regs/regs[1] [7]),
     .I2(\u_core/u_regs/regs[2] [7]),
     .I3(\u_core/u_regs/regs[3] [7]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/u_regs/net163 ),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_270_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_538_  (.A1(\u_core/u_regs/_171_ ),
     .A2(\u_core/u_regs/_269_ ),
@@ -10979,15 +11025,15 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[5] [7]),
     .I2(\u_core/u_regs/regs[6] [7]),
     .I3(\u_core/u_regs/regs[7] [7]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/u_regs/net163 ),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_272_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux4_1 \u_core/u_regs/_540_  (.I0(\u_core/u_regs/regs[8] [7]),
     .I1(\u_core/u_regs/regs[9] [7]),
     .I2(\u_core/u_regs/regs[10] [7]),
     .I3(\u_core/u_regs/regs[11] [7]),
-    .S0(\u_core/u_regs/net156 ),
-    .S1(\u_core/u_regs/net157 ),
+    .S0(\u_core/load_num [0]),
+    .S1(\u_core/u_regs/net164 ),
     .Z(\u_core/u_regs/_273_ ));
  gf180mcu_fd_sc_mcu9t5v0__aoi22_1 \u_core/u_regs/_541_  (.A1(\u_core/u_regs/_178_ ),
     .A2(\u_core/u_regs/_272_ ),
@@ -11004,9 +11050,9 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[15] [4]),
     .S(\u_core/u_regs/_276_ ),
     .Z(\u_core/u_regs/_278_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_regs/_548_  (.I(\u_core/u_regs/net157 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_regs/_548_  (.I(\u_core/u_regs/net164 ),
     .ZN(\u_core/u_regs/_280_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_regs/_549_  (.I(\u_core/u_regs/net156 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_regs/_549_  (.I(\u_core/u_regs/net163 ),
     .ZN(\u_core/u_regs/_281_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_regs/_550_  (.A1(\u_core/u_regs/_280_ ),
     .A2(\u_core/u_regs/_281_ ),
@@ -11051,8 +11097,8 @@ module core_sram (clk,
     .I1(\u_core/u_regs/_291_ ),
     .S(\u_core/u_regs/_283_ ),
     .Z(\u_core/u_regs/_004_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_regs/_566_  (.A1(\u_core/u_regs/net157 ),
-    .A2(\u_core/u_regs/net156 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_regs/_566_  (.A1(\u_core/u_regs/net164 ),
+    .A2(\u_core/load_num [0]),
     .ZN(\u_core/u_regs/_293_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_regs/_567_  (.A1(\u_core/_002_ ),
     .A2(\u_core/u_regs/_293_ ),
@@ -11086,7 +11132,7 @@ module core_sram (clk,
     .I1(\u_core/u_regs/regs[0] [0]),
     .S(\u_core/u_regs/_294_ ),
     .Z(\u_core/u_regs/_011_ ));
- gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_regs/_576_  (.A1(\u_core/u_regs/net157 ),
+ gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_regs/_576_  (.A1(\u_core/u_regs/net164 ),
     .A2(\u_core/u_regs/_281_ ),
     .ZN(\u_core/u_regs/_296_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_regs/_577_  (.A1(\u_core/_002_ ),
@@ -11122,7 +11168,7 @@ module core_sram (clk,
     .S(\u_core/u_regs/_297_ ),
     .Z(\u_core/u_regs/_018_ ));
  gf180mcu_fd_sc_mcu9t5v0__nor2_1 \u_core/u_regs/_585_  (.A1(\u_core/u_regs/_280_ ),
-    .A2(\u_core/u_regs/net156 ),
+    .A2(\u_core/u_regs/net163 ),
     .ZN(\u_core/u_regs/_298_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_regs/_586_  (.A1(\u_core/_002_ ),
     .A2(\u_core/u_regs/_298_ ),
@@ -11503,10 +11549,10 @@ module core_sram (clk,
     .I1(\u_core/u_regs/_327_ ),
     .S(\u_core/u_regs/_321_ ),
     .Z(\u_core/u_regs/_088_ ));
- gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_regs/_685_  (.I(\u_core/net161 ),
+ gf180mcu_fd_sc_mcu9t5v0__clkinv_1 \u_core/u_regs/_685_  (.I(\u_core/net168 ),
     .ZN(\u_core/u_regs/_328_ ));
  gf180mcu_fd_sc_mcu9t5v0__nand3_1 \u_core/u_regs/_686_  (.A1(\u_core/u_regs/_328_ ),
-    .A2(\u_core/net162 ),
+    .A2(\u_core/net169 ),
     .A3(\u_core/pointer_write ),
     .ZN(\u_core/u_regs/_329_ ));
  gf180mcu_fd_sc_mcu9t5v0__mux2_1 \u_core/u_regs/_688_  (.I0(\u_core/pointer_next [6]),
@@ -11797,22 +11843,22 @@ module core_sram (clk,
     .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/z [8]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_761_  (.D(\u_core/u_regs/_003_ ),
-    .CLK(clknet_leaf_3_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[15] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_762_  (.D(\u_core/u_regs/_002_ ),
     .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[15] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_763_  (.D(\u_core/u_regs/_001_ ),
-    .CLK(clknet_leaf_24_clk_regs),
+    .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[15] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_764_  (.D(\u_core/u_regs/_000_ ),
-    .CLK(clknet_leaf_26_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[15] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_765_  (.D(\u_core/u_regs/_127_ ),
     .CLK(clknet_leaf_1_clk_regs),
     .Q(\u_core/u_regs/regs[15] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_766_  (.D(\u_core/u_regs/_126_ ),
-    .CLK(clknet_leaf_24_clk_regs),
+    .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[15] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_767_  (.D(\u_core/u_regs/_107_ ),
     .CLK(clknet_leaf_24_clk_regs),
@@ -11821,10 +11867,10 @@ module core_sram (clk,
     .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/z [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_769_  (.D(\u_core/u_regs/_124_ ),
-    .CLK(clknet_leaf_2_clk_regs),
+    .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/z [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_770_  (.D(\u_core/u_regs/_123_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/z [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_771_  (.D(\u_core/u_regs/_106_ ),
     .CLK(clknet_leaf_24_clk_regs),
@@ -11848,10 +11894,10 @@ module core_sram (clk,
     .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/u_regs/regs[13] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_778_  (.D(\u_core/u_regs/_100_ ),
-    .CLK(clknet_leaf_3_clk_regs),
+    .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/u_regs/regs[13] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_779_  (.D(\u_core/u_regs/_099_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[13] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_780_  (.D(\u_core/u_regs/_098_ ),
     .CLK(clknet_leaf_0_clk_regs),
@@ -11860,16 +11906,16 @@ module core_sram (clk,
     .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[13] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_782_  (.D(\u_core/u_regs/_096_ ),
-    .CLK(clknet_leaf_24_clk_regs),
+    .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[13] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_783_  (.D(\u_core/u_regs/_109_ ),
     .CLK(clknet_leaf_24_clk_regs),
     .Q(\u_core/u_regs/regs[13] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_784_  (.D(\u_core/u_regs/_095_ ),
-    .CLK(clknet_leaf_1_clk_regs),
+    .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/u_regs/regs[12] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_785_  (.D(\u_core/u_regs/_094_ ),
-    .CLK(clknet_leaf_2_clk_regs),
+    .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[12] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_786_  (.D(\u_core/u_regs/_093_ ),
     .CLK(clknet_leaf_2_clk_regs),
@@ -11878,13 +11924,13 @@ module core_sram (clk,
     .CLK(clknet_leaf_24_clk_regs),
     .Q(\u_core/u_regs/regs[12] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_788_  (.D(\u_core/u_regs/_091_ ),
-    .CLK(clknet_leaf_26_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[12] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_789_  (.D(\u_core/u_regs/_090_ ),
     .CLK(clknet_leaf_1_clk_regs),
     .Q(\u_core/u_regs/regs[12] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_790_  (.D(\u_core/u_regs/_089_ ),
-    .CLK(clknet_leaf_24_clk_regs),
+    .CLK(clknet_leaf_25_clk_regs),
     .Q(\u_core/u_regs/regs[12] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_791_  (.D(\u_core/u_regs/_110_ ),
     .CLK(clknet_leaf_24_clk_regs),
@@ -11893,16 +11939,16 @@ module core_sram (clk,
     .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[11] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_793_  (.D(\u_core/u_regs/_087_ ),
-    .CLK(clknet_leaf_4_clk_regs),
+    .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[11] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_794_  (.D(\u_core/u_regs/_086_ ),
-    .CLK(clknet_leaf_2_clk_regs),
+    .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[11] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_795_  (.D(\u_core/u_regs/_085_ ),
     .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[11] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_796_  (.D(\u_core/u_regs/_084_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/u_regs/regs[11] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_797_  (.D(\u_core/u_regs/_083_ ),
     .CLK(clknet_leaf_1_clk_regs),
@@ -11914,19 +11960,19 @@ module core_sram (clk,
     .CLK(clknet_leaf_24_clk_regs),
     .Q(\u_core/u_regs/regs[11] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_800_  (.D(\u_core/u_regs/_081_ ),
-    .CLK(clknet_leaf_3_clk_regs),
+    .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/u_regs/regs[10] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_801_  (.D(\u_core/u_regs/_080_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[10] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_802_  (.D(\u_core/u_regs/_079_ ),
     .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/u_regs/regs[10] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_803_  (.D(\u_core/u_regs/_078_ ),
-    .CLK(clknet_leaf_26_clk_regs),
+    .CLK(clknet_leaf_24_clk_regs),
     .Q(\u_core/u_regs/regs[10] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_804_  (.D(\u_core/u_regs/_077_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[10] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_805_  (.D(\u_core/u_regs/_076_ ),
     .CLK(clknet_leaf_1_clk_regs),
@@ -11944,7 +11990,7 @@ module core_sram (clk,
     .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[9] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_810_  (.D(\u_core/u_regs/_072_ ),
-    .CLK(clknet_leaf_3_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[9] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_811_  (.D(\u_core/u_regs/_071_ ),
     .CLK(clknet_leaf_26_clk_regs),
@@ -11953,10 +11999,10 @@ module core_sram (clk,
     .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[9] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_813_  (.D(\u_core/u_regs/_069_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_1_clk_regs),
     .Q(\u_core/u_regs/regs[9] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_814_  (.D(\u_core/u_regs/_068_ ),
-    .CLK(clknet_leaf_24_clk_regs),
+    .CLK(clknet_leaf_25_clk_regs),
     .Q(\u_core/u_regs/regs[9] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_815_  (.D(\u_core/u_regs/_113_ ),
     .CLK(clknet_leaf_24_clk_regs),
@@ -11968,19 +12014,19 @@ module core_sram (clk,
     .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[8] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_818_  (.D(\u_core/u_regs/_065_ ),
-    .CLK(clknet_leaf_25_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[8] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_819_  (.D(\u_core/u_regs/_064_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[8] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_820_  (.D(\u_core/u_regs/_063_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[8] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_821_  (.D(\u_core/u_regs/_062_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_1_clk_regs),
     .Q(\u_core/u_regs/regs[8] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_822_  (.D(\u_core/u_regs/_061_ ),
-    .CLK(clknet_leaf_24_clk_regs),
+    .CLK(clknet_leaf_25_clk_regs),
     .Q(\u_core/u_regs/regs[8] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_823_  (.D(\u_core/u_regs/_114_ ),
     .CLK(clknet_leaf_24_clk_regs),
@@ -11989,19 +12035,19 @@ module core_sram (clk,
     .CLK(clknet_leaf_25_clk_regs),
     .Q(\u_core/u_regs/regs[7] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_825_  (.D(\u_core/u_regs/_059_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[7] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_826_  (.D(\u_core/u_regs/_058_ ),
-    .CLK(clknet_leaf_3_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[7] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_827_  (.D(\u_core/u_regs/_057_ ),
     .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[7] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_828_  (.D(\u_core/u_regs/_056_ ),
-    .CLK(clknet_leaf_3_clk_regs),
+    .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[7] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_829_  (.D(\u_core/u_regs/_055_ ),
-    .CLK(clknet_leaf_3_clk_regs),
+    .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[7] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_830_  (.D(\u_core/u_regs/_054_ ),
     .CLK(clknet_leaf_26_clk_regs),
@@ -12010,25 +12056,25 @@ module core_sram (clk,
     .CLK(clknet_leaf_25_clk_regs),
     .Q(\u_core/u_regs/regs[7] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_832_  (.D(\u_core/u_regs/_053_ ),
-    .CLK(clknet_leaf_2_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[6] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_833_  (.D(\u_core/u_regs/_052_ ),
-    .CLK(clknet_leaf_3_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[6] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_834_  (.D(\u_core/u_regs/_051_ ),
     .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[6] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_835_  (.D(\u_core/u_regs/_050_ ),
-    .CLK(clknet_leaf_2_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[6] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_836_  (.D(\u_core/u_regs/_049_ ),
-    .CLK(clknet_leaf_26_clk_regs),
+    .CLK(clknet_leaf_25_clk_regs),
     .Q(\u_core/u_regs/regs[6] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_837_  (.D(\u_core/u_regs/_048_ ),
     .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/u_regs/regs[6] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_838_  (.D(\u_core/u_regs/_047_ ),
-    .CLK(clknet_leaf_25_clk_regs),
+    .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[6] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_839_  (.D(\u_core/u_regs/_116_ ),
     .CLK(clknet_leaf_25_clk_regs),
@@ -12037,19 +12083,19 @@ module core_sram (clk,
     .CLK(clknet_leaf_25_clk_regs),
     .Q(\u_core/u_regs/regs[5] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_841_  (.D(\u_core/u_regs/_045_ ),
-    .CLK(clknet_leaf_3_clk_regs),
+    .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[5] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_842_  (.D(\u_core/u_regs/_044_ ),
     .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[5] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_843_  (.D(\u_core/u_regs/_043_ ),
-    .CLK(clknet_leaf_3_clk_regs),
+    .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/u_regs/regs[5] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_844_  (.D(\u_core/u_regs/_042_ ),
-    .CLK(clknet_leaf_26_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[5] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_845_  (.D(\u_core/u_regs/_041_ ),
-    .CLK(clknet_leaf_3_clk_regs),
+    .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[5] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_846_  (.D(\u_core/u_regs/_040_ ),
     .CLK(clknet_leaf_25_clk_regs),
@@ -12061,19 +12107,19 @@ module core_sram (clk,
     .CLK(clknet_leaf_25_clk_regs),
     .Q(\u_core/u_regs/regs[4] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_849_  (.D(\u_core/u_regs/_038_ ),
-    .CLK(clknet_leaf_3_clk_regs),
+    .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/u_regs/regs[4] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_850_  (.D(\u_core/u_regs/_037_ ),
-    .CLK(clknet_leaf_2_clk_regs),
+    .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[4] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_851_  (.D(\u_core/u_regs/_036_ ),
     .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[4] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_852_  (.D(\u_core/u_regs/_035_ ),
-    .CLK(clknet_leaf_26_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[4] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_853_  (.D(\u_core/u_regs/_034_ ),
-    .CLK(clknet_leaf_4_clk_regs),
+    .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[4] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_854_  (.D(\u_core/u_regs/_033_ ),
     .CLK(clknet_leaf_25_clk_regs),
@@ -12085,10 +12131,10 @@ module core_sram (clk,
     .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[3] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_857_  (.D(\u_core/u_regs/_031_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[3] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_858_  (.D(\u_core/u_regs/_030_ ),
-    .CLK(clknet_leaf_25_clk_regs),
+    .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[3] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_859_  (.D(\u_core/u_regs/_029_ ),
     .CLK(clknet_leaf_2_clk_regs),
@@ -12097,16 +12143,16 @@ module core_sram (clk,
     .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[3] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_861_  (.D(\u_core/u_regs/_027_ ),
-    .CLK(clknet_leaf_4_clk_regs),
+    .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[3] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_862_  (.D(\u_core/u_regs/_026_ ),
-    .CLK(clknet_leaf_26_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[3] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_863_  (.D(\u_core/u_regs/_119_ ),
     .CLK(clknet_leaf_25_clk_regs),
     .Q(\u_core/u_regs/regs[3] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_864_  (.D(\u_core/u_regs/_025_ ),
-    .CLK(clknet_leaf_4_clk_regs),
+    .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[2] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_865_  (.D(\u_core/u_regs/_024_ ),
     .CLK(clknet_leaf_4_clk_regs),
@@ -12115,13 +12161,13 @@ module core_sram (clk,
     .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[2] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_867_  (.D(\u_core/u_regs/_022_ ),
-    .CLK(clknet_leaf_26_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[2] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_868_  (.D(\u_core/u_regs/_021_ ),
     .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/u_regs/regs[2] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_869_  (.D(\u_core/u_regs/_020_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[2] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_870_  (.D(\u_core/u_regs/_019_ ),
     .CLK(clknet_leaf_26_clk_regs),
@@ -12136,16 +12182,16 @@ module core_sram (clk,
     .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[1] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_874_  (.D(\u_core/u_regs/_016_ ),
-    .CLK(clknet_leaf_4_clk_regs),
+    .CLK(clknet_leaf_0_clk_regs),
     .Q(\u_core/u_regs/regs[1] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_875_  (.D(\u_core/u_regs/_015_ ),
-    .CLK(clknet_leaf_26_clk_regs),
+    .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/u_regs/regs[1] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_876_  (.D(\u_core/u_regs/_014_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[1] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_877_  (.D(\u_core/u_regs/_013_ ),
-    .CLK(clknet_leaf_2_clk_regs),
+    .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[1] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_878_  (.D(\u_core/u_regs/_012_ ),
     .CLK(clknet_leaf_25_clk_regs),
@@ -12154,39 +12200,39 @@ module core_sram (clk,
     .CLK(clknet_leaf_25_clk_regs),
     .Q(\u_core/u_regs/regs[1] [7]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_880_  (.D(\u_core/u_regs/_011_ ),
-    .CLK(clknet_leaf_4_clk_regs),
+    .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[0] [0]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_881_  (.D(\u_core/u_regs/_010_ ),
-    .CLK(clknet_leaf_4_clk_regs),
+    .CLK(clknet_leaf_3_clk_regs),
     .Q(\u_core/u_regs/regs[0] [1]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_882_  (.D(\u_core/u_regs/_009_ ),
     .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[0] [2]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_883_  (.D(\u_core/u_regs/_008_ ),
-    .CLK(clknet_leaf_3_clk_regs),
+    .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/u_regs/regs[0] [3]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_884_  (.D(\u_core/u_regs/_007_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_2_clk_regs),
     .Q(\u_core/u_regs/regs[0] [4]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_885_  (.D(\u_core/u_regs/_006_ ),
     .CLK(clknet_leaf_4_clk_regs),
     .Q(\u_core/u_regs/regs[0] [5]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_886_  (.D(\u_core/u_regs/_005_ ),
-    .CLK(clknet_leaf_0_clk_regs),
+    .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[0] [6]));
  gf180mcu_fd_sc_mcu9t5v0__dffq_1 \u_core/u_regs/_887_  (.D(\u_core/u_regs/_122_ ),
-    .CLK(clknet_leaf_25_clk_regs),
+    .CLK(clknet_leaf_26_clk_regs),
     .Q(\u_core/u_regs/regs[0] [7]));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_regs/place149  (.I(\u_core/u_regs/_134_ ),
-    .Z(\u_core/u_regs/net149 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_regs/place156  (.I(\u_core/load_num [0]),
-    .Z(\u_core/u_regs/net156 ));
- gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_regs/place157  (.I(\u_core/load_num [1]),
-    .Z(\u_core/u_regs/net157 ));
- assign io_addr_0 = io_addr_0120;
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_regs/place155  (.I(\u_core/u_regs/_134_ ),
+    .Z(\u_core/u_regs/net155 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_regs/place163  (.I(\u_core/load_num [0]),
+    .Z(\u_core/u_regs/net163 ));
+ gf180mcu_fd_sc_mcu9t5v0__buf_4 \u_core/u_regs/place164  (.I(\u_core/load_num [1]),
+    .Z(\u_core/u_regs/net164 ));
+ assign io_addr_0 = io_addr_0124;
  assign io_addr_1 = io_addr_1110;
- assign io_addr_2 = io_addr_2127;
- assign io_addr_4 = io_addr_4129;
- assign io_addr_5 = io_addr_5130;
- assign trace_pc_0 = trace_pc_0164;
+ assign io_addr_2 = io_addr_2135;
+ assign io_addr_4 = io_addr_4137;
+ assign io_addr_5 = io_addr_5138;
+ assign trace_pc_0 = trace_pc_0171;
 endmodule

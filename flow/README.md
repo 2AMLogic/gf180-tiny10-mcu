@@ -101,7 +101,7 @@ antenna or unrouted-net problem remains, or if no power grid was built. It needs
 needs and `openroad`, and takes 15 to 30 minutes with two threads (`PAR_THREADS`, the default,
 on a shared host), by how loaded the host is. The output goes to `build/` and `.klt/` here,
 which Git ignores; `layout/checks.py collect` publishes the GDS and the route into `layout/out/`.
-[`verification/records/core-sram-layout-drc.md`](../verification/records/core-sram-layout-drc.md)
+[`verification/records/core-sram-layout-tied.md`](../verification/records/core-sram-layout-tied.md)
 has the recorded result.
 
 - **Sources:** the request names the RTL the layout holds. A file of `rtl/` that it does not
@@ -138,6 +138,14 @@ has the recorded result.
 - **Outputs:** `trace_valid` and `trace_pc` stay ports of `core_sram`, so the layout holds all
   of the core. They are single wires there, not a bus, as are the other outputs, because of
   [klayout-tools#10885](https://github.com/2AMLogic/klayout-tools/issues/10885).
+- **Inputs of the core:** `core_sram.v` connects every port of the `core` instance (#94). It
+  ties `stall` to 0 and `nvm_rdata` to 0xFF, the unprogrammed byte, because this block has no
+  `sysctrl.v` and no NVM bytes, and leaves the outputs it does not use, `nvm_addr`, `sleep` and
+  `wdr`, empty on purpose. An input left out of the instance is a wire that nothing drives:
+  synthesis, place and route and LVS pass it
+  ([klayout-tools#11674](https://github.com/2AMLogic/klayout-tools/issues/11674)), and on
+  gates the programs fail with unknown values at the ports. `layout/check_layout.py` fails on a
+  routed netlist with a net that cells read and nothing drives.
 
 ## Structural power delivery (T1 item 11)
 

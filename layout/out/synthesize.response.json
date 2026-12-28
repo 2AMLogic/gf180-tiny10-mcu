@@ -7,8 +7,8 @@
   "defines": {},
   "run_id": "core-sram",
   "status": "ok",
-  "instance_count": 2683,
-  "area_um2": 100514.1312,
+  "instance_count": 2692,
+  "area_um2": 100615.7376,
   "sequential_area_um2": 36668.6208,
   "modules": [
     {
@@ -42,9 +42,9 @@
     {
       "module": "core_sram",
       "instances": 1,
-      "area_um2": 100514.1312,
+      "area_um2": 100615.7376,
       "sequential_area_um2": 36668.6208,
-      "instance_count": 2683
+      "instance_count": 2692
     },
     {
       "module": "data_access",
@@ -100,8 +100,8 @@
     "gf180mcu_fd_sc_mcu9t5v0__or2_1": 21,
     "gf180mcu_fd_sc_mcu9t5v0__or3_1": 3,
     "gf180mcu_fd_sc_mcu9t5v0__or4_1": 5,
-    "gf180mcu_fd_sc_mcu9t5v0__tieh": 33,
-    "gf180mcu_fd_sc_mcu9t5v0__tiel": 32,
+    "gf180mcu_fd_sc_mcu9t5v0__tieh": 41,
+    "gf180mcu_fd_sc_mcu9t5v0__tiel": 33,
     "gf180mcu_fd_sc_mcu9t5v0__xnor2_1": 24,
     "gf180mcu_fd_sc_mcu9t5v0__xnor3_1": 12,
     "gf180mcu_fd_sc_mcu9t5v0__xor2_1": 24,
@@ -259,8 +259,8 @@
     "path": "flow/build/core-sram/core_sram_synth.v",
     "scope": "repo"
   },
-  "netlist_sha256": "3d46759ccc754c0c8cabfcaeaef01c660b458a568cc0cb9a68da0d81546e0321",
-  "netlist_sha256_banner_normalised": "f5d8f2ca7e06348999ca19d5a95fc572bd77efd82e8f36c415fdaf6da0255191",
+  "netlist_sha256": "4ad86464ae1602c11cb5f9a853487a9c4313eaf3c19b8fc918cdc582fbf32636",
+  "netlist_sha256_banner_normalised": "002b67275c3129d278bb16a2e2e5f6c4a210bc5d4c5dddf90968d555e967c518",
   "script_path": {
     "path": "flow/build/core-sram/synth_core_sram.ys",
     "scope": "repo"
@@ -278,11 +278,14 @@
       "name": "gf180mcuA",
       "source": "search root: ~/.ciel",
       "version": "open_pdks f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
+      "ambiguous_sources": [
+        "search root: ~/.volare"
+      ],
       "install": {
         "sha256": "307fa030469edc6d1f7b3b8fa42d10dc41d19525bad49cb26a8572bf45fa4918",
         "version": "f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7",
         "via": "artifact-broker",
-        "synced": "2026-12-26T06:20:08Z"
+        "synced": "2026-11-23T07:17:56Z"
       },
       "store_layout": "manager_family"
     },
@@ -292,7 +295,7 @@
       "released": false
     },
     "input": {
-      "content_hash": "sha256:cd897eb9a051b3362ce707cee5dd1a3953ba1bbed62529d432884ed26030c6d3",
+      "content_hash": "sha256:27c4a4ad3471b39d37ab2e22b68dddb10e99b6be1fcfa836320d1fa6585255f2",
       "role": "source"
     },
     "parameters": {},

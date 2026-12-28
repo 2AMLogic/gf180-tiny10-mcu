@@ -6,10 +6,11 @@
 Checks what can be checked without the PDK or klt, so CI can run it: the pin and
 the SRAM lock are complete, the place-and-route request is the one the record
 describes, and every committed report under layout/out/ says what
-verification/records/core-sram-layout-drc.md records, names the pinned klt, and was
+verification/records/core-sram-layout-tied.md records, names the pinned klt, and was
 made from the published GDS, netlist, DEF and SPEF by content hash, that the
-route has no routing violation, unrouted net or antenna violation, that the stock
-deck reports no DRC violation with no rule left out and no waiver, and that the
+route has no routing violation, unrouted net or antenna violation, that every
+routed net read or exposed as an output has a driver, that the stock deck reports
+no DRC violation with no rule left out and no waiver, and that the
 synthesis request names the sources the committed synthesis read.
 """
 
@@ -17,6 +18,7 @@ import hashlib
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -117,6 +119,78 @@ def sources():
             notes.append(f"rtl/{path.name} is not in the layout")
 
 
+NAME = r"\\\S+|[a-zA-Z_][\w$]*"
+SELECT = r"\[\s*(-?\d+)\s*(?::\s*(-?\d+)\s*)?\]"
+CONSTANT = r"-?(?:\d[\d_]*'[sS]?[bBoOdDhH][0-9a-fA-FxXzZ?_]+|'[01xXzZ]|\d[\d_]*)"
+NET = re.compile(rf"{CONSTANT}|({NAME})(?:\s*{SELECT})?")
+DECLARATION = re.compile(rf"^\s*(input|output|wire)\s+(?:{SELECT}\s*)?([^;]+);", re.M)
+INSTANCE = re.compile(rf"^\s*(\w+)\s+(?:{NAME})\s*\(([^;]*)\)\s*;", re.M)
+CONNECTION = re.compile(r"\.(\w+)\s*\(((?:\\\S+|[^()\\])*)\)")
+ASSIGN = re.compile(r"^\s*assign\s+([^=]+)=([^;]+);", re.M)
+
+
+def bits(name, first, last):
+    low, high = sorted((int(first), int(last or first)))
+    # A space terminates the escaped name before the select. Without it,
+    # \name[0] is a single escaped scalar identifier.
+    stem = name + " " if name.startswith("\\") else name
+    return [f"{stem}[{bit}]" for bit in range(low, high + 1)]
+
+
+def nets(expression, vectors):
+    """Expand the flat netlist's references and concatenations, skipping literals."""
+    for name, first, last in NET.findall(expression):
+        if name:
+            yield from bits(name, first, last) if first else vectors.get(name, (name,))
+
+
+DRIVES = {"Z", "ZN", "Q", "CO"}  # how the gf180mcu cells, and the SRAM, name an output pin
+ADDER = re.compile(r"gf180mcu_fd_sc_mcu9t5v0__add[fh]_(?:\d+|func)")
+
+
+def undriven(text):
+    """Return floating loads and nets driven by multiple cell outputs in a routed netlist."""
+    text = re.sub(r"\\\S+|/\*.*?\*/|//[^\n]*",
+                  lambda match: match[0] if match[0].startswith("\\") else " ", text, flags=re.S)
+    body = text[text.index(")"):text.index("endmodule")]  # after the port list
+    vectors = {}
+    driven, loads = set(), set()
+    for kind, first, last, names in DECLARATION.findall(body):
+        for name in re.findall(NAME, names):
+            declared = bits(name, first, last) if first else (name,)
+            if first:
+                vectors[name] = declared
+            if kind == "input":
+                driven.update(declared)
+            elif kind == "output":
+                loads.update(declared)
+
+    cell_drivers = Counter()
+    for cell, pins in INSTANCE.findall(body):
+        outputs = DRIVES | {"S"} if ADDER.fullmatch(cell) else DRIVES
+        for pin, expression in CONNECTION.findall(pins):
+            connected = nets(expression, vectors)
+            if pin in outputs:
+                # Count each pin connection, including those on identical cell types.
+                cell_drivers.update(connected)
+            else:
+                loads.update(connected)
+
+    for lhs, rhs in ASSIGN.findall(body):
+        driven.update(nets(lhs, vectors))
+        loads.update(nets(rhs, vectors))
+    floating = sorted(loads - driven - cell_drivers.keys())
+    multiple = sorted(net for net, count in cell_drivers.items() if count > 1)
+    return floating, multiple
+
+
+def netlist():
+    """An open cell input or top-level output is unknown on gates (#94)."""
+    floating, two_driven = undriven((OUT / "route" / "core_sram.v").read_text())
+    check(not floating, f"nets of the routed netlist read or output without a driver: {', '.join(floating)}")
+    check(not two_driven, f"nets of the routed netlist with more than one output pin on them: {', '.join(two_driven)}")
+
+
 def evidence():
     gds = OUT / "core_sram.gds"
     if not gds.is_file():
@@ -144,8 +218,8 @@ def evidence():
           "the route was not made from the committed synthesized netlist")
 
     drc = load("layout/out/drc/core_sram.drc.report.json")
-    recorded = re.search(r"\| DRC violations, stock deck \| (\d+) \|", (ROOT / "verification/records/core-sram-layout-drc.md").read_text())
-    check(recorded is not None, "core-sram-layout-drc.md does not state the DRC violation count")
+    recorded = re.search(r"\| DRC violations, stock deck \| (\d+) \|", (ROOT / "verification/records/core-sram-layout-tied.md").read_text())
+    check(recorded is not None, "core-sram-layout-tied.md does not state the DRC violation count")
     check(drc["status"] == "clean" and drc["violation_count"] == 0,
           f"the DRC is {drc['status']} with {drc['violation_count']} violations")
     check(recorded and drc["violation_count"] == int(recorded[1]),
@@ -192,15 +266,23 @@ def evidence():
     names(sta["spef_content_hash"], "route/core_sram.spef", "the timing report")
 
 
-toolchain()
-requests()
-sources()
-evidence()
-for note in notes:
-    print("check_layout: NOTE:", note)
-if fails:
-    print("check_layout: FAIL")
-    for fail in fails:
-        print("  -", fail)
-    sys.exit(1)
-print("check_layout: ok (pinned klt and SRAM views, one hard macro on a power grid, clean route, clean on the stock deck; the reports match the published files and the record)")
+def main():
+    toolchain()
+    requests()
+    sources()
+    netlist()
+    evidence()
+    for note in notes:
+        print("check_layout: NOTE:", note)
+    if fails:
+        print("check_layout: FAIL")
+        for fail in fails:
+            print("  -", fail)
+        return 1
+    print("check_layout: ok (pinned klt and SRAM views, one hard macro on a power grid, clean route, clean on the stock deck; "
+          "the reports match the published files and the record)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
