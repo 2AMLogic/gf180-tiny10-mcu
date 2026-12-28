@@ -255,8 +255,7 @@ async def test_a_conversion_takes_13_clocks(dut):
 
 @cocotb.test()
 async def test_each_channel(dut):
-    """The channel in ADMUX is the one the multiplexer gives the block while it samples, and
-    the result is that channel's input."""
+    """Check the ADMUX selector and convert a test code supplied directly to the model."""
     codes = [100, 1500, 2600, 4095]
     await start(dut)
     await convert(dut, 3, FIRST, 0)

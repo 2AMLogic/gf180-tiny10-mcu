@@ -55,3 +55,12 @@ part allows.**
   comparator or mismatch, and no CDAC trials.
 - This is a model leakage run far longer than anything it has been checked against. Row O3
   (ADC accuracy) is open and has to settle the range of clocks and input voltages.
+
+## Correction (2026-12-28): isolated switch contribution
+
+The measured voltages in both records are signed excursions of one stationary
+plate driven by the isolated off top-plate switch. This supersedes the conclusion
+that the sample fails to hold at slow clocks. Both plates integrate other signed
+currents, which can reinforce or cancel the measured contribution. O3 needs the
+net differential excursion during CDAC switching. See
+[DR-0008](../../spec/decision-records/DR-0008-adc-sequencer-source.md).

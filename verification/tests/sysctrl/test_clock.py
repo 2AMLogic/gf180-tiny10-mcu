@@ -107,5 +107,27 @@ async def test_the_prescaler_switches_without_a_short_pulse(dut, divide):
         await Timer(OSC * 6 * 2 ** max(value, 3) * 2, unit="ns")
         got = await period(dut.clk_sys, 2)
         assert close(got, expected), f"CLKPS {value}: a period of {got} ns"
-    # Divide by one is the selected clock itself, whose halves are half a period.
+    # This test selects the oscillator's symmetric divide-by-six clock.
     assert min(widths) >= OSC * 6 / 2 * 0.9, f"a pulse of {min(widths)} ns"
+
+
+@cocotb.test()
+async def test_clki_pulse_widths_reach_peripheral_clocks(dut):
+    """CLKI /1 passes an asymmetric waveform to both clocks. /2 uses CLKI rising edges."""
+    clki_high = CLKI / 4
+    await bring_up(dut, clki_high=clki_high)
+    await signature(dut)
+    await store(dut, CLKMSR, 2)
+
+    for tap, (high, low) in ((0, (clki_high, CLKI - clki_high)), (1, (CLKI, CLKI))):
+        await signature(dut)
+        await store(dut, CLKPSR, tap)
+        await edges(dut, 4)
+        conv_widths, io_widths = [], []
+        conv = cocotb.start_soon(pulses(dut.clk_conv, conv_widths))
+        io = cocotb.start_soon(pulses(dut.clk_io, io_widths))
+        await edges(dut, 2)
+        conv.cancel()
+        io.cancel()
+        assert conv_widths == [high, low], f"CLKPS {tap}: clk_conv had widths {conv_widths} ns"
+        assert io_widths == [high, low], f"CLKPS {tap}: clk_io had widths {io_widths} ns"

@@ -400,12 +400,14 @@ the chip does. The model has the pin names of gf180-sar-adc's `ADC_BLOCK` and ma
 decision its own ideal shadow makes, from the sequencer's switches; the input comes in as a
 code on a test-only port, since Icarus has no analog nets (DR-0008).
 
-The tests count clkI/O clocks from the edge that starts a conversion, for every prescaler
-and with `ADSC` written at several phases of the free-running prescaler: 25 ADC clocks for
+The tests count edges of the stand-in for `clk_conv` from the start of a conversion, for
+every prescaler and with `ADSC` written at several phases of the free-running prescaler: 25 ADC clocks for
 the first after `ADEN` and 13 after that (row A2), with the sampling instant at 16.5 and
-3.5 where Table 14-1 of DS40002060A puts it. The result against the input for each channel
-and at the boundaries of the code, the channel locked during a conversion, `ADEN` cleared
-in mid-conversion, the flag and its clears, and the interrupt. Free running mode: one
+3.5 where Table 14-1 of DS40002060A puts it. `test_each_channel` checks the ADMUX selector
+and then supplies the input code directly to the ADC model. O3 covers the physical mux
+and a sweep on each channel. The benches also check the result at code boundaries,
+the channel locked during a conversion, `ADEN` cleared in mid-conversion, the flag and
+its clears, and the interrupt. Free running mode: one
 conversion every 13 ADC clocks. Every auto trigger source of Table 14-4, with the prescaler
 restart and the three clocks of synchronisation, and the cases where a trigger does
 nothing. `rtl/README.md` has the behaviour and the readings.
