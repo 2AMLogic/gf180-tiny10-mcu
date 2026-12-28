@@ -247,7 +247,11 @@ The gate bench has no `sysctrl`. The gate run builds S6–S9 and reports them as
 
 - `tests/gates/tb_gates.v` joins the netlist's one-bit ports to the signals of `tb_core.v`, and
   puts `models/prog_sram.v` in place of the SRAM macro. `tb_gates_mcu.v` adds the port logic and
-  the timer of `rtl/`, which are not in the netlist.
+  the timer of `rtl/`, which are not in the netlist. Both take the 41 one-bit output connections
+  (I/O address, write mask, write data, interrupt acknowledgments and trace PC) from one include,
+  `tests/gates/core_sram_ports.vh`, so that interface is written once; the Makefile gives both
+  gate targets that directory to search and the file as a compile dependency. The IRQ input is
+  wired at each bench, which differs between them.
 - Only the ports are observed: the I/O bus, `irq_ack` and the trace. For that the programs put
   what they have to show on the bus, on every run. An instruction case saves SREG and its
   registers to I/O addresses from 0x20 up. A case that expects a byte in RAM writes the
