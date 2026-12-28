@@ -8,13 +8,12 @@ with the clocks it took.
 """
 
 import cocotb
-from cocotb.clock import Clock
 from cocotb.triggers import FallingEdge, RisingEdge, Timer
 from isa import asm
-from prog_image import WORDS, load
+from prog_image import WORDS
+from sleep_bench import start
 
 SMCR, EIMSK, PCMSK, PCICR, CCP, WDTCSR, CLKPSR, RSTFLR = 0x3A, 0x13, 0x10, 0x12, 0x3C, 0x31, 0x36, 0x3B
-OSC, WDT = 240.0, 1100.0             # ns; clk_sys is 11.52 us after reset
 IDLE, ADC_NR, STANDBY, POWER_DOWN = 0b000, 0b001, 0b100, 0b010  # SM2:0, DS p. 35
 RESPONSE_CLOCKS, ENTRY_CLOCKS = 4, 4  # DS p. 21
 MAIN, HANDLER = 0x100, 0x140
@@ -58,26 +57,7 @@ async def boot(dut, program):
     pc) for an instruction that completed, ("ack", vector) for a request served, and
     ("wake",) when sleeping fell.
     """
-    load(dut.u_prog, program.image())
-    dut.por_n.value = 0
-    dut.wdton.value = 0
-    dut.vlm_trip.value = 0
-    dut.irq.value = 0
-    dut.ext.value = 0
-    dut.ext_oe.value = 0
-    dut.clk_osc.value = 0
-    dut.clk_wdt.value = 0
-    Clock(dut.clk_osc, OSC, unit="ns").start()
-    Clock(dut.clk_wdt, WDT, unit="ns").start()
-    await Timer(300, unit="ns")
-    dut.por_n.value = 1
-    for _ in range(20000):
-        await RisingEdge(dut.clk_sys)
-        await Timer(1, unit="ns")
-        if dut.rst_n.value == 1:
-            break
-    else:
-        raise AssertionError("rst_n did not rise")
+    await start(dut, program.image())
     record = []
 
     # What the core is doing is read in the middle of a clock, and recorded once a rising
