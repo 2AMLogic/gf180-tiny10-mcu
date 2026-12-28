@@ -134,7 +134,9 @@ mcu_programs: export COMPAT_PROGRAMS := $(MCU_PROGRAMS)
 
 # The same programs on a gate netlist: run_compat.py --gates NETLIST calls these, and sets
 # NETLIST and CELLS, the directory of the PDK's cell models. They need the PDK, so no
-# other target and no CI job uses them.
+# other target and no CI job uses them. Both benches join the netlist's one-bit output
+# ports through `include "core_sram_ports.vh" in tests/gates: the search path and the
+# recompile on that file come from VERILOG_INCLUDE_DIRS and CUSTOM_COMPILE_DEPS.
 GATES = $(NETLIST) $(CELLS)/primitives.v $(CELLS)/gf180mcu_fd_sc_mcu9t5v0.v $(STORE) \
 	$(HERE)/tests/core/tb_core.v $(HERE)/tests/gates/tb_gates.v
 gate_programs: DIR := core_programs
@@ -146,6 +148,8 @@ gate_mcu_programs: TOP := tb_gates_mcu
 gate_mcu_programs: SOURCES = $(GATES) $(PINS) $(HERE)/tests/gates/tb_gates_mcu.v \
 	$(HERE)/../rtl/port_b.v $(HERE)/../rtl/timer.v
 gate_mcu_programs: export COMPAT_PROGRAMS := $(MCU_PROGRAMS)
+gate_programs gate_mcu_programs: VERILOG_INCLUDE_DIRS := $(HERE)/tests/gates
+gate_programs gate_mcu_programs: CUSTOM_COMPILE_DEPS := $(HERE)/tests/gates/core_sram_ports.vh
 
 # make -C verification gates [NETLIST=path]
 NETLIST ?= $(HERE)/../layout/out/route/core_sram.v
@@ -161,7 +165,8 @@ modules = $(subst $(empty) $(empty),$(comma),$(basename $(notdir $(wildcard $(HE
 $(TESTS) core_programs mcu_programs sysctrl_programs gate_programs gate_mcu_programs:
 	@command -v cocotb-config >/dev/null || { echo "cocotb is not on PATH; see verification/README.md" >&2; exit 1; }
 	$(MAKE) -f $(HERE)/cocotb.mk TESTDIR=$(HERE)/tests/$(DIR) SIM_BUILD=$(HERE)/sim_build/$@ \
-	    COCOTB_TOPLEVEL=$(TOP) COCOTB_TEST_MODULES=$(modules) VERILOG_SOURCES="$(SOURCES)"
+	    COCOTB_TOPLEVEL=$(TOP) COCOTB_TEST_MODULES=$(modules) VERILOG_SOURCES="$(SOURCES)" \
+	    VERILOG_INCLUDE_DIRS="$(VERILOG_INCLUDE_DIRS)" CUSTOM_COMPILE_DEPS="$(CUSTOM_COMPILE_DEPS)"
 
 clean:
 	rm -rf $(BUILD) sim_build
