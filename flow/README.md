@@ -98,10 +98,10 @@ the netlist on `request-par.json` and prints what the route came to. It fails if
 has a latch, a loop or a net with two drivers, if the synthesis request names a file outside
 `rtl/` and `core_sram.v` or a missing one, if a stage stops, if a routing, legalization,
 antenna or unrouted-net problem remains, or if no power grid was built. It needs what synthesis
-needs and `openroad`, and takes about 15 minutes with two threads (`PAR_THREADS`, the default,
-on a shared host). The output goes to `build/` and `.klt/` here, which Git ignores;
-`layout/checks.py collect` publishes the GDS and the route into `layout/out/`.
-[`verification/records/core-sram-layout-antenna.md`](../verification/records/core-sram-layout-antenna.md)
+needs and `openroad`, and takes 15 to 30 minutes with two threads (`PAR_THREADS`, the default,
+on a shared host), by how loaded the host is. The output goes to `build/` and `.klt/` here,
+which Git ignores; `layout/checks.py collect` publishes the GDS and the route into `layout/out/`.
+[`verification/records/core-sram-layout-tied.md`](../verification/records/core-sram-layout-tied.md)
 has the recorded result.
 
 - **Stale request: `flow/par.py` fails at synthesis.** `rtl/alu.v`, `rtl/control.v` and
@@ -124,14 +124,19 @@ has the recorded result.
 - **Floorplan:** explicit, 740 × 860 µm, with the SRAM at the top, its pins facing the logic,
   a 2 µm halo for the power grid and a 10 µm placement keep-out. The row pieces beside the
   SRAM are what OpenROAD's legalizer needs to converge here; the request's `_comment` says why.
+  At the current pin every site of those pieces is filled
+  ([klayout-tools#11041](https://github.com/2AMLogic/klayout-tools/pull/11041)). At the
+  previous one the site between a tap cell and an end cap stayed empty under the keep-out, and
+  the stock deck reported 123 implant-spacing violations there
+  ([klayout-tools#10894](https://github.com/2AMLogic/klayout-tools/issues/10894)).
 - **Cells:** the same library, repaired at `ss_125C_3v00`, the slowest corner, for 66.7 ns
   (15 MHz, the bound of DR-0001). `library.dont_use` names the eight masters wider than the
   gap between two tap cells, which the legalizer cannot place ([klayout-tools#10883](https://github.com/2AMLogic/klayout-tools/issues/10883)).
   None is in the synthesized netlist.
 - **Antenna:** `max_antenna_repair_iterations: 4`. Without it the pinned `klt` makes one pass
   of OpenROAD's `repair_antennas` and a re-route, which left one net of the first layout
-  violating. Two passes clear this route; the record has the count at each pass. `flow/par.py`
-  fails if a net still violates.
+  violating. One pass cleared the route of the current record, two the one before it; the
+  record has the count at each pass. `flow/par.py` fails if a net still violates.
 - **Timing views:** the SRAM's are keyed one per cell corner, in the five pairs of DR-0001,
   and `pdk.sweep_corners` is those five. The response's `corners[]` time every output as a
   20 ns output, the trace outputs included; the record's table is `klt sta` on the routed
@@ -139,6 +144,14 @@ has the recorded result.
 - **Outputs:** `trace_valid` and `trace_pc` stay ports of `core_sram`, so the layout holds all
   of the core. They are single wires there, not a bus, as are the other outputs, because of
   [klayout-tools#10885](https://github.com/2AMLogic/klayout-tools/issues/10885).
+- **Inputs of the core:** `core_sram.v` connects every port of the `core` instance (#94). It
+  ties `stall` to 0 and `nvm_rdata` to 0xFF, the unprogrammed byte, because this block has no
+  `sysctrl.v` and no NVM bytes, and leaves the outputs it does not use, `nvm_addr`, `sleep` and
+  `wdr`, empty on purpose. An input left out of the instance is a wire that nothing drives:
+  synthesis, place and route and LVS pass it
+  ([klayout-tools#11674](https://github.com/2AMLogic/klayout-tools/issues/11674)), and on
+  gates the programs fail with unknown values at the ports. `layout/check_layout.py` fails on a
+  routed netlist with a net that cells read and nothing drives.
 
 ## Structural power delivery (T1 item 11)
 

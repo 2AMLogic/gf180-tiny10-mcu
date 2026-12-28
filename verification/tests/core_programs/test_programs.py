@@ -30,10 +30,10 @@ import os
 import cocotb
 from cocotb.clock import Clock
 from cocotb.triggers import ClockCycles, FallingEdge, RisingEdge
-from core_bench import INITIAL, start
+from core_bench import INITIAL, register_value, start
 from isa import asm, decode
 from model import BUS
-from prog_image import WORDS, load
+from prog_image import WORDS, instruction_words, load
 from run_compat import (
     BUILD,
     EIMSK,
@@ -124,11 +124,6 @@ def register_setup():
     words += [asm("LDI", d=16 + n, K=register_value(n)) for n in range(16)]
     words.append(asm("RJMP", k=-1))
     return words + [asm("NOP")] * (WORDS - len(words))
-
-
-def register_value(number):
-    """What R16 + `number` holds when a program starts."""
-    return 0x11 * number ^ 0x5A
 
 
 async def reset_gates(dut, words):
@@ -265,8 +260,7 @@ async def waveform(dut, pin, clocks):
 async def test_record(dut, program):
     """From reset. The test registers and R16 to R31 hold arbitrary bytes, and so does the RAM
     of rtl/ (that of a netlist is unknown), so a program has to set its own."""
-    image = flash_image(BUILD / f"{program}.elf").ljust(2 * WORDS, b"\xff")
-    words = [low | high << 8 for low, high in zip(image[::2], image[1::2], strict=True)]
+    words = instruction_words(flash_image(BUILD / f"{program}.elf"))
     if hasattr(dut, "ext"):  # tb_mcu: nothing is on the pins until a test puts it there
         dut.ext.value = 0
         dut.ext_oe.value = 0
