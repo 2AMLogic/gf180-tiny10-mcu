@@ -1,8 +1,8 @@
 # The programs on the routed core_sram netlist, with every input of the core connected
 
-Recorded 2026-12-28 (issue #94). **The default gate run on the published
-`layout/out/route/core_sram.v` passes again: 196 checks, 193 passed, 3 are the open differences
-that depend on O10, none failed, none incomplete.** This holds with R16 to R31 set by
+Recorded 2026-12-28 (issue #94). **S1–S5 pass again on the published
+`layout/out/route/core_sram.v` with 196 checks, 193 passes, 3 open O10 differences, zero failures
+and zero incomplete checks.** This holds with R16 to R31 set by
 instructions before each program, as in the record of #78; with the registers left as they
 power up, the run still fails. Some assertions inside three kinds of check cannot be made at
 the ports and are listed below. Zero delay: nothing here is a timing result.
@@ -20,7 +20,7 @@ layout: [`core-sram-layout-tied.md`](core-sram-layout-tied.md) has the physical 
 | Cell models | `gf180mcu_fd_sc_mcu9t5v0`, open_pdks `f6eeac7dad085ffcc829ccfd721f7b4ce39edcf7`, `gf180mcuD` |
 | | `gf180mcu_fd_sc_mcu9t5v0.v` sha256 `7dc2d6578c3580b0716c6a883a1b33c6cc7172f29c74ac1b148b0b20f981fe16` |
 | | `primitives.v` sha256 `fc47cb4d4e50feb06847eba4bb1d67bec09a648fe2ab7aeab30248cb75d3609c` |
-| Compared with | the same programs as `scripts/check.sh compat-core` on `rtl/`, which CI runs on this change (`rtl/` last changed in `baea609`, the programs in `3d19ca1`; neither is touched here): 196 checks, as the record of #78 has it |
+| Compared with | the S1–S5 programs from `scripts/check.sh compat-core` on `rtl/`, also covered by the #78 record |
 | Tools | Icarus Verilog 13.0, cocotb 2.0.1, avr-gcc 7.3.0, binutils 2.26.20160125, avr-libc 2.0.0 |
 
 **Unlike the netlist of #78, this one has all of the core's ports**: `nvm_addr`, `nvm_rdata`,
@@ -67,10 +67,14 @@ ties both inputs.
 | `interrupts`: 6 services | yes, without two assertions | pass |
 | `pwm`: writes and the waveform on PB0 | yes | pass |
 
-No check is left out. The open results, reported apart as on `rtl/`: `ld_x_post_flash`,
+All S1–S5 checks ran. The open results, reported apart as on `rtl/`: `ld_x_post_flash`,
 `ld_y_post_flash` and `ld_z_post_flash` take 3 cycles where the DS summary gives 2. The S1 to S5
 programs are the same five, so these are the S1 to S5 results. No record holds an unknown port
 or stored byte.
+
+After #95 adds S6–S9 to the runner, the default command reports 200 checks, 193 passes, three
+open O10 differences, four incomplete and zero failures. All four incomplete results are
+S6–S9, which were built and require `sysctrl` to run.
 
 ### Assertions not made on gates
 
@@ -104,8 +108,8 @@ a 2-input NOR. The run exits 1 on what the programs did, and `gate_control.py` e
 ## The same run before routing
 
 `core_sram_synth.v` (sha256
-`4ad86464ae1602c11cb5f9a853487a9c4313eaf3c19b8fc918cdc582fbf32636`) gives the same 196 checks:
-193 passed, 3 open.
+`4ad86464ae1602c11cb5f9a853487a9c4313eaf3c19b8fc918cdc582fbf32636`) gives the same results
+for S1–S5 and reports the same four incomplete S6–S9 results with the #95 runner.
 
 ## What keeps it from coming back
 
