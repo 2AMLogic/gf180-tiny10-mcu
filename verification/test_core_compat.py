@@ -10,6 +10,7 @@ the check has to report it. The records are real. So with an error in every one 
 import contextlib
 import copy
 import io
+import json
 import unittest
 from functools import partial
 from unittest import mock
@@ -241,6 +242,33 @@ class Programs(unittest.TestCase):
             ):
                 with self.subTest(program=program, fault=fault):
                     self.check_fails(program, change)
+
+    def test_power_down_simulated_faults(self):
+        """Records of runs with the fault planted in the simulation: see the bench."""
+        for program in ("sleep_int0", "sleep_pcint"):
+            int0 = program == "sleep_int0"
+            clean = Core().record(run_compat.BUILD / f"{program}.elf")["events"]
+            records = {}
+            for fault in ("early_pin", "cpu_pulse"):
+                path = run_compat.BUILD / f"{program}.{fault}.core.json"
+                records[fault] = json.loads(path.read_text())
+                with self.subTest(program=program, fault=fault):
+                    self.assertIsNotNone(run_compat.sleep_fault(records[fault], int0))
+
+            with self.subTest(program=program, observed="pin and CPU before the drive"):
+                events = [event for _, *event in records["early_pin"]["events"]]
+                active = 0 if int0 else 1
+                drive = events.index(["drive", active])
+                self.assertLess(events.index(["pin", active]), drive)
+                self.assertLess(events.index(["cpu", 1]), drive)
+
+            with self.subTest(program=program, observed="one pulse between samples"):
+                events = records["cpu_pulse"]["events"]
+                extra = [event for event in events if event not in clean]
+                # The extra edge also takes the write the stopped core holds on its bus.
+                held = [150, "write", run_compat.ECHO, 0]
+                self.assertEqual(extra, [[150, "cpu", 1], held, [151, "cpu", 0]])
+                self.assertEqual([event for event in events if event not in extra], clean)
 
     def test_protected_clock_write(self):
         def timely_control(record):

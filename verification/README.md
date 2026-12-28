@@ -189,7 +189,8 @@ start at their reset values, because that is what the part does.
   is what is left of the low time before the first BOTTOM.
 
 `tests/sysctrl_programs/test_sysctrl_programs.py` runs S6–S9 on `tests/sleep/tb_sleep.v`,
-which adds `rtl/sysctrl.v`. It records the CPU clock through each sleep, the level at the pin,
+which adds `rtl/sysctrl.v`. It counts every rising edge at the core's clock port through each sleep, records the
+external drive and the level at the pin separately,
 the interrupt acknowledge and writes to `ECHO` by the handler and main. For the prescaler
 it records both attempted writes on the bus, their readbacks from C and the times of the
 system clock edges. For the watchdog it records reset assertion, each boot's first PC,
@@ -222,7 +223,9 @@ fault in each step of the other programs, and a waveform of `pwm` whose high tim
 period is one clock off, that does not move, or that is missing. The S6–S9 controls
 also plant a CPU clock before pin wake, remove evidence of interrupt service, change
 the measured prescaler period or readback, and remove evidence of the watchdog restart.
-`compat-core` runs them after the comparison.
+Two more are planted in the simulation of each pin wake: the pin moves before the
+external drive does, and one pulse reaches the core clock between two samples.
+`compat-core` runs them all after the comparison.
 
 ## The programs on a gate netlist
 

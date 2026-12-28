@@ -871,13 +871,16 @@ def sleep_fault(record, int0):
     setup = [["write", EICRA, 0], ["write", EIMSK, 1]] if int0 else [
         ["write", PCMSK, 1], ["write", PCICR, 1]
     ]
+    # drive is the external driver and pin the level at the pad: both start inactive,
+    # and the CPU stays stopped until the driver moves.
     asleep = ["sleep", 1, 3]  # sleeping asserted, decoded mode = power-down
     expected = [
-        ["pin", pin], *setup, ["write", SMCR, 5],
-        asleep, ["cpu", 0], ["pin", active], ["cpu", 1], ["ack", 1 << (vector - 1)],
+        ["drive", pin], ["pin", pin], *setup, ["write", SMCR, 5], asleep, ["cpu", 0],
+        ["drive", active], ["pin", active], ["cpu", 1], ["ack", 1 << (vector - 1)],
     ]
     if int0:
-        expected.append(["pin", pin])  # the bench released the level after the acknowledge
+        # the bench released the level after the acknowledge
+        expected += [["drive", pin], ["pin", pin]]
     expected += [["write", ECHO, vector], ["write", ECHO, 0], asleep, ["cpu", 0]]
     observed = [event for _, *event in events]
     if observed != expected:
@@ -887,7 +890,7 @@ def sleep_fault(record, int0):
     if ticks != sorted(ticks) or ticks[0] < 0 or ticks[-1] >= record["clocks"]:
         return "sleep, pin and CPU clock events are out of time order"
     first, second = [tick for tick, *event in events if event == ["cpu", 0]]
-    drive = next(tick for tick, *event in events if event == ["pin", active])
+    drive = next(tick for tick, *event in events if event == ["drive", active])
     if drive - first < 2 or record["clocks"] - second < 2:
         return "clk_cpu did not stay stopped across successive system clocks in both sleeps"
 

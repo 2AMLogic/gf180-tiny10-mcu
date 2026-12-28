@@ -4,6 +4,7 @@ import json
 import os
 
 import cocotb
+from cocotb.handle import Force, Release
 from cocotb.triggers import FallingEdge, RisingEdge, Timer
 from cocotb.utils import get_sim_time
 from core_bench import register_value
@@ -19,15 +20,45 @@ def bus_write(dut):
     return None
 
 
-async def power_down(dut, int0):
+async def count_rising_edges(signal, count):
+    while True:
+        await RisingEdge(signal)
+        count[0] += 1
+
+
+async def pulse_between_samples(dut):
+    """A negative control: one core clock pulse inside the low phase of clk_sys."""
+    await Timer(1000, unit="ns")
+    dut.u_core.clk.value = Force(1)
+    await Timer(100, unit="ns")
+    dut.u_core.clk.value = Release()
+
+
+async def power_down(dut, int0, fault=None):
+    """Record one pin wake. A fault plants an error in the simulation itself: early_pin
+    moves the pin while the external driver is still inactive, cpu_pulse clocks the core
+    once between two samples of the second sleep."""
     mask = 4 if int0 else 1  # PB2 for INT0, PB0 for PCINT0
     dut.ext_oe.value = mask
     dut.ext.value = mask if int0 else 0
     events = []
-    last_pin, last_cpu = None, 1
+    last_drive, last_pin, last_cpu = None, None, 1
     clocks = 192
+    # Every rising edge at the core's clock port, including any between the samples below.
+    edges, counted = [0], 0
+    cocotb.start_soon(count_rising_edges(dut.u_core.clk, edges))
     for tick in range(clocks):
         await FallingEdge(dut.clk_sys)
+        if fault == "early_pin" and tick == 40:
+            # Only the wake pin moves: PB3, the RESET pin, keeps its level.
+            dut.pin.value = Force(int(dut.pin.value) ^ mask)
+        if fault == "cpu_pulse" and tick == 150:
+            cocotb.start_soon(pulse_between_samples(dut))
+        # What the bench drives from outside, apart from what the pin shows.
+        drive = int(dut.ext.value) & mask
+        if drive != last_drive:
+            events.append([tick, "drive", drive])
+        last_drive = drive
         pin = int(dut.pin.value) & mask
         if pin != last_pin:
             events.append([tick, "pin", pin])
@@ -38,9 +69,9 @@ async def power_down(dut, int0):
 
         await RisingEdge(dut.clk_sys)
         await Timer(1, unit="ns")
-        # clk_cpu is a gated copy of clk_sys. Sample every high phase, including
-        # both quiet intervals, so even a single extra clock is in the record.
-        cpu = int(dut.clk_cpu.value)
+        # The core clock is a gated copy of clk_sys: one rising edge per system clock
+        # while the CPU runs, none in sleep. Any other count is in the record.
+        cpu, counted = edges[0] - counted, edges[0]
         if cpu != last_cpu:
             events.append([tick, "cpu", cpu])
         last_cpu = cpu
@@ -57,6 +88,10 @@ async def power_down(dut, int0):
             dut.ext.value = 0 if int0 else mask
         if int0 and ack and cpu:
             dut.ext.value = mask  # remove the low level before the ISR returns
+        if fault == "early_pin" and ack and cpu:
+            dut.pin.value = Release()
+    if fault == "early_pin":
+        dut.pin.value = Release()  # a force would outlast this test
     return {"events": events, "clocks": clocks}
 
 
@@ -108,3 +143,14 @@ async def test_record(dut, program):
     else:
         record = await power_down(dut, int0=program == "sleep_int0")
     (BUILD / f"{program}.core.json").write_text(json.dumps(record) + "\n")
+
+
+# Not tests: the same runs with a planted fault. test_core_compat.py judges the records.
+@cocotb.test(timeout_time=100, timeout_unit="ms")
+@cocotb.parametrize(program=["sleep_int0", "sleep_pcint"], fault=["early_pin", "cpu_pulse"])
+async def test_control_record(dut, program, fault):
+    await start(dut, instruction_words(flash_image(BUILD / f"{program}.elf")))
+    for n in range(16):
+        dut.u_core.u_regs.regs[n].value = register_value(n)
+    record = await power_down(dut, int0=program == "sleep_int0", fault=fault)
+    (BUILD / f"{program}.{fault}.core.json").write_text(json.dumps(record) + "\n")
