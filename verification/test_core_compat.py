@@ -11,6 +11,7 @@ import contextlib
 import copy
 import io
 import unittest
+from functools import partial
 from unittest import mock
 
 import run_compat
@@ -109,7 +110,10 @@ class InstructionCases(unittest.TestCase):
 
 class Programs(unittest.TestCase):
     def check_fails(self, program, change):
-        check = getattr(run_compat, f"check_{program}")
+        if program in run_compat.SYSCTRL_PROGRAMS:
+            check = partial(run_compat.check_sysctrl, name=program)
+        else:
+            check = getattr(run_compat, f"check_{program}")
         self.assertEqual(outcome(check, Core()).failures, [])
         report = outcome(check, tampered(program, change))
         self.assertTrue(report.failures)
@@ -216,6 +220,69 @@ class Programs(unittest.TestCase):
         }.items():
             with self.subTest(name):
                 self.check_fails("pwm", change)
+
+    def test_power_down(self):
+        def stray_clock(record):
+            events = record["events"]
+            index = next(i for i, (_, *event) in enumerate(events) if event == ["cpu", 0])
+            tick = events[index][0]
+            events[index + 1:index + 1] = [[tick + 1, "cpu", 1], [tick + 2, "cpu", 0]]
+
+        def omit_main(record):
+            record["events"] = [
+                e for e in record["events"] if e[1:] != ["write", run_compat.ECHO, 0]
+            ]
+
+        for program in ("sleep_int0", "sleep_pcint"):
+            for fault, change in (
+                ("a CPU clock before the pin changed", stray_clock),
+                ("main never resumed", omit_main),
+                ("CPU never stopped again", lambda r: r["events"].pop()),
+            ):
+                with self.subTest(program=program, fault=fault):
+                    self.check_fails(program, change)
+
+    def test_protected_clock_write(self):
+        def timely_control(record):
+            signature, late = record["writes"][1:3]
+            late[0] = signature[0] + 4
+
+        def early_speedup(record):
+            late = record["writes"][2][0]
+            record["edges_ns"][late + 1] -= 1
+
+        def changed_readback(record):
+            record["writes"][3][2] = 0
+
+        def wrong_final_period(record):
+            record["edges_ns"][-1] += 1
+
+        for fault, change in (
+            ("control inside window", timely_control),
+            ("late write changed prescaler", changed_readback),
+            ("late write changed period", early_speedup),
+            ("wrong final period", wrong_final_period),
+        ):
+            with self.subTest(fault=fault):
+                self.check_fails("clock_prescaler", change)
+
+    def test_watchdog_restart(self):
+        def wrong_vector(record):
+            restart = record["events"].index(["reset"]) + 1
+            record["events"][restart] = ["first_pc", 1]
+
+        def wrong_flags(record):
+            index = record["events"].index(["flags", 8])
+            record["events"][index] = ["flags", 1]
+
+        for fault, change in (
+            ("missing reset", lambda r: r["events"].remove(["reset"])),
+            ("wrong reset vector", wrong_vector),
+            ("PORF on restart", wrong_flags),
+            ("missing second path", lambda r: r["events"].remove(["write", run_compat.ECHO, 2])),
+        ):
+            with self.subTest(fault=fault):
+                self.check_fails("watchdog_reset", change)
 
 
 if __name__ == "__main__":

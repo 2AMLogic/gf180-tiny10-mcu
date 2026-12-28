@@ -31,6 +31,9 @@ the same way. The exit status is 0 only when nothing failed.
                    timer. On the core, the program leaves the timer running in
                    8-bit fast PWM on OC0A, which is PB0: the pin has to show a
                    period of 256 clocks, 129 high and 127 low.
+    sleep_int0, sleep_pcint   power-down, pin wake, handler and return to sleep.
+    clock_prescaler           a late and an accepted protected write, measured on clk_sys.
+    watchdog_reset            a second boot from vector zero with WDRF set.
 
 How the reference is observed (avrtest-tiny at the pinned commit, measured
 on it): its instruction log prints, for each executed instruction, its
@@ -41,9 +44,9 @@ trace position i is cycles(-m i) - cycles(-m i-1), which assumes nothing
 about any other instruction. A run without an instruction limit can spin
 forever on a runaway program, so every run carries one.
 
-How the core is observed: tests/core_programs/test_programs.py.
+How the core is observed: tests/core_programs and tests/sysctrl_programs.
 
-With --gates NETLIST the programs run on that netlist, with the PDK's Verilog
+With --gates NETLIST the S1–S5 programs run on that netlist, with the PDK's Verilog
 cell models (under $PDK_ROOT, by default ~/.ciel) and zero delay, and are
 judged in the same way on what its ports show. The assertions that need the
 inside of the core are printed as NOT ASSERTED ON GATES.
@@ -71,6 +74,8 @@ NORMAL_EXIT = "infinite loop detected (normal exit)"
 RUN_LIMIT = 200000
 # I/O registers, as in programs/regs.h
 DDRB, PORTB, EIMSK, EICRA = 0x01, 0x02, 0x13, 0x15
+PCMSK, PCICR = 0x10, 0x12
+WDTCSR, CLKPSR, SMCR, RSTFLR, CCP = 0x31, 0x36, 0x3A, 0x3B, 0x3C
 OCR0AL, OCR0AH, TCCR0B, TCCR0A = 0x26, 0x27, 0x2D, 0x2E
 TIMER_REGISTERS = range(0x22, 0x30)  # ICR0L to GTCCR (DS p. 157)
 IO_REGISTERS = range(0x00, 0x3D)
@@ -115,10 +120,15 @@ SUMMARY_KEY = re.compile(
 TRACE_LINE = re.compile(r"^([0-9a-f]{4,}): (\S.*)$")
 EFFECT = re.compile(r"\((R\d+|[0-9a-f]{2,4}|###|SREG|SPL|SPH)\)(<-|->)([^ ]+)")
 DATA_ADDRESS = re.compile(r"^[0-9a-f]{2,4}$")
-PROGRAMS = ("instructions", "blink", "constants", "interrupts", "pwm")
+SYSCTRL_PROGRAMS = ("sleep_int0", "sleep_pcint", "clock_prescaler", "watchdog_reset")
+PROGRAMS = ("instructions", "blink", "constants", "interrupts", "pwm", *SYSCTRL_PROGRAMS)
 NOT_MODELLED = {
     "interrupts": "the reference simulates neither interrupts nor I/O",
     "pwm": "the reference simulates no timer",
+    "sleep_int0": "the reference has no clock gating or pin interrupts",
+    "sleep_pcint": "the reference has no clock gating or pin interrupts",
+    "clock_prescaler": "the reference has no protected clock prescaler",
+    "watchdog_reset": "the reference has no watchdog reset controller",
 }
 
 
@@ -217,7 +227,7 @@ class Core:
     differences = "open"
     sees_ram = sees_loads = sees_state = True
     suffix = ".core.json"
-    targets = ("core_programs", "mcu_programs")
+    targets = ("core_programs", "mcu_programs", "sysctrl_programs")
 
     def __init__(self):
         self.records = {}
@@ -225,8 +235,7 @@ class Core:
     def simulate(self):
         """Run every program in build/ and leave a record of each.
 
-        The instruction chunks run on tests/core/tb_core.v and the C programs on
-        tests/ports/tb_mcu.v, which has the port logic and the timer; see the Makefile.
+        The Makefile selects a bench for each program group. Only tb_sleep has sysctrl.
         """
         for old in BUILD.glob("*" + self.suffix):
             old.unlink()
@@ -715,14 +724,14 @@ def check_constants(simulator, report):
         report.ok(f"constants: ECHO saw the {CONSTANTS_BYTES} bytes of the table ({shown})")
 
 
-def check_built(report, name):
+def check_built(report, name, reason=None):
     report.checks += 1
     if not (BUILD / (name + ".elf")).is_file():
         report.fail(name, "build", f"build/{name}.elf is missing")
         return
     report.incomplete += 1
     print(
-        f"NOT MODELLED   {name}: built with avr-gcc -mmcu=attiny10; {NOT_MODELLED[name]} (not a pass)"
+        f"NOT MODELLED   {name}: built with avr-gcc -mmcu=attiny10; {reason or NOT_MODELLED[name]} (not a pass)"
     )
 
 
@@ -856,6 +865,90 @@ def check_pwm(core, report):
         )
 
 
+def sleep_fault(record, int0):
+    events = record["events"]
+    vector, pin, active = (1, 4, 0) if int0 else (2, 0, 1)
+    setup = [["write", EICRA, 0], ["write", EIMSK, 1]] if int0 else [
+        ["write", PCMSK, 1], ["write", PCICR, 1]
+    ]
+    asleep = ["sleep", 1, 3]  # sleeping asserted, decoded mode = power-down
+    expected = [
+        ["pin", pin], *setup, ["write", SMCR, 5],
+        asleep, ["cpu", 0], ["pin", active], ["cpu", 1], ["ack", 1 << (vector - 1)],
+    ]
+    if int0:
+        expected.append(["pin", pin])  # the bench released the level after the acknowledge
+    expected += [["write", ECHO, vector], ["write", ECHO, 0], asleep, ["cpu", 0]]
+    observed = [event for _, *event in events]
+    if observed != expected:
+        return f"observed {observed}, expected {expected}"
+
+    ticks = [tick for tick, *_ in events]
+    if ticks != sorted(ticks) or ticks[0] < 0 or ticks[-1] >= record["clocks"]:
+        return "sleep, pin and CPU clock events are out of time order"
+    first, second = [tick for tick, *event in events if event == ["cpu", 0]]
+    drive = next(tick for tick, *event in events if event == ["pin", active])
+    if drive - first < 2 or record["clocks"] - second < 2:
+        return "clk_cpu did not stay stopped across successive system clocks in both sleeps"
+
+
+def clock_fault(record):
+    writes, edges = record["writes"], record["edges_ns"]
+    expected = [
+        [ECHO, 3], [CCP, 0xD8], [CLKPSR, 0], [ECHO, 3],
+        [CCP, 0xD8], [CLKPSR, 0], [ECHO, 0],
+    ]
+    if [write for _, *write in writes] != expected:
+        return f"prescaler writes and readbacks were {writes}, expected {expected}"
+    _, unlock1, late, _, unlock2, accepted, readback = [tick for tick, *_ in writes]
+    if late - unlock1 <= 4 or not 1 <= accepted - unlock2 <= 4:
+        return f"CLKPSR writes were {late - unlock1} and {accepted - unlock2} clocks after CCP"
+    if not 1 <= unlock1 < late < unlock2 < accepted < readback < len(edges) - 2:
+        return "missing system clock edges before or after a prescaler write"
+
+    periods = [end - start for start, end in zip(edges, edges[1:])]
+    before = periods[0]
+    if before <= 0 or any(period != before for period in periods[:accepted]):
+        return "the system clock period changed before the accepted write"
+    # The interval straddling the tap switch may be a partial period. The
+    # program has read back the new setting before the steady-state sample.
+    for period in periods[readback:]:
+        if period * 8 != before:
+            return f"expected divide-by-8 to divide-by-1, measured {before} to {period} ns"
+
+
+def watchdog_fault(record):
+    expected = [
+        ["first_pc", 0], ["flags", 1], ["write", RSTFLR, 0], ["write", ECHO, 1],
+        ["write", WDTCSR, 8], ["reset"], ["first_pc", 0], ["flags", 8],
+        ["write", RSTFLR, 0], ["write", CCP, 0xD8], ["write", WDTCSR, 0], ["write", ECHO, 2],
+    ]
+    if record["events"] != expected:
+        return f"observed {record['events']}, expected {expected}"
+
+
+def check_sysctrl(core, report, name):
+    report.checks += 1
+    record = core.record(BUILD / f"{name}.elf")
+    if name == "clock_prescaler":
+        fault = clock_fault(record)
+        result = "the late write preserved the prescaler and period. The timely write sped clk_sys up 8x"
+    elif name == "watchdog_reset":
+        fault = watchdog_fault(record)
+        result = "the watchdog reset the running core. It restarted at PC 0, read WDRF and ran its second path"
+    else:
+        int0 = name == "sleep_int0"
+        fault = sleep_fault(record, int0)
+        source = "PB2 low" if int0 else "a change on PB0"
+        result = (f"clk_cpu stopped in power-down until {source}. The handler ran, "
+                  "main resumed and clk_cpu stopped again")
+    if fault:
+        report.fail(name, "record", fault)
+    else:
+        report.passed += 1
+        report.ok(f"{name}: {result}")
+
+
 def main():
     ap = argparse.ArgumentParser(
         description="run the compatibility programs on the reference or on the core"
@@ -901,7 +994,12 @@ def main():
             simulator = Core() if args.core else Reference(REFERENCE)
         if not args.no_build:
             build()
-        if on_rtl_or_gates:
+        if args.gates is not None:
+            for name in SYSCTRL_PROGRAMS:
+                if name in wanted:
+                    check_built(report, name, "the gate bench has no sysctrl")
+            wanted = [name for name in wanted if name not in SYSCTRL_PROGRAMS]
+        if on_rtl_or_gates and wanted:
             simulator.simulate()
         if "instructions" in wanted:
             check_instructions(simulator, report)
@@ -914,6 +1012,12 @@ def main():
                 check(simulator, report)
             elif name in wanted:
                 check_built(report, name)
+        for name in SYSCTRL_PROGRAMS:
+            if name in wanted:
+                if args.core:
+                    check_sysctrl(simulator, report, name)
+                else:
+                    check_built(report, name)
     except CompatError as exc:
         report.failures.append(str(exc))
         print(f"FAIL   {exc}", file=sys.stderr)
@@ -922,7 +1026,7 @@ def main():
         f"{report.listed} {simulator.differences} differences, {report.incomplete} "
         f"{'incomplete' if on_rtl_or_gates else 'not modelled'}, {len(report.failures)} failed"
     )
-    if args.gates is not None and report.checks:
+    if args.gates is not None and wanted and report.checks:
         for dropped in NOT_ON_GATES:
             print(f"NOT ASSERTED ON GATES   {dropped}")
     return 1 if report.failures else 0
