@@ -15,6 +15,11 @@ NOP = asm("NOP")
 ENTRY_CLOCKS = 4  # of an interrupt, DS40002060A p. 21
 
 
+def register_value(number):
+    """Arbitrary initial byte for R16 + number in the compiled programs."""
+    return 0x11 * number ^ 0x5A
+
+
 async def start(dut, program, mem=INITIAL):
     """Load, reset, and stop in the first clock out of reset, which only fetches."""
     dut.rst_n.value = 0

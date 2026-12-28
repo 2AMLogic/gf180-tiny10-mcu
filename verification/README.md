@@ -53,6 +53,10 @@ every push to `main`, after installing exactly the pinned tools.
 | `constants` | `programs/constants.c` | run with the instruction log | run | eight bytes loaded through data address `0x4000` equal the eight bytes at those flash addresses of the built program, land in SRAM, and are written from there to the bench's test register `ECHO` |
 | `interrupts` | `programs/interrupts.c` | not run. Reported NOT MODELLED, never a pass: the reference simulates neither interrupts nor I/O | run, with falling edges on PB2 from the testbench | the INT0 logic makes each edge a request; the handler writes PORTB and returns, and the main loop goes on |
 | `pwm` | `programs/pwm.c` | not run. NOT MODELLED: the reference simulates no timer | run. The testbench records PB0 for five periods after the program has ended | the writes to DDRB and the four timer registers, and on PB0 a period of 256 clocks with 129 high and 127 low |
+| `sleep_int0` | `programs/sleep_int0.c` | NOT MODELLED | drive PB2 low in power-down and release it at the INT0 acknowledge | the CPU clock stays stopped until PB2 goes low, the handler and main write their markers in order, and the CPU goes back to sleep |
+| `sleep_pcint` | `programs/sleep_pcint.c` | NOT MODELLED | change PB0 in power-down | the stopped CPU wakes on the pin change, serves vector 2, resumes main and sleeps again |
+| `clock_prescaler` | `programs/clock_prescaler.c` | NOT MODELLED | measure successive rising edges of `clk_sys` | a late CLKPSR write leaves the divide-by-8 setting and its period intact. A write inside the CCP window selects divide-by-1 and the period falls by a factor of eight |
+| `watchdog_reset` | `programs/watchdog_reset.c` | NOT MODELLED | run the same image across a watchdog reset | the first instruction after each reset is at PC 0. The program reads PORF on power-up and WDRF after the watchdog reset, then writes a different marker |
 
 `verification/run_compat.py` builds with `make programs` (`avr-gcc -mmcu=
 attiny10 -Os -Wall -Wextra`), runs each program and exits non-zero on any
@@ -160,7 +164,7 @@ column, and #1 settles the readings above.
 `scripts/check.sh compat-core` runs the binaries of `compat` on `rtl/`, and compares them
 with the same expected values, through the same checks. The instruction chunks run from
 reset on `tests/core/tb_core.v`, with a test register at every address of the peripheral
-bus. The C programs run on `tests/ports/tb_mcu.v`, where `rtl/port_b.v` and `rtl/timer.v`
+bus. The S2–S5 programs run on `tests/ports/tb_mcu.v`, where `rtl/port_b.v` and `rtl/timer.v`
 answer their own addresses and a test register sits at every other. Registers, RAM and the test registers
 start with arbitrary bytes, so a program that relies on them fails. The port registers
 start at their reset values, because that is what the part does.
@@ -184,6 +188,15 @@ start at their reset values, because that is what the part does.
   clocks and 129 clocks high in at least three whole periods (DS pp. 72-74); the first run
   is what is left of the low time before the first BOTTOM.
 
+`tests/sysctrl_programs/test_sysctrl_programs.py` runs S6–S9 on `tests/sleep/tb_sleep.v`,
+which adds `rtl/sysctrl.v`. It counts every rising edge at the core's clock port through each sleep, records the
+external drive and the level at the pin separately,
+the interrupt acknowledge and writes to `ECHO` by the handler and main. For the prescaler
+it records both attempted writes on the bus, their readbacks from C and the times of the
+system clock edges. For the watchdog it records reset assertion, each boot's first PC,
+the flags read from RSTFLR and the branch markers. The watchdog runs while the CPU is
+awake. The checks make no timing claim for reset or wake and leave O2, O5 and O11 open.
+
 ### Open differences
 
 | Instruction | The programs expect | The core takes | Cases |
@@ -200,15 +213,19 @@ one that no longer shows.
 | Program | What the run shows | What is missing |
 |---|---|---|
 | `blink` | the writes to DDRB and PORTB, which the port logic keeps; PB0 follows them | this run reads the registers and not the level on PB0; `tests/ports` checks that |
-| `interrupts` | the writes to DDRB, EICRA, EIMSK and PORTB, and six interrupts, each asked for by a falling edge on PB2 | nothing for S4. Waking from sleep on the pins is not built (#33) |
-| `pwm` | the writes to DDRB and the four timer registers, and on PB0 the waveform of OC0A | nothing for S5. The clock stops with sleep and power reduction in #33, and the comparator as a capture source comes with #34 |
+| `interrupts` | the writes to DDRB, EICRA, EIMSK and PORTB, and six interrupts, each asked for by a falling edge on PB2 | nothing for S4. S6 and S7 cover pin wake on the system-control bench |
+| `pwm` | the writes to DDRB and the four timer registers, and on PB0 the waveform of OC0A | nothing for S5. The system-control bench covers clock gating in sleep and power reduction. The comparator capture source is tracked by #34 |
 
 `test_core_compat.py` has the negative controls. It plants errors in the expected values
 and in the records of the last run: a wrong flag or clock count in each of the 192
 instruction cases, a wrong register or stored byte wherever a case expects one, a
 fault in each step of the other programs, and a waveform of `pwm` whose high time or
-period is one clock off, that does not move, or that is missing. `compat-core` runs it
-after the comparison.
+period is one clock off, that does not move, or that is missing. The S6–S9 controls
+also plant a CPU clock before pin wake, remove evidence of interrupt service, change
+the measured prescaler period or readback, and remove evidence of the watchdog restart.
+Two more are planted in the simulation of each pin wake: the pin moves before the
+external drive does, and one pulse reaches the core clock between two samples.
+`compat-core` runs them all after the comparison.
 
 ## The programs on a gate netlist
 
@@ -224,8 +241,9 @@ and the Verilog cell models of the gf180mcuD PDK, which it looks for under `$PDK
 (`~/.ciel` if unset); without them it says so and exits 1. CI has no PDK, so neither target is
 part of `scripts/check.sh`.
 
-The instruction chunks and the C programs run with the PDK's cell models and zero delay, and
+The S1–S5 programs run with the PDK's cell models and zero delay, and
 `run_compat.py` judges them with the same checks and expected values as on `rtl/`.
+The gate bench has no `sysctrl`. The gate run builds S6–S9 and reports them as incomplete.
 
 - `tests/gates/tb_gates.v` joins the netlist's one-bit ports to the signals of `tb_core.v`, and
   puts `models/prog_sram.v` in place of the SRAM macro. `tb_gates_mcu.v` adds the port logic and
@@ -263,8 +281,8 @@ at four places in the clock, pulses longer and shorter than a clock, the program
 of p. 55, reset with the clock stopped, and the bits and addresses that do not exist.
 `rtl/README.md` has the behaviour and the readings.
 
-The C programs run on `tests/ports/tb_mcu.v`: the core, the same pin model, and a test
-register at every bus address that is not the port's.
+The S2–S5 programs use this pin model on `tests/ports/tb_mcu.v`, and S6–S9 use it on
+`tests/sleep/tb_sleep.v`.
 
 ## The cocotb tests
 
@@ -357,9 +375,9 @@ test_core_compat.py   negative controls of the run on the core
 instruction-coverage.json, check_coverage.py, test_check_coverage.py
                       the tests of each instruction, their check, and its controls
 records/              recorded results
-programs/             the five programs; regs.h; instructions/cases.py and gen.py
+programs/             compatibility programs, regs.h, instructions/cases.py and gen.py
 tests/                the cocotb tests, one directory per target; lib/ is shared.
-                      core_programs/ runs the programs for run_compat.py --core
+                      core_programs/ and sysctrl_programs/ run the programs for --core
 models/               prog_sram.v, the program store
 gate_control.py       negative control of the run on a gate netlist
 build/, sim_build/    generated, git-ignored
