@@ -16,6 +16,8 @@
 #   make -C verification core          instructions on the core
 #   make -C verification ports          port B and the pin interrupts of rtl/port_b.v
 #   make -C verification timer          the 16-bit timer of rtl/timer.v
+#   make -C verification adc             the ADC: rtl/adc_ctrl.v around the sequencer and the modelled block
+#   make -C verification acomp           the analog comparator's control of rtl/acomp.v
 #   make -C verification sysctrl        clock control, reset, sleep, the watchdog and the monitor of rtl/sysctrl.v, alone
 #   make -C verification sleep          the same with the core: SLEEP, WDR and the wake-up
 #   make -C verification switch        the handover of the memory clock, rtl/sram_port.v alone
@@ -28,7 +30,8 @@
 # skipped.
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-TESTS := prog_sram fetch core ports timer switch tpi sysctrl sleep
+TESTS := prog_sram fetch core ports timer adc acomp switch tpi sysctrl sleep
+
 .PHONY: all programs compat compat-core core_programs mcu_programs gate_programs gate_mcu_programs gates gates-control controls cocotb coverage clean $(TESTS)
 all: compat compat-core cocotb
 
@@ -81,6 +84,8 @@ controls:
 RTL := $(wildcard $(HERE)/../rtl/*.v)
 STORE := $(HERE)/models/prog_sram.v
 PINS := $(HERE)/models/pin_model.v
+ADC := $(HERE)/models/adc_block.v
+COMPARATOR := $(HERE)/models/comparator_dut.v
 
 cocotb: $(TESTS) coverage
 
@@ -104,6 +109,12 @@ ports: SOURCES := $(RTL) $(PINS) $(HERE)/tests/ports/tb_ports.v
 timer: DIR := timer
 timer: TOP := timer
 timer: SOURCES := $(RTL)
+adc: DIR := adc
+adc: TOP := tb_adc
+adc: SOURCES := $(RTL) $(ADC) $(HERE)/tests/adc/tb_adc.v
+acomp: DIR := acomp
+acomp: TOP := tb_acomp
+acomp: SOURCES := $(RTL) $(COMPARATOR) $(HERE)/tests/acomp/tb_acomp.v
 switch: DIR := switch
 switch: TOP := sram_port
 switch: SOURCES := $(HERE)/../rtl/sram_port.v $(HERE)/../rtl/gate_latch.v

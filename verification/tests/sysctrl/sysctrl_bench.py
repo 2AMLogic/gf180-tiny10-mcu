@@ -24,12 +24,12 @@ OSC, WDT, CLKI = 240.0, 1100.0, 300.0
 SYS = OSC * 6 * 8
 
 
-async def start_clocks(dut, wdt_phase=0.0):
+async def start_clocks(dut, wdt_phase=0.0, *, clki_high=None):
     """The three clocks from time now, all low. clk_wdt starts `wdt_phase` ns later."""
     dut.clk_osc.value = 0
     dut.clki.value = 0
     dut.clk_wdt.value = 0
-    Clock(dut.clki, CLKI, unit="ns").start()
+    Clock(dut.clki, CLKI, unit="ns", period_high=clki_high).start()
     if wdt_phase:
         await Timer(wdt_phase, unit="ns")
     wdt, osc = Clock(dut.clk_wdt, WDT, unit="ns"), Clock(dut.clk_osc, OSC, unit="ns")
@@ -61,7 +61,7 @@ async def reset(dut, clocks=3):
     return clocks_started
 
 
-async def bring_up(dut, wdt_phase=0.0, wdton=0):
+async def bring_up(dut, wdt_phase=0.0, wdton=0, *, clki_high=None):
     """Out of power-on reset: the time-out and the wake-up clocks of Table 7-1 have passed.
 
     Ends at a falling edge of clk_sys, with rst_n high.
@@ -78,7 +78,7 @@ async def bring_up(dut, wdt_phase=0.0, wdton=0):
     dut.io_addr.value = NOWHERE
     dut.io_wdata.value = 0xFF
     dut.io_wmask.value = 0
-    started = await start_clocks(dut, wdt_phase)
+    started = await start_clocks(dut, wdt_phase, clki_high=clki_high)
     await Timer(300, unit="ns")
     dut.por_n.value = 1
     await FallingEdge(dut.clk_sys)

@@ -87,6 +87,7 @@ module program_top (
         .io_addr(io_addr), .io_wmask(io_wmask), .io_wdata(io_wdata), .io_rdata(io_rdata),
         .irq(pin_irq), .irq_ack(irq_ack[2:1]),
         .sleep(sleep), .pvoe(pvoe), .pvov(pvov),
+        .din_dis(4'd0), .events(),
         .tpi_session(session), .tpi_tx_oe(data_oe), .tpi_tx_data(data_out),
         .pb_out(pb_out), .pb_oe(pb_oe), .pb_pue(pb_pue),
         .pb_in({rst_pin_n, pb2_in, tpiclk, tpidata_in})

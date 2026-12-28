@@ -62,11 +62,27 @@ otherwise. For a first mapping, without a report to check against, run
 `klt synthesize <request> --format json`. It writes to `flow/build/<module>/`, which must
 not exist: `klt` refuses a directory with old output.
 
+## Timing of the ADC's clock gate and sequencer
+
+```
+python3 flow/sta_adc.py
+```
+
+This maps `adc_top.v`, next to this file (`rtl/adc_ctrl.v` wired to the sequencer), on
+`request-synth-adc.json` into `flow/build/adc_top/`, and times the netlist with OpenSTA at
+66.7 ns at the five corners of DR-0001, with the clock propagated through the gate. It needs
+`klt`, `openroad` and the PDK, so CI does not run it. It is an estimate, with no wires and no
+clock tree. [`adc-gate-timing-6.md`](../verification/records/adc-gate-timing-6.md) has the
+latest table of slacks: **hold into the sequencer is not met before layout** (#87).
+Its ideal source waveform is 33.35 ns high and 33.35 ns low on the stand-in for
+`clk_conv`. #87 has to time the real `clk_conv` and derived `sar_clk` waveforms
+and report the interval from `cmp_clk` to the ADC's `dout` setup deadline for O3.
+
 ## Static timing of the programming logic and the handover
 
 ```
 layout/fetch-sram-views.sh
-python3 flow/sta_program.py --check verification/records/program-timing.json
+python3 flow/sta_program.py --check verification/records/program-timing-2.json
 ```
 
 This maps `program_top.v`, next to this file, on `request-synth-program.json`: the

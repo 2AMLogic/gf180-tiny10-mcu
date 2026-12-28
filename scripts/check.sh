@@ -21,7 +21,8 @@
 #                             (layout/floorplan.py): the tests of layout/, then
 #                             both variants checked against the recorded
 #                             outlines, and layout/check_layout.py: what the
-#                             committed layout reports say
+#                             committed layout reports say, and that
+#                             rtl/sar_ctrl.v is still the pinned file (DR-0008)
 #   scripts/check.sh all      lint, compat, compat-core, cocotb
 #
 # Synthesis, place and route and the layout checks are not here, because CI
@@ -75,6 +76,9 @@ lint() {
     "$PY" layout/floorplan.py --check
     step layout-reports
     "$PY" -I layout/check_layout.py
+    step adc-sequencer-pin
+    # rtl/sar_ctrl.v is gf180-sar-adc's sar_ctrl.v at 7a03c75, verbatim (DR-0008)
+    echo "3b6f34fe70cc2fd70d953125f2428a194e8ef8aed4e5f2ff9eeb6bd4fda83287  rtl/sar_ctrl.v" | sha256sum -c -
 }
 
 case "${1:-}" in

@@ -67,23 +67,46 @@ check("rate at 200 kHz ADC clock, 13 cycles", 200 / 13, "kSPS", low=15)
 check("8 MHz, prescale 64: ADC clock", 8000 / 64, "kHz", high=200)
 check("rate from an 8 MHz system clock", 8000 / 64 / 13, "kSPS", low=9.6)
 check("8 MHz, prescale 32: ADC clock, above the 200 kHz limit", 8000 / 32, "kHz", low=200)
-# After sampling at cycle 3.5, 9.5 ADC cycles remain for the converter's
-# 10 bit trials and 2 reset/output clocks.
-window_us = 9.5 / 0.2
+# Sampling is at cycle 3.5 and the last decision 8.5 ADC cycles later (DR-0008;
+# DR-0002 counted 9.5). Spread evenly over the converter's 12 clocks.
+window_us = 8.5 / 0.2
 check("time per converter clock", window_us / 12, "us")
-check("system clocks in that window at the smallest ADC prescale (2)", 9.5 * 2, "clocks", low=12)
+check("system clocks in that window at the smallest ADC prescale (2)", 8.5 * 2, "clocks", low=12)
 # Settling to half an 8-bit LSB takes ln(512) time constants.
 SETTLE = 6.24
 C_IN = 18.254e-12
 check("10 kohm source: time constants in 1.5 ADC cycles", 7.5e-6 / (10e3 * (C_IN + 3e-12)), "tau", low=SETTLE)
 check("highest V_CM source resistance, half a converter clock", window_us / 12 / 2 * 1e-6 / (SETTLE * 2 * C_IN) / 1e3, "kohm")
+# The sequencer's shortest phase is half an ADC cycle, not a twelfth of the window.
+# V_CM settles for that phase less the low time of clk_conv. Assume a 50%
+# duty cycle here: ADC prescale 2 uses 400 kHz and prescale 32 uses 6.4 MHz.
+for scale in 2, 32:
+    check(f"the same, shortest phase at prescale {scale}",
+          0.5 / 0.2 * (1 - 1 / scale) * 1e-6 / (SETTLE * 2 * C_IN) / 1e3, "kohm")
 # 10-bit LSBs divided by 4. INL measured (extracted); offset and gain are the
-# sibling's limits, not results.
-check("absolute error, 8-bit", 0.5 + 0.5175 / 4 + 2 / 4 + 1.0 / 4, "LSB", high=2)
+# sibling's limits, not results. The rounding term is half an LSB through
+# 255.5 LSB of input. At V_REF the ideal input is 256 LSB and the output clips
+# at 255. Both estimates exclude hold droop (DR-0008, decision 4).
+analog_error = (0.5175 + 2 + 1.0) / 4
+error_target = 2
+rounded_error = analog_error + 0.5
+full_range_error = analog_error + (256 - 255)
+check("input ceiling for half-LSB quantization", 255.5 / 256 * 100, "% V_REF")
+check("absolute error through 255.5 LSB", rounded_error, "LSB", high=error_target)
+check("margin through 255.5 LSB", error_target - rounded_error, "LSB")
+check("absolute error over 0 V to V_REF", full_range_error, "LSB", high=error_target)
+check("margin over 0 V to V_REF", error_target - full_range_error, "LSB")
 
-# Not in that sum: the sampled charge leaks away between bit trials. The sibling
-# records at least 0.136 LSB (10 bit, 125 C) at 62.5 ns per clock. Scaled linearly:
-check("hold droop at our clock, 125 C, 8-bit", 0.136 * (window_us / 12) / 0.0625 / 4, "LSB")
+# One stationary plate at 76 us (verification/records/adc-hold-droop.md):
+# signed contribution from one off switch at ff, 125 C, 3.6 V.
+step_mv = 3.6 / 256 * 1e3
+check("isolated switch, largest magnitude at tested points from 0.3 to 3.3 V", 0.03 / step_mv, "LSB")
+check("isolated switch, plate at 3.6 V", -3.9 / step_mv, "LSB")
+check("isolated switch, plate at 0 V", 20.6 / step_mv, "LSB")
+# The sibling's 0.136 LSB (10 bit, 3.3 V, 125 C) is a net leakage of 1.096 nA
+# for one 1 us hold on 2.5 pF, not a figure per converter clock. The same
+# current over our hold on our array:
+check("sibling's leakage over our hold", 1.096e-9 * (window_us * 1e-6) / C_IN * 1e3 / step_mv, "LSB")
 
 print("# Supply monitor (DR-0002)")
 # Limits sit 1 mV under the intended 40 and 70 mV to absorb floating-point error.

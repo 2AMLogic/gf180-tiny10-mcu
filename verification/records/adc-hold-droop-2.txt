@@ -1,0 +1,57 @@
+Note: No compatibility mode selected!
+Circuit: * leakage of the adc's floating top plate during a conversion (dr-0008).
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+Using SPARSE 1.3 as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+Error: measure  v0_1u  find(AT) : out of interval
+ meas tran v0_1u find v(t0) at=1u failed!
+Error: measure  v1_1u  find(AT) : out of interval
+ meas tran v1_1u find v(t1) at=1u failed!
+Error: measure  v2_1u  find(AT) : out of interval
+ meas tran v2_1u find v(t2) at=1u failed!
+Error: measure  v3_1u  find(AT) : out of interval
+ meas tran v3_1u find v(t3) at=1u failed!
+Error: measure  v4_1u  find(AT) : out of interval
+ meas tran v4_1u find v(t4) at=1u failed!
+Error: measure  v5_1u  find(AT) : out of interval
+ meas tran v5_1u find v(t5) at=1u failed!
+Error: measure  v6_1u  find(AT) : out of interval
+ meas tran v6_1u find v(t6) at=1u failed!
+No. of Data Rows : 2005
+v0_152u             =  3.98631e-02
+v0_1_09m            =  9.70438e-02
+v0_34_8m            =  2.26259e-01
+v0_2_18             =  8.07526e-01
+v0_3_71             =  1.06416e+00
+v1_152u             =  1.08949e-01
+v1_1_09m            =  1.25538e-01
+v1_34_8m            =  2.27912e-01
+v1_2_18             =  8.07784e-01
+v1_3_71             =  1.06437e+00
+v2_152u             =  3.04951e-01
+v2_1_09m            =  3.05359e-01
+v2_34_8m            =  3.19395e-01
+v2_2_18             =  8.36681e-01
+v2_3_71             =  1.08736e+00
+v3_152u             =  1.80135e+00
+v3_1_09m            =  1.80141e+00
+v3_34_8m            =  1.80358e+00
+v3_2_18             =  1.92644e+00
+v3_3_71             =  1.99827e+00
+v4_152u             =  3.29762e+00
+v4_1_09m            =  3.29752e+00
+v4_34_8m            =  3.29384e+00
+v4_2_18             =  3.10213e+00
+v4_3_71             =  2.99192e+00
+v5_152u             =  3.49659e+00
+v5_1_09m            =  3.49366e+00
+v5_34_8m            =  3.44468e+00
+v5_2_18             =  3.16701e+00
+v5_3_71             =  3.04668e+00
+v6_152u             =  3.58934e+00
+v6_1_09m            =  3.56191e+00
+v6_34_8m            =  3.45399e+00
+v6_2_18             =  3.16787e+00
+v6_3_71             =  3.04740e+00
+Note: Simulation executed from .control section

@@ -98,6 +98,7 @@ module tb_sleep #(
         .io_wmask(to_timer ? io_wmask : 8'h00), .io_wdata(io_wdata), .io_rdata(timer_rdata),
         .irq(timer_irq), .irq_ack(irq_ack[6:3]),
         .t0(pin[2]), .icp0(pin[1]),
+        .acic(1'b0), .aco(1'b0),
         .oc0a(oc0a), .oc0a_over(oc0a_over), .oc0b(oc0b), .oc0b_over(oc0b_over),
         .events()
     );
@@ -109,6 +110,7 @@ module tb_sleep #(
         .irq(port_irq), .irq_ack(irq_ack[2:1]),
         .pvoe({2'b00, oc0b_over, oc0a_over}), .pvov({2'b00, oc0b, oc0a}),
         .sleep(u_sysctrl.io_stopped),
+        .din_dis(4'd0), .events(),
         .tpi_session(1'b0), .tpi_tx_oe(1'b0), .tpi_tx_data(1'b0),
         .pb_out(pb_out), .pb_oe(pb_oe), .pb_pue(pb_pue), .pb_in(pin)
     );

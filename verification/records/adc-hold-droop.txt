@@ -1,0 +1,42 @@
+
+Note: No compatibility mode selected!
+
+
+Circuit: * leakage of the adc's floating top plate during a conversion (dr-0006).
+
+Doing analysis at TEMP = 125.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+Operating point simulation skipped by 'uic',
+  now using transient initial conditions.
+ Reference value :  1.98204e-06 Reference value :  2.38204e-06 Reference value :  2.78204e-06 Reference value :  3.18204e-06 Reference value :  3.58204e-06 Reference value :  4.08204e-06 Reference value :  4.48204e-06 Reference value :  1.42820e-05 Reference value :  2.17820e-05 Reference value :  2.37820e-05 Reference value :  3.02820e-05 Reference value :  3.07820e-05 Reference value :  3.11820e-05 Reference value :  3.16820e-05 Reference value :  5.52820e-05 Reference value :  8.08820e-05 Reference value :  8.61820e-05 Reference value :  8.68820e-05 Reference value :  1.22082e-04 Reference value :  1.22482e-04 Reference value :  1.22982e-04 Reference value :  1.23382e-04
+No. of Data Rows : 1546
+v0_1u               =  6.01204e-03
+v0_8u               =  8.50440e-03
+v0_76u              =  2.66326e-02
+v0_152u             =  3.99173e-02
+v1_1u               =  1.05409e-01
+v1_8u               =  1.05581e-01
+v1_76u              =  1.07210e-01
+v1_152u             =  1.08950e-01
+v2_1u               =  3.04885e-01
+v2_8u               =  3.04888e-01
+v2_76u              =  3.04917e-01
+v2_152u             =  3.04951e-01
+v3_1u               =  1.80134e+00
+v3_8u               =  1.80134e+00
+v3_76u              =  1.80134e+00
+v3_152u             =  1.80135e+00
+v4_1u               =  3.29764e+00
+v4_8u               =  3.29764e+00
+v4_76u              =  3.29763e+00
+v4_152u             =  3.29762e+00
+v5_1u               =  3.49708e+00
+v5_8u               =  3.49706e+00
+v5_76u              =  3.49684e+00
+v5_152u             =  3.49659e+00
+v6_1u               =  3.59674e+00
+v6_8u               =  3.59636e+00
+v6_76u              =  3.59287e+00
+v6_152u             =  3.58934e+00
+Note: Simulation executed from .control section 
