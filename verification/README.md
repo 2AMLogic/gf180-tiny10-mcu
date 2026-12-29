@@ -304,6 +304,8 @@ fails or cocotb is missing. Name a target to run one group:
 | Target | What it checks |
 |---|---|
 | `prog_sram` | The program store model follows the `gf180-sram` port rules |
+| `carry_add` | The adder with parallel carries sums like `+` at 8, 9 and 16 bits, and gives the carry into each bit: every sum at 8 bits |
+| `ret_clocks_4`, `_5`, `_6` | RET with that many clocks, set by overriding `RET_CLOCKS`: it takes that long, and resumes at the same address with the same stack pointer |
 | `fetch` | Reset, every instruction address in order, every program byte, the one-clock delay when a byte read and a fetch collide, holding an instruction, and a jump to every address |
 | `core` | Each of the 71 encodings of the data sheet's instruction summary: result, next address, all of SREG, the stack pointer, the other registers, RAM, the peripheral bus, and the clocks. No other word is reported as executed. Also interrupts: entry, return, priority, and the instruction boundary at which a request is served. |
 | `coverage` | Every row of the instruction summary has tests that passed in `core`: see [Instruction coverage](#instruction-coverage) |

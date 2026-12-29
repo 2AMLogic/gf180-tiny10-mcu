@@ -1,0 +1,1456 @@
+[INFO ODB-0388] unsupported LEF58_EOLENCLOSURE property for layer Via1 :"
+  	EOLENCLOSURE 0.34 0.06 ;"
+[INFO ODB-0388] unsupported LEF58_EOLENCLOSURE property for layer Via2 :" EOLENCLOSURE 0.34 0.06 ; "
+[INFO ODB-0388] unsupported LEF58_EOLENCLOSURE property for layer Via3 :" EOLENCLOSURE 0.34 0.06 ; "
+[INFO ODB-0388] unsupported LEF58_EOLENCLOSURE property for layer Via4 :" EOLENCLOSURE 0.34 0.06 ; "
+[INFO ODB-0227] LEF file: gf180mcu_fd_sc_mcu9t5v0__nom.tlef, created 15 layers, 56 vias
+[WARNING ODB-0220] WARNING (LEFPARS-2008): NOWIREEXTENSIONATPIN statement is obsolete in version 5.6 or later.
+The NOWIREEXTENSIONATPIN statement will be ignored. See file gf180mcu_fd_sc_mcu9t5v0.lef at line 2.
+
+[INFO ODB-0227] LEF file: gf180mcu_fd_sc_mcu9t5v0.lef, created 229 library cells
+[INFO ODB-0227] LEF file: sram_256x32.lef, created 1 library cells
+[WARNING IFP-0028] Core area lower left (10.000, 10.000) snapped to (10.080, 10.080).
+[INFO IFP-0001] Added 194 rows of 2285 site GF018hv5v_green_sc9.
+[INFO IFP-0100] Die BBox:  (  0.000  0.000 ) ( 1300.000 1000.000 ) um
+[INFO IFP-0101] Core BBox: ( 10.080 10.080 ) ( 1289.680 987.840 ) um
+[INFO IFP-0102] Core area:                      1251141.696 um^2
+[INFO IFP-0103] Total instances area:            513441.605 um^2
+[INFO IFP-0104] Effective utilization:                0.410
+[INFO IFP-0105] Number of instances:                   2983
+Found 1 macro blocks.
+Using 2 tracks default min distance between IO pins.
+[INFO PPL-0001] Number of available slots 4100
+[INFO PPL-0002] Number of I/O             78
+[INFO PPL-0003] Number of I/O w/sink      78
+[INFO PPL-0004] Number of I/O w/o sink    0
+[INFO PPL-0005] Slots per section         200
+[INFO PPL-0008] Successfully assigned pins to sections.
+[INFO PPL-0012] I/O nets HPWL: 41320.11 um.
+[INFO ODB-0303] The initial 194 rows (443290 sites) were cut with 1 shapes for a total of 194 rows (286546 sites).
+[INFO GPL-0001] ---- Initialize GPL Main Data Structures
+[INFO GPL-0002] DBU: 2000
+[INFO GPL-0003] SiteSize: (  0.560  5.040 ) um
+[INFO GPL-0004] CoreBBox: ( 10.080 10.080 ) ( 1289.680 987.840 ) um
+[INFO GPL-0016] Core area:                  1251141.696 um^2
+[INFO GPL-0036] Movable instances area:      99658.944 um^2
+[INFO GPL-0037] Total instances area:       519369.581 um^2
+[INFO GPL-0035] Pin density area adjust:     11649.604 um^2
+[INFO GPL-0032] ---- Initialize Region: Top-level
+[INFO GPL-0006] Number of instances:              3232
+[INFO GPL-0007] Movable instances:                2982
+[INFO GPL-0008] Fixed instances:                     1
+[INFO GPL-0009] Dummy instances:                   249
+[INFO GPL-0010] Number of nets:                   3053
+[INFO GPL-0011] Number of pins:                  11141
+[INFO GPL-0012] Die BBox:       (  0.000  0.000 ) ( 1300.000 1000.000 ) um
+[INFO GPL-0013] Placement BBox: ( 10.080 10.080 ) ( 1289.680 987.840 ) um
+[INFO GPL-0014] Region name: top-level.
+[INFO GPL-0015] Region area:                1251141.696 um^2
+[INFO GPL-0017] Fixed instances area:       442394.266 um^2
+[INFO GPL-0018] Movable instances area:     111308.548 um^2
+[INFO GPL-0019] Utilization:                    13.763 %
+[INFO GPL-0020] Standard cells area:        111308.548 um^2
+[INFO GPL-0021] Large instances area:            0.000 um^2
+[INFO GPL-0005] ---- Execute Conjugate Gradient Initial Placement.
+[INFO GPL-0051] Source of initial instance position counters:
+	Odb location = 0	Core center = 2982	Region center = 0
+[INFO GPL-0033] ---- Initialize Nesterov Region: Top-level
+[INFO GPL-0023] Placement target density:       0.6000
+[INFO GPL-0024] Movable insts average area:     37.327 um^2
+[INFO GPL-0025] Ideal bin area:                 62.211 um^2
+[INFO GPL-0026] Ideal bin count:                 20111
+[INFO GPL-0027] Total bin area:             1251141.696 um^2
+[INFO GPL-0028] Bin count (X, Y):         128 ,    128
+[INFO GPL-0029] Bin size (W * H):       9.997 *  7.639 um
+[INFO GPL-0030] Number of bins:                  16384
+[INFO GPL-0084] ---- Execute Nesterov Global Placement.
+[INFO GPL-0031] HPWL: Half-Perimeter Wirelength
+Iteration | Overflow |     HPWL (um) |  HPWL(%) |   Penalty | Group
+---------------------------------------------------------------
+        0 |   0.9999 |  4.559765e+04 |   +0.00% |  2.83e-16 |      
+       10 |   0.9999 |  7.253427e+04 |  +59.07% |  4.58e-16 |      
+       20 |   0.9999 |  7.434173e+04 |   +2.49% |  7.46e-16 |      
+       30 |   0.9999 |  7.194656e+04 |   -3.22% |  1.22e-15 |      
+       40 |   0.9999 |  6.679626e+04 |   -7.16% |  1.98e-15 |      
+       50 |   0.9999 |  5.997916e+04 |  -10.21% |  3.22e-15 |      
+       60 |   0.9999 |  5.320664e+04 |  -11.29% |  5.25e-15 |      
+       70 |   0.9999 |  4.662664e+04 |  -12.37% |  8.56e-15 |      
+       80 |   0.9999 |  4.000639e+04 |  -14.20% |  1.39e-14 |      
+       90 |   0.9999 |  3.369857e+04 |  -15.77% |  2.27e-14 |      
+      100 |   0.9999 |  2.813187e+04 |  -16.52% |  3.70e-14 |      
+      110 |   0.9999 |  2.427136e+04 |  -13.72% |  6.02e-14 |      
+      120 |   0.9999 |  2.461650e+04 |   +1.42% |  9.81e-14 |      
+      130 |   0.9999 |  2.772632e+04 |  +12.63% |  1.60e-13 |      
+      140 |   0.9999 |  3.287835e+04 |  +18.58% |  2.60e-13 |      
+      150 |   0.9999 |  3.924807e+04 |  +19.37% |  4.23e-13 |      
+      160 |   0.9999 |  4.601886e+04 |  +17.25% |  6.87e-13 |      
+      170 |   0.9999 |  5.285863e+04 |  +14.86% |  1.12e-12 |      
+      180 |   0.9999 |  6.147438e+04 |  +16.30% |  1.82e-12 |      
+      190 |   0.9999 |  7.879980e+04 |  +28.18% |  2.95e-12 |      
+      200 |   0.9723 |  9.907915e+04 |  +25.74% |  4.78e-12 |      
+      210 |   0.9057 |  1.160150e+05 |  +17.09% |  7.76e-12 |      
+      220 |   0.8025 |  1.246443e+05 |   +7.44% |  1.26e-11 |      
+      230 |   0.7468 |  1.266753e+05 |   +1.63% |  2.05e-11 |      
+      240 |   0.6984 |  1.293937e+05 |   +2.15% |  3.34e-11 |      
+      250 |   0.6650 |  1.272132e+05 |   -1.69% |  5.44e-11 |      
+      260 |   0.6230 |  1.301842e+05 |   +2.34% |  8.86e-11 |      
+      270 |   0.5753 |  1.362092e+05 |   +4.63% |  1.44e-10 |      
+      280 |   0.5253 |  1.392353e+05 |   +2.22% |  2.35e-10 |      
+      290 |   0.4738 |  1.376638e+05 |   -1.13% |  3.82e-10 |      
+      300 |   0.4301 |  1.403130e+05 |   +1.92% |  6.22e-10 |      
+      310 |   0.3877 |  1.413139e+05 |   +0.71% |  1.01e-09 |      
+      320 |   0.3389 |  1.419296e+05 |   +0.44% |  1.63e-09 |      
+      330 |   0.3036 |  1.411908e+05 |   -0.52% |  2.40e-09 |      
+      340 |   0.2731 |  1.415282e+05 |   +0.24% |  3.54e-09 |      
+      350 |   0.2399 |  1.419719e+05 |   +0.31% |  5.22e-09 |      
+      360 |   0.2123 |  1.398328e+05 |   -1.51% |  7.69e-09 |      
+      370 |   0.1875 |  1.410741e+05 |   +0.89% |  1.13e-08 |      
+      380 |   0.1623 |  1.424617e+05 |   +0.98% |  1.67e-08 |      
+      390 |   0.1451 |  1.436606e+05 |   +0.84% |  2.46e-08 |      
+      400 |   0.1243 |  1.449795e+05 |   +0.92% |  3.62e-08 |      
+      410 |   0.1116 |  1.465578e+05 |   +1.09% |  5.33e-08 |      
+      419 |   0.0998 |  1.496213e+05 |          |  7.84e-08 |      
+---------------------------------------------------------------
+[INFO GPL-1001] Global placement finished at iteration 419
+[INFO GPL-1002] Placed Cell Area            111308.5483
+[INFO GPL-1003] Available Free Area         808747.4304
+[INFO GPL-1004] Minimum Feasible Density        0.1400 (cell_area / free_area)
+[INFO GPL-1006]   Suggested Target Densities:
+[INFO GPL-1007]     - For 90% usage of free space: 0.1529
+[INFO GPL-1008]     - For 80% usage of free space: 0.1720
+[INFO GPL-1009]     - For 50% usage of free space: 0.2753
+[INFO GPL-1014] Final placement area: 111308.55 (+0.00%)
+Iteration |   Area    | Resized | Buffers | Nets repaired | Remaining
+---------------------------------------------------------------------
+        0 |     +0.0% |       0 |       0 |             0 |      3047
+    final |     +0.7% |      24 |      48 |            22 |         0
+---------------------------------------------------------------------
+[INFO RSZ-0034] Found 24 slew violations.
+[INFO RSZ-0036] Found 2 capacitance violations.
+[INFO RSZ-0039] Resized 24 instances.
+[INFO RSZ-0038] Inserted 48 buffers in 22 nets.
+[INFO RSZ-0504] Runtime: 3.17s
+[INFO DPL-0006] Core area: 1251141.70 um^2
+[INFO DPL-0007] Movable instances area: 103045.82 um^2
+[INFO DPL-0008] Fixed instances area within core: 413782.66 um^2
+[INFO DPL-0009] Utilization: 41.3%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (2 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 3030 cells
+[INFO DPL-0393]   height 122 row(s): 1 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |         69 |        15 |        51
+        1 |          8 |         2 |         6
+        2 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 2.
+[INFO DPL-0500] Runtime: 0.05s
+Placement Analysis
+---------------------------------
+total displacement      35258.9 u
+average displacement       11.6 u
+max displacement          560.4 u
+original HPWL          182091.0 u
+legalized HPWL         215748.2 u
+delta HPWL                   18 %
+
+[INFO CTS-0050] Root buffer is gf180mcu_fd_sc_mcu9t5v0__clkbuf_16.
+[INFO CTS-0051] Sink buffer is gf180mcu_fd_sc_mcu9t5v0__clkbuf_8.
+[INFO CTS-0052] The following clock buffers will be used for CTS:
+                    gf180mcu_fd_sc_mcu9t5v0__clkbuf_2
+                    gf180mcu_fd_sc_mcu9t5v0__clkbuf_4
+                    gf180mcu_fd_sc_mcu9t5v0__clkbuf_8
+[INFO CTS-0049] Characterization buffer is gf180mcu_fd_sc_mcu9t5v0__clkbuf_8.
+[INFO CTS-0007] Net "clk" found for clock "clk".
+[INFO CTS-0011]  Clock net "clk" for macros has 1 sinks.
+[INFO CTS-0011]  Clock net "clk_regs" for registers has 475 sinks.
+[INFO CTS-0008] TritonCTS found 2 clock nets.
+[INFO CTS-0097] Characterization used 3 buffer(s) types.
+[INFO CTS-0201] 1 blockages from hard placement blockages and placed macros will be used.
+[INFO CTS-0027] Generating H-Tree topology for net clk.
+[INFO CTS-0028]  Total number of sinks: 1.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 50400  dbu (25 um).
+[INFO CTS-0023]  Original sink region: [(694030, 56300), (694030, 56300)].
+[INFO CTS-0024]  Normalized sink region: [(13.7704, 1.11706), (13.7704, 1.11706)].
+[INFO CTS-0025]     Width:  0.0000.
+[INFO CTS-0026]     Height: 0.0000.
+ Level 1
+    Direction: Vertical
+    Sinks per sub-region: 1
+    Sub-region size: 0.0000 X 0.0000
+[INFO CTS-0034]     Segment length (rounded): 1.
+[INFO CTS-0038]  Stop criterion found. Sink region hpwl is smaller than max wirelength (11251.298 um) and max number of sinks is 15.
+[INFO CTS-0035]  Number of sinks covered: 1.
+[INFO CTS-0201] 1 blockages from hard placement blockages and placed macros will be used.
+[INFO CTS-0027] Generating H-Tree topology for net clk_regs.
+[INFO CTS-0028]  Total number of sinks: 475.
+[INFO CTS-0030]  Number of static layers: 0.
+[INFO CTS-0020]  Wire segment unit: 50400  dbu (25 um).
+[INFO CTS-0023]  Original sink region: [(1429165, 136175), (2542445, 912145)].
+[INFO CTS-0024]  Normalized sink region: [(28.3564, 2.70188), (50.4453, 18.0981)].
+[INFO CTS-0025]     Width:  22.0889.
+[INFO CTS-0026]     Height: 15.3962.
+ Level 1
+    Direction: Horizontal
+    Sinks per sub-region: 238
+    Sub-region size: 11.0444 X 15.3962
+[INFO CTS-0034]     Segment length (rounded): 6.
+ Level 2
+    Direction: Vertical
+    Sinks per sub-region: 119
+    Sub-region size: 11.0444 X 7.6981
+[INFO CTS-0034]     Segment length (rounded): 4.
+ Level 3
+    Direction: Horizontal
+    Sinks per sub-region: 60
+    Sub-region size: 5.5222 X 7.6981
+[INFO CTS-0034]     Segment length (rounded): 2.
+ Level 4
+    Direction: Vertical
+    Sinks per sub-region: 30
+    Sub-region size: 5.5222 X 3.8491
+[INFO CTS-0034]     Segment length (rounded): 2.
+ Level 5
+    Direction: Horizontal
+    Sinks per sub-region: 15
+    Sub-region size: 2.7611 X 3.8491
+[INFO CTS-0034]     Segment length (rounded): 1.
+ Level 6
+    Direction: Vertical
+    Sinks per sub-region: 8
+    Sub-region size: 2.7611 X 1.9245
+[INFO CTS-0034]     Segment length (rounded): 1.
+[INFO CTS-0038]  Stop criterion found. Sink region hpwl is smaller than max wirelength (11251.298 um) and max number of sinks is 15.
+[INFO CTS-0035]  Number of sinks covered: 475.
+[INFO CTS-0018]     Created 2 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 2.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 2.
+[INFO CTS-0015]     Created 2 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 1:1..
+[INFO CTS-0017]     Max level of the clock tree: 1.
+[INFO CTS-0018]     Created 81 clock buffers.
+[INFO CTS-0012]     Minimum number of buffers in the clock path: 3.
+[INFO CTS-0013]     Maximum number of buffers in the clock path: 3.
+[INFO CTS-0015]     Created 81 clock nets.
+[INFO CTS-0016]     Fanout distribution for the current clock = 3:1, 4:6, 5:7, 6:13, 7:9, 8:13, 9:2, 10:3, 11:3, 12:5, 13:1, 14:1..
+[INFO CTS-0017]     Max level of the clock tree: 6.
+[INFO CTS-0124] Clock net "clk"
+[INFO CTS-0125]  Sinks 1
+[INFO CTS-0098] Clock net "clk_regs"
+[INFO CTS-0099]  Sinks 514
+[INFO CTS-0100]  Leaf buffers 0
+[INFO CTS-0101]  Average sink wire length 321.53 um
+[INFO CTS-0102]  Path depth 3 - 3
+[INFO CTS-0207]  Dummy loads inserted 39
+[INFO CTS-0033] Balancing latency for clock clk
+[INFO CTS-0036]  inserted 4 delay buffers
+[INFO CTS-0037] Total number of delay buffers: 4
+[INFO CTS-0500] Runtime: 12.34s
+[INFO DPL-0006] Core area: 1251141.70 um^2
+[INFO DPL-0007] Movable instances area: 115063.60 um^2
+[INFO DPL-0008] Fixed instances area within core: 413782.66 um^2
+[INFO DPL-0009] Utilization: 42.3%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (2 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 3157 cells
+[INFO DPL-0393]   height 122 row(s): 1 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |         48 |        10 |        38
+        1 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 1.
+[INFO DPL-0500] Runtime: 0.04s
+Placement Analysis
+---------------------------------
+total displacement       5077.3 u
+average displacement        1.6 u
+max displacement          385.1 u
+original HPWL          223712.6 u
+legalized HPWL         226758.1 u
+delta HPWL                    1 %
+
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
+[INFO RSZ-0098] No setup violations found
+[INFO RSZ-0505] Runtime: 0.96s
+[INFO RSZ-0046] Found 12 endpoints with hold violations.
+Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | Endpoint
+--------------------------------------------------------------------------------------
+        0 |       0 |       0 |            0 |    +0.0% |  -0.023 |  -0.192 | _5365_/D
+    final |       0 |      17 |            0 |    +0.2% |   0.001 |   0.000 | _5369_/D
+--------------------------------------------------------------------------------------
+[INFO RSZ-0032] Inserted 17 hold buffers.
+[INFO RSZ-0506] Runtime: 0.24s
+[INFO DPL-0006] Core area: 1251141.70 um^2
+[INFO DPL-0007] Movable instances area: 116023.22 um^2
+[INFO DPL-0008] Fixed instances area within core: 413782.66 um^2
+[INFO DPL-0009] Utilization: 42.3%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (2 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 3174 cells
+[INFO DPL-0393]   height 122 row(s): 1 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 0.
+[INFO DPL-0500] Runtime: 0.03s
+Placement Analysis
+---------------------------------
+total displacement        234.8 u
+average displacement        0.1 u
+max displacement           36.6 u
+original HPWL          228123.8 u
+legalized HPWL         228145.1 u
+delta HPWL                    0 %
+
+[INFO RSZ-0100] Repair move sequence: UnbufferMove SizeUpMove SwapPinsMove BufferMove CloneMove SplitLoadMove 
+[INFO RSZ-0098] No setup violations found
+[INFO RSZ-0505] Runtime: 1.36s
+[INFO RSZ-0046] Found 482 endpoints with hold violations.
+Iteration | Resized | Buffers | Cloned Gates |   Area   |   WNS   |   TNS   | Endpoint
+--------------------------------------------------------------------------------------
+        0 |       0 |       0 |            0 |    +0.0% |   0.009 |   0.000 | _5369_/D
+    final |       0 |     498 |            0 |    +5.3% |   0.502 |   0.000 | _5330_/D
+--------------------------------------------------------------------------------------
+[INFO RSZ-0032] Inserted 498 hold buffers.
+[INFO RSZ-0506] Runtime: 9.44s
+[INFO DPL-0006] Core area: 1251141.70 um^2
+[INFO DPL-0007] Movable instances area: 144134.32 um^2
+[INFO DPL-0008] Fixed instances area within core: 413782.66 um^2
+[INFO DPL-0009] Utilization: 44.6%
+[INFO DPL-0005] Diamond search max displacement: +/- 500 sites horizontally, +/- 100 rows vertically.
+[INFO DPL-1102] Legalizing using negotiation legalizer.
+[INFO DPL-1103] Negotiation base search window: +/-20 sites horizontally, +/-5 rows vertically 
+	Automatic search window extension enabled.
+	Search window extendable up to the max displacement cap of +/-500 sites, +/-100 rows near walls.
+[INFO DPL-1104] NegotiationLegalizer DRC penalty: 5.
+[INFO DPL-0392] Negotiation cell height distribution (2 unique row-count(s)):
+[INFO DPL-0393]   height 1 row(s): 3672 cells
+[INFO DPL-0393]   height 122 row(s): 1 cells
+          |      Total |  Illegal |  Illegal
+Iteration | Violations |    Cells |    Sites
+---------------------------------------------
+        0 |       2148 |       328 |      1820
+        1 |       1387 |       145 |      1242
+        2 |        829 |        73 |       756
+        3 |        785 |        59 |       711
+        4 |        554 |        44 |       510
+        5 |        517 |        35 |       482
+        6 |        385 |        23 |       362
+        7 |        316 |        26 |       290
+        8 |        102 |        14 |        88
+        9 |         94 |         8 |        86
+       10 |         42 |         6 |        36
+       12 |          0 |         0 |         0
+Negotiation phase 1 converged at iteration 12.
+[INFO DPL-0500] Runtime: 0.18s
+Placement Analysis
+---------------------------------
+total displacement      12994.2 u
+average displacement        3.5 u
+max displacement           93.5 u
+original HPWL          238176.2 u
+legalized HPWL         252456.8 u
+delta HPWL                    6 %
+
+max capacitance
+
+Pin                                    Limit     Cap   Slack
+------------------------------------------------------------
+program_memory/Q[3]                     0.10    0.10   -0.00 (VIOLATED)
+
+Clock clk
+   2.94 source latency _4926_/CLK ^
+  -2.84 target latency _5198_/CLK ^
+   0.50 clock uncertainty
+   0.00 CRPR
+--------------
+   0.59 setup skew
+
+LATENCY ss_125C_3v00
+Startpoint: _4904_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _4904_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ss_125C_3v00
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock clk (rise edge)
+   2.8990    2.8990   clock network delay (propagated)
+   0.0000    2.8990 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   1.6519    4.5509 v _4904_/Q (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   4.7372    9.2882 v hold97/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.4136    9.7018 ^ _2569_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   0.2762    9.9780 v _3678_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi22_1)
+   4.8420   14.8200 v hold98/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.0002   14.8202 v _4904_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+            14.8202   data arrival time
+
+  66.7000   66.7000   clock clk (rise edge)
+   2.8990   69.5990   clock network delay (propagated)
+  -0.5000   69.0990   clock uncertainty
+   0.0000   69.0990   clock reconvergence pessimism
+            69.0990 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.5256   68.5734   library setup time
+            68.5734   data required time
+-------------------------------------------------------------
+            68.5734   data required time
+           -14.8202   data arrival time
+-------------------------------------------------------------
+            53.7532   slack (MET)
+
+
+CORNER ss_125C_3v00 setup
+Startpoint: program_memory (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ss_125C_3v00
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   2.90    2.90   clock network delay (propagated)
+   0.00    2.90 ^ program_memory/CLK (sram_256x32)
+   6.22    9.12 ^ program_memory/Q[12] (sram_256x32)
+   2.26   11.38 ^ _2611_/Z (gf180mcu_fd_sc_mcu9t5v0__mux2_1)
+   2.07   13.45 v _2633_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai211_1)
+   5.72   19.18 ^ _2645_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor4_1)
+   1.40   20.57 v _2680_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand4_1)
+   1.95   22.52 v _2682_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   4.94   27.46 ^ _2687_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand3_2)
+   2.83   30.29 v _2703_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   5.98   36.27 ^ _2715_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi221_1)
+   3.53   39.80 v _2716_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   5.59   45.39 ^ _3326_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   0.59   45.97 v _3512_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   1.10   47.07 ^ _3538_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.85   47.91 v _3541_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   1.34   49.26 v _3546_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   1.45   50.71 ^ _3579_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.54   51.25 v _3580_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   1.18   52.43 ^ _3583_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.90   53.33 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   1.42   54.75 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   4.70   59.45 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   1.47   60.92 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.48   61.40 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   5.09   66.48 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   66.48 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          66.48   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   2.90   69.60   clock network delay (propagated)
+  -0.50   69.10   clock uncertainty
+   0.00   69.10   clock reconvergence pessimism
+          69.10 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.53   68.56   library setup time
+          68.56   data required time
+---------------------------------------------------------
+          68.56   data required time
+         -66.48   data arrival time
+---------------------------------------------------------
+           2.08   slack (MET)
+
+
+CORNER ss_125C_3v00 internal
+Startpoint: program_memory (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ss_125C_3v00
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   2.90    2.90   clock network delay (propagated)
+   0.00    2.90 ^ program_memory/CLK (sram_256x32)
+   6.22    9.12 ^ program_memory/Q[12] (sram_256x32)
+   2.26   11.38 ^ _2611_/Z (gf180mcu_fd_sc_mcu9t5v0__mux2_1)
+   2.07   13.45 v _2633_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai211_1)
+   5.72   19.18 ^ _2645_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor4_1)
+   1.40   20.57 v _2680_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand4_1)
+   1.95   22.52 v _2682_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   4.94   27.46 ^ _2687_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand3_2)
+   2.83   30.29 v _2703_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   5.98   36.27 ^ _2715_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi221_1)
+   3.53   39.80 v _2716_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   5.59   45.39 ^ _3326_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   0.59   45.97 v _3512_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   1.10   47.07 ^ _3538_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.85   47.91 v _3541_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   1.34   49.26 v _3546_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   1.45   50.71 ^ _3579_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.54   51.25 v _3580_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   1.18   52.43 ^ _3583_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.90   53.33 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   1.42   54.75 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   4.70   59.45 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   1.47   60.92 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.48   61.40 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   5.09   66.48 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   66.48 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          66.48   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   2.90   69.60   clock network delay (propagated)
+  -0.50   69.10   clock uncertainty
+   0.00   69.10   clock reconvergence pessimism
+          69.10 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.53   68.56   library setup time
+          68.56   data required time
+---------------------------------------------------------
+          68.56   data required time
+         -66.48   data arrival time
+---------------------------------------------------------
+           2.08   slack (MET)
+
+
+CORNER ss_125C_3v00 hold
+Startpoint: irq[5] (input port clocked by clk)
+Endpoint: irq_ack[6] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+Corner: ss_125C_3v00
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   2.90    2.90   clock network delay (propagated)
+   0.40    3.30 ^ input external delay
+   0.00    3.30 ^ irq[5] (in)
+   0.25    3.55 v _2595_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.53    4.08 ^ _2596_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand3_1)
+   0.74    4.82 ^ _3126_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.55    5.37 v _3127_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   0.00    5.37 v irq_ack[6] (out)
+           5.37   data arrival time
+
+   0.00    0.00   clock clk (rise edge)
+   2.90    2.90   clock network delay (propagated)
+   0.50    3.40   clock uncertainty
+   0.00    3.40   clock reconvergence pessimism
+           3.40 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   0.00    3.40   output external delay
+           3.40   data required time
+---------------------------------------------------------
+           3.40   data required time
+          -5.37   data arrival time
+---------------------------------------------------------
+           1.98   slack (MET)
+
+
+LATENCY ss_n40C_3v00
+Startpoint: _4904_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _4904_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ss_n40C_3v00
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock clk (rise edge)
+   2.0811    2.0811   clock network delay (propagated)
+   0.0000    2.0811 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   1.1644    3.2456 v _4904_/Q (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   3.2873    6.5329 v hold97/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.2908    6.8237 ^ _2569_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   0.1874    7.0111 v _3678_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi22_1)
+   3.3335   10.3447 v hold98/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.0002   10.3448 v _4904_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+            10.3448   data arrival time
+
+  66.7000   66.7000   clock clk (rise edge)
+   2.0811   68.7811   clock network delay (propagated)
+  -0.5000   68.2811   clock uncertainty
+   0.0000   68.2811   clock reconvergence pessimism
+            68.2811 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.3229   67.9582   library setup time
+            67.9582   data required time
+-------------------------------------------------------------
+            67.9582   data required time
+           -10.3448   data arrival time
+-------------------------------------------------------------
+            57.6134   slack (MET)
+
+
+CORNER ss_n40C_3v00 setup
+Startpoint: program_memory (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ss_n40C_3v00
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   2.09    2.09   clock network delay (propagated)
+   0.00    2.09 ^ program_memory/CLK (sram_256x32)
+   4.44    6.54 ^ program_memory/Q[12] (sram_256x32)
+   1.61    8.15 ^ _2611_/Z (gf180mcu_fd_sc_mcu9t5v0__mux2_1)
+   1.42    9.56 v _2633_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai211_1)
+   3.66   13.23 ^ _2645_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor4_1)
+   0.97   14.19 v _2680_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand4_1)
+   1.31   15.51 v _2682_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   3.43   18.94 ^ _2687_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand3_2)
+   2.16   21.09 v _2703_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   3.91   25.00 ^ _2715_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi221_1)
+   2.57   27.57 v _2716_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   3.68   31.25 ^ _3326_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   0.48   31.72 v _3512_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.73   32.45 ^ _3538_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.58   33.03 v _3541_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.94   33.96 v _3546_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   0.95   34.91 ^ _3579_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.40   35.31 v _3580_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   0.74   36.05 ^ _3583_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.63   36.68 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   1.00   37.68 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   3.00   40.68 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   1.17   41.85 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.35   42.20 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   3.50   45.70 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   45.70 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          45.70   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   2.08   68.78   clock network delay (propagated)
+  -0.50   68.28   clock uncertainty
+   0.00   68.28   clock reconvergence pessimism
+          68.28 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.33   67.95   library setup time
+          67.95   data required time
+---------------------------------------------------------
+          67.95   data required time
+         -45.70   data arrival time
+---------------------------------------------------------
+          22.25   slack (MET)
+
+
+CORNER ss_n40C_3v00 internal
+Startpoint: program_memory (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ss_n40C_3v00
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   2.09    2.09   clock network delay (propagated)
+   0.00    2.09 ^ program_memory/CLK (sram_256x32)
+   4.44    6.54 ^ program_memory/Q[12] (sram_256x32)
+   1.61    8.15 ^ _2611_/Z (gf180mcu_fd_sc_mcu9t5v0__mux2_1)
+   1.42    9.56 v _2633_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai211_1)
+   3.66   13.23 ^ _2645_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor4_1)
+   0.97   14.19 v _2680_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand4_1)
+   1.31   15.51 v _2682_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   3.43   18.94 ^ _2687_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand3_2)
+   2.16   21.09 v _2703_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   3.91   25.00 ^ _2715_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi221_1)
+   2.57   27.57 v _2716_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   3.68   31.25 ^ _3326_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   0.48   31.72 v _3512_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.73   32.45 ^ _3538_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.58   33.03 v _3541_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.94   33.96 v _3546_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   0.95   34.91 ^ _3579_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.40   35.31 v _3580_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   0.74   36.05 ^ _3583_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.63   36.68 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   1.00   37.68 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   3.00   40.68 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   1.17   41.85 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.35   42.20 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   3.50   45.70 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   45.70 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          45.70   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   2.08   68.78   clock network delay (propagated)
+  -0.50   68.28   clock uncertainty
+   0.00   68.28   clock reconvergence pessimism
+          68.28 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.33   67.95   library setup time
+          67.95   data required time
+---------------------------------------------------------
+          67.95   data required time
+         -45.70   data arrival time
+---------------------------------------------------------
+          22.25   slack (MET)
+
+
+CORNER ss_n40C_3v00 hold
+Startpoint: irq[5] (input port clocked by clk)
+Endpoint: irq_ack[6] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+Corner: ss_n40C_3v00
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   2.08    2.08   clock network delay (propagated)
+   0.40    2.48 ^ input external delay
+   0.00    2.48 ^ irq[5] (in)
+   0.17    2.65 v _2595_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.36    3.01 ^ _2596_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand3_1)
+   0.52    3.54 ^ _3126_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.41    3.95 v _3127_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   0.00    3.95 v irq_ack[6] (out)
+           3.95   data arrival time
+
+   0.00    0.00   clock clk (rise edge)
+   2.08    2.08   clock network delay (propagated)
+   0.50    2.58   clock uncertainty
+   0.00    2.58   clock reconvergence pessimism
+           2.58 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   0.00    2.58   output external delay
+           2.58   data required time
+---------------------------------------------------------
+           2.58   data required time
+          -3.95   data arrival time
+---------------------------------------------------------
+           1.37   slack (MET)
+
+
+LATENCY tt_025C_3v30
+Startpoint: _4904_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _4904_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: tt_025C_3v30
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock clk (rise edge)
+   1.5396    1.5396   clock network delay (propagated)
+   0.0000    1.5396 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   0.8387    2.3783 v _4904_/Q (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   2.2918    4.6700 v hold97/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.2100    4.8801 ^ _2569_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   0.1416    5.0217 v _3678_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi22_1)
+   2.3443    7.3660 v hold98/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.0002    7.3662 v _4904_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+             7.3662   data arrival time
+
+  66.7000   66.7000   clock clk (rise edge)
+   1.5396   68.2395   clock network delay (propagated)
+  -0.5000   67.7395   clock uncertainty
+   0.0000   67.7395   clock reconvergence pessimism
+            67.7395 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.2482   67.4914   library setup time
+            67.4914   data required time
+-------------------------------------------------------------
+            67.4914   data required time
+            -7.3662   data arrival time
+-------------------------------------------------------------
+            60.1252   slack (MET)
+
+
+CORNER tt_025C_3v30 setup
+Startpoint: irq[6] (input port clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: tt_025C_3v30
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   1.54    1.54   clock network delay (propagated)
+   4.00    5.54 v input external delay
+   0.00    5.54 v irq[6] (in)
+   2.32    7.85 v hold559/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.28    8.13 ^ _2597_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.85    8.98 ^ _2598_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   0.32    9.30 v _2605_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand4_1)
+   2.07   11.38 ^ _2609_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi211_1)
+   0.62   12.00 v _2672_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   2.73   14.73 ^ _2687_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand3_2)
+   1.42   16.15 v _2703_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   2.95   19.10 ^ _2715_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi221_1)
+   1.81   20.91 v _2716_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   2.78   23.69 ^ _3326_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   0.26   23.95 v _3512_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.56   24.51 ^ _3538_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.42   24.93 v _3541_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.67   25.61 v _3546_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   0.73   26.34 ^ _3579_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.27   26.60 v _3580_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   0.57   27.17 ^ _3583_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.46   27.63 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   0.73   28.35 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   2.34   30.69 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.71   31.40 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.23   31.63 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   2.48   34.11 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   34.11 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          34.11   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   1.54   68.24   clock network delay (propagated)
+  -0.50   67.74   clock uncertainty
+   0.00   67.74   clock reconvergence pessimism
+          67.74 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.25   67.49   library setup time
+          67.49   data required time
+---------------------------------------------------------
+          67.49   data required time
+         -34.11   data arrival time
+---------------------------------------------------------
+          33.37   slack (MET)
+
+
+CORNER tt_025C_3v30 internal
+Startpoint: program_memory (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: tt_025C_3v30
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   1.54    1.54   clock network delay (propagated)
+   0.00    1.54 ^ program_memory/CLK (sram_256x32)
+   3.87    5.41 ^ program_memory/Q[12] (sram_256x32)
+   1.19    6.60 ^ _2611_/Z (gf180mcu_fd_sc_mcu9t5v0__mux2_1)
+   1.05    7.65 v _2633_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai211_1)
+   2.80   10.45 ^ _2645_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor4_1)
+   0.67   11.12 v _2680_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand4_1)
+   0.97   12.09 v _2682_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   2.62   14.71 ^ _2687_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand3_2)
+   1.42   16.14 v _2703_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   2.95   19.08 ^ _2715_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi221_1)
+   1.81   20.90 v _2716_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   2.78   23.67 ^ _3326_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   0.26   23.93 v _3512_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.56   24.50 ^ _3538_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.42   24.92 v _3541_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.67   25.59 v _3546_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   0.73   26.32 ^ _3579_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.27   26.59 v _3580_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   0.57   27.16 ^ _3583_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.46   27.61 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   0.73   28.34 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   2.34   30.68 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.71   31.39 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.23   31.62 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   2.48   34.10 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   34.10 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          34.10   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   1.54   68.24   clock network delay (propagated)
+  -0.50   67.74   clock uncertainty
+   0.00   67.74   clock reconvergence pessimism
+          67.74 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.25   67.49   library setup time
+          67.49   data required time
+---------------------------------------------------------
+          67.49   data required time
+         -34.10   data arrival time
+---------------------------------------------------------
+          33.39   slack (MET)
+
+
+CORNER tt_025C_3v30 hold
+Startpoint: irq[5] (input port clocked by clk)
+Endpoint: irq_ack[6] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+Corner: tt_025C_3v30
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   1.54    1.54   clock network delay (propagated)
+   0.40    1.94 ^ input external delay
+   0.00    1.94 ^ irq[5] (in)
+   0.13    2.07 v _2595_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.27    2.34 ^ _2596_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand3_1)
+   0.38    2.73 ^ _3126_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.30    3.03 v _3127_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   0.00    3.03 v irq_ack[6] (out)
+           3.03   data arrival time
+
+   0.00    0.00   clock clk (rise edge)
+   1.54    1.54   clock network delay (propagated)
+   0.50    2.04   clock uncertainty
+   0.00    2.04   clock reconvergence pessimism
+           2.04 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   0.00    2.04   output external delay
+           2.04   data required time
+---------------------------------------------------------
+           2.04   data required time
+          -3.03   data arrival time
+---------------------------------------------------------
+           0.99   slack (MET)
+
+
+LATENCY ff_n40C_3v60
+Startpoint: _4904_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _4904_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ff_n40C_3v60
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock clk (rise edge)
+   0.9440    0.9440   clock network delay (propagated)
+   0.0000    0.9440 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   0.4922    1.4362 v _4904_/Q (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   1.2632    2.6993 v hold97/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.1214    2.8207 ^ _2569_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   0.0843    2.9050 v _3678_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi22_1)
+   1.2970    4.2020 v hold98/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.0002    4.2021 v _4904_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+             4.2021   data arrival time
+
+  66.7000   66.7000   clock clk (rise edge)
+   0.9440   67.6440   clock network delay (propagated)
+  -0.5000   67.1440   clock uncertainty
+   0.0000   67.1440   clock reconvergence pessimism
+            67.1440 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.1324   67.0116   library setup time
+            67.0116   data required time
+-------------------------------------------------------------
+            67.0116   data required time
+            -4.2021   data arrival time
+-------------------------------------------------------------
+            62.8095   slack (MET)
+
+
+CORNER ff_n40C_3v60 setup
+Startpoint: irq[6] (input port clocked by clk)
+Endpoint: io_read (output port clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ff_n40C_3v60
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.94    0.94   clock network delay (propagated)
+   4.00    4.94 v input external delay
+   0.00    4.94 v irq[6] (in)
+   1.28    6.22 v hold559/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.16    6.38 ^ _2597_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.49    6.87 ^ _2598_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   0.19    7.05 v _2605_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand4_1)
+   1.16    8.22 ^ _2609_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi211_1)
+   0.35    8.57 v _2672_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   0.72    9.29 v _2686_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   1.44   10.73 ^ _2695_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.59   11.32 v _2999_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   0.52   11.84 v _3003_/Z (gf180mcu_fd_sc_mcu9t5v0__mux2_1)
+   1.66   13.50 ^ _3033_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor4_1)
+   0.40   13.91 ^ _3036_/Z (gf180mcu_fd_sc_mcu9t5v0__or3_1)
+   0.33   14.23 v _3592_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi21_1)
+   0.00   14.24 v io_read (out)
+          14.24   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   0.94   67.64   clock network delay (propagated)
+  -0.50   67.14   clock uncertainty
+   0.00   67.14   clock reconvergence pessimism
+          67.14 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+ -10.00   57.14   output external delay
+          57.14   data required time
+---------------------------------------------------------
+          57.14   data required time
+         -14.24   data arrival time
+---------------------------------------------------------
+          42.91   slack (MET)
+
+
+CORNER ff_n40C_3v60 internal
+Startpoint: program_memory (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ff_n40C_3v60
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.94    0.94   clock network delay (propagated)
+   0.00    0.94 ^ program_memory/CLK (sram_256x32)
+   2.66    3.60 ^ program_memory/Q[12] (sram_256x32)
+   0.72    4.32 ^ _2611_/Z (gf180mcu_fd_sc_mcu9t5v0__mux2_1)
+   0.62    4.94 v _2633_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai211_1)
+   1.55    6.49 ^ _2645_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor4_1)
+   0.38    6.87 v _2680_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand4_1)
+   0.57    7.43 v _2682_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   1.61    9.04 ^ _2687_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand3_2)
+   0.83    9.88 v _2703_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   1.66   11.53 ^ _2715_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi221_1)
+   1.08   12.61 v _2716_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   1.57   14.18 ^ _3326_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   0.15   14.33 v _3512_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.33   14.66 ^ _3538_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.24   14.90 v _3541_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.39   15.29 v _3546_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   0.41   15.71 ^ _3579_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.16   15.86 v _3580_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   0.31   16.18 ^ _3583_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.26   16.44 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   0.43   16.87 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   1.32   18.19 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.40   18.59 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.13   18.72 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   1.38   20.10 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   20.10 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          20.10   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   0.94   67.64   clock network delay (propagated)
+  -0.50   67.14   clock uncertainty
+   0.00   67.14   clock reconvergence pessimism
+          67.14 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.13   67.01   library setup time
+          67.01   data required time
+---------------------------------------------------------
+          67.01   data required time
+         -20.10   data arrival time
+---------------------------------------------------------
+          46.91   slack (MET)
+
+
+CORNER ff_n40C_3v60 hold
+Startpoint: _5330_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _5330_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+Corner: ff_n40C_3v60
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.93    0.93   clock network delay (propagated)
+   0.00    0.93 ^ _5330_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   0.64    1.57 ^ _5330_/Q (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   0.18    1.75 v _4046_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi221_1)
+   0.17    1.92 ^ _4047_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   0.00    1.92 ^ _5330_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+           1.92   data arrival time
+
+   0.00    0.00   clock clk (rise edge)
+   0.93    0.93   clock network delay (propagated)
+   0.50    1.43   clock uncertainty
+   0.00    1.43   clock reconvergence pessimism
+           1.43 ^ _5330_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.01    1.42   library hold time
+           1.42   data required time
+---------------------------------------------------------
+           1.42   data required time
+          -1.92   data arrival time
+---------------------------------------------------------
+           0.50   slack (MET)
+
+
+LATENCY ff_125C_3v60
+Startpoint: _4904_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _4904_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ff_125C_3v60
+
+    Delay      Time   Description
+-------------------------------------------------------------
+   0.0000    0.0000   clock clk (rise edge)
+   1.3072    1.3072   clock network delay (propagated)
+   0.0000    1.3072 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   0.7033    2.0105 v _4904_/Q (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   1.8262    3.8367 v hold97/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.1749    4.0116 ^ _2569_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   0.1259    4.1375 v _3678_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi22_1)
+   1.8991    6.0366 v hold98/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.0002    6.0367 v _4904_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+             6.0367   data arrival time
+
+  66.7000   66.7000   clock clk (rise edge)
+   1.3072   68.0072   clock network delay (propagated)
+  -0.5000   67.5072   clock uncertainty
+   0.0000   67.5072   clock reconvergence pessimism
+            67.5072 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.2271   67.2801   library setup time
+            67.2801   data required time
+-------------------------------------------------------------
+            67.2801   data required time
+            -6.0367   data arrival time
+-------------------------------------------------------------
+            61.2434   slack (MET)
+
+
+CORNER ff_125C_3v60 setup
+Startpoint: program_memory (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ff_125C_3v60
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   1.33    1.33   clock network delay (propagated)
+   0.00    1.33 ^ program_memory/CLK (sram_256x32)
+   3.70    5.02 ^ program_memory/Q[12] (sram_256x32)
+   0.98    6.01 ^ _2611_/Z (gf180mcu_fd_sc_mcu9t5v0__mux2_1)
+   0.92    6.92 v _2633_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai211_1)
+   2.42    9.35 ^ _2645_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor4_1)
+   0.57    9.92 v _2680_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand4_1)
+   0.89   10.82 v _2682_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   2.18   13.00 ^ _2687_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand3_2)
+   1.07   14.07 v _2703_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   2.55   16.62 ^ _2715_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi221_1)
+   1.51   18.13 v _2716_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   2.41   20.54 ^ _3326_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   0.17   20.71 v _3512_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.51   21.23 ^ _3538_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.35   21.57 v _3541_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.57   22.14 v _3546_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   0.63   22.77 ^ _3579_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.20   22.97 v _3580_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   0.50   23.46 ^ _3583_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.39   23.86 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   0.61   24.46 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   2.03   26.49 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.46   26.96 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.18   27.14 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   2.02   29.16 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   29.16 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          29.16   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   1.31   68.01   clock network delay (propagated)
+  -0.50   67.51   clock uncertainty
+   0.00   67.51   clock reconvergence pessimism
+          67.51 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.23   67.28   library setup time
+          67.28   data required time
+---------------------------------------------------------
+          67.28   data required time
+         -29.16   data arrival time
+---------------------------------------------------------
+          38.11   slack (MET)
+
+
+CORNER ff_125C_3v60 internal
+Startpoint: program_memory (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ff_125C_3v60
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   1.33    1.33   clock network delay (propagated)
+   0.00    1.33 ^ program_memory/CLK (sram_256x32)
+   3.70    5.02 ^ program_memory/Q[12] (sram_256x32)
+   0.98    6.01 ^ _2611_/Z (gf180mcu_fd_sc_mcu9t5v0__mux2_1)
+   0.92    6.92 v _2633_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai211_1)
+   2.42    9.35 ^ _2645_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor4_1)
+   0.57    9.92 v _2680_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand4_1)
+   0.89   10.82 v _2682_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   2.18   13.00 ^ _2687_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand3_2)
+   1.07   14.07 v _2703_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   2.55   16.62 ^ _2715_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi221_1)
+   1.51   18.13 v _2716_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   2.41   20.54 ^ _3326_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor3_1)
+   0.17   20.71 v _3512_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.51   21.23 ^ _3538_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.35   21.57 v _3541_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.57   22.14 v _3546_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   0.63   22.77 ^ _3579_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.20   22.97 v _3580_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   0.50   23.46 ^ _3583_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.39   23.86 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   0.61   24.46 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   2.03   26.49 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.46   26.96 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.18   27.14 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   2.02   29.16 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   29.16 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          29.16   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   1.31   68.01   clock network delay (propagated)
+  -0.50   67.51   clock uncertainty
+   0.00   67.51   clock reconvergence pessimism
+          67.51 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.23   67.28   library setup time
+          67.28   data required time
+---------------------------------------------------------
+          67.28   data required time
+         -29.16   data arrival time
+---------------------------------------------------------
+          38.11   slack (MET)
+
+
+CORNER ff_125C_3v60 hold
+Startpoint: irq[5] (input port clocked by clk)
+Endpoint: irq_ack[6] (output port clocked by clk)
+Path Group: clk
+Path Type: min
+Corner: ff_125C_3v60
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   1.31    1.31   clock network delay (propagated)
+   0.40    1.71 ^ input external delay
+   0.00    1.71 ^ irq[5] (in)
+   0.12    1.83 v _2595_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand2_1)
+   0.23    2.06 ^ _2596_/ZN (gf180mcu_fd_sc_mcu9t5v0__nand3_1)
+   0.32    2.38 ^ _3126_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.26    2.63 v _3127_/ZN (gf180mcu_fd_sc_mcu9t5v0__nor2_1)
+   0.00    2.63 v irq_ack[6] (out)
+           2.63   data arrival time
+
+   0.00    0.00   clock clk (rise edge)
+   1.31    1.31   clock network delay (propagated)
+   0.50    1.81   clock uncertainty
+   0.00    1.81   clock reconvergence pessimism
+           1.81 ^ _4904_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+   0.00    1.81   output external delay
+           1.81   data required time
+---------------------------------------------------------
+           1.81   data required time
+          -2.63   data arrival time
+---------------------------------------------------------
+           0.83   slack (MET)
+
+
+LOOP ss_125C_3v00 io_addr 39.81
+Startpoint: io_rdata[3] (input port clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ss_125C_3v00
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (propagated)
+  49.85   49.85 ^ input external delay
+   0.00   49.85 ^ io_rdata[3] (in)
+   0.21   50.06 v _2548_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   0.98   51.04 ^ _3392_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai211_1)
+   0.59   51.63 v _3396_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.91   52.54 v _3460_/Z (gf180mcu_fd_sc_mcu9t5v0__and2_1)
+   1.23   53.77 v _3576_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   1.07   54.84 ^ _3583_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.90   55.75 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   1.42   57.16 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   4.70   61.86 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   1.47   63.33 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.48   63.81 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   5.09   68.90 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   68.90 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          68.90   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   2.90   69.60   clock network delay (propagated)
+  -0.50   69.10   clock uncertainty
+   0.00   69.10   clock reconvergence pessimism
+          69.10 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.53   68.56   library setup time
+          68.56   data required time
+---------------------------------------------------------
+          68.56   data required time
+         -68.90   data arrival time
+---------------------------------------------------------
+          -0.33   slack (VIOLATED)
+
+
+LOOP ss_n40C_3v00 io_addr 27.58
+Startpoint: io_rdata[3] (input port clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ss_n40C_3v00
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (propagated)
+  37.62   37.62 ^ input external delay
+   0.00   37.62 ^ io_rdata[3] (in)
+   0.15   37.77 v _2548_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   0.65   38.42 ^ _3392_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai211_1)
+   0.42   38.85 v _3396_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.65   39.49 v _3460_/Z (gf180mcu_fd_sc_mcu9t5v0__and2_1)
+   0.88   40.37 v _3576_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   0.68   41.05 ^ _3583_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.63   41.68 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   1.00   42.68 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   3.00   45.68 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   1.17   46.85 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.35   47.20 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   3.50   50.70 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   50.70 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          50.70   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   2.08   68.78   clock network delay (propagated)
+  -0.50   68.28   clock uncertainty
+   0.00   68.28   clock reconvergence pessimism
+          68.28 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.33   67.95   library setup time
+          67.95   data required time
+---------------------------------------------------------
+          67.95   data required time
+         -50.70   data arrival time
+---------------------------------------------------------
+          17.25   slack (MET)
+
+
+LOOP tt_025C_3v30 io_addr 20.92
+Startpoint: io_rdata[3] (input port clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: tt_025C_3v30
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (propagated)
+  30.96   30.96 ^ input external delay
+   0.00   30.96 ^ io_rdata[3] (in)
+   0.12   31.07 v _2548_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   0.50   31.57 ^ _3392_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai211_1)
+   0.29   31.86 v _3396_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.47   32.33 v _3460_/Z (gf180mcu_fd_sc_mcu9t5v0__and2_1)
+   0.63   32.96 v _3576_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   0.52   33.48 ^ _3583_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.46   33.93 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   0.73   34.66 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   2.34   37.00 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.71   37.71 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.23   37.94 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   2.48   40.42 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   40.42 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          40.42   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   1.54   68.24   clock network delay (propagated)
+  -0.50   67.74   clock uncertainty
+   0.00   67.74   clock reconvergence pessimism
+          67.74 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.25   67.49   library setup time
+          67.49   data required time
+---------------------------------------------------------
+          67.49   data required time
+         -40.42   data arrival time
+---------------------------------------------------------
+          27.07   slack (MET)
+
+
+LOOP ff_n40C_3v60 io_addr 13.81
+Startpoint: io_rdata[3] (input port clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ff_n40C_3v60
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (propagated)
+  23.85   23.85 ^ input external delay
+   0.00   23.85 ^ io_rdata[3] (in)
+   0.07   23.93 v _2548_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   0.28   24.21 ^ _3392_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai211_1)
+   0.17   24.38 v _3396_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.28   24.66 v _3460_/Z (gf180mcu_fd_sc_mcu9t5v0__and2_1)
+   0.37   25.02 v _3576_/Z (gf180mcu_fd_sc_mcu9t5v0__and4_1)
+   0.29   25.31 ^ _3583_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.26   25.57 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   0.43   26.00 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   1.32   27.31 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.40   27.72 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.13   27.85 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   1.38   29.23 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   29.23 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          29.23   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   0.94   67.64   clock network delay (propagated)
+  -0.50   67.14   clock uncertainty
+   0.00   67.14   clock reconvergence pessimism
+          67.14 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.13   67.01   library setup time
+          67.01   data required time
+---------------------------------------------------------
+          67.01   data required time
+         -29.23   data arrival time
+---------------------------------------------------------
+          37.78   slack (MET)
+
+
+LOOP ff_125C_3v60 io_addr 18.14
+Startpoint: io_rdata[5] (input port clocked by clk)
+Endpoint: _5315_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+Corner: ff_125C_3v60
+
+  Delay    Time   Description
+---------------------------------------------------------
+   0.00    0.00   clock clk (rise edge)
+   0.00    0.00   clock network delay (propagated)
+  28.18   28.18 v input external delay
+   0.00   28.18 v io_rdata[5] (in)
+   0.09   28.27 ^ _2529_/ZN (gf180mcu_fd_sc_mcu9t5v0__clkinv_1)
+   0.26   28.52 v _3571_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai211_1)
+   0.53   29.06 ^ _3575_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.44   29.50 v _3579_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai221_1)
+   0.55   30.05 v _3581_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.31   30.36 ^ _3582_/ZN (gf180mcu_fd_sc_mcu9t5v0__aoi21_1)
+   0.35   30.71 v _3584_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai21_1)
+   0.61   31.32 v _3599_/Z (gf180mcu_fd_sc_mcu9t5v0__and3_1)
+   2.03   33.35 ^ _3608_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   0.46   33.81 ^ _3656_/Z (gf180mcu_fd_sc_mcu9t5v0__or2_1)
+   0.18   33.99 v _4266_/ZN (gf180mcu_fd_sc_mcu9t5v0__oai31_1)
+   2.02   36.02 v hold108/Z (gf180mcu_fd_sc_mcu9t5v0__dlyc_1)
+   0.00   36.02 v _5315_/D (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+          36.02   data arrival time
+
+  66.70   66.70   clock clk (rise edge)
+   1.31   68.01   clock network delay (propagated)
+  -0.50   67.51   clock uncertainty
+   0.00   67.51   clock reconvergence pessimism
+          67.51 ^ _5315_/CLK (gf180mcu_fd_sc_mcu9t5v0__dffq_1)
+  -0.23   67.28   library setup time
+          67.28   data required time
+---------------------------------------------------------
+          67.28   data required time
+         -36.02   data arrival time
+---------------------------------------------------------
+          31.26   slack (MET)
+
+

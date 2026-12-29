@@ -38,17 +38,23 @@ module alu (
     reg       direct, direct_value;  // they take this value, not a computed one
 
     // x - y - borrow is x + ~y + !borrow, and a borrow out is an inverted carry.
+    // The operands are chosen by the instruction, which arrives from the memory
+    // late in the clock, so the sum is made by the adder with parallel carries.
     wire       adder  = add | sub;
     wire [7:0] addend = sub ? ~y : y;
     wire       cin    = sub ^ (with_carry & sreg[C]);
-    wire [4:0] low    = x[3:0] + addend[3:0] + cin;
-    wire [4:0] high   = x[7:4] + addend[7:4] + low[4];
+    wire [7:0] sum, carries;
+    wire       cout;
 
-    assign result = adder ? {high[3:0], low[3:0]} : other;
+    carry_add #(.WIDTH(8)) u_add (
+        .a(x), .b(addend), .cin(cin), .sum(sum), .carries(carries), .cout(cout)
+    );
+
+    assign result = adder ? sum : other;
 
     // Apart from the adder and the shifts, only COM updates C, and it sets C.
-    wire h = low[4] ^ sub;
-    wire c = adder ? high[4] ^ sub : shift ? rd[0] : 1'b1;
+    wire h = carries[4] ^ sub;
+    wire c = adder ? cout ^ sub : shift ? rd[0] : 1'b1;
     wire n = result[7];
     wire v = adder ? (x[7] == addend[7]) & (n != x[7]) : shift & (n ^ c);
     wire s = n ^ v;

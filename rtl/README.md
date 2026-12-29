@@ -10,6 +10,7 @@ Verilog sources for synthesis. Simulation models are in `verification/models/`.
 | `control.v` | Decode, clocks and targets of the 16 jump, branch, skip, call, return and MCU control encodings, and interrupt entry. `SLEEP` and `WDR` say so here. |
 | `data_ram.v` | The 32 bytes of data memory |
 | `regfile.v` | The registers R16 to R31, of which the last six are also the pointers X, Y and Z |
+| `carry_add.v` | The adder of the jump target, of the pointer update and of the ALU, with carries found in parallel |
 | `core_fetch.v` | Instruction fetch, jumps to a new address, and byte reads of the program image |
 | `port_b.v` | Port B: the four pins with their registers, and the pin interrupts INT0 and PCINT0, which can wake the core |
 | `clk_gate.v` | The one clock gate of the design: it cannot glitch. Every gated clock is made here. |
@@ -149,6 +150,11 @@ interrupt entry move the return address first, one byte in each clock:
 | `RCALL` | low byte stored | high byte stored | target fetched | |
 | `RET` | SP moves up | high byte read, SP moves up | low byte read | target fetched |
 | Interrupt entry | I cleared, `irq_ack` | low byte stored | high byte stored | vector fetched |
+
+`control.v` tells the stack clocks apart by `waited` alone, without comparing it with
+the last clock of the instruction, to shorten the timing paths. It relies on `waited`
+never passing that clock. A new source of holds must not count in `waited`, or a held
+call or return would move the stack again.
 
 - **A skip is a jump to PC + 2.** The skipped instruction never reaches the rest of
   the core. It therefore has no effect, and costs one clock whatever it would have

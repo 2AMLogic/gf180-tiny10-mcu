@@ -13,7 +13,9 @@
 #   make -C verification cocotb      every cocotb test:
 #   make -C verification prog_sram     the program store model
 #   make -C verification fetch         reset, instruction fetch and byte reads
+#   make -C verification carry_add     the adder of the target, the pointer and the ALU
 #   make -C verification core          instructions on the core
+#   make -C verification ret_clocks_N     RET with N = 4, 5 or 6 clocks: the same stack and address
 #   make -C verification ports          port B and the pin interrupts of rtl/port_b.v
 #   make -C verification timer          the 16-bit timer of rtl/timer.v
 #   make -C verification sysctrl        clock control, reset, sleep, the watchdog and the monitor of rtl/sysctrl.v, alone
@@ -28,7 +30,9 @@
 # skipped.
 
 HERE := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
-TESTS := prog_sram fetch core ports timer switch tpi sysctrl sleep
+RET_TESTS := ret_clocks_4 ret_clocks_5 ret_clocks_6
+TESTS := prog_sram fetch carry_add core $(RET_TESTS) ports timer switch tpi sysctrl sleep
+
 .PHONY: all programs compat compat-core core_programs mcu_programs sysctrl_programs gate_programs gate_mcu_programs gates gates-control controls cocotb coverage clean $(TESTS)
 all: compat compat-core cocotb
 
@@ -96,9 +100,17 @@ prog_sram: SOURCES := $(STORE)
 fetch: DIR := fetch
 fetch: TOP := tb_fetch
 fetch: SOURCES := $(RTL) $(STORE) $(HERE)/tests/fetch/tb_fetch.v
+carry_add: DIR := carry_add
+carry_add: TOP := tb_carry_add
+carry_add: SOURCES := $(HERE)/../rtl/carry_add.v $(HERE)/tests/carry_add/tb_carry_add.v
 core: DIR := core
 core: TOP := tb_core
 core: SOURCES := $(RTL) $(STORE) $(HERE)/tests/core/tb_core.v
+$(RET_TESTS): DIR := ret_clocks
+$(RET_TESTS): TOP := tb_core
+$(RET_TESTS): SOURCES := $(RTL) $(STORE) $(HERE)/tests/core/tb_core.v
+$(RET_TESTS): PARAM_ARGS = -DTB_RET_CLOCKS=$(@:ret_clocks_%=%)
+$(RET_TESTS): export EXPECTED_RET_CLOCKS = $(@:ret_clocks_%=%)
 ports: DIR := ports
 ports: TOP := tb_ports
 ports: SOURCES := $(RTL) $(PINS) $(HERE)/tests/ports/tb_ports.v
@@ -166,7 +178,8 @@ $(TESTS) core_programs mcu_programs sysctrl_programs gate_programs gate_mcu_prog
 	@command -v cocotb-config >/dev/null || { echo "cocotb is not on PATH; see verification/README.md" >&2; exit 1; }
 	$(MAKE) -f $(HERE)/cocotb.mk TESTDIR=$(HERE)/tests/$(DIR) SIM_BUILD=$(HERE)/sim_build/$@ \
 	    COCOTB_TOPLEVEL=$(TOP) COCOTB_TEST_MODULES=$(modules) VERILOG_SOURCES="$(SOURCES)" \
-	    VERILOG_INCLUDE_DIRS="$(VERILOG_INCLUDE_DIRS)" CUSTOM_COMPILE_DEPS="$(CUSTOM_COMPILE_DEPS)"
+	    VERILOG_INCLUDE_DIRS="$(VERILOG_INCLUDE_DIRS)" CUSTOM_COMPILE_DEPS="$(CUSTOM_COMPILE_DEPS)" \
+	    PARAM_ARGS="$(PARAM_ARGS)"
 
 clean:
 	rm -rf $(BUILD) sim_build

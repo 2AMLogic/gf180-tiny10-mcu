@@ -55,6 +55,11 @@ module tb_core (
         .wmask(io_wmask), .wdata(io_wdata)
     );
 
+    // The ret_clocks tests build the core with the other counts of RET (control.v).
+`ifdef TB_RET_CLOCKS
+    defparam u_core.u_control.RET_CLOCKS = `TB_RET_CLOCKS;
+`endif
+
     genvar i;
     generate
         for (i = 0; i < 32; i = i + 1) begin : g_ram
@@ -88,9 +93,10 @@ module tb_core (
 
     always @(posedge clk)
         if (rst_n) begin
-            if (call_exec && waited > 3'd1)
+            if (call_exec && waited > u_core.u_control.CALL_CLOCKS - 3'd2)
                 $fatal(1, "a call is held beyond its own clocks: waited = %0d", waited);
-            if ((ret_exec || in_entry) && waited > 3'd2)
+            if ((ret_exec && waited > u_core.u_control.RET_CLOCKS - 3'd2) ||
+                (in_entry && waited > u_core.u_control.ENTRY_CLOCKS - 3'd2))
                 $fatal(1, "a return or an entry is held beyond its own clocks: waited = %0d",
                        waited);
         end

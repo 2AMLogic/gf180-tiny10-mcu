@@ -12,7 +12,7 @@
 
 1. The main clock is `gf180-rcosc` (48 MHz) divided by 6. After calibration it
    holds ± 3 % at 27 °C and ± 11 % from −40 to 85 °C, at 3.0 to 3.6 V.
-2. The part is rated at 8 MHz. Its logic must close timing at 15 MHz, up to 125 °C
+2. The proposed system clock rating is 8 MHz. Its logic must close timing at 15 MHz, up to 125 °C
    at the ss, tt and ff library corners,
    to outrun the clock of a part with no calibration byte. This figure is fixed.
    If the uncalibrated clock turns out faster, the oscillator or its default code
@@ -78,6 +78,66 @@
   the question: it is the mapper's figure for the slowest module alone, the ALU,
   without the SRAM, wires or a clock tree, and mapped for 125 ns. The earlier
   stand-in runs showed margin; run 3 replaces them.
+- **Can the logic do 15 MHz now?** Not shown, so decision 2 and row T1 are
+  still not ready. Estimate run 9 of 2026-12-28, before detailed routing, has
+  0.96 ns (7-track) and 0.13 ns (9-track) of setup slack between registers at
+  ss, 125 °C in the flow, and a worst setup slack of 2.12 and 1.23 ns from
+  `klt sta` on the same layouts, against 0.96 and 0.13 ns in the flow. It applies
+  no timing derate and assumes 0.5 ns of clock uncertainty, and a 5 % derate
+  would be about 3 ns, more than any of these figures. It estimates the read loop
+  through `io_addr` and `io_rdata` at −1.28 and −3.43 ns. The delays it assumes
+  for the peripherals are unverified requirements. The flow logs show hold repair
+  cells on the worst setup path and the worst read-loop capture path in each
+  library. The multiplexer delay assumed for the read loop is optimistic (run 9).
+  The read loop figure is a composite, worst-case estimate.
+  The latest `io_addr` bit arrives 38 to 40 ns after the top-level clock edge,
+  already too late to guarantee `io_rdata` within 12 ns of the reference
+  flip-flop's clock edge. The estimate does not time the system control or the
+  gated clock. It replaces run 8, which timed the core before a fix to the stack
+  strobes.
+- **Which cell library?** Open. `flow/` and the estimate use 9-track. At 15 MHz
+  and ss, 125 °C, the 9-track read loop met its budget in run 7. Both libraries
+  missed in runs 8 and 9, with a smaller shortfall for 7-track in run 9.
+  The [flow logs](../timing-estimate/) give these slacks.
+
+  | Run | 7-track read-loop slack (ns) | 9-track read-loop slack (ns) |
+  |---|---:|---:|
+  | 7 | −2.53 | +2.27 |
+  | 8 | −1.52 | −0.33 |
+  | 9 | −1.28 | −3.43 |
+
+  Area favours 7-track. At 60 % cell use the core and
+  NVM registers take 76 % of DR-0005's digital allowance with 7-track cells and
+  94 % with 9-track cells, before the timer, ports, programming port and system
+  control. That leaves 0.016 mm², about 9,700 µm² of 9-track cells, for those
+  blocks, which this figure does not measure; if they do not fit in it, 9-track
+  does not fit DR-0005. The sibling `gf180-riscv-soc` names 7-track as its target and 9-track
+  as its fallback on this PDK (its `spec/soc.md`, Part B, and
+  `cell-library-decision.md`), with the same five corners. Leaving the choice open
+  here neither adopts nor rejects that. The sibling takes 9-track only by a
+  decision record. The 9-track default here is not one, and this record does not
+  justify it. A decision record has to choose before
+  row T1 is ratified, and has to say why if it differs.
+- **The 8 MHz rating and the logic bound.** The ATtiny10 is our binary-compatibility
+  reference. Its industrial grade (−40 to 85 °C) supports an 8 MHz CPU clock
+  throughout C1 (3.0 to 3.6 V). This is the basis for our proposed rating.
+  See Microchip DS40002060A, pp. 2 and 12 and Figure 17-1 on p. 125.
+
+  For the extended-temperature grade at 125 °C, the CPU limit is about 6.7 MHz
+  at 3.0 V and reaches 8 MHz at 3.6 V. Its 10 MHz ordering grade requires a
+  supply above C1. The external clock input (CLKI) accepts 8 MHz from 2.7 V.
+  The system prescaler can divide that input before it reaches the CPU
+  (DS40002060A, p. 29), so the pin can accept a faster clock than the CPU can
+  run. The CPU curve therefore governs the speed comparison. See Figure 1-1
+  on p. 3 (CPU) and Table 1-3 on p. 4 (CLKI) of
+  [Atmel 8127D, Appendix A](https://ww1.microchip.com/downloads/en/DeviceDoc/8127_125.pdf).
+
+  Running the logic at 8 MHz across all of C1 at 125 °C is this design's open
+  T1 target. Run 8 uses 66.7 ns for the separate 15 MHz logic requirement.
+  Verifying the proposed 8 MHz rating directly would require a 125 ns run.
+  For market context, the newer 8-pin ATtiny202-SSF is rated at 16 MHz from
+  2.7 V over −40 to 125 °C (ATtiny202/204/402/404/406 data sheet, online
+  edition, ordering information, §35.1).
 - **Corners for the timing check.** The cell libraries and the SRAM macro were
   characterised at slightly different supplies. We pair them as
   `gf180-riscv-soc` plans to: each macro view goes with the nearest library
