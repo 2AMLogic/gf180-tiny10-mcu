@@ -10,6 +10,15 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-28
+
+- **PR #99**: refactor(verification): take the gate benches' one-bit output map from one include
+- **PR #97**: fix(layout): connect every input of the core, and restore the gate run on the routed netlist (#94)
+- **PR #95**: test(verification): cover pin wake, protected clock writes and watchdog reset in C
+- **Issue #98** (closed): Share the scalar output map between the two gate compatibility benches
+- **Issue #94** (closed): Restore the gate compatibility run on the current routed core_sram netlist
+- **Issue #76** (closed): Add compiled C programs for sleep, the watchdog and the protected clock write to the conformance set
+
 ### 2026-12-26
 
 - **PR #92**: feat(layout): the first layout clean on the stock deck, at the klt pin with the fill fix
