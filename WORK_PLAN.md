@@ -7,12 +7,12 @@ The body below is a snapshot of GitHub label state as of the last merged docs-ma
 <!-- Maintained automatically by the Guide triage agent. Manual edits are fine but may be overwritten. -->
 
 <!-- guide:plan-body:start -->
-_Generated: 2026-12-29T01:46:09Z (snapshot; compare against live labels)_
+_Generated: 2026-12-30T06:12:07Z (snapshot; compare against live labels)_
 ## Operator Attention: Merge-Risk-Hold Pileup
 
 Judge-approved PRs under a hold (`loom:blocked` or `loom:operator`) — a human merge decision, or the prerequisite shown, is missing.
 
-- **#38**: perf: shorten the core's late timing paths toward 15 MHz *(held: champion ratification hold)*
+_None._
 
 ## Very Important
 
@@ -24,9 +24,8 @@ _None._
 
 `loom:important`; taken before unlabelled work.
 
-- **#24**: Close core timing at 15 MHz: the built core misses by 1.8 ns
 - **#32**: Build the programming port and settle the SRAM clock handover *(held)*
-- **#59**: Re-run the core_sram layout with carry_add.v: flow/par.py cannot synthesize the core *(held)*
+- **#59**: Re-run the core_sram layout with carry_add.v: flow/par.py cannot synthesize the core
 
 ## Ready
 
@@ -45,7 +44,6 @@ _None._
 Issues currently being built (`loom:building`).
 
 - **#23**: Plan the OTP into the part: antifuse program memory with an on-chip charge pump
-- **#24**: Close core timing at 15 MHz: the built core misses by 1.8 ns
 - **#34**: Build the ADC and comparator control logic
 
 ## PRs Awaiting Review
@@ -58,18 +56,16 @@ _None._
 
 PRs that passed review (`loom:pr`); unmarked PRs are queued for Champion auto-merge, PRs marked `*(held …)*` are not (the hold decides), and PRs marked `*(draft: not queued)*` are drafts the Champion queue skips.
 
-- **#38**: perf: shorten the core's late timing paths toward 15 MHz *(held: champion ratification hold)*
+_None._
 
 ## Proposed
 
 Issues carrying `loom:curated`.
 
 - **#23**: Plan the OTP into the part: antifuse program memory with an on-chip charge pump *(curated)*
-- **#24**: Close core timing at 15 MHz: the built core misses by 1.8 ns *(curated)*
 - **#32**: Build the programming port and settle the SRAM clock handover *(curated)* *(held)*
 - **#34**: Build the ADC and comparator control logic *(curated)*
-- **#59**: Re-run the core_sram layout with carry_add.v: flow/par.py cannot synthesize the core *(curated)* *(held)*
-- **#69**: port_b: compare the DIDR0-gated level in the asynchronous pin-change wake *(curated)* *(held)*
+- **#59**: Re-run the core_sram layout with carry_add.v: flow/par.py cannot synthesize the core *(curated)*
 - **#87**: Show the ADC clock gate's timing on the routed layout *(curated)* *(held)*
 
 ## Proposed (Architect / Hermit)
@@ -86,15 +82,15 @@ _None._
 
 | Bucket | Count |
 |------|-------|
-| Operator merge-risk holds | 1 |
+| Operator merge-risk holds | 0 |
 | Very important | 0 |
-| Important | 3 |
+| Important | 2 |
 | Ready (`loom:issue`, net of holds/building/open-linked-PRs) | 0 |
-| In Progress (`loom:building`) | 3 |
-| Held, no other bucket | 2 |
+| In Progress (`loom:building`) | 2 |
+| Held, no other bucket | 3 |
 | PRs awaiting review | 0 |
-| Approved PRs awaiting merge | 1 |
-| Curated | 7 |
+| Approved PRs awaiting merge | 0 |
+| Curated | 5 |
 | Architect / Hermit proposals | 3 |
 | Active epics | 0 |
 <!-- guide:plan-body:end -->
