@@ -43,7 +43,7 @@ def differences(first, second, setup="LDI     (R16)<-5a", skip=False):
             f"{at + 4:04x}: IN      (R24)<-00 (SREG)->'-'",
             f"{at + 6:04x}: OUT     (R24)->00 (20)<-00",
         ]
-    replay, found = Replay(trace), []
+    addresses, replay, found = trace_addresses(trace), Replay(trace), []
     for name in ("first", "second"):
         case = {
             "name": name,
@@ -59,7 +59,7 @@ def differences(first, second, setup="LDI     (R16)<-5a", skip=False):
             "cycles": 1,
             "known": {},
         }
-        result, _ = check_case(case, trace_addresses(trace), NAMES, replay, OneCycle())
+        result, _ = check_case(case, addresses, NAMES, replay, OneCycle())
         found.append((result, judge(case, result)[1]))
     return found
 

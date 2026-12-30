@@ -337,15 +337,16 @@ def effects(line):
 
 
 class Replay:
-    """Data memory and registers of a run, rebuilt from its trace in execution order."""
+    """Data memory of a run, rebuilt from its trace in execution order.
+
+    Register writes are not kept, but their values must still parse.
+    """
 
     def __init__(self, trace):
         self.lines = trace
-        self.addresses = trace_addresses(trace)
         self.position = 0
         self.mem = {}
         self.written = {}
-        self.regs = {}
 
     def advance(self, position):
         """Apply every instruction up to and including trace position `position`."""
@@ -354,7 +355,7 @@ class Replay:
         while self.position <= position:
             for who, direction, value in effects(self.lines[self.position]):
                 if direction == "<-" and who.startswith("R"):
-                    self.regs[int(who[1:])] = int(value, 16)
+                    int(value, 16)  # a malformed register write raises ValueError
                 elif direction == "<-" and DATA_ADDRESS.match(who):
                     self.mem[int(who, 16)] = int(value, 16)
                     self.written[int(who, 16)] = self.position
@@ -551,19 +552,19 @@ def check_instructions(simulator, report):
                 f"{chunk}: the {simulator.name} stopped with status {run['status']} "
                 f"({run['reason']}) after {run['instr']} instructions"
             )
-        if trace_addresses(run["trace"])[-1:] != [names["done"]]:
+        addresses = trace_addresses(run["trace"])
+        if addresses[-1:] != [names["done"]]:
             raise CompatError(
                 "{}: the run did not end on the stop loop at 0x{:04X}".format(
                     chunk, names["done"]
                 )
             )
-        del run["trace"][-1]
+        del run["trace"][-1], addresses[-1]  # the stop loop's extra line
         if run["instr"] != len(run["trace"]) or run["instr"] != manifest["executed"]:
             raise CompatError(
                 f"{chunk}: {run['instr']} instructions ran, the table says "
                 f"{manifest['executed']}"
             )
-        addresses = trace_addresses(run["trace"])
         replay = Replay(run["trace"])
         before = (report.passed, report.listed, len(report.failures))
         for case in manifest["cases"]:

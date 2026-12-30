@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Timing estimate behind row T1. Usage:
+# SUPERSEDED: do not use for row T1. This times the stand-in datapath.v with an
+# ideal clock, not the core, so its slack says nothing about rtl/. The estimate
+# of record comes from run-core.sh in this directory (see README.md). Kept only
+# so that run 2 can be reproduced. Usage:
 #   spec/timing-estimate/run.sh PDK_LIBS_REF GF180_SRAM_CHECKOUT WORK_DIR
 # PDK_LIBS_REF is .../gf180mcuD/libs.ref. Needs yosys and openroad on PATH.
 set -euo pipefail
