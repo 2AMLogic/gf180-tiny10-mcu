@@ -10,6 +10,11 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-29
+
+- **PR #38**: perf: shorten the core's late timing paths toward 15 MHz
+- **Issue #24** (closed): Close core timing at 15 MHz: the built core misses by 1.8 ns
+
 ### 2026-12-28
 
 - **PR #99**: refactor(verification): take the gate benches' one-bit output map from one include
