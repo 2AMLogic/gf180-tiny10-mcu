@@ -95,8 +95,11 @@ How it is observed, measured on the pinned commit:
 - The instruction log (`avrtest-tiny_log`) prints, for each executed
   instruction, its address and every value it reads and writes, as
   `(R16)<-5f`, `(48)<-5a` or `(SPL)->005d`. The harness rebuilds data memory
-  and the registers from those lines, in execution order. It shows the
-  stopping self-jump as one line more than the instruction count counts.
+  from those lines, in execution order. It does not keep register values, but a
+  register write whose value is not hexadecimal is still an error; the
+  instruction cases check registers through the bytes their programs save. The
+  log shows the stopping self-jump as one line more than the instruction count
+  counts.
 - Many cases store the same byte at the same address, so a stored byte counts
   only if the instruction under test wrote it. `SBIC` and `SBIS` write nothing:
   their cases check that the byte the setup wrote is still there.
