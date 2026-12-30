@@ -188,8 +188,11 @@ if __name__ == "__main__":
         steps = list(STEPS)
     if any(step not in STEPS for step in steps):
         sys.exit("usage: layout/checks.py collect|sta|drc|lvs|erc|render|all")
-    failed = 0
+    failed = False
     for step in steps:
-        failed |= STEPS[step]()
+        if STEPS[step]():
+            failed = True
+            if step == "collect":
+                break
     print("checks: FAIL" if failed else "checks: ok")
     sys.exit(1 if failed else 0)
