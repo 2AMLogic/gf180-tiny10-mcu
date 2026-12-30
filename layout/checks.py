@@ -73,9 +73,13 @@ def collect():
             print(f"FAIL   the route response names no file for {name}: {where}")
             return 1
         sources[name] = ROOT / path
-    spef = par.get("spef_sta", {}).get("spef_path")
-    if isinstance(spef, dict) and spef.get("path"):
-        sources["spef"] = ROOT / spef["path"]
+    spef_sta = par.get("spef_sta")
+    spef = spef_sta.get("spef_path") if isinstance(spef_sta, dict) else None
+    path = spef.get("path") if isinstance(spef, dict) else None
+    if not isinstance(path, str) or not (ROOT / path).is_file():
+        print(f"FAIL   the route response names no file for spef_sta.spef_path: {spef}")
+        return 1
+    sources["spef"] = ROOT / path
     sources["synth_netlist"] = ROOT / "flow" / json.loads((ROOT / "flow" / "request-par.json").read_text())["netlist"]
     (OUT / "route").mkdir(parents=True, exist_ok=True)
     gds = OUT / "core_sram.gds"
