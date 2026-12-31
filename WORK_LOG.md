@@ -10,6 +10,15 @@ Entries are grouped by date, newest first. Each entry references the merged PR o
 
 ## Entries
 
+### 2026-12-30
+
+- **PR #103**: fix: require the routed SPEF before publishing layout files
+- **PR #102**: docs: mark spec/timing-estimate/run.sh as superseded
+- **PR #104**: Remove unused register snapshots and repeated address parsing from instruction trace replay
+- **Issue #90** (closed): Validate only the routed artifacts that layout collect publishes
+- **Issue #70** (closed): Remove the superseded stand-in timing scripts from spec/timing-estimate (run.sh, datapath.v)
+- **Issue #96** (closed): Remove unused register snapshots and repeated address parsing from instruction trace replay
+
 ### 2026-12-29
 
 - **PR #38**: perf: shorten the core's late timing paths toward 15 MHz
