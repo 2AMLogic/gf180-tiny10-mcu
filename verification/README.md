@@ -275,9 +275,10 @@ place and route and LVS pass it, and `trace_valid` is X from the first clock (#9
 [`flow/core_sram.v`](../flow/core_sram.v) connects every port of the core, and
 `layout/check_layout.py` fails on a routed netlist with such a net.
 
-The results of the netlist of #78 are in [records/core-sram-gates.md](records/core-sram-gates.md);
-those of the published netlist, whose top connects every input of the core, in
-[records/core-sram-gates-restored.md](records/core-sram-gates-restored.md).
+The [current layout record](records/core-sram-layout-carry-add.md#gate-simulation)
+gives the results for the published netlist. Earlier runs are recorded for
+[the first gate test](records/core-sram-gates.md) and
+[the wrapper with every core input connected](records/core-sram-gates-restored.md).
 
 ## The port logic
 

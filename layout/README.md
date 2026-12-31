@@ -2,7 +2,7 @@
 
 The first layout: the CPU core beside the program SRAM (`core_sram`), placed and routed
 through `klt` and checked here. The measured figures, and what they do not cover, are in
-[`verification/records/core-sram-layout-tied.md`](../verification/records/core-sram-layout-tied.md).
+[`verification/records/core-sram-layout-carry-add.md`](../verification/records/core-sram-layout-carry-add.md).
 
 | File | What |
 |---|---|
@@ -28,15 +28,16 @@ through `klt` and checked here. The measured figures, and what they do not cover
 
 ## Repeat a check
 
+These checks require the pinned `klt`, `openroad` and an installed `gf180mcuD`.
+
 ```
 python3 layout/checks.py all
 ```
 
-needs the pinned `klt`, `openroad` and an installed `gf180mcuD`; see the record for each step
-and its time, and for the throwaway environment this layout was run from, because the `klt` a
-worker provisions is not always the pin. `layout/toolchain_pin.py` fails before anything runs
-when it is not. `klt <command> --check <report>` re-hashes a committed report's inputs without
-rerunning it. The layout is clean on the stock deck, so `checks.py all` ends with status 0.
+The layout record gives the tool versions, commands and run times. `layout/toolchain_pin.py`
+checks the installed `klt` before the run. `klt <command> --check <report>` re-hashes a
+committed report's inputs without rerunning it. The layout is clean on the stock deck, so
+`checks.py all` ends with status 0.
 
 ## Paths in the reports
 
@@ -69,7 +70,7 @@ uncertainty of what was assumed:
 
 - **Digital footprint.** The die is drawn with the digital block as wide as the SRAM, 676.53 µm,
   and a 30 µm channel between them. The one routed layout of the two,
-  [`core_sram`](../verification/records/core-sram-layout-tied.md), is 740 × 860 µm: it is 40 µm
+  [`core_sram`](../verification/records/core-sram-layout-carry-add.md), is 740 × 860 µm: it is 40 µm
   wider than the SRAM on each side. Drawn in their place, with the reset column's width held, the
   die is 1166.10 µm wide and 2.096 mm²; with the die's width held, the column narrows to 272.63 µm
   and the die is 2.249 mm². Both are outside A14 (with OTP 4.925 and 5.006 mm²). The narrower band

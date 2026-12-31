@@ -98,18 +98,12 @@ the netlist on `request-par.json` and prints what the route came to. It fails if
 has a latch, a loop or a net with two drivers, if the synthesis request names a file outside
 `rtl/` and `core_sram.v` or a missing one, if a stage stops, if a routing, legalization,
 antenna or unrouted-net problem remains, or if no power grid was built. It needs what synthesis
-needs and `openroad`, and takes 15 to 30 minutes with two threads (`PAR_THREADS`, the default,
-on a shared host), by how loaded the host is. The output goes to `build/` and `.klt/` here,
+needs and `openroad`. The carry-adder layout took 42 minutes on a shared host with two threads
+(the default for `PAR_THREADS`). The output goes to `build/` and `.klt/` here,
 which Git ignores; `layout/checks.py collect` publishes the GDS and the route into `layout/out/`.
-[`verification/records/core-sram-layout-tied.md`](../verification/records/core-sram-layout-tied.md)
+[`verification/records/core-sram-layout-carry-add.md`](../verification/records/core-sram-layout-carry-add.md)
 has the recorded result.
 
-- **Stale request: `flow/par.py` fails at synthesis.** `rtl/alu.v`, `rtl/control.v` and
-  `rtl/data_access.v` instantiate `rtl/carry_add.v`, which `request-synth-par.json` does not
-  name. The committed layout in `layout/out/` was made before that module existed. The
-  request changes together with a new layout run
-  ([#59](https://github.com/2AMLogic/gf180-tiny10-mcu/issues/59)); the NOTE that the flow and
-  `layout/check_layout.py` print for `carry_add.v` means this.
 - **Sources:** the request names the RTL the layout holds. A file of `rtl/` that it does not
   name is not in the layout: the flow prints a NOTE and goes on, so the layout can be routed
   again as it is. Adding new RTL to the layout is an edit of the request, not a side effect of
@@ -135,8 +129,8 @@ has the recorded result.
   None is in the synthesized netlist.
 - **Antenna:** `max_antenna_repair_iterations: 4`. Without it the pinned `klt` makes one pass
   of OpenROAD's `repair_antennas` and a re-route, which left one net of the first layout
-  violating. One pass cleared the route of the current record, two the one before it; the
-  record has the count at each pass. `flow/par.py` fails if a net still violates.
+  violating. The layout record gives the number of repairs for this route. `flow/par.py` fails
+  if a net still violates.
 - **Timing views:** the SRAM's are keyed one per cell corner, in the five pairs of DR-0001,
   and `pdk.sweep_corners` is those five. The response's `corners[]` time every output as a
   20 ns output, the trace outputs included; the record's table is `klt sta` on the routed
