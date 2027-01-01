@@ -78,7 +78,9 @@
     "klt_install`, then .venv/bin on PATH), where `klt --version` reports",
     "0.10.13.dev226+g65d6c66254ff and klayout 0.30.14. klt_required_commands and",
     "klayout_package_min (klayout>=0.30, klayout-tools' own floor at that commit) are",
-    "unchanged. Every committed report under layout/out/ is from 65d6c66254ff."
+    "unchanged. Every committed report under layout/out/ is from 65d6c66254ff.",
+    "2027-01-01, issue #109 added artifact for GDS retrieval and broker verification.",
+    "The klt commit and KLayout floor stay unchanged."
   ],
   "klt_install": "git+https://github.com/2AMLogic/klayout-tools@65d6c66254ff7b5bbb2c665961a7113db6f43d4f",
   "klt_required_commands": [
@@ -89,7 +91,8 @@
     "lvs",
     "erc",
     "render",
-    "cells"
+    "cells",
+    "artifact"
   ],
   "klt_last_verified_commit": "65d6c66254ff7b5bbb2c665961a7113db6f43d4f",
   "klayout_package_min": "0.30"

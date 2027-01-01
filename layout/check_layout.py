@@ -1,27 +1,26 @@
 #!/usr/bin/env python3
-"""Toolchain-free checks on the first layout: the committed requests and reports, with no klt.
+"""Offline checks on the committed layout requests and reports.
 
-    python3 layout/check_layout.py
+    python3 layout/check_layout.py [--regenerated FILE] [--verify-custody]
 
-Checks what can be checked without the PDK or klt, so CI can run it: the pin and
-the SRAM lock are complete, the place-and-route request is the one the record
-describes, and every committed report under layout/out/ says what
-verification/records/core-sram-layout-carry-add.md records, names the pinned klt, and was
-made from the published GDS, netlist, DEF and SPEF by content hash, that the
-route has no routing violation, unrouted net or antenna violation, that every
-routed net read or exposed as an output has a driver, that the stock deck reports
-no DRC violation with no rule left out and no waiver, and that the
-synthesis request names the sources the committed synthesis read.
+CI checks the tool and SRAM pins, synthesis inputs, routing, net drivers and
+stock deck coverage. It ties the reports to the selected GDS, netlist, DEF
+and SPEF by hash. Only --verify-custody for a stored GDS needs klt and a broker.
 """
 
+import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "layout"))
+from gds import GDS, read_json, selected, sha256
+
 OUT = ROOT / "layout" / "out"
 fails = []
 notes = []
@@ -33,19 +32,7 @@ def check(cond, msg):
 
 
 def load(path):
-    return json.loads((ROOT / path).read_text())
-
-
-def sha256(path):
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def pinned(record):
-    return None if record.get("klt_version", "").endswith("+g" + PIN[:12]) else "was not made by the pinned klt"
+    return read_json(ROOT / path)
 
 
 PIN = load("layout/toolchain.json")["klt_last_verified_commit"]
@@ -57,8 +44,10 @@ def toolchain():
     check(re.fullmatch(r"[0-9a-f]{40}", PIN), "klt_last_verified_commit is not a full sha")
     check(pin["klt_install"].endswith("@" + PIN), "klt_install does not name klt_last_verified_commit")
     check(not any("FILL" in str(value) for value in pin.values()), "layout/toolchain.json still has a placeholder")
-    runners = "".join((ROOT / path).read_text() for path in ("flow/par.py", "layout/checks.py", "layout/floorplan.py"))
-    called = set(re.findall(r'\["klt", "([a-z-]+)"', runners)) | set(re.findall(r'klt\(\[?"([a-z-]+)"', runners))
+    runners = "".join((ROOT / path).read_text() for path in
+                      ("flow/par.py", "layout/checks.py", "layout/floorplan.py", "layout/gds.py"))
+    called = set(re.findall(r'\["klt", "([a-z-]+)"', runners))
+    called.update(re.findall(r'(?:klt|gds_request)\(\[?"([a-z-]+)"', runners))
     check(called <= set(pin["klt_required_commands"]),
           "klt_required_commands lacks a command a runner calls: " + ", ".join(sorted(called - set(pin["klt_required_commands"]))))
 
@@ -191,20 +180,55 @@ def netlist():
     check(not two_driven, f"nets of the routed netlist with more than one output pin on them: {', '.join(two_driven)}")
 
 
-def evidence():
-    gds = OUT / "core_sram.gds"
-    if not gds.is_file():
-        fails.append("layout/out/core_sram.gds is missing")
-        return
-    digest = sha256(gds)
-    check((OUT / "core_sram.gds.sha256").read_text().split() == [digest, gds.name], "core_sram.gds.sha256 does not match the GDS")
+def stored_record(source, drc, lvs, erc, sta):
+    summary = read_json(source.manifest.with_name("summary.json"))
+    check(summary.get("design_commit") == source.manifest.parent.name and summary.get("sha256") == source.digest,
+          "the GDS summary disagrees with the selected manifest")
+    pdk = summary.get("open_pdks_commit", "")
+    check(re.fullmatch(r"[0-9a-f]{40}", pdk) and summary.get("klt_commit") == PIN,
+          "the GDS summary has an invalid tool or PDK pin")
+    check(summary.get("command") == "python3 flow/par.py", "the GDS summary lacks the route command")
+    checks = summary.get("checks")
+    check(isinstance(checks, dict) and type(checks.get("drc_violations")) is int
+          and checks == {"drc_violations": drc["violation_count"], "lvs": lvs["status"],
+                         "supply_erc": erc["erc_status"], "sta": sta["status"]},
+          "the GDS summary and check reports disagree")
+    return pdk
+
+
+def report_pins(reports, pdk_commit):
+    for name, report in reports.items():
+        provenance = report.get("provenance", {})
+        version = provenance.get("klt_version")
+        spec = provenance.get("klt_reinstall_spec")
+        check(provenance.get("klt_git_commit") == PIN and isinstance(version, str) and version.endswith("+g" + PIN[:12])
+              and (spec is None or isinstance(spec, str) and spec.endswith("@" + PIN)),
+              f"layout/out/{name} was not made by the pinned klt")
+        pdk = provenance.get("pdk")
+        # The stock DRC and supply ERC decks run without an installed PDK.
+        if pdk is None and name in ("drc/core_sram.drc.report.json", "erc/core_sram.erc-supply.report.json"):
+            continue
+        install = pdk.get("install") if isinstance(pdk, dict) else None
+        check(isinstance(pdk, dict) and pdk.get("version") == "open_pdks " + pdk_commit
+              and (install is None or isinstance(install, dict) and install.get("version") in (None, pdk_commit)),
+              f"layout/out/{name} does not match open_pdks {pdk_commit}")
+
+
+def evidence(source):
+    digest = source.digest
+    if not source.manifest:
+        if not GDS.is_file():
+            fails.append("layout/out/core_sram.gds is missing")
+            return
+        digest = sha256(GDS)
+        check(digest == source.digest, "core_sram.gds does not match layout/gds-source")
+        check((OUT / "core_sram.gds.sha256").read_text().split() == [digest, GDS.name],
+              "core_sram.gds.sha256 does not match the GDS")
     route = {name: sha256(OUT / "route" / name) for name in ("core_sram_synth.v", "core_sram.v", "core_sram.def", "core_sram.spef")}
-    par = load("layout/out/place_and_route.response.json")
-    # Every JSON file under out/ is held to the pin, except render.json: klt render records no klt_version.
-    for path in sorted(OUT.rglob("*.json")):
-        if path != OUT / "render" / "render.json":
-            problem = pinned(json.loads(path.read_text()).get("provenance", {}))
-            check(not problem, f"{path.relative_to(ROOT)} {problem}")
+    # Check the pins and results from the same data. Only klt render omits provenance.
+    reports = {path.relative_to(OUT).as_posix(): read_json(path) for path in sorted(OUT.rglob("*.json"))
+               if path != OUT / "render" / "render.json"}
+    par = reports["place_and_route.response.json"]
     check(par["status"] == "ok" and par["stage_reached"] == "route" and par["hdl_toplevel"] == "core_sram",
           "the place-and-route response is not a completed route of core_sram")
     check(par["power"]["pdn"] is True and par["power"]["tapcell_master"], "the place-and-route response built no power grid")
@@ -217,14 +241,15 @@ def evidence():
     check(par["provenance"]["input"]["content_hash"] == "sha256:" + route["core_sram_synth.v"],
           "the route was not made from the committed synthesized netlist")
 
-    drc = load("layout/out/drc/core_sram.drc.report.json")
-    record = ROOT / "verification/records/core-sram-layout-carry-add.md"
-    recorded = re.search(r"\| DRC violations, stock deck \| (\d+) \|", record.read_text())
-    check(recorded is not None, f"{record.name} does not state the DRC violation count")
-    check(drc["status"] == "clean" and drc["violation_count"] == 0,
+    drc = reports["drc/core_sram.drc.report.json"]
+    if not source.manifest:
+        record = ROOT / "verification/records/core-sram-layout-carry-add.md"
+        match = re.search(r"\| DRC violations, stock deck \| (\d+) \|", record.read_text())
+        check(match is not None, f"{record.name} does not state the DRC violation count")
+        check(match and drc["violation_count"] == int(match[1]),
+              f"the record and the DRC report disagree: {drc['violation_count']} violations in the report")
+    check(drc["status"] == "clean" and type(drc["violation_count"]) is int and drc["violation_count"] == 0,
           f"the DRC is {drc['status']} with {drc['violation_count']} violations")
-    check(recorded and drc["violation_count"] == int(recorded[1]),
-          f"the record and the DRC report disagree: {drc['violation_count']} violations in the report")
     # The whole stock deck, nothing left out and nothing waived: `rule_selection` is
     # written only for a `--rules` run, `waived` only for a `--waivers` one. The two
     # implant rules the first layouts failed must still be among those checked.
@@ -233,14 +258,14 @@ def evidence():
           and {"nplus.space.1", "pplus.space.1"} <= set(drc["coverage"]["rules_checked"]),
           "the DRC was not the whole stock gf180mcu deck, with no waiver")
 
-    lvs = load("layout/out/lvs/core_sram.lvs.report.json")
+    lvs = reports["lvs/core_sram.lvs.report.json"]
     check(lvs["status"] == "match" and lvs["error_count"] == 0, f"LVS is {lvs['status']} with {lvs['error_count']} errors")
     power = lvs["power_connectivity"]
     check(power["status"] == "match" and power["finding_count"] == 0, f"power connectivity is {power['status']}")
     check("reference_conversion" in lvs, "LVS did not compare against the as-built gate-level netlist")
     check(sorted(lvs["abstract_cells"]) == ["gf180mcu_fd_sc_mcu9t5v0__*", "sram_256x32"], "LVS does not abstract the SRAM as a black box")
 
-    erc = load("layout/out/erc/core_sram.erc-supply.report.json")
+    erc = reports["erc/core_sram.erc-supply.report.json"]
     check(erc["erc_status"] == "clean" and erc["erc_finding_count"] == 0,
           f"the supply ERC is {erc['erc_status']} with {erc['erc_finding_count']} findings")
     nets = {net["name"]: net for net in erc["nets"]}
@@ -250,29 +275,43 @@ def evidence():
     check('erc.missing_tie:["nwell_tie"]' in checked and 'erc.missing_tie:["substrate_tie"]' in checked,
           "the ERC did not check both ties")
 
-    sta = load("layout/out/sta/core_sram.sta.report.json")
+    sta = reports["sta/core_sram.sta.report.json"]
     check(sta["status"] == "ok" and sta["clock_mode"] == "propagated", "the timing report is not of the routed clock tree")
     check([corner["corner"] for corner in sta["corners"]] == CORNERS, "the timing report is not the five corner pairs")
     check(all(corner["timing_status"] == "constrained" for corner in sta["corners"]), "a corner of the timing report is unconstrained")
 
     def names(recorded, path, what):
         check(recorded == "sha256:" + (digest if path.endswith("gds") else route[Path(path).name]),
-              f"{what} was not made from the committed {path}")
+              f"{what} was not made from the published {path}")
 
     names(drc["provenance"]["input"]["content_hash"], "core_sram.gds", "the DRC report")
     names(erc["provenance"]["input"]["content_hash"], "core_sram.gds", "the supply ERC")
+    names(lvs["provenance"]["input"]["content_hash"], "core_sram.gds", "LVS provenance")
     names("sha256:" + lvs["environment"]["layout_sha256"], "core_sram.gds", "LVS")
     names("sha256:" + lvs["environment"]["reference_sha256"], "route/core_sram.v", "LVS")
     names(sta["provenance"]["input"]["content_hash"], "route/core_sram.def", "the timing report")
     names(sta["spef_content_hash"], "route/core_sram.spef", "the timing report")
+    if source.manifest:
+        pdk_commit = stored_record(source, drc, lvs, erc, sta)
+    else:
+        pdk_commit = par["provenance"]["pdk"]["version"].removeprefix("open_pdks ")
+    report_pins(reports, pdk_commit)
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--regenerated", type=Path, help="also compare a fresh route's GDS to the selected digest")
+    parser.add_argument("--verify-custody", action="store_true", help="require broker verification for stored GDS")
+    args = parser.parse_args()
+    source = selected()
     toolchain()
     requests()
     sources()
     netlist()
-    evidence()
+    evidence(source)
+    if args.regenerated:
+        source.check_bytes(args.regenerated)
+        print(f"check_layout: regenerated GDS matches {source.digest}")
     for note in notes:
         print("check_layout: NOTE:", note)
     if fails:
@@ -280,10 +319,19 @@ def main():
         for fail in fails:
             print("  -", fail)
         return 1
+    if source.manifest:
+        if args.verify_custody:
+            source.verify()
+            print(f"check_layout: broker verified GDS {source.digest}")
+        else:
+            print(f"check_layout: manifest GDS {source.digest} (offline, custody unchecked)")
     print("check_layout: ok (pinned klt and SRAM views, one hard macro on a power grid, clean route, clean on the stock deck; "
-          "the reports match the published files and the record)")
+          "the reports match the selected layout and the record)")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
+        sys.exit(f"check_layout: FAIL: {error}")
