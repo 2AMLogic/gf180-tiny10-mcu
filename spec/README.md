@@ -16,7 +16,7 @@
 | [DR-0001](decision-records/DR-0001-clocks.md) | clock accuracy, watchdog clock, rated temperature | the 8 MHz rating and 15 MHz timing (O13), main clock figures (O1), watchdog clock and reset time-out (O2), wake time (O11) |
 | [DR-0002](decision-records/DR-0002-analog-blocks.md) | ADC reference, comparator, supply monitor | ADC reference and accuracy (O3), comparator (O4), reset and monitor thresholds (O5) |
 | [DR-0003](decision-records/DR-0003-cpu-core.md) | CPU core, register and data memory storage, cycle counts | disputed cycle counts and `BREAK` (O10) |
-| [DR-0004](decision-records/DR-0004-program-storage.md) | program loading, trim and signature bytes, OTP | load with the system clock running (O14), signature value (O12), OTP (O9) |
-| [DR-0005](decision-records/DR-0005-supply-area-sources.md) | supply, area, and the sibling commits used | area (O5), package fit (O8), 5 V |
+| [DR-0004](decision-records/DR-0004-program-storage.md) | program loading, OTP, trim and signature bytes | load with the system clock running (O14), signature value (O12), the OTP plan: check bits, pulse plan and area (O9) |
+| [DR-0005](decision-records/DR-0005-supply-area-sources.md) | supply, area, and the sibling commits used | area (O5), the OTP area and package fit (O8, O9), 5 V |
 | [DR-0006](decision-records/DR-0006-timer-known-differences.md) | the timer's known differences (K24 to K28) | nothing, once pull request #63 is ratified and merged; all of it until then |
 | [DR-0007](decision-records/DR-0007-programming-port.md) | proposed, not ratified: the programming port and the switch of the memory clock | all of it, with O14 |
