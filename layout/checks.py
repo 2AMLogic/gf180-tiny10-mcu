@@ -7,27 +7,24 @@
     python3 layout/checks.py lvs        the published GDS against the netlist of its own route
     python3 layout/checks.py erc        the supplies of the published GDS
     python3 layout/checks.py render     the image the README shows
-    python3 layout/checks.py all        collect, then every check in that order
+    python3 layout/checks.py all        collect for Git, then every check in that order
 
-Every step ends with status 1 unless klt ran and its report says what
-verification/records/core-sram-layout-carry-add.md records: a completed clean route with
-a power grid; timing read at every corner; no DRC violation; LVS `match` for
-the signals and for the power connectivity; one island per supply and no
-missing tie in the supply ERC. It needs the pinned klt (layout/toolchain_pin.py)
-and an installed gf180mcuD PDK, so CI runs layout/check_layout.py on the
-committed reports instead. The reports go to layout/out/.
+Stored replays fetch the selected GDS before any check writes to layout/out/.
+The checks need the pinned klt and an installed gf180mcuD PDK. CI runs
+layout/check_layout.py on the committed reports.
 """
 
-import hashlib
 import json
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import toolchain_pin  # noqa: E402
+import toolchain_pin
+from gds import GDS, selected, sha256
 
 HERE = ROOT / "layout"
 OUT = HERE / "out"
@@ -36,18 +33,10 @@ REPORTS = {"sta": "sta/core_sram.sta.report.json", "drc": "drc/core_sram.drc.rep
            "lvs": "lvs/core_sram.lvs.report.json", "erc": "erc/core_sram.erc-supply.report.json"}
 
 
-def sha256(path):
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def klt(args, report, expect=(0,)):
     report.parent.mkdir(parents=True, exist_ok=True)
     with report.open("w") as out:
-        code = subprocess.run(["klt", *args, "--format", "json"], stdout=out, check=False).returncode
+        code = subprocess.run(["klt", *args, "--format", "json"], cwd=ROOT, stdout=out, check=False).returncode
     if code not in expect:
         print(f"FAIL   klt {args[0]} ended with status {code}; {report.relative_to(ROOT)} has the error" if report.stat().st_size
               else f"FAIL   klt {args[0]} ended with status {code}")
@@ -55,7 +44,7 @@ def klt(args, report, expect=(0,)):
     return code, json.loads(report.read_text())
 
 
-def collect():
+def collect(source):
     """Copy the route of flow/par.py to where the requests and the record name it."""
     response = ROOT / "flow" / "build" / "par.json"
     if not response.is_file():
@@ -81,10 +70,12 @@ def collect():
         return 1
     sources["spef"] = ROOT / path
     sources["synth_netlist"] = ROOT / "flow" / json.loads((ROOT / "flow" / "request-par.json").read_text())["netlist"]
+    # Never let a freshly written sidecar certify a different route.
+    source.check_bytes(sources["gds_path"])
     (OUT / "route").mkdir(parents=True, exist_ok=True)
-    gds = OUT / "core_sram.gds"
-    shutil.copyfile(sources["gds_path"], gds)
-    (OUT / "core_sram.gds.sha256").write_text(f"{sha256(gds)}  core_sram.gds\n")
+    if not source.manifest:
+        shutil.copyfile(sources["gds_path"], GDS)
+        (OUT / "core_sram.gds.sha256").write_text(f"{source.digest}  core_sram.gds\n")
     for name, dest in (("verilog_path", "core_sram.v"), ("def_path", "core_sram.def"), ("spef", "core_sram.spef"),
                        ("synth_netlist", "core_sram_synth.v")):
         shutil.copyfile(sources[name], OUT / "route" / dest)
@@ -93,7 +84,7 @@ def collect():
     # One digest per synthesized source, by the name the request gives it; check_layout.py reads it.
     named = json.loads((ROOT / "flow" / "request-synth-par.json").read_text())["sources"]
     (OUT / "synthesize.sources.sha256").write_text("".join(f"{sha256(ROOT / 'flow' / name)}  {name}\n" for name in named))
-    print(f"{'published':<30} {gds.relative_to(ROOT)}, {gds.stat().st_size:,} bytes, sha256 {sha256(gds)[:16]}")
+    print(f"{'published':<30} {(source.manifest or GDS).relative_to(ROOT)}, sha256 {source.digest}")
     return pin_order(OUT / "lvs" / "sram_256x32.pinorder.spice")
 
 
@@ -140,18 +131,32 @@ def sta():
     return failed
 
 
-def drc():
-    toolchain_pin.check(["drc"])
-    code, report = klt(["drc", "layout/request-drc.json"], OUT / REPORTS["drc"])
+def gds_request(command, gds, *options):
+    toolchain_pin.check([command])
+    request = HERE / f"request-{command}.json"
+    report = OUT / REPORTS[command]
+    if gds == GDS:
+        return klt([command, str(request.relative_to(ROOT)), *options], report)
+    # Keep the request beside the original so the DEF, netlist and pin order still resolve.
+    data = json.loads(request.read_text())
+    layout = data["layout"] if command == "lvs" else data
+    layout["file"] = str(gds.relative_to(HERE))
+    with tempfile.NamedTemporaryFile(mode="w", dir=HERE, suffix=".json") as copy:
+        json.dump(data, copy)
+        copy.flush()
+        return klt([command, str(Path(copy.name).relative_to(ROOT)), *options], report)
+
+
+def drc(gds):
+    code, report = gds_request("drc", gds)
     if code:
         return 1
     print(f"{'DRC':<30} {report.get('status')}, {report.get('violation_count')} violations")
     return 0 if report.get("status") == "clean" else 1
 
 
-def lvs():
-    toolchain_pin.check(["lvs"])
-    code, report = klt(["lvs", "layout/request-lvs.json", "--progress"], OUT / REPORTS["lvs"])
+def lvs(gds):
+    code, report = gds_request("lvs", gds, "--progress")
     if code:
         return 1
     power = report.get("power_connectivity") or {}
@@ -159,9 +164,9 @@ def lvs():
     return 0 if report.get("status") == "match" and power.get("status") == "match" else 1
 
 
-def erc():
+def erc(gds):
     toolchain_pin.check(["erc"])
-    code, report = klt(["erc", "layout/out/core_sram.gds", "layout/erc-supply-spec.json", "--deck", "gf180mcu",
+    code, report = klt(["erc", str(gds.relative_to(ROOT)), "layout/erc-supply-spec.json", "--deck", "gf180mcu",
                         "--findings-only", "--compact"], OUT / REPORTS["erc"], expect=(0, 4))  # 4: antenna not asked for
     if code not in (0, 4):
         return 1
@@ -169,9 +174,9 @@ def erc():
     return 0 if report.get("erc_status") == "clean" else 1
 
 
-def render():
+def render(gds):
     toolchain_pin.check(["render"])
-    code, report = klt(["render", "layout/out/core_sram.gds", "--top", "core_sram", "--preset", "showcase",
+    code, report = klt(["render", str(gds.relative_to(ROOT)), "--top", "core_sram", "--preset", "showcase",
                         "--pdk", "gf180mcu", "--no-labels", "--fit", "geometry", "--oversampling", "2",
                         "--width", "900", "--height", "1100", "--overview-only", "-o", "layout/out/render"], OUT / "render" / "render.json")
     if code:
@@ -180,19 +185,41 @@ def render():
     return 0
 
 
-STEPS = {"collect": collect, "sta": sta, "drc": drc, "lvs": lvs, "erc": erc, "render": render}
+GDS_STEPS = {"drc": drc, "lvs": lvs, "erc": erc, "render": render}
 
-if __name__ == "__main__":
+
+def main():
     steps = sys.argv[1:] or ["all"]
+    source = selected() if set(steps) != {"sta"} else None
     if steps == ["all"]:
-        steps = list(STEPS)
-    if any(step not in STEPS for step in steps):
+        steps = ["sta", *GDS_STEPS]
+        if not source.manifest:
+            steps.insert(0, "collect")
+    if any(step not in GDS_STEPS and step not in ("collect", "sta") for step in steps):
         sys.exit("usage: layout/checks.py collect|sta|drc|lvs|erc|render|all")
+    # Fetch before any step can open a report, even in a combined replay.
+    gds = GDS
+    if GDS_STEPS.keys() & set(steps) and source.manifest:
+        gds = source.fetch()
     failed = False
     for step in steps:
-        if STEPS[step]():
+        if step == "collect":
+            result = collect(source)
+        elif step == "sta":
+            result = sta()
+        else:
+            source.check_bytes(gds)
+            result = GDS_STEPS[step](gds)
+        if result:
             failed = True
             if step == "collect":
                 break
     print("checks: FAIL" if failed else "checks: ok")
-    sys.exit(1 if failed else 0)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError) as error:
+        sys.exit(f"checks: FAIL: {error}")

@@ -100,7 +100,9 @@ has a latch, a loop or a net with two drivers, if the synthesis request names a 
 antenna or unrouted-net problem remains, or if no power grid was built. It needs what synthesis
 needs and `openroad`. The carry-adder layout took 42 minutes on a shared host with two threads
 (the default for `PAR_THREADS`). The output goes to `build/` and `.klt/` here,
-which Git ignores; `layout/checks.py collect` publishes the GDS and the route into `layout/out/`.
+which Git ignores. `layout/checks.py collect` checks the GDS against the
+[selected revision](../layout/README.md#repeat-a-check) before publishing the route
+to `layout/out/`. Only Git revisions copy the GDS and write a sidecar there.
 [`verification/records/core-sram-layout-carry-add.md`](../verification/records/core-sram-layout-carry-add.md)
 has the recorded result.
 

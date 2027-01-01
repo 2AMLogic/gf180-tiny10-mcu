@@ -10,6 +10,7 @@ through `klt` and checked here. The measured figures, and what they do not cover
 | `macro-views.lock.json`, `fetch-sram-views.sh` | the SRAM's LEF, GDS, timing views and pin order at the `gf180-sram` commit the lock names, each hash-checked into `build/sram/` |
 | `request-drc.json`, `request-lvs.json`, `request-sta.json`, `erc-supply-spec.json` | the checks on the published layout |
 | `checks.py` | the runner: `collect`, `sta`, `drc`, `lvs`, `erc`, `render` |
+| `gds-source`, `gds.py` | the selected GDS revision and the code that resolves it for lint and replay |
 | `check_layout.py` | the same without `klt` or the PDK, for CI: what the committed reports say, and that every net of the routed netlist has a driver (#94) |
 | `out/` | the published layout and its evidence |
 
@@ -28,21 +29,92 @@ through `klt` and checked here. The measured figures, and what they do not cover
 
 ## Repeat a check
 
-These checks require the pinned `klt`, `openroad` and an installed `gf180mcuD`.
+Run from the repository root. [`layout/gds-source`](gds-source) selects the published
+revision explicitly. Today it contains `git SHA256`. Offline lint checks the tracked
+GDS against that digest, the sidecar and the DRC, LVS and supply ERC reports.
+For `artifact DESIGN_COMMIT`, lint uses the selected manifest and summary even if
+an older GDS and sidecar are still in `out/`. A missing record fails the check.
 
-```
-python3 layout/checks.py all
+```sh
+python3 -I layout/check_layout.py
+python3 -I layout/check_layout.py --regenerated flow/.klt/place-and-route/core_sram.gds
 ```
 
-The layout record gives the tool versions, commands and run times. `layout/toolchain_pin.py`
-checks the installed `klt` before the run. `klt <command> --check <report>` re-hashes a
-committed report's inputs without rerunning it. The layout is clean on the stock deck, so
-`checks.py all` ends with status 0.
+The second command compares an existing regeneration from `python3 flow/par.py`
+before collection. Both checks run without `klt`, a PDK or a broker. `collect`
+also checks the fresh GDS before it can replace any files or rewrite a sidecar.
+
+To replay physical checks, install the [pinned tools and PDK](../verification/records/core-sram-layout-carry-add.md).
+The runner checks the `klt` pin. These commands reuse the published route.
+
+```sh
+python3 layout/checks.py drc lvs erc render
+python3 layout/checks.py sta
+```
+
+For a stored revision, run the first command on a broker-connected host with
+`KLT_ARTIFACT_BROKER` set. Each invocation fetches the named entry with
+`klt artifact get`, checks its size and SHA-256 and stages it under the ignored
+`layout/.klt/` before opening any report. STA uses the DEF and SPEF without a
+fetch. `python3 layout/checks.py all` runs all five checks. With Git it first
+collects the route from `flow/par.py`. With a stored revision it skips collection.
+
+To verify **custody**, run `python3 -I layout/check_layout.py --verify-custody` on a
+broker-connected host before accepting a stored GDS. It requires the pinned
+`klt artifact verify MANIFEST --format json` to exit successfully and report
+`ok` for the exact name and digest. Offline lint, `--local`, a summary, a matching
+regeneration and a public download cannot establish custody.
+
+### Publish a future stored revision
+
+For future generated files over 5 MB, measure the bytes as produced and use the
+artifact store. Compression, splitting and Git LFS cannot replace storage.
+Keep each revision's manifest and summary append-only. After routing a clean
+design commit, create a fresh directory and a dedicated one-entry manifest.
+
+```sh
+set -e
+python3 layout/toolchain_pin.py
+revision=$(git rev-parse HEAD)
+dir=layout/artifacts/$revision
+mkdir -p layout/artifacts
+mkdir "$dir"
+klt artifact put "$(jq -er .gds_path.path flow/build/par.json)" \
+  --name layout/out/core_sram.gds --media-type application/octet-stream \
+  --commit "$revision" --manifest "$dir/manifest.json"
+printf 'artifact %s\n' "$revision" > layout/gds-source
+python3 layout/checks.py collect sta drc lvs erc render
+```
+
+Explicit collection publishes the other route inputs and leaves the GDS and
+sidecar in `out/` alone. Write `$dir/summary.json` from the successful run,
+using full commit IDs and the uncompressed SHA-256. Commit both records with
+the selector, route inputs and reports after checking custody.
+
+```json
+{
+  "design_commit": "<design commit>",
+  "sha256": "<manifest entry digest>",
+  "klt_commit": "<klt_last_verified_commit in layout/toolchain.json>",
+  "open_pdks_commit": "<open_pdks commit in the route provenance>",
+  "command": "python3 flow/par.py",
+  "checks": {"drc_violations": 0, "lvs": "match", "supply_erc": "clean", "sta": "ok"}
+}
+```
+
+For **public access**, keep both current [README](../README.md) links until the first
+change adopting a stored GDS. In that same change, publish the GDS as a public
+GitHub release asset (optionally compressed), state its **uncompressed SHA-256**
+matching the manifest, and point both the image link and the text link at the
+asset. Any public preview that reads GDS bytes must use that asset. The README
+can continue to display the rendered PNG.
 
 ## Paths in the reports
 
 `klt place-and-route`, `klt drc`, `klt lvs` and `klt erc` write repo-relative paths when asked
-(`portable_paths`) or by default. `klt sta` has no such option and wrote the SRAM's LEF and
+(`portable_paths`) or by default. For a GDS fetched into ignored scratch space,
+`klt` can report an external path. The input hash still identifies the GDS.
+`klt sta` has no such option and wrote the SRAM's LEF and
 timing views under the worktree's absolute path; `checks.py sta` rewrites those five strings
 to `build/sram/...` before the report is committed. Nothing else in any report is edited.
 
