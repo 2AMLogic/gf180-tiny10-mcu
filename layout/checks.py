@@ -19,12 +19,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import toolchain_pin
-from gds import GDS, selected, sha256
+from gds import GDS, json_object, read_json, selected, sha256
 
 HERE = ROOT / "layout"
 OUT = HERE / "out"
@@ -33,15 +34,28 @@ REPORTS = {"sta": "sta/core_sram.sta.report.json", "drc": "drc/core_sram.drc.rep
            "lvs": "lvs/core_sram.lvs.report.json", "erc": "erc/core_sram.erc-supply.report.json"}
 
 
-def klt(args, report, expect=(0,)):
-    report.parent.mkdir(parents=True, exist_ok=True)
-    with report.open("w") as out:
-        code = subprocess.run(["klt", *args, "--format", "json"], cwd=ROOT, stdout=out, check=False).returncode
-    if code not in expect:
-        print(f"FAIL   klt {args[0]} ended with status {code}; {report.relative_to(ROOT)} has the error" if report.stat().st_size
-              else f"FAIL   klt {args[0]} ended with status {code}")
-        return code, {}
-    return code, json.loads(report.read_text())
+@contextmanager
+def staged_output(path):
+    """Replace the published file only after the caller finishes writing and checking it."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        staged = Path(tmp) / (path.name + ".tmp")
+        yield staged
+        staged.replace(path)
+
+
+def klt(args, report=None, expect=(0,)):
+    run = subprocess.run(["klt", *args, "--format", "json"], cwd=ROOT, stdout=subprocess.PIPE, check=False)
+    if run.returncode not in expect:
+        print(f"FAIL   klt {args[0]} ended with status {run.returncode}")
+        if run.stdout:
+            sys.stderr.buffer.write(run.stdout)
+        return run.returncode, {}
+    data = json_object(run.stdout)
+    if report is not None:
+        with staged_output(report) as staged:
+            staged.write_bytes(run.stdout)
+    return run.returncode, data
 
 
 def collect(source):
@@ -70,12 +84,16 @@ def collect(source):
         return 1
     sources["spef"] = ROOT / path
     sources["synth_netlist"] = ROOT / "flow" / json.loads((ROOT / "flow" / "request-par.json").read_text())["netlist"]
-    # Never let a freshly written sidecar certify a different route.
-    source.check_bytes(sources["gds_path"])
+    if source.manifest:
+        source.check_bytes(sources["gds_path"])
+    else:
+        # The route can change during collection. Publish exactly the copy we hashed.
+        with staged_output(GDS) as staged:
+            shutil.copyfile(sources["gds_path"], staged)
+            source.check_bytes(staged)
+        with staged_output(OUT / "core_sram.gds.sha256") as staged:
+            staged.write_text(f"{source.digest}  {GDS.name}\n")
     (OUT / "route").mkdir(parents=True, exist_ok=True)
-    if not source.manifest:
-        shutil.copyfile(sources["gds_path"], GDS)
-        (OUT / "core_sram.gds.sha256").write_text(f"{source.digest}  core_sram.gds\n")
     for name, dest in (("verilog_path", "core_sram.v"), ("def_path", "core_sram.def"), ("spef", "core_sram.spef"),
                        ("synth_netlist", "core_sram_synth.v")):
         shutil.copyfile(sources[name], OUT / "route" / dest)
@@ -112,23 +130,26 @@ def pin_order(target):
 
 def sta():
     toolchain_pin.check(["sta"])
-    code, report = klt(["sta", "layout/request-sta.json", "--pdk", PDK_VARIANT], OUT / REPORTS["sta"])
+    request = read_json(HERE / "request-sta.json")
+    for macro in request["macros"]:
+        for view in (macro["lef"], *macro["lib"].values()):
+            if not (HERE / view).is_file():
+                raise FileNotFoundError(f"missing {view} for STA, run layout/fetch-sram-views.sh")
+    code, report = klt(["sta", "layout/request-sta.json", "--pdk", PDK_VARIANT])
     if code or report.get("status") != "ok":
         return 1
-    # klt sta has no portable_paths: it names the SRAM views under this checkout's absolute path.
-    views = str(ROOT / "build" / "sram")
-    text = json.dumps(report).replace(views + "/", "build/sram/")
-    (OUT / REPORTS["sta"]).write_text(text)
-    report = json.loads(text)
-    failed = 0
+    if [corner["corner"] for corner in report["corners"]] != request["pdk"]["corners"]:
+        raise ValueError("STA did not report the requested corners")
     for corner in report["corners"]:
         if corner.get("timing_status") != "constrained":
-            failed = 1
+            raise ValueError(f"STA reported no timing for {corner['corner']}")
         print(f"corner {corner['corner']:<14} setup {corner['worst_slack_ns']:7.2f} ns, hold {corner['worst_hold_slack_ns']:6.2f} ns, "
               f"{corner.get('setup_violation_count', 0):4d} setup and {corner.get('hold_violation_count', 0):4d} hold violations")
-    if failed:
-        print("FAIL   a corner reports no timing")
-    return failed
+    # klt sta has no portable_paths: it names the SRAM views under this checkout's absolute path.
+    views = str(ROOT / "build" / "sram")
+    with staged_output(OUT / REPORTS["sta"]) as staged:
+        staged.write_text(json.dumps(report).replace(views + "/", "build/sram/"))
+    return 0
 
 
 def gds_request(command, gds, *options):

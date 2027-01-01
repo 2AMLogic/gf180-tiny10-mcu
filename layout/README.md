@@ -33,7 +33,9 @@ Run from the repository root. [`layout/gds-source`](gds-source) selects the publ
 revision explicitly. Today it contains `git SHA256`. Offline lint checks the tracked
 GDS against that digest, the sidecar and the DRC, LVS and supply ERC reports.
 For `artifact DESIGN_COMMIT`, lint uses the selected manifest and summary even if
-an older GDS and sidecar are still in `out/`. A missing record fails the check.
+an older GDS and sidecar are still in `out/`. Lint checks the full `klt` commit
+in each report with provenance and the `open_pdks` revision wherever the check
+uses a PDK. A missing record or conflicting pin fails the check.
 
 ```sh
 python3 -I layout/check_layout.py
@@ -45,19 +47,30 @@ before collection. Both checks run without `klt`, a PDK or a broker. `collect`
 also checks the fresh GDS before it can replace any files or rewrite a sidecar.
 
 To replay physical checks, install the [pinned tools and PDK](../verification/records/core-sram-layout-carry-add.md).
-The runner checks the `klt` pin. These commands reuse the published route.
+The runner checks the `klt` pin. These checks reuse the published route.
 
 ```sh
 python3 layout/checks.py drc lvs erc render
+```
+
+For a stored revision, run that command on a broker-connected host with
+`KLT_ARTIFACT_BROKER` set. Each invocation fetches the named entry with
+`klt artifact get`, checks its size and SHA-256 and stages it under the ignored
+`layout/.klt/` before opening any report.
+
+STA uses OpenROAD, the published DEF and SPEF, and the SRAM's LEF and five
+Liberty views. On a fresh checkout, prepare those views in `build/sram/` before
+running `sta` or `all`. The preparation script downloads and verifies the pinned
+SRAM files separately. STA alone needs no core GDS or artifact broker.
+
+```sh
+layout/fetch-sram-views.sh
 python3 layout/checks.py sta
 ```
 
-For a stored revision, run the first command on a broker-connected host with
-`KLT_ARTIFACT_BROKER` set. Each invocation fetches the named entry with
-`klt artifact get`, checks its size and SHA-256 and stages it under the ignored
-`layout/.klt/` before opening any report. STA uses the DEF and SPEF without a
-fetch. `python3 layout/checks.py all` runs all five checks. With Git it first
-collects the route from `flow/par.py`. With a stored revision it skips collection.
+`python3 layout/checks.py all` runs all five checks. With Git it first collects
+the route from `flow/par.py`. With a stored revision it skips collection and
+fetches the GDS before running STA.
 
 To verify **custody**, run `python3 -I layout/check_layout.py --verify-custody` on a
 broker-connected host before accepting a stored GDS. It requires the pinned

@@ -36,7 +36,7 @@ elif command == "artifact":
         Path(args[args.index("-o") + 1]).write_bytes(Path("download").read_bytes())
     sys.exit(int(os.environ.get("ARTIFACT_EXIT", "0")))
 elif command == "sta":
-    print('{"status":"ok","corners":[]}')
+    print(Path("sta.json").read_text())
 else:
     path = Path(args[1])
     if command in ("drc", "lvs"):
@@ -86,6 +86,7 @@ class GDSTests(unittest.TestCase):
             "checks": {"drc_violations": 0, "lvs": "match", "supply_erc": "clean", "sta": "ok"},
         }))
         self.reports = [next((self.out / step).glob("*.report.json")) for step in ("drc", "lvs", "erc")]
+        self.sta = self.out / "sta/core_sram.sta.report.json"
         digest = json.loads(self.reports[1].read_text())["environment"]["layout_sha256"]
         for report in self.reports:
             report.write_text(report.read_text().replace(digest, NEW_HASH))
@@ -107,6 +108,15 @@ class GDSTests(unittest.TestCase):
         klt = self.root / "klt"
         klt.write_text(f"#!{sys.executable}\n" + KLT)
         klt.chmod(0o755)
+
+    def prepare_sta(self):
+        macro = json.loads((self.layout / "request-sta.json").read_text())["macros"][0]
+        views = [self.layout / name for name in (macro["lef"], *macro["lib"].values())]
+        for view in views:
+            view.parent.mkdir(parents=True, exist_ok=True)
+            view.touch()
+        shutil.copyfile(self.sta, self.root / "sta.json")
+        return views
 
     def invoke(self, *args, script="check_layout.py", fail=False, code=0):
         run = subprocess.run([sys.executable, "-I", "layout/" + script, *args], cwd=self.root,
@@ -156,6 +166,28 @@ class GDSTests(unittest.TestCase):
                 self.assertIn("published core_sram.gds", self.invoke(fail=True))
                 path.write_text(original)
 
+    def test_full_tool_and_pdk_pins_must_agree_across_reports(self):
+        self.install_fake()
+        responses = (self.out / "synthesize.response.json", self.out / "place_and_route.response.json")
+        for path in (*self.reports, self.sta, *responses):
+            original = path.read_text()
+            report = json.loads(original)
+            provenance = report["provenance"]
+            commit = provenance["klt_git_commit"]
+            wrong = commit[:12] + "0" * 28
+            changes = [("klt_git_commit", wrong), ("klt_reinstall_spec", "git+example@" + wrong)]
+            pdk = provenance["pdk"]
+            if pdk:
+                changes.extend([("pdk", dict(pdk, version="open_pdks " + "b" * 40)),
+                                ("pdk", dict(pdk, install={"version": "b" * 40})), ("pdk", None)])
+            for field, value in changes:
+                with self.subTest(report=path.name, field=field, value=value):
+                    report["provenance"] = {**provenance, field: value}
+                    path.write_text(json.dumps(report))
+                    self.assertIn(path.name, self.invoke("--verify-custody", fail=True))
+                path.write_text(original)
+        self.assertFalse(self.calls.exists())
+
     def test_stored_still_checks_tool_and_report_pins_and_other_inputs(self):
         path = self.layout / "toolchain.json"
         pin = json.loads(path.read_text())
@@ -198,6 +230,17 @@ class GDSTests(unittest.TestCase):
                 self.summary.write_text(json.dumps({**summary, key: value}))
                 self.invoke(fail=True)
 
+    def test_drc_count_must_be_an_integer_in_both_summary_and_report(self):
+        for path, field in ((self.summary, "drc_violations"), (self.reports[0], "violation_count")):
+            original = path.read_text()
+            data = json.loads(original)
+            for value in (False, 0.0):
+                with self.subTest(field=field, value=value):
+                    data.get("checks", data)[field] = value
+                    path.write_text(json.dumps(data))
+                    self.invoke(fail=True)
+                path.write_text(original)
+
     def test_custody_requires_successful_broker_verification_of_this_entry(self):
         self.install_fake()
         result = {"name": NAME, "sha256": NEW_HASH, "size": len(NEW), "status": "ok"}
@@ -218,6 +261,7 @@ class GDSTests(unittest.TestCase):
 
     def test_replay_uses_fetched_bytes_for_every_gds_input_and_no_fetch_for_sta(self):
         self.install_fake()
+        self.prepare_sta()
         self.invoke("sta", script="checks.py")
         self.assertEqual([call[0] for call in self.commands()], ["sta"])
         self.calls.write_text("")
@@ -228,6 +272,31 @@ class GDSTests(unittest.TestCase):
         for step in ("drc", "lvs", "erc", "render"):
             self.assertEqual((self.root / (step + ".input")).read_bytes(), NEW)
         self.assertEqual(self.gds.read_bytes(), OLD)
+
+    def test_missing_sram_views_preserve_the_sta_report(self):
+        self.install_fake()
+        original = self.sta.read_bytes()
+        views = self.prepare_sta()
+        for steps, missing in ((("sta",), views[0]), (("sta", "render"), views[1]), (("all",), views[-1])):
+            with self.subTest(steps=steps, missing=missing):
+                missing.unlink()
+                self.calls.write_text("")
+                error = self.invoke(*steps, script="checks.py", fail=True)
+                self.assertIn(missing.name, error)
+                self.assertIn("layout/fetch-sram-views.sh", error)
+                self.assertEqual(self.sta.read_bytes(), original)
+                expected = [] if steps == ("sta",) else [["artifact", "get"]]
+                self.assertEqual([args[:2] for args in self.commands()], expected)
+            missing.touch()
+
+    def test_incomplete_timing_result_preserves_the_sta_report(self):
+        self.install_fake()
+        self.prepare_sta()
+        original = self.sta.read_bytes()
+        (self.root / "sta.json").write_text('{"status":"ok","corners":[]}')
+        self.invoke("sta", script="checks.py", fail=True)
+        self.assertEqual(self.sta.read_bytes(), original)
+        self.assertEqual([call[0] for call in self.commands()], ["sta"])
 
     def test_git_replay_uses_the_tracked_file_without_a_fetch(self):
         self.select_git()
