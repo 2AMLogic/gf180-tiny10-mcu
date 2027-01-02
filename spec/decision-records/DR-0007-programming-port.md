@@ -1,8 +1,8 @@
 # DR-0007: The programming port and the handover of the program memory
 
 - **Status**: proposed. Not ratified: it changes how row D10 is met and proposes the
-  switch that open row O14 asks for. O14 stays open until this record is ratified
-  with a load-and-start simulation at several rates and phases behind it.
+  switch that open row O14 asks for. O14 needs ratification, a load-and-start
+  simulation at several rates and phases, and static timing of the built part.
 - **Date**: 2026-12-24
 - **Rows**: D10, D11, D12; O14
 - **Builds on**: [DR-0004](DR-0004-program-storage.md)
@@ -173,10 +173,10 @@ ratified, and not before.
 
 ## Timing constraints to check later
 
-What static timing has to show. The memory macro's side of these has no bound yet:
-[gf180-sram#1006](https://github.com/2AMLogic/gf180-sram/issues/1006) asks for the
-minimum clock pulse and the input setup and hold, and this record is not to be
-ratified before there is one.
+Ratification requires bounds on the memory clock pulse and input setup and hold.
+[The SRAM record at `624884d`](https://github.com/2AMLogic/gf180-sram/blob/624884dccc426037c8e97f536ac9988c43adb2b8/spec/clock-pulse-bound-decision.md)
+now gives tested clock pairs and input arcs. It leaves the long phases of both
+clocks and four input polarities uncharacterised.
 
 1. **Pulse widths.** The memory sees whole pulses of the two clocks, and the long
    ones of a forced close. So it has to work with the programmer's pulses (200 ns
@@ -199,10 +199,10 @@ ratified before there is one.
    the ordinary hold of the memory's inputs, from registers on TPICLK through
    the gated clock.
 4. **The gates.** Each arm is two flops at falling edges. The first samples a
-   level from the other domain (the other gate) and has a whole period of its own
-   clock to resolve; the second drives the gate and has half a period. No mean
-   time between failures is computed: it needs the flop's time constants from a
-   timing model, and is to be stated at row T1's clock before ratification.
+   level from the other domain (the other gate) one period before the second
+   samples it. The second drives the gate during the low phase. The mean time
+   between failures at row T1's clock is to be stated before ratification
+   (see Evidence below).
    The two flops cover opening only. A gate is closed by a level from the other
    domain that reaches its latch directly: `turn`, as it rises for the system
    clock's gate and falls for TPICLK's, and the forced closes. A change at the
@@ -270,16 +270,35 @@ ratified before there is one.
 
    The output delay from a falling edge to the pin is in constraint 2.
 
-A first pre-layout static timing run is in
-[`verification/records/program-timing.md`](../../verification/records/program-timing.md). It
-does not show these constraints for the built part. Constraint 1 and the memory-input parts of
-3 and 8 are unshown for want of a memory bound. It misses hold at the memory's inputs, the
-"ordinary hold" of constraint 3, because the gated clock reaches the memory later than the
-flip-flops' clock and nothing balances the two yet. The pulse and release of the latches'
-`RN` (constraint 4) and several releases of constraint 6 are not timed; the record lists
-them with reasons.
-
 ## Evidence
+
+The [first pre-layout run](../../verification/records/program-timing.md) and
+[comparison with the SRAM bounds](../../verification/records/program-timing-bounds.md)
+leave constraint 1 unshown. The timed paths through the loader latch meet
+constraint 8. Under constraint 3, the chip enable holds at a clocked session
+end, but ordinary writes miss hold. The gated clock arrives late at the memory.
+Four input polarities have no check. The latch `RN` pulse and release and several
+releases under constraint 6 also remain untimed.
+
+### Mean time between failures (constraint 4)
+
+The evidence does not support a numerical MTBF for either opening synchroniser.
+At T1's 15 MHz, `sys_meta` and `sys_arm` sample on falling edges 66.7 ns apart.
+At 2 MHz, `ld_meta` and `ld_arm` have 500 ns. The settling time available to
+the first stage depends on clock-to-Q, interconnect delay, second-stage setup,
+clock skew and uncertainty. Both pairs miss hold at ff, −40 °C (−0.11 ns
+pre-layout).
+
+All four map to `gf180mcu_fd_sc_mcu9t5v0__dffnrnq_1`. Its five Liberty
+views in the timing run give ordinary clock-to-Q and setup and hold arcs.
+They supply neither the metastability decay time constant nor the effective
+sampling aperture. We also lack the routed settling times and a rate of
+asynchronous changes of the opposite gate at each sampler. Those levels change
+at handover, so the two clock frequencies alone cannot give that rate.
+An MTBF for opening would still exclude the direct closes and the
+asynchronous release of `turn` at session entry.
+
+### Load-and-start and switch tests
 
 `verification/tests/tpi/` drives PB0, PB1 and PB3 as a programmer does, with the
 core on a system clock that the tests stop, run at 66.6 ns to 1 µs, and run at the

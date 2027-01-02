@@ -66,7 +66,7 @@ not exist: `klt` refuses a directory with old output.
 
 ```
 layout/fetch-sram-views.sh
-python3 flow/sta_program.py --check verification/records/program-timing.json
+python3 flow/sta_program.py
 ```
 
 This maps `program_top.v`, next to this file, on `request-synth-program.json`: the
@@ -76,13 +76,19 @@ pairs of DR-0001, with TPICLK 200 ns high and 300 ns high, and both clocks const
 writes `flow/build/program-sta.json`. It needs `klt`, `yosys`, `openroad` and the PDK, so CI
 does not run it. It takes under two minutes.
 
+The [comparison with the SRAM bounds](../verification/records/program-timing-bounds.md)
+reports clock widths and input setup and hold with the pinned and amended Liberty
+views. To replay [the December result](../verification/records/program-timing.md),
+run both commands at `488fa2517f6c534d9a3eae4a56aea81ed77d7e90` and add
+`--check verification/records/program-timing.json` to the second. The core has changed
+since then.
+
 - **What fails it:** a tool error, a query that finds no path, a difference from the report
   given to `--check`, or a path between the two clocks that its `CROSSINGS` table does not
   explain. That table is the list of timing exceptions, each with its reason. A missed
   timing path is a result, and does not change the exit status.
 - **What the figures are:** pre-layout, with no wire load, ideal clock nets, unbuffered
-  reset nets and no pad. [`verification/records/program-timing.md`](../verification/records/program-timing.md)
-  has the recorded result and what it does not cover.
+  reset nets and no pad.
 - **Not `klt sta`:** it cannot declare TPICLK's two shapes
   ([klayout-tools#11012](https://github.com/2AMLogic/klayout-tools/issues/11012)).
 
