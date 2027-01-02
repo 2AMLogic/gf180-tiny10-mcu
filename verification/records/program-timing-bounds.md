@@ -127,8 +127,7 @@ The worst setup is at ss 125 °C and the worst hold at ff −40 °C in each row.
 
 **Met** for the timed arcs. The worst slacks from the TPICLK latch through
 the selects are below, in ns. Setup is tightest with 200 ns low, hold with
-200 ns high. The separate `ld_arm` through latch settling check has 196.62 ns
-left in the pinned run. The four missing polarities remain **unshown**.
+200 ns high. The four missing polarities remain **unshown**.
 
 | Input | Pinned setup | Pinned hold | Amended setup | Amended hold |
 |---|---:|---:|---:|---:|
@@ -137,6 +136,22 @@ left in the pinned run. The four missing polarities remain **unshown**.
 | `A` | 192.418 | 199.189 | 191.914 | 199.559 |
 | `D` | 193.077 | 199.865 | 192.929 | 200.274 |
 | `WEN` | 194.064 | 200.046 | 192.615 | 200.103 |
+
+The gate enable also settles before TPICLK rises. At ss 125 °C with 200 ns low,
+TPICLK falls at 300.000 ns, `ld_arm/Q` changes at 301.972 ns, the latch `D` at
+302.620 ns and its `Q` at 304.896 ns. The next rise is at 500 ns, so
+500 − 304.896 − 0.500 = **194.604 ns** remain. This is the tightest corner for
+both enable edges, and the two SRAM views give the same figure.
+
+**Correction to December.** `flow/sta_program.py` left out the launching
+flip-flop's clock-to-Q delay, both at `488fa251` and at `5b842b6`. The two
+"enable settled" rows of the December record are therefore too large: at
+ss 125 °C, 196.62 ns for `ld_arm` and 30.13 ns for `sys_arm`. Its "delay" rows
+that start at a flip-flop, and its delays from `late` and `quiet` to `RN`, are
+too small for the same reason. Slacks reported by the tool and delays from a pin
+are not affected. The script now counts from the clock pin. On this netlist it
+gives 194.62 ns and 28.12 ns. Its JSON input has four significant digits, which
+accounts for the 0.016 ns difference from the expanded path.
 
 ## Remaining handover risks
 
@@ -202,3 +217,5 @@ For each view, take the smallest slack per row from the ten logs under
 `ld_latch_to_memory`, two for `session_end_to_memory`, nine for `core` and four
 pulse rows for `program_memory/CLK` per log. To inspect launches and arrivals,
 replace `-format end -digits 3` with `-format full_clock_expanded -digits 3`.
+In `c8.ld_latch_to_memory.max`, the arrival at `u_switch/u_ld_gate/u_latch/Q` in
+the `high300` logs gives the time left for the gate enable.

@@ -390,9 +390,10 @@ def one_path(block, d, ident, when, need):
         worst = next((c for c in checks if not c["endpoint"].endswith("/u_latch/D")), None)
         if worst is None:
             fail(f"{ident}: every path asked for ends in a latch")
-    # the data path alone: from the clock pin, the input port or the latch output
+    # the data path alone: from the flip-flop's clock pin, the input port or the latch output.
+    # A flip-flop's startpoint is its Q as well, so only the latch is told by its name.
     clock_path = worst.get("source_clock_path") or []
-    launch = clock_path[-1] if clock_path and not worst["startpoint"].endswith("/Q") else worst["source_path"][0]
+    launch = clock_path[-1] if clock_path and not worst["startpoint"].endswith("/u_latch/Q") else worst["source_path"][0]
     out = {"from": d.readable(worst["startpoint"]), "to": d.readable(worst["endpoint"]),
            "delay_ns": number((worst["source_path"][-1]["arrival"] - launch["arrival"]) * 1e9)}
     # a slack between clocks with no fixed phase means nothing
