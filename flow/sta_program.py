@@ -4,7 +4,7 @@
     layout/fetch-sram-views.sh
     python3 flow/sta_program.py                  # synthesize, time, print, write build/
     python3 flow/sta_program.py --check verification/records/program-timing.json
-                                                 # the same, and compare with that record
+                                                 # replay at 488fa251 (see flow/README.md)
 
 It maps program_top.v with `klt synthesize` (request-synth-program.json) and times that
 netlist with OpenSTA inside `openroad`, at the five corner pairs of DR-0001 and with both
@@ -13,8 +13,9 @@ itself, not `klt sta`, which cannot give a clock a shape other than equal halves
 (2AMLogic/klayout-tools#11012).
 
 The figures are pre-layout: no wire load, ideal clock nets, no fanout buffers on the nets
-that synthesis leaves unbuffered, no pad. The memory has no ratified pulse, setup or hold
-bound (2AMLogic/gf180-sram#1006), so every figure that rests on its views is "unshown".
+that synthesis leaves unbuffered, no pad. This run uses DR-0005's pinned SRAM views.
+See verification/records/program-timing-bounds.md for the comparison with gf180-sram#1006,
+including the clock widths and input polarities that remain unshown.
 
 The exit status is not 0 if a tool fails, if a path crosses between the two clocks that
 the CROSSINGS table does not explain, if a query that must find a path finds none, or if a
@@ -389,9 +390,10 @@ def one_path(block, d, ident, when, need):
         worst = next((c for c in checks if not c["endpoint"].endswith("/u_latch/D")), None)
         if worst is None:
             fail(f"{ident}: every path asked for ends in a latch")
-    # the data path alone: from the clock pin, the input port or the latch output
+    # the data path alone: from the flip-flop's clock pin, the input port or the latch output.
+    # A flip-flop's startpoint is its Q as well, so only the latch is told by its name.
     clock_path = worst.get("source_clock_path") or []
-    launch = clock_path[-1] if clock_path and not worst["startpoint"].endswith("/Q") else worst["source_path"][0]
+    launch = clock_path[-1] if clock_path and not worst["startpoint"].endswith("/u_latch/Q") else worst["source_path"][0]
     out = {"from": d.readable(worst["startpoint"]), "to": d.readable(worst["endpoint"]),
            "delay_ns": number((worst["source_path"][-1]["arrival"] - launch["arrival"]) * 1e9)}
     # a slack between clocks with no fixed phase means nothing
